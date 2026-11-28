@@ -209,7 +209,7 @@ main#view{transition:padding-bottom .22s ease}
 .stat .big{font-size:24px;font-weight:800;margin-top:2px;line-height:1.15}
 .stat .small{font-size:13px;color:var(--muted);margin-top:2px}
 .home-strip{display:flex;align-items:stretch;gap:6px;margin:0 0 10px}
-.home-strip .hstat{flex:1;min-width:0;display:flex;flex-direction:column;align-self:stretch;background:var(--card);border:1px solid #e1e6ee;border-radius:12px;padding:6px 8px;margin:0;box-shadow:0 1px 2px rgba(15,23,42,.06)}
+.home-strip .hstat{flex:1;min-width:0;display:flex;flex-direction:column;align-self:stretch;background:var(--card);border:1px solid var(--line,#e1e6ee);border-radius:12px;padding:6px 8px;margin:0;box-shadow:0 1px 2px rgba(15,23,42,.06);color:var(--ink)}
 .home-strip .hstat-today{flex:1.1}
 .home-strip .hstat-glance{flex:1.5}
 .home-strip .lbl{font-size:9px;letter-spacing:.4px;margin:0;line-height:1.2}
@@ -219,15 +219,22 @@ main#view{transition:padding-bottom .22s ease}
 .home-strip .glin{font-size:11px;font-weight:700;line-height:1.35;margin-top:2px}
 .home-strip .hstat{cursor:pointer;-webkit-user-select:none;user-select:none}
 .home-strip .hstat-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:6px}
-.home-strip .chev{flex:0 0 auto;font-size:12px;line-height:1.2;color:#64748b;margin-top:1px}
-.home-strip .hstat.open .chev{color:#0f172a}
+.home-strip .chev{flex:0 0 auto;font-size:12px;line-height:1.2;color:var(--muted);margin-top:1px}
+.home-strip .hstat.open .chev{color:var(--ink)}
 .home-strip .small .tourline{display:block}
 .home-strip .small .remline{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
-.home-strip .today-detail,.home-strip .glance-detail{margin-top:6px;padding-top:6px;border-top:1px solid #e2e8f0;font-size:11.5px;font-weight:600;line-height:1.45;color:#334155;text-align:left}
-.home-strip .dlbl{font-weight:800;color:#0f172a;margin-top:6px}
+.home-strip .today-detail,.home-strip .glance-detail{margin-top:6px;padding-top:6px;border-top:1px solid var(--line);font-size:11.5px;font-weight:600;line-height:1.45;color:var(--ink);text-align:left}
+.home-strip .dlbl{font-weight:800;color:var(--ink);margin-top:6px}
 .home-strip .dlbl:first-child{margin-top:0}
-.home-strip .drow{margin-top:2px;font-weight:600;color:#334155;white-space:normal}
-.home-strip .dsub{font-weight:600;color:#64748b;font-size:11px}
+.home-strip .drow{margin-top:2px;font-weight:600;color:var(--ink);white-space:normal}
+.home-strip .dsub{font-weight:600;color:var(--muted);font-size:11px}
+.home-strip .glin{color:var(--ink)}
+.home-strip .glot-hd{font-weight:800;color:var(--ink);margin:0 0 4px}
+.home-strip .glot-tot{font-weight:700;color:var(--ink);margin-top:2px}
+.home-strip .glot-empty{color:var(--muted);font-weight:600}
+.home-strip .glot-row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-top:3px;font-weight:600;color:var(--ink)}
+.home-strip .glot-lab{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.home-strip .glot-hrs{flex:0 0 auto;font-variant-numeric:tabular-nums;white-space:nowrap}
 .peekbar{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:8px 10px;border:1.5px solid var(--line,#e5e7eb);border-radius:14px;background:#eef4ff}
 .peekbar .peekmsg{flex:1;min-width:0;font-size:13px;font-weight:700;line-height:1.3}
 .peekbar .btn{min-height:34px;padding:0 10px;font-size:12px;flex:0 0 auto;white-space:nowrap}
@@ -7242,6 +7249,59 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var iso = String((entry && entry.date) || '');
     return /^\d{4}-\d{2}/.test(iso) ? iso.slice(0, 7) : '';
   }
+  // Cash vs time hours from the entry's Paid as field (split uses cashHours; remainder is time).
+  function otEntryCashTime(entry) {
+    var h = entryHours(entry) || 0;
+    var mode = OT_COMP.indexOf(entry && entry.comp) >= 0 ? entry.comp : 'cash';
+    var cash = 0, time = 0;
+    if (mode === 'time') time = h;
+    else if (mode === 'split') {
+      cash = Math.max(0, Math.min(h, parseFloat(entry.cashHours) || 0));
+      time = Math.max(0, h - cash);
+    } else cash = h;
+    cash = Math.round(cash * 1e6) / 1e6;
+    time = Math.round(time * 1e6) / 1e6;
+    return { cashHours: cash, timeHours: time, totalHours: Math.round((cash + time) * 1e6) / 1e6 };
+  }
+  var OT_GLANCE_MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  function otGlanceMonthSummary(monthKey, entries, storedCodes) {
+    var cash = 0, time = 0, map = {}, rows = [];
+    (entries || []).forEach(function (e) {
+      if (!e || monthKeyOfOt(e) !== monthKey) return;
+      var s = otEntryCashTime(e);
+      var raw = String(e.type || '');
+      var other = !raw || raw === 'other';
+      var id = other ? 'other' : raw;
+      var t = other ? { label: 'Other' } : otTypeOf(id, storedCodes);
+      var label = (t && t.label) ? t.label : 'Other';
+      if (!label || label === 'Overtime' && other) label = 'Other';
+      if (!map[id]) map[id] = { id: id, label: label, cashHours: 0, timeHours: 0 };
+      map[id].cashHours += s.cashHours;
+      map[id].timeHours += s.timeHours;
+      cash += s.cashHours;
+      time += s.timeHours;
+    });
+    Object.keys(map).forEach(function (id) {
+      var r = map[id];
+      rows.push({ id: r.id, label: r.label, cashHours: Math.round(r.cashHours * 1e6) / 1e6, timeHours: Math.round(r.timeHours * 1e6) / 1e6, totalHours: Math.round((r.cashHours + r.timeHours) * 1e6) / 1e6 });
+    });
+    rows.sort(function (a, b) {
+      if (a.id === 'other' && b.id !== 'other') return 1;
+      if (b.id === 'other' && a.id !== 'other') return -1;
+      return String(a.label).localeCompare(String(b.label), 'en', { sensitivity: 'base' });
+    });
+    var parts = String(monthKey || '').split('-');
+    var monthName = parts[1] ? (OT_GLANCE_MONTHS[+parts[1] - 1] || '') : '';
+    return {
+      monthKey: monthKey,
+      label: monthName ? ('Overtime \u2014 ' + monthName) : 'Overtime',
+      cashHours: Math.round(cash * 1e6) / 1e6,
+      timeHours: Math.round(time * 1e6) / 1e6,
+      totalHours: Math.round((cash + time) * 1e6) / 1e6,
+      rows: rows,
+      empty: !(cash > 0 || time > 0)
+    };
+  }
   function otTotalsByType(entries, stored, payById) {
     var map = {}, rows = [], allH = 0, allP = 0, allN = 0;
     (entries || []).forEach(function (e) {
@@ -7768,7 +7828,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     travelEligible: travelEligible, travelSuggest: travelSuggest, travelMinutes: travelMinutes, cleanTravel: cleanTravel, travelPay: travelPay, precinctAt: precinctAt, precinctForAddress: precinctForAddress, inNycBox: inNycBox,
     finishTimeInput: finishTimeInput, otEntryPayBase: otEntryPayBase,
     cleanFuelFilter: cleanFuelFilter, fuelMatches: fuelMatches, fuelRmpIncompatible: fuelRmpIncompatible, haversineMiles: haversineMiles, nearestFuel: nearestFuel, FUEL_RMP_NOTE: FUEL_RMP_NOTE, FUEL_SOURCE_NOTE: FUEL_SOURCE_NOTE, FUEL_TYPES: FUEL_TYPES, pointInGeom: pointInGeom, firstContaining: firstContaining, nearestStation: nearestStation, coverAt: coverAt,
-    otTypeOf: otTypeOf, builtinOtTypes: builtinOtTypes, otCustomId: otCustomId, isBuiltinOtId: isBuiltinOtId, cleanOtCode: cleanOtCode, otCodeList: otCodeList, otTypes: otTypes, rememberOtCode: rememberOtCode, renameOtCode: renameOtCode, deleteOtCode: deleteOtCode, resolveOtType: resolveOtType, monthKeyOfOt: monthKeyOfOt, otTotalsByType: otTotalsByType, parseCapHours: parseCapHours, cleanOtCapLine: cleanOtCapLine, cleanOtCapMonth: cleanOtCapMonth, otCapMonthHasCaps: otCapMonthHasCaps, otCapsMap: otCapsMap, otCapsForMonth: otCapsForMonth, previousOtCapMonth: previousOtCapMonth, copyOtCaps: copyOtCaps, otCapPresets: otCapPresets, applyOtCapPreset: applyOtCapPreset, otHoursForCaps: otHoursForCaps, otCapUsage: otCapUsage, otCapCheck: otCapCheck, otCapRoundHours: otCapRoundHours, otCapFmtHours: otCapFmtHours, otCapSplitMessage: otCapSplitMessage, otCapSplitSuggest: otCapSplitSuggest
+    otTypeOf: otTypeOf, builtinOtTypes: builtinOtTypes, otCustomId: otCustomId, isBuiltinOtId: isBuiltinOtId, cleanOtCode: cleanOtCode, otCodeList: otCodeList, otTypes: otTypes, rememberOtCode: rememberOtCode, renameOtCode: renameOtCode, deleteOtCode: deleteOtCode, resolveOtType: resolveOtType, monthKeyOfOt: monthKeyOfOt, otEntryCashTime: otEntryCashTime, otGlanceMonthSummary: otGlanceMonthSummary, otTotalsByType: otTotalsByType, parseCapHours: parseCapHours, cleanOtCapLine: cleanOtCapLine, cleanOtCapMonth: cleanOtCapMonth, otCapMonthHasCaps: otCapMonthHasCaps, otCapsMap: otCapsMap, otCapsForMonth: otCapsForMonth, previousOtCapMonth: previousOtCapMonth, copyOtCaps: copyOtCaps, otCapPresets: otCapPresets, applyOtCapPreset: applyOtCapPreset, otHoursForCaps: otHoursForCaps, otCapUsage: otCapUsage, otCapCheck: otCapCheck, otCapRoundHours: otCapRoundHours, otCapFmtHours: otCapFmtHours, otCapSplitMessage: otCapSplitMessage, otCapSplitSuggest: otCapSplitSuggest
   };
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
@@ -8650,31 +8710,20 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }
     return '<div class="today-detail" id="todayDetail">' + rows.join('') + '</div>';
   }
-  function glanceDetailHtml(nextRdo, np, po) {
-    var sq = mySquad(), o = tourOpts(), rows = [];
-    if (nextRdo) {
-      rows.push('<div class="dlbl">Next RDO</div>');
-      rows.push('<div class="drow">' + esc(fmt(nextRdo.blockStart) + ' \u2013 ' + fmt(nextRdo.blockEnd) + ' (' + nextRdo.length + (nextRdo.length === 1 ? ' day' : ' days') + ')') + '</div>');
-      var following = E.nextOff(nextRdo.blockEnd + 1, sq.id, o);
-      if (following) rows.push('<div class="dsub">Following block: ' + esc(fmt(following.blockStart) + ' \u2013 ' + fmt(following.blockEnd) + ' (' + following.length + (following.length === 1 ? ' day' : ' days') + ')') + '</div>');
+  function glanceDetailHtml() {
+    var mk = currentOtMonthKey();
+    var sum = E.otGlanceMonthSummary(mk, S.overtime, otCodesStored());
+    var rows = [];
+    rows.push('<div class="dlbl glot-hd" id="glanceOtTitle">' + esc(sum.label) + '</div>');
+    if (sum.empty) {
+      rows.push('<div class="drow glot-empty" id="glanceOtEmpty">No overtime yet this month</div>');
     } else {
-      rows.push('<div class="dlbl">Next RDO</div><div class="drow">None upcoming</div>');
+      rows.push('<div class="drow glot-tot" id="glanceOtTotal">Total: Cash ' + hrs(sum.cashHours) + ' / Time ' + hrs(sum.timeHours) + '</div>');
+      sum.rows.forEach(function (r) {
+        rows.push('<div class="glot-row" data-ot-type="' + esc(r.id) + '"><span class="glot-lab">' + esc(r.label) + '</span><span class="glot-hrs">Cash ' + hrs(r.cashHours) + ' / Time ' + hrs(r.timeHours) + '</span></div>');
+      });
     }
-    rows.push('<div class="dlbl">Next Payday</div>');
-    if (np || np === 0) {
-      var pp = E.periodsForPayday(np, po);
-      rows.push('<div class="drow">Pay period: ' + esc(fmt(pp.regular.start) + ' \u2013 ' + fmt(pp.regular.end)) + '</div>');
-      if (pp.overtime && (pp.overtime.start !== pp.regular.start || pp.overtime.end !== pp.regular.end)) {
-        rows.push('<div class="dsub">Overtime period: ' + esc(fmt(pp.overtime.start) + ' \u2013 ' + fmt(pp.overtime.end)) + '</div>');
-      }
-      var otWin = pp.overtime || pp.regular, otSum = sumOT(otInRange(otWin.start, otWin.end));
-      rows.push('<div class="drow">Expected overtime: ' + hrs(otSum.h) + '</div>');
-      var after = E.nextPayday(np + 1, po);
-      if (after || after === 0) rows.push('<div class="dsub">Next payday after: ' + esc(fmt(after)) + '</div>');
-    } else {
-      rows.push('<div class="drow">None upcoming</div>');
-    }
-    return '<div class="glance-detail" id="glanceDetail">' + rows.join('') + '</div>';
+    return '<div class="glance-detail" id="glanceDetail" data-sec="1c" data-act="otFromGlance" role="link" tabindex="0" aria-label="Open overtime totals">' + rows.join('') + '</div>';
   }
   function glanceWhen(n) {
     return n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : 'in ' + n + ' days';
@@ -8707,8 +8756,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var todayLine = '<div class="home-strip" id="homeStrip">' +
       '<div class="hstat hstat-today' + (ui.todayOpen ? ' open' : '') + '" data-sec="1a" data-act="todayToggle" role="button" tabindex="0" aria-expanded="' + (ui.todayOpen ? 'true' : 'false') + '"><div class="hstat-hd"><div class="big">Today: ' + todayStatus + '</div><span class="chev" aria-hidden="true">' + (ui.todayOpen ? '▾' : '▸') + '</span></div>' + (todaySmall ? '<div class="small">' + todaySmall + '</div>' : '') + (ui.todayOpen ? dayExpandHtml(T) : '') + '</div>' +
       '<div class="hstat hstat-glance' + (ui.glanceOpen ? ' open' : '') + '" data-sec="1b" data-act="glanceToggle" role="button" tabindex="0" aria-expanded="' + (ui.glanceOpen ? 'true' : 'false') + '"><div class="hstat-hd"><div class="lbl">At a Glance</div><span class="chev" aria-hidden="true">' + (ui.glanceOpen ? '▾' : '▸') + '</span></div>' +
-        '<div class="glin">Next RDO: ' + rdoGlance + '</div>' +
-        '<div class="glin" data-sec="1c">Next Payday: ' + payGlance + '</div>' + (ui.glanceOpen ? glanceDetailHtml(nextRdo, np, po) : '') + '</div></div>';
+        '<div class="glin" id="glanceRdo">Next RDO: ' + rdoGlance + '</div>' +
+        '<div class="glin" id="glancePayday">Next Payday: ' + payGlance + '</div>' + (ui.glanceOpen ? glanceDetailHtml() : '') + '</div></div>';
     if (Object.keys(E.validateProfile(S.profile)).length) todayLine = '<div class="ddpair" data-sec="1h" style="border-color:#b45309;background:#fffbeb;margin:0 0 10px"><b>Finish your profile</b><div style="font-size:13.5px">Rank, first and last name, tax number and reference number are required.</div><button class="btn sm" data-act="settings" style="margin-top:6px">Open settings</button></div>' + todayLine;
     var html = suggestBar('Calendar') + todayLine;
 
@@ -11471,7 +11520,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         '<button type="button" class="btn sm chip' + (ui.dirHospLevel1 ? ' on' : '') + '" data-act="hospChip" data-filter="level1" aria-pressed="' + (ui.dirHospLevel1 ? 'true' : 'false') + '">Level 1 Trauma</button>' +
       '</div>' +
       '</div>' +
-      '<div class="map-legend" data-sec="4m"><p>Reference map only — it does not give turn-by-turn directions. Use Google, Apple, or Waze for that.</p><p class="build-tag muted" id="mapBuildTag">Build r124 · patrol-test-2db1b18122ec</p></div>' +
+      '<div class="map-legend" data-sec="4m"><p>Reference map only — it does not give turn-by-turn directions. Use Google, Apple, or Waze for that.</p><p class="build-tag muted" id="mapBuildTag">Build r125 · patrol-test-64ad21d757ab</p></div>' +
       '</div>';
     var mapTools = '<div class="dir-map-chrome">' +
       '<div class="dir-map-search"><input id="dirQ" class="dirq acIn" data-ac="map" type="text" value="' + esc(q) + '" placeholder="Search an address or precinct" aria-label="Search an address or precinct" autocomplete="off"></div>' +
@@ -13415,7 +13464,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   var SEC_TITLES = {
     '1a': 'Today',
     '1b': 'At a Glance',
-    '1c': 'Next Payday',
+    '1c': 'Overtime summary',
     '1d': 'Calendar',
     '1e': 'Upcoming assignments',
     '1f': 'Retirement',
@@ -16014,7 +16063,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         '<button type="button" class="' + ((s.defaultCalendar || 'google') === 'apple' ? 'on' : '') + '" data-act="calDefault" data-v="apple">Apple</button></div>' +
       '<h3 style="margin-top:20px" data-sec="9m">Subscribe to calendar</h3>' + calendarSubscribeHtml() +
       '<button class="btn danger block" data-act="reset" data-sec="9k" style="margin-top:20px">Erase all data</button>' +
-      '<p class="build-tag muted" id="appBuildTag">Build r124 · patrol-test-2db1b18122ec</p>');
+      '<p class="build-tag muted" id="appBuildTag">Build r125 · patrol-test-64ad21d757ab</p>');
   }
 
   // ---------- Day summary: what's saved on a date; tap an entry to view or change it ----------
@@ -17701,6 +17750,15 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     },
     todayToggle: function () { var on = !(ui.todayOpen || ui.glanceOpen); ui.todayOpen = ui.glanceOpen = on; render(); },
     glanceToggle: function () { var on = !(ui.todayOpen || ui.glanceOpen); ui.todayOpen = ui.glanceOpen = on; render(); },
+    otFromGlance: function () {
+      ui.tab = 'overtime';
+      ui.otScope = 'month';
+      var mk = currentOtMonthKey(), p = (mk || '').split('-');
+      if (p.length === 2) { ui.otScopeY = +p[0]; ui.otScopeM = +p[1]; }
+      if (typeof closeAll === 'function') closeAll();
+      window.scrollTo(0, 0);
+      render();
+    },
     asgEntryAdd: function (t) { asgEntrySheet(+t.dataset.d); },
     asgEntryEdit: function (t) { asgEntrySheet(+t.dataset.d, t.dataset.eid || ''); },
     asgEntrySave: function (t) { asgEntrySave(+t.dataset.d, t.dataset.eid || ''); },
