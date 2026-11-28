@@ -121,6 +121,8 @@ nav.tabs button[data-tab="overtime"] .tablbl{font-size:10px;font-weight:700;lett
 .otcapnote{margin:8px 0;padding:8px 10px;border-radius:10px;font-size:13px;border:1px solid var(--line);background:var(--soft);color:var(--ink)}
 .otcapnote.warn{background:var(--warn-bg);color:var(--warn-fg);border-color:var(--warn-line)}
 .otcapnote.block{background:var(--bad-bg);color:var(--bad-fg);border-color:#fecaca}
+.otcapnear{margin:10px 0 0;padding:8px 10px;border-radius:10px;font-size:13px;border:1px solid var(--warn-line);background:var(--warn-bg);color:var(--warn-fg)}
+.otcapsplitacts{gap:8px;margin-top:8px}
 .otexec{display:flex;align-items:center;gap:8px;margin:8px 0 12px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font-size:14px;font-weight:600}
 .otexec input{width:18px;height:18px;accent-color:var(--accent)}
 .pdvendhd{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -138,7 +140,7 @@ html[data-theme="dark"] .otcaprow.near .otcapbar{background:var(--warn-bg);borde
 html[data-theme="dark"] .otcaprow.near .otcapbar > span{background:#fbbf24}
 html[data-theme="dark"] .otcaprow.over .otcapbar{background:var(--bad-bg);border-color:#7f1d1d}
 html[data-theme="dark"] .otcaprow.over .otcapbar > span{background:#f87171}
-html[data-theme="dark"] .otguidban,html[data-theme="dark"] .otcapnote.warn{background:var(--warn-bg);color:var(--warn-fg);border-color:var(--warn-line)}
+html[data-theme="dark"] .otguidban,html[data-theme="dark"] .otcapnote.warn,html[data-theme="dark"] .otcapnear{background:var(--warn-bg);color:var(--warn-fg);border-color:var(--warn-line)}
 html[data-theme="dark"] .otguidban b{color:var(--warn-fg)}
 html[data-theme="dark"] .otcapnote{background:var(--soft);color:var(--ink);border-color:var(--line)}
 html[data-theme="dark"] .otcapnote.block,html[data-theme="dark"] .otcaprow.over .otcaprem{background:var(--bad-bg);color:var(--bad-fg)}
@@ -7352,7 +7354,16 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     });
     return { codes: codes, caps: caps, preset: p };
   }
-  function otHoursForCaps(entry) { return entryHours(entry) || 0; }
+  // Monthly caps count cash overtime only (the entry's Paid as field).
+  // Time/comp hours are excluded; split entries count only cashHours. Travel is never included.
+  function otHoursForCaps(entry) {
+    if (!entry) return 0;
+    var h = entryHours(entry) || 0;
+    var mode = OT_COMP.indexOf(entry.comp) >= 0 ? entry.comp : 'cash';
+    if (mode === 'time') return 0;
+    if (mode === 'split') return Math.round(Math.max(0, Math.min(h, parseFloat(entry.cashHours) || 0)) * 100) / 100;
+    return h;
+  }
   function otCapUsage(monthKey, entries, caps, storedCodes, skipId) {
     caps = cleanOtCapMonth(caps);
     var usedType = {}, usedAll = 0;
@@ -7377,7 +7388,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       rows.push(line(id, t.label, caps.byType[id], usedType[id] || 0));
     });
     rows.sort(function (a, b) { return String(a.label).localeCompare(String(b.label), 'en', { sensitivity: 'base' }); });
-    return { month: monthKey, rows: rows, overall: caps.overall ? line('overall', 'All OT combined', caps.overall, usedAll) : null, usedAll: Math.round(usedAll * 100) / 100, hasCaps: otCapMonthHasCaps(caps) };
+    return { month: monthKey, rows: rows, overall: caps.overall ? line('overall', 'Cash OT', caps.overall, usedAll) : null, usedAll: Math.round(usedAll * 100) / 100, hasCaps: otCapMonthHasCaps(caps) };
   }
   function otCapCheck(monthKey, entries, newEntry, caps, storedCodes) {
     var skip = newEntry && newEntry.id;
@@ -7401,6 +7412,79 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     addProj(usage.overall, add);
     var exec = !!(newEntry && (newEntry.execApproved === true || newEntry.execApproved === '1' || newEntry.execApproved === 1));
     return { blocks: blocks, soft: soft, blocked: blocks.length > 0 && !exec, execApproved: exec, usage: usage };
+  }
+  // OT hours are stored to the minute (parseHM / fmtHM).
+  function otCapRoundHours(h) {
+    if (!(h > 0) && h !== 0) return 0;
+    return Math.round((+h || 0) * 60) / 60;
+  }
+  function otCapFmtHours(h) {
+    var r = otCapRoundHours(h), tenth = Math.round(r * 10) / 10;
+    if (Math.abs(tenth - r) < 1 / 120) return tenth.toFixed(1);
+    return fmtHM(Math.round(r * 60));
+  }
+  function otCapSplitMessage(sug) {
+    if (!sug) return '';
+    var left = otCapFmtHours(Math.max(0, sug.room));
+    var capName = (sug.tight && sug.tight.label) || 'Cash OT';
+    var kind = sug.tight && sug.tight.hard ? 'hard cap' : (sug.tight && sug.tight.overall ? 'overall cap' : 'soft cap');
+    var msg = 'You have ' + left + ' cash hrs left on ' + capName + ' (' + kind + ').';
+    if (sug.timeHours > 0) msg += ' Split: ' + otCapFmtHours(sug.cashHours) + ' hrs cash + ' + otCapFmtHours(sug.timeHours) + ' hrs time.';
+    else msg += ' You\'re close to the cap.';
+    return msg;
+  }
+  // When a cash (or split) OT entry would bring usage to >=90% of a cap, or over it,
+  // recommend filling the tightest remaining cash room and logging the rest as time.
+  function otCapSplitSuggest(monthKey, entries, newEntry, caps, storedCodes) {
+    if (!newEntry) return null;
+    caps = cleanOtCapMonth(caps);
+    var mode = OT_COMP.indexOf(newEntry.comp) >= 0 ? newEntry.comp : 'cash';
+    if (mode === 'time') return null;
+    var total = otCapRoundHours(entryHours(newEntry) || 0);
+    if (!(total > 0)) return null;
+    var skip = newEntry.id;
+    var usage = otCapUsage(monthKey, entries, caps, storedCodes, skip);
+    var typeId = String(newEntry.type || '') || 'other';
+    var cands = [];
+    (usage.rows || []).forEach(function (row) {
+      if (row.id === typeId && row.cap != null) cands.push(row);
+    });
+    if (usage.overall && usage.overall.cap != null) {
+      var ov = usage.overall;
+      cands.push({ id: ov.id, label: ov.label, used: ov.used, cap: ov.cap, remaining: ov.remaining, hard: ov.hard, overall: true });
+    }
+    if (!cands.length) return null;
+    var THRESH = 0.9, cashNow = mode === 'split' ? otHoursForCaps(newEntry) : total, nearOrOver = false, i, row, proj;
+    for (i = 0; i < cands.length; i++) {
+      row = cands[i];
+      proj = row.used + cashNow;
+      if (proj >= row.cap * THRESH - 1e-9 || proj > row.cap + 1e-6) nearOrOver = true;
+    }
+    if (!nearOrOver) return null;
+    var tight = cands[0];
+    for (i = 1; i < cands.length; i++) {
+      row = cands[i];
+      if (row.remaining < tight.remaining - 1e-9) tight = row;
+      else if (Math.abs(row.remaining - tight.remaining) <= 1e-9) {
+        if (row.hard && !tight.hard) tight = row;
+        else if (row.hard === tight.hard && tight.overall && !row.overall) tight = row;
+      }
+    }
+    var room = tight.remaining;
+    var cashH = otCapRoundHours(Math.max(0, Math.min(total, room)));
+    var timeH = otCapRoundHours(Math.max(0, total - cashH));
+    if (otCapRoundHours(cashH + timeH) !== total) timeH = otCapRoundHours(Math.max(0, total - cashH));
+    if (mode === 'split' && timeH > 0 && Math.abs((otHoursForCaps(newEntry) || 0) - cashH) < 1e-9) return null;
+    var sug = {
+      cashHours: cashH,
+      timeHours: timeH,
+      totalHours: total,
+      room: otCapRoundHours(Math.max(0, room)),
+      tight: { id: tight.id, label: tight.label, hard: !!tight.hard, cap: tight.cap, remaining: tight.remaining, overall: !!tight.overall || tight.id === 'overall' },
+      over: cands.some(function (r) { return r.used + cashNow > r.cap + 1e-6; })
+    };
+    sug.message = otCapSplitMessage(sug);
+    return sug;
   }
   function mdy(day) { var p = parts(day); return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][p.dow] + ' ' + p.m + '/' + p.d + '/' + p.y; }
   // data = app state {profile, settings, tours, leave, overtime}; o = {from, to (day numbers), include:{rdo,tours,paydays,overtime,leave,dd}, allDay}
@@ -7684,7 +7768,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     travelEligible: travelEligible, travelSuggest: travelSuggest, travelMinutes: travelMinutes, cleanTravel: cleanTravel, travelPay: travelPay, precinctAt: precinctAt, precinctForAddress: precinctForAddress, inNycBox: inNycBox,
     finishTimeInput: finishTimeInput, otEntryPayBase: otEntryPayBase,
     cleanFuelFilter: cleanFuelFilter, fuelMatches: fuelMatches, fuelRmpIncompatible: fuelRmpIncompatible, haversineMiles: haversineMiles, nearestFuel: nearestFuel, FUEL_RMP_NOTE: FUEL_RMP_NOTE, FUEL_SOURCE_NOTE: FUEL_SOURCE_NOTE, FUEL_TYPES: FUEL_TYPES, pointInGeom: pointInGeom, firstContaining: firstContaining, nearestStation: nearestStation, coverAt: coverAt,
-    otTypeOf: otTypeOf, builtinOtTypes: builtinOtTypes, otCustomId: otCustomId, isBuiltinOtId: isBuiltinOtId, cleanOtCode: cleanOtCode, otCodeList: otCodeList, otTypes: otTypes, rememberOtCode: rememberOtCode, renameOtCode: renameOtCode, deleteOtCode: deleteOtCode, resolveOtType: resolveOtType, monthKeyOfOt: monthKeyOfOt, otTotalsByType: otTotalsByType, parseCapHours: parseCapHours, cleanOtCapLine: cleanOtCapLine, cleanOtCapMonth: cleanOtCapMonth, otCapMonthHasCaps: otCapMonthHasCaps, otCapsMap: otCapsMap, otCapsForMonth: otCapsForMonth, previousOtCapMonth: previousOtCapMonth, copyOtCaps: copyOtCaps, otCapPresets: otCapPresets, applyOtCapPreset: applyOtCapPreset, otHoursForCaps: otHoursForCaps, otCapUsage: otCapUsage, otCapCheck: otCapCheck
+    otTypeOf: otTypeOf, builtinOtTypes: builtinOtTypes, otCustomId: otCustomId, isBuiltinOtId: isBuiltinOtId, cleanOtCode: cleanOtCode, otCodeList: otCodeList, otTypes: otTypes, rememberOtCode: rememberOtCode, renameOtCode: renameOtCode, deleteOtCode: deleteOtCode, resolveOtType: resolveOtType, monthKeyOfOt: monthKeyOfOt, otTotalsByType: otTotalsByType, parseCapHours: parseCapHours, cleanOtCapLine: cleanOtCapLine, cleanOtCapMonth: cleanOtCapMonth, otCapMonthHasCaps: otCapMonthHasCaps, otCapsMap: otCapsMap, otCapsForMonth: otCapsForMonth, previousOtCapMonth: previousOtCapMonth, copyOtCaps: copyOtCaps, otCapPresets: otCapPresets, applyOtCapPreset: applyOtCapPreset, otHoursForCaps: otHoursForCaps, otCapUsage: otCapUsage, otCapCheck: otCapCheck, otCapRoundHours: otCapRoundHours, otCapFmtHours: otCapFmtHours, otCapSplitMessage: otCapSplitMessage, otCapSplitSuggest: otCapSplitSuggest
   };
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
@@ -7911,8 +7995,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (!row) return '';
     var cls = row.over ? ' over' : row.near ? ' near' : '';
     var pct = Math.max(0, Math.min(100, row.pct || 0));
-    var remTxt = row.over ? ('Over by ' + hrs(-row.remaining)) : ('Remaining ' + hrs(row.remaining));
-    if (row.near && !row.over) remTxt = 'Nearing cap · ' + remTxt;
+    var remTxt;
+    if (row.over) remTxt = 'Over by ' + hrs(-row.remaining);
+    else {
+      remTxt = 'Remaining ' + hrs(row.remaining);
+      if (row.cap > 0 && row.used >= row.cap * 0.9 - 1e-9) remTxt = (row.remaining <= 1e-6 ? 'At the cap' : 'Close to the cap \u00b7 ' + remTxt);
+      else if (row.near) remTxt = 'Nearing cap \u00b7 ' + remTxt;
+    }
     return '<div class="otcaprow' + cls + '"><div class="otcaphd"><b>' + esc(row.label) + (row.hard ? ' <span class="otcaphard">Hard cap</span>' : '') + '</b><span class="otcapmeta">' + hrs(row.used) + ' / ' + hrs(row.cap) + '</span></div><span class="otcaprem">' + remTxt + '</span><div class="otcapbar' + cls + '" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(pct) + '" aria-label="' + esc(row.label + ' ' + hrs(row.used) + ' of ' + hrs(row.cap)) + '"><span style="width:' + pct + '%"></span></div></div>';
   }
   function otCapUsageHtml(monthKey) {
@@ -7921,10 +8010,16 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (!E.otCapMonthHasCaps(caps)) return '';
     var usage = E.otCapUsage(monthKey, S.overtime, caps, otCodesStored());
     var ym = monthKey.split('-');
-    var title = MONTHS[+ym[1] - 1] + ' ' + ym[0] + ' caps';
+    var title = MONTHS[+ym[1] - 1] + ' ' + ym[0] + ' Cash OT caps';
     var html = '<div class="card otcapcard" data-sec="2i" id="otCapUsage"><div class="pdvendhd"><h3>' + esc(title) + '</h3><button type="button" class="btn sm" data-act="otCapsSetup" data-month="' + esc(monthKey) + '">Edit</button></div>';
     usage.rows.forEach(function (row) { html += otCapBarRow(row); });
     if (usage.overall) html += otCapBarRow(usage.overall);
+    var nearList = (usage.rows || []).concat(usage.overall ? [usage.overall] : []);
+    var near90 = nearList.some(function (r) { return r && r.cap > 0 && (r.over || r.used >= r.cap * 0.9 - 1e-9); });
+    var anyOver = nearList.some(function (r) { return r && r.over; });
+    if (near90) html += '<p class="otcapnear" id="otCapNearWarn">' + (anyOver
+      ? 'You\'re over a Cash OT cap. When logging cash overtime, you can split the rest as time.'
+      : 'You\'re close to a Cash OT cap. When logging cash overtime, you can split the rest as time.') + '</p>';
     return html + '</div>';
   }
   function otCapReminderHtml() {
@@ -7971,7 +8066,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var ids = Object.keys(caps.byType || {});
     var unused = E.otTypes(codes).filter(function (t) { return !caps.byType[t.id]; });
     var body = '<form id="otCapForm" class="otcapform" data-sec="2k" data-month="' + esc(monthKey) + '" data-copied="' + esc(caps.copiedFrom || '') + '" onsubmit="return false">' +
-      '<p class="muted" style="margin:0 0 10px;font-size:13px">Set a monthly hours cap per OT code, and an optional overall cap. Hard caps block a new entry that would go over unless you tick Approved by executive.</p>' +
+      '<p class="muted" style="margin:0 0 10px;font-size:13px">Set a monthly hours cap per OT code, and an optional overall cap. Hard caps block a new cash overtime entry that would go over unless you tick Approved by executive.</p>' +
+      '<p class="muted" id="otCapCashNote" style="margin:0 0 10px;font-size:13px">Caps count cash overtime only.</p>' +
       (prev ? '<div class="otcappresets"><button type="button" class="btn sm" data-act="otCapCopyLast" data-month="' + esc(monthKey) + '">Copy last month</button></div>' : '') +
       '<div class="field"><label for="otCapOverall">Overall monthly cap (hours, optional)</label><input id="otCapOverall" inputmode="decimal" autocomplete="off" placeholder="e.g. 55" value="' + esc(caps.overall && caps.overall.hours != null ? String(caps.overall.hours) : '') + '"></div>' +
       '<label class="otexec" style="margin-top:0"><input type="checkbox" id="otCapOverallHard"' + (caps.overall && caps.overall.hard ? ' checked' : '') + '> Hard cap</label>' +
@@ -8018,13 +8114,15 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (!E.otCapMonthHasCaps(caps)) {
       if (note) { note.hidden = true; note.textContent = ''; note.className = 'otcapnote'; }
       if (wrap) wrap.hidden = true;
+      var emptySug = document.getElementById('otCapSplitSug');
+      if (emptySug) { emptySug.hidden = true; }
       return;
     }
     var t = otTypeFromForm();
     var f = document.getElementById('otForm'), fe = otFormEntry();
     var h = fe.hours ? +fe.hours : E.entryHours(fe);
     var exec = !!(document.getElementById('otExecApproved') || {}).checked;
-    var draft = { id: (f && f.dataset.id) || '__new', date: date, type: t.id, hours: h, mode: 'hours', execApproved: exec };
+    var draft = { id: (f && f.dataset.id) || '__new', date: date, type: t.id, hours: h, mode: 'hours', execApproved: exec, comp: fe.comp || 'cash', cashHours: fe.cashHours };
     if (E.monthKeyOfOt(draft) && E.monthKeyOfOt(draft) !== mk) mk = E.monthKeyOfOt(draft);
     var check = E.otCapCheck(mk, S.overtime, draft, caps, otCodesStored());
     var txt = otCapNoteHtml(check);
@@ -8034,6 +8132,72 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       note.className = 'otcapnote' + (check.blocked || check.blocks.length ? ' block' : (txt ? ' warn' : ''));
     }
     if (wrap) wrap.hidden = !check.blocks.length;
+    var sugBox = document.getElementById('otCapSplitSug');
+    var sugMsg = document.getElementById('otCapSplitMsg');
+    var sugActs = document.getElementById('otCapSplitActs');
+    var sug = E.otCapSplitSuggest(mk, S.overtime, draft, caps, otCodesStored());
+    var sig = sug ? [sug.cashHours, sug.timeHours, sug.tight && sug.tight.id, sug.room].join('|') : '';
+    if (ui.otCapSplitSig && ui.otCapSplitSig !== sig) { ui.otCapKeepAsIs = false; ui.otCapSavePending = false; }
+    ui.otCapSplitSig = sig;
+    if (sugBox) {
+      if (sug && !ui.otCapKeepAsIs) {
+        sugBox.hidden = false;
+        if (sugMsg) sugMsg.textContent = sug.message;
+        if (sugActs) sugActs.hidden = !(sug.timeHours > 0);
+      } else {
+        sugBox.hidden = true;
+        if (sugMsg) sugMsg.textContent = '';
+      }
+    }
+  }
+  function otCapSplitDraft() {
+    var date = (document.getElementById('otDate') || {}).value;
+    var t = typeof otTypeFromForm === 'function' ? otTypeFromForm() : {};
+    var f = document.getElementById('otForm'), fe = typeof otFormEntry === 'function' ? otFormEntry() : {};
+    var h = fe.hours ? +fe.hours : (E.entryHours ? E.entryHours(fe) : 0);
+    if (!(h > 0)) return null;
+    var mk = currentOtMonthKey(date);
+    var caps = E.otCapsForMonth(otCapsStored(), mk);
+    var draft = { id: (f && f.dataset.id) || '__new', date: date, type: t.id, hours: h, mode: fe.mode || 'hours', start: fe.start, end: fe.end, startDate: fe.startDate, endDate: fe.endDate, comp: fe.comp || 'cash', cashHours: fe.cashHours };
+    if (E.monthKeyOfOt(draft) && E.monthKeyOfOt(draft) !== mk) mk = E.monthKeyOfOt(draft);
+    return E.otCapSplitSuggest(mk, S.overtime, draft, caps, otCodesStored());
+  }
+  function otSaveCapSplitTwo(sug) {
+    var f = document.getElementById('otForm'), x = otFormEntry(), date = (document.getElementById('otDate') || {}).value;
+    if (!date) return toast('Pick a date');
+    var typ0 = otTypeFromForm();
+    if (!typ0 || !(typ0.id || typ0.label)) return toast('Enter an OT code');
+    var hoursMode = ((document.getElementById('otMode') || {}).dataset.mode === 'hours');
+    if (!hoursMode && !(x.workStart && x.workEnd)) return toast('Enter the time actually worked (start and end)');
+    var h = x.hours ? +x.hours : E.entryHours(x);
+    if (!(h > 0)) return toast(hoursMode ? 'Enter the hours worked' : 'No overtime to log \u2014 time worked is within the scheduled tour.');
+    var tv = otTravCheck(); if (tv === false) return; var oc = otCmdRead(); if (oc === false) return;
+    var t = rememberOtTypeFromForm();
+    var notes = ((document.getElementById('otNotes') || {}).value || '').trim();
+    function mk(comp, hours, id) {
+      var o = { id: id, date: date, mode: 'hours', start: '', end: '', hours: hours, type: t.id, notes: notes, comp: comp, cashHours: '', updated: new Date().toISOString() };
+      if (tv) o.travel = tv; if (oc) o.otCmd = oc;
+      return o;
+    }
+    var cashH = sug.cashHours, timeH = sug.timeHours;
+    var existingId = (f && f.dataset.id) || '';
+    var cashE = cashH > 0 ? mk('cash', cashH, existingId || uid()) : null;
+    var timeE = timeH > 0 ? mk('time', timeH, (cashE && existingId) ? uid() : (existingId || uid())) : null;
+    if (cashE && timeE && timeE.travel) delete timeE.travel;
+    if (cashE && otCapGuardAndStamp(cashE)) return;
+    if (timeE) timeE.type = (rememberOtTypeFromForm() || t).id;
+    var i = -1;
+    if (existingId) S.overtime.forEach(function (o, k) { if (o.id === existingId) i = k; });
+    if (cashE) {
+      if (i >= 0) { if (otIsPaid(S.overtime[i])) { cashE.paid = true; cashE.paidDate = otPaidDate(S.overtime[i]); } S.overtime[i] = cashE; }
+      else S.overtime.push(cashE);
+    } else if (timeE) {
+      if (i >= 0) { if (otIsPaid(S.overtime[i])) { timeE.paid = true; timeE.paidDate = otPaidDate(S.overtime[i]); } S.overtime[i] = timeE; timeE = null; }
+      else { S.overtime.push(timeE); timeE = null; }
+    }
+    if (timeE) S.overtime.push(timeE);
+    save(); closeSheet(); render();
+    toast('Logged: ' + E.fmtHM(Math.round((cashH || 0) * 60)) + ' cash + ' + E.fmtHM(Math.round((timeH || 0) * 60)) + ' time');
   }
   function otCapGuardAndStamp(entry) {
     var t = rememberOtTypeFromForm();
@@ -9138,7 +9302,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     } else {
       nav = '<div class="yearsel ot-range-nav"><button type="button" class="navbtn" data-act="otScopeStep" data-dir="-1" aria-label="Previous ' + scope + '">&lsaquo;</button><b>' + title + (sub ? '<span class="ot-qmonths">' + sub + '</span>' : '') + '</b><button type="button" class="navbtn" data-act="otScopeStep" data-dir="1" aria-label="Next ' + scope + '">&rsaquo;</button></div>';
     }
-    note = 'by date worked \u00b7 travel not counted toward OT caps \u00b7 ' + payMdNum(range.start) + '\u2013' + payMdNum(range.end);
+    note = 'by date worked \u00b7 caps count cash OT only \u00b7 travel not counted toward OT caps \u00b7 ' + payMdNum(range.start) + '\u2013' + payMdNum(range.end);
     var monthsHtml = '', openMonths;
     if (scope === 'quarter' || scope === 'year') {
       openMonths = ui.otMonthsOpen !== false;
@@ -11307,7 +11471,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         '<button type="button" class="btn sm chip' + (ui.dirHospLevel1 ? ' on' : '') + '" data-act="hospChip" data-filter="level1" aria-pressed="' + (ui.dirHospLevel1 ? 'true' : 'false') + '">Level 1 Trauma</button>' +
       '</div>' +
       '</div>' +
-      '<div class="map-legend" data-sec="4m"><p>Reference map only — it does not give turn-by-turn directions. Use Google, Apple, or Waze for that.</p><p class="build-tag muted" id="mapBuildTag">Build r123 · patrol-test-9d0ace23852d</p></div>' +
+      '<div class="map-legend" data-sec="4m"><p>Reference map only — it does not give turn-by-turn directions. Use Google, Apple, or Waze for that.</p><p class="build-tag muted" id="mapBuildTag">Build r124 · patrol-test-2db1b18122ec</p></div>' +
       '</div>';
     var mapTools = '<div class="dir-map-chrome">' +
       '<div class="dir-map-search"><input id="dirQ" class="dirq acIn" data-ac="map" type="text" value="' + esc(q) + '" placeholder="Search an address or precinct" aria-label="Search an address or precinct" autocomplete="off"></div>' +
@@ -15568,6 +15732,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     else { delete o.schedStart; delete o.schedEnd; delete o.schedStartDate; delete o.schedEndDate; }
   }
   function otSheet(entry, dateISO) {
+    ui.otCapKeepAsIs = false; ui.otCapSavePending = false; ui.otCapApplyingSplit = false; ui.otCapSplitSig = '';
     var e = entry || { id: '', date: dateISO || E.toISO(T), mode: 'times', start: '', end: '', hours: '', type: '', notes: '' };
     var hasTimes = !!(e.workStart || e.start), times = e.mode !== 'hours' || hasTimes, lkEnd = !e.linkedTour && !!e.linkedEnd, lkEntry = !!e.linkedEntry, lk = !!e.linkedTour || lkEnd || lkEntry, lkIso = e.linkedTour || e.linkedEnd || e.date, lkRef = e.linkedTour || e.linkedEnd || e.linkedEntry || '', ro = lk ? ' disabled' : '';
     var win = otResolveWindows(e);
@@ -15592,6 +15757,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       (entry ? (otIsPaid(e)
         ? '<button type="button" class="btn block" data-act="otUnmarkPaidOne" data-id="' + esc(e.id) + '" id="otUnmarkPaidOne" style="margin-top:8px">Unmark paid</button>'
         : '<button type="button" class="btn block" data-act="otMarkPaidOne" data-id="' + esc(e.id) + '" id="otMarkPaidOne" style="margin-top:8px">Mark paid</button>') : '') +
+      '<div id="otCapSplitSug" class="otcapnote warn" hidden role="status"><div id="otCapSplitMsg"></div><div class="row otcapsplitacts" id="otCapSplitActs"><button type="button" class="btn primary sm" data-act="otCapApplySplit" id="otCapApplySplit">Apply split</button><button type="button" class="btn sm" data-act="otCapKeepAsIs" id="otCapKeepAsIs">Keep as is</button></div></div>' +
       '<div id="otCapNote" class="otcapnote" hidden role="status"></div>' +
       '<label class="otexec" id="otExecWrap"' + (e.execApproved ? '' : ' hidden') + '><input type="checkbox" id="otExecApproved"' + (e.execApproved ? ' checked' : '') + '> Approved by executive</label>' +
       '<button class="btn primary block" data-act="otSave">' + (entry ? 'Save changes' : 'Add overtime') + '</button>' +
@@ -15848,7 +16014,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         '<button type="button" class="' + ((s.defaultCalendar || 'google') === 'apple' ? 'on' : '') + '" data-act="calDefault" data-v="apple">Apple</button></div>' +
       '<h3 style="margin-top:20px" data-sec="9m">Subscribe to calendar</h3>' + calendarSubscribeHtml() +
       '<button class="btn danger block" data-act="reset" data-sec="9k" style="margin-top:20px">Erase all data</button>' +
-      '<p class="build-tag muted" id="appBuildTag">Build r123 · patrol-test-9d0ace23852d</p>');
+      '<p class="build-tag muted" id="appBuildTag">Build r124 · patrol-test-2db1b18122ec</p>');
   }
 
   // ---------- Day summary: what's saved on a date; tap an entry to view or change it ----------
@@ -17124,6 +17290,44 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       var b = document.getElementById('otCapReminder'); if (b) b.remove();
     },
 
+    otCapApplySplit: function () {
+      var sug = otCapSplitDraft();
+      if (!sug) return toast('No split to apply');
+      var date = (document.getElementById('otDate') || {}).value;
+      var opts = E.otCompOptions(profAt(date), date);
+      var canSplit = opts.allowed.indexOf('split') >= 0;
+      var seg = document.getElementById('otComp');
+      if (sug.cashHours <= 0) {
+        if (seg) seg.dataset.comp = 'time';
+        var sw0 = document.getElementById('otSplitWrap'); if (sw0) sw0.hidden = true;
+        ui.otCapApplyingSplit = true;
+        otPreview();
+        A.otSave();
+        ui.otCapApplyingSplit = false;
+        return;
+      }
+      if (canSplit && sug.timeHours > 0) {
+        if (seg) seg.dataset.comp = 'split';
+        var sw = document.getElementById('otSplitWrap'); if (sw) sw.hidden = false;
+        var cashIn = document.getElementById('otCashH');
+        var timeIn = document.getElementById('otTimeDur');
+        if (cashIn) cashIn.value = E.fmtHM(Math.round(sug.cashHours * 60));
+        if (timeIn) timeIn.value = E.fmtHM(Math.round(sug.timeHours * 60));
+        var form = document.getElementById('otForm'); if (form) form.dataset.splitSrc = 'hours';
+        ui.otCapApplyingSplit = true;
+        otPreview();
+        A.otSave();
+        ui.otCapApplyingSplit = false;
+        return;
+      }
+      otSaveCapSplitTwo(sug);
+    },
+    otCapKeepAsIs: function () {
+      ui.otCapKeepAsIs = true;
+      ui.otCapSavePending = false;
+      var box = document.getElementById('otCapSplitSug'); if (box) box.hidden = true;
+      otCapFormUpdate();
+    },
     otSave: function () {
       var f = document.getElementById('otForm'), x = otFormEntry(), date = document.getElementById('otDate').value;
       if (!date) return toast('Pick a date');
@@ -17135,6 +17339,15 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       if (!(h > 0)) return toast(hoursMode ? 'Enter the hours worked' : 'No overtime to log — time worked is within the scheduled tour.');
       var sp = otSplitCheck(h); if (sp) { var ce = document.getElementById('otCashH'); if (ce) ce.focus(); return toast(sp); }
       var tv = otTravCheck(); if (tv === false) return; var oc = otCmdRead(); if (oc === false) return;
+      if (!ui.otCapApplyingSplit && !ui.otCapKeepAsIs) {
+        var splitSug = otCapSplitDraft();
+        if (splitSug && splitSug.timeHours > 0) {
+          ui.otCapSavePending = true;
+          otCapFormUpdate();
+          toast('You\'re close to a cap. Apply the split, or keep as is.');
+          return;
+        }
+      }
       var extras = (f.dataset.linked ? [] : moreDatesGet(f).filter(function (d) { return d !== date; }));
       var notes = moreDatesConflictList('ot', extras, x);
       if (f.dataset.linked) {
