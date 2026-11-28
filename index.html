@@ -15,6 +15,7 @@
 })();
 </script>
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="FINEST HQ">
 <title>FINEST HQ</title>
@@ -23,11 +24,6 @@
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="FINEST HQ">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-
 <style>
 :root{--navy:#0b1f3a;--navy2:#16345f;--bg:#eef1f6;--card:#fff;--ink:#0f172a;--muted:#4b5a70;--line:#cfd6e2;--pay:#047857;--ot:#6d28d9;--accent:#1d4ed8;--danger:#b91c1c;--radius:14px;--tabh:64px;--tab-bg:#fff;--tab-fg:#5b6678;--btn-bg:#fff;--chip-bg:#fff;--sheet-bg:#fff;--input-bg:#fff;--soft:#eef1f6;--soft2:#f5f7fb;--ok-bg:#ecfdf5;--ok-fg:#065f46;--ok-line:#bbf7d0;--warn-bg:#fffbeb;--warn-fg:#713f12;--warn-line:#fcd34d;--bad-bg:#fef2f2;--bad-fg:#991b1b;--note-red:#dc2626;--theme:#0b1f3a;color-scheme:light}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -94,6 +90,64 @@ nav.tabs button[data-tab="overtime"] .tablbl{font-size:10px;font-weight:700;lett
 .ot-accrual .ot-range-tots .tot{padding:8px 6px;min-width:0}
 .ot-accrual .ot-range-tots .tot b{font-size:15px;overflow-wrap:anywhere}
 .ot-accrual .travsum,.ot-accrual .ot-range-note{display:block;font-size:11px;margin:2px 2px 0;text-align:center;color:var(--muted)}
+.ottytot{margin:10px 0 0;padding:8px 2px 0;border-top:1px solid var(--line)}
+.ottytot h3{margin:0 0 6px;font-size:13px;color:var(--ink)}
+.ottyrow,.ottyall{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:4px 2px;font-size:13.5px;color:var(--ink)}
+.ottyrow .ottylab,.ottyall .ottylab{min-width:0;flex:1;font-weight:600}
+.ottyrow .ottyhrs,.ottyall .ottyhrs,.ottyrow .ottypay,.ottyall .ottypay{font-variant-numeric:tabular-nums;white-space:nowrap}
+.ottyrow .ottypay,.ottyall .ottypay{color:var(--pay);font-weight:700}
+.ottyall{margin-top:4px;padding-top:8px;border-top:1px solid var(--line);font-weight:700}
+.otcapcard{margin:0 0 12px;padding:10px 12px}
+.otcapcard h3{margin:0 0 8px;font-size:14px;color:var(--ink)}
+.otcaprow{margin:0 0 10px}
+.otcaprow:last-child{margin-bottom:0}
+.otcaphd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13.5px;color:var(--ink)}
+.otcaphd b{font-weight:700}
+.otcapmeta{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--muted)}
+.otcaprem{display:block;font-size:12px;color:var(--muted);margin:2px 0 4px}
+.otcapbar{height:10px;border-radius:999px;background:var(--soft);border:1px solid var(--line);overflow:hidden}
+.otcapbar > span{display:block;height:100%;border-radius:inherit;background:#1d4ed8;max-width:100%}
+.otcaprow.near .otcaprem{color:var(--warn-fg);font-weight:600}
+.otcaprow.near .otcapbar{background:var(--warn-bg);border-color:var(--warn-line)}
+.otcaprow.near .otcapbar > span{background:#d97706}
+.otcaprow.over .otcaprem{color:var(--bad-fg);font-weight:700}
+.otcaprow.over .otcapbar{background:var(--bad-bg);border-color:#fecaca}
+.otcaprow.over .otcapbar > span{background:var(--danger)}
+.otcaphard{display:inline-block;margin-left:6px;font-size:11px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;color:var(--bad-fg)}
+.otguidban{background:var(--warn-bg);color:var(--warn-fg);border:1px solid var(--warn-line);border-radius:12px;padding:10px 12px;margin:0 0 10px;font-size:13.5px}
+.otguidban b{display:block;margin:0 0 4px;color:var(--warn-fg)}
+.otguidban .otguidacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.otcapnote{margin:8px 0;padding:8px 10px;border-radius:10px;font-size:13px;border:1px solid var(--line);background:var(--soft);color:var(--ink)}
+.otcapnote.warn{background:var(--warn-bg);color:var(--warn-fg);border-color:var(--warn-line)}
+.otcapnote.block{background:var(--bad-bg);color:var(--bad-fg);border-color:#fecaca}
+.otcapnear{margin:10px 0 0;padding:8px 10px;border-radius:10px;font-size:13px;border:1px solid var(--warn-line);background:var(--warn-bg);color:var(--warn-fg)}
+.otcapsplitacts{gap:8px;margin-top:8px}
+.otexec{display:flex;align-items:center;gap:8px;margin:8px 0 12px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font-size:14px;font-weight:600}
+.otexec input{width:18px;height:18px;accent-color:var(--accent)}
+.pdvendhd{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.otcodeopt .muted{color:var(--muted)}
+.otcapform{position:relative;padding-top:18px}.otcapform .field{margin-bottom:10px}
+.otcapline{display:flex;align-items:flex-end;gap:8px;margin:0 0 8px}
+.otcapline .field{flex:1;margin:0}
+.otcappresets{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+html[data-theme="dark"] .ottytot,html[data-theme="dark"] .ottyall{border-color:var(--line)}
+html[data-theme="dark"] .ottyrow,html[data-theme="dark"] .ottyall,html[data-theme="dark"] .otcapcard,html[data-theme="dark"] .otcaphd,html[data-theme="dark"] .ottytot h3,html[data-theme="dark"] .otcapcard h3{color:var(--ink)}
+html[data-theme="dark"] .ottyrow .ottypay,html[data-theme="dark"] .ottyall .ottypay{color:var(--pay)}
+html[data-theme="dark"] .otcapbar{background:#121821;border-color:#3a4a60}
+html[data-theme="dark"] .otcapbar > span{background:#60a5fa}
+html[data-theme="dark"] .otcaprow.near .otcapbar{background:var(--warn-bg);border-color:var(--warn-line)}
+html[data-theme="dark"] .otcaprow.near .otcapbar > span{background:#fbbf24}
+html[data-theme="dark"] .otcaprow.over .otcapbar{background:var(--bad-bg);border-color:#7f1d1d}
+html[data-theme="dark"] .otcaprow.over .otcapbar > span{background:#f87171}
+html[data-theme="dark"] .otguidban,html[data-theme="dark"] .otcapnote.warn,html[data-theme="dark"] .otcapnear{background:var(--warn-bg);color:var(--warn-fg);border-color:var(--warn-line)}
+html[data-theme="dark"] .otguidban b{color:var(--warn-fg)}
+html[data-theme="dark"] .otcapnote{background:var(--soft);color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] .otcapnote.block,html[data-theme="dark"] .otcaprow.over .otcaprem{background:var(--bad-bg);color:var(--bad-fg)}
+html[data-theme="dark"] .otexec{background:var(--soft);color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] .privbanner{background:var(--warn-bg);color:var(--warn-fg);border-color:var(--warn-line)}
+html[data-theme="dark"] .pdvopt{background:var(--card);color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] .pdvopt span{color:var(--muted)}
+
 .ot-accrual .ot-months-tog,.ot-accrual .ot-month-row{display:grid;grid-template-columns:minmax(4.2rem,1fr) repeat(3,3.6rem);column-gap:8px;align-items:center;justify-content:stretch;width:100%;max-width:100%;min-width:0}
 .ot-accrual .ot-months-tog{margin:6px 0 0;padding:6px 0;border-top:1px solid var(--line,#e2e8f0);font-size:12px;line-height:1.2}
 .ot-accrual .ot-month-list{margin:0}
@@ -106,6 +160,8 @@ nav.tabs button[data-tab="overtime"] .tablbl{font-size:10px;font-weight:700;lett
 .otviewseg .btn{flex:1}
 .otviewseg .btn.on{background:#0f172a;color:#fff;border-color:#0f172a}
 .ottools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px}
+.ottypefil{display:flex;flex-wrap:wrap;gap:6px;align-items:center;flex:1 0 100%;margin:2px 0 0}
+.ottypefil .otfil-lab{font-size:12px;font-weight:700;color:var(--muted,#4b5a70)}
 .ottools .btn.on{background:#0f172a;color:#fff;border-color:#0f172a}
 .swrow{position:relative;overflow:hidden;touch-action:pan-y;background:#fff;border-radius:10px}
 .swrow .item{background:#fff;transition:transform .18s ease,background-color .18s ease,box-shadow .18s ease}
@@ -152,7 +208,7 @@ main#view{transition:padding-bottom .22s ease}
 .stat .big{font-size:24px;font-weight:800;margin-top:2px;line-height:1.15}
 .stat .small{font-size:13px;color:var(--muted);margin-top:2px}
 .home-strip{display:flex;align-items:stretch;gap:6px;margin:0 0 10px}
-.home-strip .hstat{flex:1;min-width:0;display:flex;flex-direction:column;align-self:stretch;background:var(--card);border:1px solid #e1e6ee;border-radius:12px;padding:6px 8px;margin:0;box-shadow:0 1px 2px rgba(15,23,42,.06)}
+.home-strip .hstat{flex:1;min-width:0;display:flex;flex-direction:column;align-self:stretch;background:var(--card);border:1px solid var(--line,#e1e6ee);border-radius:12px;padding:6px 8px;margin:0;box-shadow:0 1px 2px rgba(15,23,42,.06);color:var(--ink)}
 .home-strip .hstat-today{flex:1.1}
 .home-strip .hstat-glance{flex:1.5}
 .home-strip .lbl{font-size:9px;letter-spacing:.4px;margin:0;line-height:1.2}
@@ -162,15 +218,22 @@ main#view{transition:padding-bottom .22s ease}
 .home-strip .glin{font-size:11px;font-weight:700;line-height:1.35;margin-top:2px}
 .home-strip .hstat{cursor:pointer;-webkit-user-select:none;user-select:none}
 .home-strip .hstat-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:6px}
-.home-strip .chev{flex:0 0 auto;font-size:12px;line-height:1.2;color:#64748b;margin-top:1px}
-.home-strip .hstat.open .chev{color:#0f172a}
+.home-strip .chev{flex:0 0 auto;font-size:12px;line-height:1.2;color:var(--muted);margin-top:1px}
+.home-strip .hstat.open .chev{color:var(--ink)}
 .home-strip .small .tourline{display:block}
 .home-strip .small .remline{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
-.home-strip .today-detail,.home-strip .glance-detail{margin-top:6px;padding-top:6px;border-top:1px solid #e2e8f0;font-size:11.5px;font-weight:600;line-height:1.45;color:#334155;text-align:left}
-.home-strip .dlbl{font-weight:800;color:#0f172a;margin-top:6px}
+.home-strip .today-detail,.home-strip .glance-detail{margin-top:6px;padding-top:6px;border-top:1px solid var(--line);font-size:11.5px;font-weight:600;line-height:1.45;color:var(--ink);text-align:left}
+.home-strip .dlbl{font-weight:800;color:var(--ink);margin-top:6px}
 .home-strip .dlbl:first-child{margin-top:0}
-.home-strip .drow{margin-top:2px;font-weight:600;color:#334155;white-space:normal}
-.home-strip .dsub{font-weight:600;color:#64748b;font-size:11px}
+.home-strip .drow{margin-top:2px;font-weight:600;color:var(--ink);white-space:normal}
+.home-strip .dsub{font-weight:600;color:var(--muted);font-size:11px}
+.home-strip .glin{color:var(--ink)}
+.home-strip .glot-hd{font-weight:800;color:var(--ink);margin:0 0 4px}
+.home-strip .glot-tot{font-weight:700;color:var(--ink);margin-top:2px}
+.home-strip .glot-empty{color:var(--muted);font-weight:600}
+.home-strip .glot-row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-top:3px;font-weight:600;color:var(--ink)}
+.home-strip .glot-lab{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.home-strip .glot-hrs{flex:0 0 auto;font-variant-numeric:tabular-nums;white-space:nowrap}
 .peekbar{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:8px 10px;border:1.5px solid var(--line,#e5e7eb);border-radius:14px;background:#eef4ff}
 .peekbar .peekmsg{flex:1;min-width:0;font-size:13px;font-weight:700;line-height:1.3}
 .peekbar .btn{min-height:34px;padding:0 10px;font-size:12px;flex:0 0 auto;white-space:nowrap}
@@ -309,7 +372,10 @@ h3{font-size:17px;margin:0 0 6px}
 .field textarea{min-height:76px;resize:vertical}
 .field .hint{font-size:12.5px;color:var(--muted);margin-top:4px}
 .sheet-bg{position:fixed;inset:0;background:rgba(5,15,30,.55);z-index:50;display:flex;align-items:flex-end;justify-content:center;padding-top:env(safe-area-inset-top,0px);animation:fade .15s}
-.sheet{background:var(--sheet-bg,#fff);color:var(--ink);width:100%;max-width:560px;max-height:92vh;overflow:auto;-webkit-overflow-scrolling:touch;border-radius:18px 18px 0 0;padding:0 16px calc(18px + env(safe-area-inset-bottom));scroll-padding-top:96px;animation:up .18s ease-out}
+.sheet{background:var(--sheet-bg,#fff);color:var(--ink);width:100%;max-width:560px;max-height:92vh;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;border-radius:18px 18px 0 0;padding:0 16px calc(18px + env(safe-area-inset-bottom));scroll-padding-top:96px;animation:up .18s ease-out}
+body.scroll-lock{position:fixed;left:0;right:0;width:100%;overflow:hidden;overscroll-behavior:none}
+.cfm,.sugpop .sugcard,.mcal{overscroll-behavior:contain;touch-action:pan-y}
+.sheet .swrow,.swrow{touch-action:pan-x pan-y}
 .sheet .sbar{position:sticky;top:0;z-index:8;background:var(--sheet-bg,#fff);margin:0 -16px 8px;padding:8px 16px 10px;border-bottom:1px solid var(--line,#cfd6e2);box-shadow:0 8px 0 var(--sheet-bg,#fff)}
 .sheet .grab{width:44px;height:5px;border-radius:5px;background:#c8cfdb;margin:4px auto 8px}
 .sheet .sbar .shead{display:flex;justify-content:space-between;align-items:center;margin-bottom:0;background:var(--sheet-bg,#fff)}
@@ -4018,7 +4084,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       startChanged: !!(ov && ov.start && ov.start !== sc.start), lenKept: !!(ov && ov.start && !ov.len), plus15: !!sc.plus15 && regular && !(ov && ov.len),
       end: e ? e.end : '', nextDay: e ? e.nextDay : false, extra: extra, dropped: !rdo && st === 'off',
       dd: st === 'dd' || st === 'ddoff', ddWork: st === 'dd', ddOff: st === 'ddoff', swap: (ov && ov.swap) || '',
-      lenChanged: !!(ov && (ov.len || ov.start)), modified: !!(ov && (st || ov.len || ov.start)), override: ov };
+      lenChanged: !!(ov && (ov.len || ov.start)), modified: !!(ov && (st || ov.len || ov.start)), // has an override (Reset / D/D guards). RDO OT is not a tour change; use isTourChange for counts and 'modified tour' labels.
+      override: ov };
   }
   // Times 7a / tourText should show: the start and end the user actually saved.
   // dayTour.end is computed from start + len, and the day-save path omits start/len when
@@ -7086,7 +7153,397 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return list.slice(0, limit || 1e9);
   }
   function leaveTypeOf(id) { for (var i = 0; i < CONFIG.leaveTypes.length; i++) if (CONFIG.leaveTypes[i].id === id) return CONFIG.leaveTypes[i]; return null; }
-  function otTypeOf(id) { for (var i = 0; i < CONFIG.overtimeTypes.length; i++) if (CONFIG.overtimeTypes[i].id === id) return CONFIG.overtimeTypes[i]; return { label: id || 'Overtime' }; }
+  function builtinOtTypes() { return CONFIG.overtimeTypes.slice(); }
+  function otCustomId(label) {
+    var k = textMatchKey(label).replace(/\s+/g, '-');
+    return k ? ('c:' + k) : '';
+  }
+  function isBuiltinOtId(id) {
+    id = String(id || '');
+    for (var i = 0; i < CONFIG.overtimeTypes.length; i++) if (CONFIG.overtimeTypes[i].id === id) return true;
+    return false;
+  }
+  function cleanOtCode(row) {
+    if (!row) return null;
+    var label = String(row.label || row.name || '').replace(/\s+/g, ' ').trim();
+    if (!label) return null;
+    var id = String(row.id || '').trim() || otCustomId(label);
+    if (!id || isBuiltinOtId(id)) id = otCustomId(label);
+    if (!id) return null;
+    return { id: id, label: label, custom: true, created: row.created || '', updated: row.updated || '' };
+  }
+  function otCodeList(stored) {
+    var out = [], seen = {};
+    (stored || []).forEach(function (r) {
+      var c = cleanOtCode(r);
+      if (!c || seen[c.id]) return;
+      seen[c.id] = 1;
+      out.push(c);
+    });
+    return out;
+  }
+  function otTypes(stored) {
+    return otCodeList(stored);
+  }
+  function otTypeOf(id, stored) {
+    var list = otCodeList(stored), i;
+    id = String(id || '');
+    for (i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    // Existing entries that still use a former built-in id keep that official label.
+    for (i = 0; i < CONFIG.overtimeTypes.length; i++) if (CONFIG.overtimeTypes[i].id === id) {
+      return { id: id, label: CONFIG.overtimeTypes[i].label, custom: false, legacy: true };
+    }
+    if (id) {
+      var lab = id.indexOf('c:') === 0 ? id.slice(2).replace(/-/g, ' ') : id;
+      lab = lab ? lab.charAt(0).toUpperCase() + lab.slice(1) : 'Overtime';
+      return { id: id, label: lab, custom: !isBuiltinOtId(id), missing: true };
+    }
+    return { id: '', label: 'Overtime' };
+  }
+  function rememberOtCode(stored, labelOrRow) {
+    var row = (labelOrRow && typeof labelOrRow === 'object') ? labelOrRow : { label: labelOrRow };
+    var c = cleanOtCode(row);
+    if (!c) return otCodeList(stored);
+    c.updated = new Date().toISOString();
+    if (!c.created) c.created = c.updated;
+    return [c].concat(otCodeList(stored).filter(function (x) { return x.id !== c.id && textMatchKey(x.label) !== textMatchKey(c.label); })).slice(0, 50);
+  }
+  function renameOtCode(stored, id, newLabel) {
+    var list = otCodeList(stored), label = String(newLabel || '').replace(/\s+/g, ' ').trim();
+    if (!label) return list;
+    return list.map(function (c) {
+      if (c.id !== id) return c;
+      return { id: c.id, label: label, custom: true, created: c.created, updated: new Date().toISOString() };
+    });
+  }
+  function deleteOtCode(stored, id) {
+    return otCodeList(stored).filter(function (c) { return c.id !== id; });
+  }
+  function resolveOtType(id, typedLabel, stored) {
+    var types = otCodeList(stored), i, k, typed = String(typedLabel || '').replace(/\s+/g, ' ').trim();
+    if (id) {
+      for (i = 0; i < types.length; i++) {
+        if (types[i].id === id) {
+          if (typed && textMatchKey(typed) !== textMatchKey(types[i].label)) break;
+          return types[i];
+        }
+      }
+      if (isBuiltinOtId(id)) {
+        var legacy = otTypeOf(id, stored);
+        if (!typed || textMatchKey(typed) === textMatchKey(legacy.label)) return legacy;
+      }
+    }
+    if (typed) {
+      k = textMatchKey(typed);
+      for (i = 0; i < types.length; i++) if (textMatchKey(types[i].label) === k || types[i].id === typed) return types[i];
+      var nid = otCustomId(typed);
+      return { id: nid || ('c:' + Date.now().toString(36)), label: typed, custom: true, isNew: true };
+    }
+    return { id: '', label: '' };
+  }
+  function monthKeyOfOt(entry) {
+    var d = otDay(entry);
+    if (d) return toISO(d).slice(0, 7);
+    var iso = String((entry && entry.date) || '');
+    return /^\d{4}-\d{2}/.test(iso) ? iso.slice(0, 7) : '';
+  }
+  // Cash vs time hours from the entry's Paid as field (split uses cashHours; remainder is time).
+  function otEntryCashTime(entry) {
+    var h = entryHours(entry) || 0;
+    var mode = OT_COMP.indexOf(entry && entry.comp) >= 0 ? entry.comp : 'cash';
+    var cash = 0, time = 0;
+    if (mode === 'time') time = h;
+    else if (mode === 'split') {
+      cash = Math.max(0, Math.min(h, parseFloat(entry.cashHours) || 0));
+      time = Math.max(0, h - cash);
+    } else cash = h;
+    cash = Math.round(cash * 1e6) / 1e6;
+    time = Math.round(time * 1e6) / 1e6;
+    return { cashHours: cash, timeHours: time, totalHours: Math.round((cash + time) * 1e6) / 1e6 };
+  }
+  var OT_GLANCE_MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  function otGlanceMonthSummary(monthKey, entries, storedCodes) {
+    var cash = 0, time = 0, map = {}, rows = [];
+    (entries || []).forEach(function (e) {
+      if (!e || monthKeyOfOt(e) !== monthKey) return;
+      var s = otEntryCashTime(e);
+      var raw = String(e.type || '');
+      var other = !raw || raw === 'other';
+      var id = other ? 'other' : raw;
+      var t = other ? { label: 'Other' } : otTypeOf(id, storedCodes);
+      var label = (t && t.label) ? t.label : 'Other';
+      if (!label || label === 'Overtime' && other) label = 'Other';
+      if (!map[id]) map[id] = { id: id, label: label, cashHours: 0, timeHours: 0 };
+      map[id].cashHours += s.cashHours;
+      map[id].timeHours += s.timeHours;
+      cash += s.cashHours;
+      time += s.timeHours;
+    });
+    Object.keys(map).forEach(function (id) {
+      var r = map[id];
+      rows.push({ id: r.id, label: r.label, cashHours: Math.round(r.cashHours * 1e6) / 1e6, timeHours: Math.round(r.timeHours * 1e6) / 1e6, totalHours: Math.round((r.cashHours + r.timeHours) * 1e6) / 1e6 });
+    });
+    rows.sort(function (a, b) {
+      if (a.id === 'other' && b.id !== 'other') return 1;
+      if (b.id === 'other' && a.id !== 'other') return -1;
+      return String(a.label).localeCompare(String(b.label), 'en', { sensitivity: 'base' });
+    });
+    var parts = String(monthKey || '').split('-');
+    var monthName = parts[1] ? (OT_GLANCE_MONTHS[+parts[1] - 1] || '') : '';
+    return {
+      monthKey: monthKey,
+      label: monthName ? ('Overtime \u2014 ' + monthName) : 'Overtime',
+      cashHours: Math.round(cash * 1e6) / 1e6,
+      timeHours: Math.round(time * 1e6) / 1e6,
+      totalHours: Math.round((cash + time) * 1e6) / 1e6,
+      rows: rows,
+      empty: !(cash > 0 || time > 0)
+    };
+  }
+  function otTotalsByType(entries, stored, payById) {
+    var map = {}, rows = [], allH = 0, allP = 0, allN = 0;
+    (entries || []).forEach(function (e) {
+      if (!e) return;
+      var id = String(e.type || '') || 'other';
+      var h = entryHours(e) || 0;
+      var p = 0;
+      if (payById && payById[e.id] && isFinite(+payById[e.id].pay)) p = +payById[e.id].pay;
+      if (!map[id]) map[id] = { id: id, hours: 0, pay: 0, count: 0 };
+      map[id].hours += h; map[id].pay += p; map[id].count += 1;
+      allH += h; allP += p; allN += 1;
+    });
+    Object.keys(map).forEach(function (id) {
+      var t = otTypeOf(id, stored);
+      rows.push({ id: id, label: t.label, hours: Math.round(map[id].hours * 100) / 100, pay: Math.round(map[id].pay * 100) / 100, count: map[id].count, custom: !!t.custom });
+    });
+    rows.sort(function (a, b) { return String(a.label).localeCompare(String(b.label), 'en', { sensitivity: 'base' }); });
+    return { rows: rows, all: { hours: Math.round(allH * 100) / 100, pay: Math.round(allP * 100) / 100, count: allN } };
+  }
+  function parseCapHours(v) {
+    if (v == null || v === '') return null;
+    if (typeof v === 'number') return isFinite(v) && v > 0 ? Math.round(v * 100) / 100 : null;
+    var s = String(v).trim(); if (!s) return null;
+    var m, hours;
+    if ((m = s.match(/^(\d{1,3})[:.](\d{2})$/))) { if (+m[2] > 59) return null; hours = +m[1] + (+m[2] / 60); }
+    else if (/^\d+(\.\d+)?$/.test(s)) hours = parseFloat(s);
+    else return null;
+    if (!(hours > 0) || hours > 744) return null;
+    return Math.round(hours * 100) / 100;
+  }
+  function cleanOtCapLine(row) {
+    if (!row) return null;
+    var hours = parseCapHours(row.hours != null ? row.hours : row.cap);
+    if (!(hours > 0)) return null;
+    return { hours: hours, hard: !!(row.hard || row.hardCap) };
+  }
+  function cleanOtCapMonth(row) {
+    row = row || {};
+    var byType = {}, src = row.byType || row.types || {};
+    if (Array.isArray(src)) {
+      src.forEach(function (r) {
+        var id = String((r && (r.id || r.type)) || '');
+        var c = cleanOtCapLine(r);
+        if (id && c) byType[id] = c;
+      });
+    } else {
+      Object.keys(src).forEach(function (id) {
+        var c = cleanOtCapLine(src[id]);
+        if (c) byType[id] = c;
+      });
+    }
+    var overall = cleanOtCapLine(row.overall);
+    return { overall: overall || null, byType: byType, reminderDismissed: !!row.reminderDismissed, copiedFrom: row.copiedFrom || '' };
+  }
+  function otCapMonthHasCaps(month) {
+    month = cleanOtCapMonth(month);
+    return !!(month.overall || Object.keys(month.byType).length);
+  }
+  function otCapsMap(stored) {
+    var out = {};
+    if (!stored || typeof stored !== 'object' || Array.isArray(stored)) return out;
+    Object.keys(stored).forEach(function (k) {
+      if (!/^\d{4}-\d{2}$/.test(k)) return;
+      out[k] = cleanOtCapMonth(stored[k]);
+    });
+    return out;
+  }
+  function otCapsForMonth(stored, monthKey) {
+    var map = otCapsMap(stored);
+    return map[monthKey] || { overall: null, byType: {}, reminderDismissed: false, copiedFrom: '' };
+  }
+  function previousOtCapMonth(stored, monthKey) {
+    var map = otCapsMap(stored);
+    var keys = Object.keys(map).filter(function (k) { return otCapMonthHasCaps(map[k]) && (!monthKey || k < monthKey); }).sort();
+    if (!keys.length) return null;
+    var k = keys[keys.length - 1];
+    return { key: k, caps: map[k] };
+  }
+  function copyOtCaps(fromMonth) {
+    var c = cleanOtCapMonth(fromMonth);
+    var by = {};
+    Object.keys(c.byType).forEach(function (id) { by[id] = { hours: c.byType[id].hours, hard: c.byType[id].hard }; });
+    return { overall: c.overall ? { hours: c.overall.hours, hard: c.overall.hard } : null, byType: by, reminderDismissed: false, copiedFrom: '' };
+  }
+  function otCapPresets() {
+    return [
+      { id: 'db', name: 'Detective Bureau (DB)', overall: { hours: 55, hard: false }, types: [
+        { label: 'Investigative', hours: 25, hard: true },
+        { label: 'Arrest', hours: 10, hard: false },
+        { label: 'Detail', hours: 20, hard: false }
+      ]},
+      { id: 'intel', name: 'Intel Division', overall: null, types: [
+        { label: 'Operational/Investigative', hours: 35, hard: true },
+        { label: 'Detail', hours: 20, hard: false }
+      ]}
+    ];
+  }
+  function applyOtCapPreset(preset, storedCodes) {
+    var p = preset && preset.types ? preset : null, i;
+    if (!p) {
+      var all = otCapPresets();
+      for (i = 0; i < all.length; i++) if (all[i].id === preset || all[i].name === preset) { p = all[i]; break; }
+    }
+    if (!p) return { codes: otCodeList(storedCodes), caps: cleanOtCapMonth({}) };
+    var codes = otCodeList(storedCodes), caps = { overall: p.overall ? { hours: p.overall.hours, hard: !!p.overall.hard } : null, byType: {}, reminderDismissed: false, copiedFrom: '' };
+    (p.types || []).forEach(function (t) {
+      var res = resolveOtType('', t.label, codes);
+      if (res.isNew) codes = rememberOtCode(codes, { id: res.id, label: res.label });
+      caps.byType[res.id] = { hours: t.hours, hard: !!t.hard };
+    });
+    return { codes: codes, caps: caps, preset: p };
+  }
+  // Monthly caps count cash overtime only (the entry's Paid as field).
+  // Time/comp hours are excluded; split entries count only cashHours. Travel is never included.
+  function otHoursForCaps(entry) {
+    if (!entry) return 0;
+    var h = entryHours(entry) || 0;
+    var mode = OT_COMP.indexOf(entry.comp) >= 0 ? entry.comp : 'cash';
+    if (mode === 'time') return 0;
+    if (mode === 'split') return Math.round(Math.max(0, Math.min(h, parseFloat(entry.cashHours) || 0)) * 100) / 100;
+    return h;
+  }
+  function otCapUsage(monthKey, entries, caps, storedCodes, skipId) {
+    caps = cleanOtCapMonth(caps);
+    var usedType = {}, usedAll = 0;
+    (entries || []).forEach(function (e) {
+      if (!e || (skipId && e.id === skipId)) return;
+      if (monthKeyOfOt(e) !== monthKey) return;
+      var h = otHoursForCaps(e);
+      var id = String(e.type || '') || 'other';
+      usedType[id] = (usedType[id] || 0) + h;
+      usedAll += h;
+    });
+    function line(id, label, cap, used) {
+      var hours = cap && cap.hours, rem = hours != null ? Math.round((hours - used) * 100) / 100 : null;
+      var pct = hours > 0 ? Math.round((used / hours) * 1000) / 10 : 0;
+      var over = hours != null && used > hours + 1e-6;
+      var near = hours != null && !over && used >= hours * 0.8 - 1e-9;
+      return { id: id, label: label, used: Math.round(used * 100) / 100, cap: hours, remaining: rem, pct: pct, over: over, near: near, hard: !!(cap && cap.hard) };
+    }
+    var rows = [];
+    Object.keys(caps.byType).forEach(function (id) {
+      var t = otTypeOf(id, storedCodes);
+      rows.push(line(id, t.label, caps.byType[id], usedType[id] || 0));
+    });
+    rows.sort(function (a, b) { return String(a.label).localeCompare(String(b.label), 'en', { sensitivity: 'base' }); });
+    return { month: monthKey, rows: rows, overall: caps.overall ? line('overall', 'Cash OT', caps.overall, usedAll) : null, usedAll: Math.round(usedAll * 100) / 100, hasCaps: otCapMonthHasCaps(caps) };
+  }
+  function otCapCheck(monthKey, entries, newEntry, caps, storedCodes) {
+    var skip = newEntry && newEntry.id;
+    var usage = otCapUsage(monthKey, entries, caps, storedCodes, skip);
+    var add = newEntry ? otHoursForCaps(newEntry) : 0;
+    var typeId = String((newEntry && newEntry.type) || '') || 'other';
+    var blocks = [], soft = [], i, row;
+    function addProj(row, extra) {
+      if (!row || row.cap == null) return;
+      var used = row.used + extra;
+      var over = used > row.cap + 1e-6;
+      var near = !over && used >= row.cap * 0.8 - 1e-9;
+      var item = { id: row.id, label: row.label, used: Math.round(used * 100) / 100, cap: row.cap, remaining: Math.round((row.cap - used) * 100) / 100, hard: !!row.hard, over: over, near: near };
+      if (over && row.hard) blocks.push(item);
+      else if (over || near) soft.push(item);
+    }
+    for (i = 0; i < usage.rows.length; i++) {
+      row = usage.rows[i];
+      addProj(row, row.id === typeId ? add : 0);
+    }
+    addProj(usage.overall, add);
+    var exec = !!(newEntry && (newEntry.execApproved === true || newEntry.execApproved === '1' || newEntry.execApproved === 1));
+    return { blocks: blocks, soft: soft, blocked: blocks.length > 0 && !exec, execApproved: exec, usage: usage };
+  }
+  // OT hours are stored to the minute (parseHM / fmtHM).
+  function otCapRoundHours(h) {
+    if (!(h > 0) && h !== 0) return 0;
+    return Math.round((+h || 0) * 60) / 60;
+  }
+  function otCapFmtHours(h) {
+    var r = otCapRoundHours(h), tenth = Math.round(r * 10) / 10;
+    if (Math.abs(tenth - r) < 1 / 120) return tenth.toFixed(1);
+    return fmtHM(Math.round(r * 60));
+  }
+  function otCapSplitMessage(sug) {
+    if (!sug) return '';
+    var left = otCapFmtHours(Math.max(0, sug.room));
+    var capName = (sug.tight && sug.tight.label) || 'Cash OT';
+    var kind = sug.tight && sug.tight.hard ? 'hard cap' : (sug.tight && sug.tight.overall ? 'overall cap' : 'soft cap');
+    var msg = 'You have ' + left + ' cash hrs left on ' + capName + ' (' + kind + ').';
+    if (sug.timeHours > 0) msg += ' Split: ' + otCapFmtHours(sug.cashHours) + ' hrs cash + ' + otCapFmtHours(sug.timeHours) + ' hrs time.';
+    else msg += ' You\'re close to the cap.';
+    return msg;
+  }
+  // When a cash (or split) OT entry would bring usage to >=90% of a cap, or over it,
+  // recommend filling the tightest remaining cash room and logging the rest as time.
+  function otCapSplitSuggest(monthKey, entries, newEntry, caps, storedCodes) {
+    if (!newEntry) return null;
+    caps = cleanOtCapMonth(caps);
+    var mode = OT_COMP.indexOf(newEntry.comp) >= 0 ? newEntry.comp : 'cash';
+    if (mode === 'time') return null;
+    var total = otCapRoundHours(entryHours(newEntry) || 0);
+    if (!(total > 0)) return null;
+    var skip = newEntry.id;
+    var usage = otCapUsage(monthKey, entries, caps, storedCodes, skip);
+    var typeId = String(newEntry.type || '') || 'other';
+    var cands = [];
+    (usage.rows || []).forEach(function (row) {
+      if (row.id === typeId && row.cap != null) cands.push(row);
+    });
+    if (usage.overall && usage.overall.cap != null) {
+      var ov = usage.overall;
+      cands.push({ id: ov.id, label: ov.label, used: ov.used, cap: ov.cap, remaining: ov.remaining, hard: ov.hard, overall: true });
+    }
+    if (!cands.length) return null;
+    var THRESH = 0.9, cashNow = mode === 'split' ? otHoursForCaps(newEntry) : total, nearOrOver = false, i, row, proj;
+    for (i = 0; i < cands.length; i++) {
+      row = cands[i];
+      proj = row.used + cashNow;
+      if (proj >= row.cap * THRESH - 1e-9 || proj > row.cap + 1e-6) nearOrOver = true;
+    }
+    if (!nearOrOver) return null;
+    var tight = cands[0];
+    for (i = 1; i < cands.length; i++) {
+      row = cands[i];
+      if (row.remaining < tight.remaining - 1e-9) tight = row;
+      else if (Math.abs(row.remaining - tight.remaining) <= 1e-9) {
+        if (row.hard && !tight.hard) tight = row;
+        else if (row.hard === tight.hard && tight.overall && !row.overall) tight = row;
+      }
+    }
+    var room = tight.remaining;
+    var cashH = otCapRoundHours(Math.max(0, Math.min(total, room)));
+    var timeH = otCapRoundHours(Math.max(0, total - cashH));
+    if (otCapRoundHours(cashH + timeH) !== total) timeH = otCapRoundHours(Math.max(0, total - cashH));
+    if (mode === 'split' && timeH > 0 && Math.abs((otHoursForCaps(newEntry) || 0) - cashH) < 1e-9) return null;
+    var sug = {
+      cashHours: cashH,
+      timeHours: timeH,
+      totalHours: total,
+      room: otCapRoundHours(Math.max(0, room)),
+      tight: { id: tight.id, label: tight.label, hard: !!tight.hard, cap: tight.cap, remaining: tight.remaining, overall: !!tight.overall || tight.id === 'overall' },
+      over: cands.some(function (r) { return r.used + cashNow > r.cap + 1e-6; })
+    };
+    sug.message = otCapSplitMessage(sug);
+    return sug;
+  }
   function mdy(day) { var p = parts(day); return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][p.dow] + ' ' + p.m + '/' + p.d + '/' + p.y; }
   // data = app state {profile, settings, tours, leave, overtime}; o = {from, to (day numbers), include:{rdo,tours,paydays,overtime,leave,dd}, allDay}
   function buildEvents(data, o) {
@@ -7368,7 +7825,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     patrolBoroughOf: patrolBoroughOf, pctNumFromId: pctNumFromId, isPrecinctNum: isPrecinctNum, commandPrecinct: commandPrecinct, commandAddress: commandAddress, commandNeedsPrecinct: commandNeedsPrecinct,
     travelEligible: travelEligible, travelSuggest: travelSuggest, travelMinutes: travelMinutes, cleanTravel: cleanTravel, travelPay: travelPay, precinctAt: precinctAt, precinctForAddress: precinctForAddress, inNycBox: inNycBox,
     finishTimeInput: finishTimeInput, otEntryPayBase: otEntryPayBase,
-    cleanFuelFilter: cleanFuelFilter, fuelMatches: fuelMatches, fuelRmpIncompatible: fuelRmpIncompatible, haversineMiles: haversineMiles, nearestFuel: nearestFuel, FUEL_RMP_NOTE: FUEL_RMP_NOTE, FUEL_SOURCE_NOTE: FUEL_SOURCE_NOTE, FUEL_TYPES: FUEL_TYPES, pointInGeom: pointInGeom, firstContaining: firstContaining, nearestStation: nearestStation, coverAt: coverAt
+    cleanFuelFilter: cleanFuelFilter, fuelMatches: fuelMatches, fuelRmpIncompatible: fuelRmpIncompatible, haversineMiles: haversineMiles, nearestFuel: nearestFuel, FUEL_RMP_NOTE: FUEL_RMP_NOTE, FUEL_SOURCE_NOTE: FUEL_SOURCE_NOTE, FUEL_TYPES: FUEL_TYPES, pointInGeom: pointInGeom, firstContaining: firstContaining, nearestStation: nearestStation, coverAt: coverAt,
+    otTypeOf: otTypeOf, builtinOtTypes: builtinOtTypes, otCustomId: otCustomId, isBuiltinOtId: isBuiltinOtId, cleanOtCode: cleanOtCode, otCodeList: otCodeList, otTypes: otTypes, rememberOtCode: rememberOtCode, renameOtCode: renameOtCode, deleteOtCode: deleteOtCode, resolveOtType: resolveOtType, monthKeyOfOt: monthKeyOfOt, otEntryCashTime: otEntryCashTime, otGlanceMonthSummary: otGlanceMonthSummary, otTotalsByType: otTotalsByType, parseCapHours: parseCapHours, cleanOtCapLine: cleanOtCapLine, cleanOtCapMonth: cleanOtCapMonth, otCapMonthHasCaps: otCapMonthHasCaps, otCapsMap: otCapsMap, otCapsForMonth: otCapsForMonth, previousOtCapMonth: previousOtCapMonth, copyOtCaps: copyOtCaps, otCapPresets: otCapPresets, applyOtCapPreset: applyOtCapPreset, otHoursForCaps: otHoursForCaps, otCapUsage: otCapUsage, otCapCheck: otCapCheck, otCapRoundHours: otCapRoundHours, otCapFmtHours: otCapFmtHours, otCapSplitMessage: otCapSplitMessage, otCapSplitSuggest: otCapSplitSuggest
   };
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
@@ -7450,7 +7908,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 
   var S = load();
   var T = E.today(), tp = E.parts(T);
-  var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', pdFilter: 'all', otCollapse: {}, payOpen: {}, calPeek: null, calPeekPicker: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
+  var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, payOpen: {}, calPeek: null, calPeekPicker: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a FINEST HQ admin';
   function msgVerifiedHtml() {
@@ -7511,7 +7969,314 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     el.style.color = ''; el.textContent = '= ' + Math.floor(m / 60) + ' h ' + (m % 60) + ' min (' + E.fmtHM(m) + ')' + (e ? ' · ' + sv + ' to ' + e.end + (e.nextDay ? ' next day' : '') : '');
   }
   function mult() { return parseFloat(S.settings.multiplier) || 1.5; }
-  function otType(id) { for (var i = 0; i < C.overtimeTypes.length; i++) if (C.overtimeTypes[i].id === id) return C.overtimeTypes[i]; return { id: id, label: id || 'Other' }; }
+  function otType(id) { return E.otTypeOf(id, otCodesStored()); }
+  function otCodesStored() { return (S.settings && S.settings.otCodes) || []; }
+  function otCapsStored() { return (S.settings && S.settings.otCaps) || {}; }
+  function currentOtMonthKey(iso) {
+    if (E.isISODate(iso)) return iso.slice(0, 7);
+    return E.toISO(T).slice(0, 7);
+  }
+  function otTypeFromForm() {
+    var hid = document.getElementById('otType');
+    var inp = document.getElementById('otTypeInput');
+    return E.resolveOtType(hid ? hid.value : '', inp ? inp.value : '', otCodesStored());
+  }
+  function otApplyType(t) {
+    if (!t) return;
+    var hid = document.getElementById('otType'), inp = document.getElementById('otTypeInput');
+    if (hid) hid.value = t.id || '';
+    if (inp) inp.value = t.label || '';
+    otShowTypes(false);
+    if (typeof otPreview === 'function') otPreview();
+  }
+  function otRenderTypes(q) {
+    var box = document.getElementById('otTypeList'); if (!box) return;
+    q = String(q || '').trim().toLowerCase();
+    var rows = E.otTypes(otCodesStored()).filter(function (t) {
+      if (!q) return true;
+      return (t.label || '').toLowerCase().indexOf(q) >= 0 || (t.id || '').toLowerCase().indexOf(q) >= 0;
+    });
+    var typed = ((document.getElementById('otTypeInput') || {}).value || '').replace(/\s+/g, ' ').trim();
+    var html = '';
+    if (!rows.length) html += '<div class="empty" id="otTypeEmpty">' + (q ? 'No matching codes.' : 'No OT codes saved yet. Type a code above to add one.') + '</div>';
+    else html += rows.map(function (t, i) {
+      return '<button type="button" class="pdvopt otcodeopt" data-act="otTypePick" data-i="' + i + '"><b>' + esc(t.label) + '</b><span class="muted">Saved code</span></button>';
+    }).join('');
+    var exists = typed && rows.some(function (t) { return E.textMatchKey(t.label) === E.textMatchKey(typed); });
+    if (typed && !exists) html += '<button type="button" class="btn sm block" data-act="otTypeAdd" id="otTypeAddBtn" style="margin-top:8px">Add &ldquo;' + esc(typed) + '&rdquo; as a new code</button>';
+    if (E.otTypes(otCodesStored()).length) html += '<button type="button" class="btn sm block" data-act="otCodesManage" id="otCodesManageBtn" style="margin-top:8px">Rename or delete saved codes</button>';
+    box.innerHTML = html;
+    box._rows = rows;
+  }
+  function otShowTypes(on) {
+    var p = document.getElementById('otTypePicker'); if (!p) return;
+    p.hidden = !on;
+    if (on) {
+      var q = document.getElementById('otTypeQ');
+      if (q) { q.value = ''; q.parentNode.hidden = E.otTypes(otCodesStored()).length < 6; }
+      otRenderTypes('');
+      if (q && !q.parentNode.hidden) q.focus();
+    }
+  }
+  function otTypeFieldHtml(cur) {
+    cur = cur || { id: '', label: '' };
+    var types = E.otTypes(otCodesStored());
+    var empty = !types.length;
+    return '<div class="field" data-sec="8b" id="otTypeField"><div class="pdvendhd"><label for="otTypeInput">OT code</label>' +
+      (types.length ? '<button type="button" class="btn sm" data-act="otCodes" id="otCodesBtn">Saved codes</button>' : '') + '</div>' +
+      (empty ? '<div class="empty" id="otTypeEmpty">No OT codes saved yet. Type a code below to add one.</div>' : '') +
+      '<input id="otTypeInput" value="' + esc(cur.label || '') + '" autocomplete="off" autocapitalize="words" placeholder="Type a new OT code">' +
+      '<input type="hidden" id="otType" value="' + esc(cur.id || '') + '">' +
+      '<div class="pdvpick" id="otTypePicker" hidden><div' + (types.length < 6 ? ' hidden' : '') + '><input id="otTypeQ" type="search" autocomplete="off" placeholder="Search codes"></div><div id="otTypeList"></div></div></div>';
+  }
+  function rememberOtTypeFromForm() {
+    var t = otTypeFromForm();
+    S.settings = S.settings || {};
+    if (t && t.custom && t.label) S.settings.otCodes = E.rememberOtCode(S.settings.otCodes, { id: t.id, label: t.label });
+    return t;
+  }
+  function otTypeTotalsHtml(list) {
+    list = list || [];
+    var pay = payList(), showPay = false, i, r;
+    var tot = E.otTotalsByType(list, otCodesStored(), pay && pay.byId);
+    for (i = 0; i < tot.rows.length; i++) if (tot.rows[i].pay > 0) showPay = true;
+    if (tot.all.pay > 0) showPay = true;
+    if (!tot.rows.length) return '';
+    var html = '<div class="ottytot" data-sec="2h" id="otTypeTotals"><h3>OT by type</h3>';
+    tot.rows.forEach(function (row) {
+      html += '<div class="ottyrow"><span class="ottylab">' + esc(row.label) + '</span><span class="ottyhrs">' + hrs(row.hours) + '</span>' + (showPay ? '<span class="ottypay">' + money(row.pay) + '</span>' : '') + '</div>';
+    });
+    html += '<div class="ottyall"><span class="ottylab">All OT combined</span><span class="ottyhrs">' + hrs(tot.all.hours) + '</span>' + (showPay ? '<span class="ottypay">' + money(tot.all.pay) + '</span>' : '') + '</div></div>';
+    return html;
+  }
+  function otCapBarRow(row) {
+    if (!row) return '';
+    var cls = row.over ? ' over' : row.near ? ' near' : '';
+    var pct = Math.max(0, Math.min(100, row.pct || 0));
+    var remTxt;
+    if (row.over) remTxt = 'Over by ' + hrs(-row.remaining);
+    else {
+      remTxt = 'Remaining ' + hrs(row.remaining);
+      if (row.cap > 0 && row.used >= row.cap * 0.9 - 1e-9) remTxt = (row.remaining <= 1e-6 ? 'At the cap' : 'Close to the cap \u00b7 ' + remTxt);
+      else if (row.near) remTxt = 'Nearing cap \u00b7 ' + remTxt;
+    }
+    return '<div class="otcaprow' + cls + '"><div class="otcaphd"><b>' + esc(row.label) + (row.hard ? ' <span class="otcaphard">Hard cap</span>' : '') + '</b><span class="otcapmeta">' + hrs(row.used) + ' / ' + hrs(row.cap) + '</span></div><span class="otcaprem">' + remTxt + '</span><div class="otcapbar' + cls + '" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(pct) + '" aria-label="' + esc(row.label + ' ' + hrs(row.used) + ' of ' + hrs(row.cap)) + '"><span style="width:' + pct + '%"></span></div></div>';
+  }
+  function otCapUsageHtml(monthKey) {
+    monthKey = monthKey || currentOtMonthKey();
+    var caps = E.otCapsForMonth(otCapsStored(), monthKey);
+    if (!E.otCapMonthHasCaps(caps)) return '';
+    var usage = E.otCapUsage(monthKey, S.overtime, caps, otCodesStored());
+    var ym = monthKey.split('-');
+    var title = MONTHS[+ym[1] - 1] + ' ' + ym[0] + ' Cash OT caps';
+    var html = '<div class="card otcapcard" data-sec="2i" id="otCapUsage"><div class="pdvendhd"><h3>' + esc(title) + '</h3><button type="button" class="btn sm" data-act="otCapsSetup" data-month="' + esc(monthKey) + '">Edit</button></div>';
+    usage.rows.forEach(function (row) { html += otCapBarRow(row); });
+    if (usage.overall) html += otCapBarRow(usage.overall);
+    var nearList = (usage.rows || []).concat(usage.overall ? [usage.overall] : []);
+    var near90 = nearList.some(function (r) { return r && r.cap > 0 && (r.over || r.used >= r.cap * 0.9 - 1e-9); });
+    var anyOver = nearList.some(function (r) { return r && r.over; });
+    if (near90) html += '<p class="otcapnear" id="otCapNearWarn">' + (anyOver
+      ? 'You\'re over a Cash OT cap. When logging cash overtime, you can split the rest as time.'
+      : 'You\'re close to a Cash OT cap. When logging cash overtime, you can split the rest as time.') + '</p>';
+    return html + '</div>';
+  }
+  function otCapReminderHtml() {
+    var mk = currentOtMonthKey();
+    var caps = E.otCapsForMonth(otCapsStored(), mk);
+    if (E.otCapMonthHasCaps(caps)) return '';
+    if ((ui.otCapReminderDismissed || '') === mk) return '';
+    if (caps.reminderDismissed) return '';
+    var prev = E.previousOtCapMonth(otCapsStored(), mk);
+    var ym = mk.split('-');
+    var mon = MONTHS[+ym[1] - 1] + ' ' + ym[0];
+    return '<div class="otguidban" data-sec="2j" id="otCapReminder" role="status"><b>Enter this month\'s OT guidelines</b>Set ' + esc(mon) + ' overtime caps so usage can be tracked.' +
+      '<div class="otguidacts"><button type="button" class="btn primary sm" data-act="otCapsSetup" data-month="' + esc(mk) + '" id="otCapEnterBtn">Enter guidelines</button>' +
+      (prev ? '<button type="button" class="btn sm" data-act="otCapCopyLast" data-month="' + esc(mk) + '" id="otCapCopyBtn">Copy last month</button>' : '') +
+      '<button type="button" class="linkbtn" data-act="otCapReminderLater" id="otCapLaterBtn">Later</button></div></div>';
+  }
+  function otCapFormRead() {
+    var form = document.getElementById('otCapForm'); if (!form) return null;
+    var month = form.dataset.month;
+    var overallH = E.parseCapHours((document.getElementById('otCapOverall') || {}).value);
+    var overallHard = !!((document.getElementById('otCapOverallHard') || {}).checked);
+    var caps = { overall: overallH ? { hours: overallH, hard: overallHard } : null, byType: {}, reminderDismissed: false, copiedFrom: form.dataset.copied || '' };
+    Array.prototype.forEach.call(form.querySelectorAll('[data-cap-type]'), function (row) {
+      var id = row.getAttribute('data-cap-type');
+      var hours = E.parseCapHours((row.querySelector('.otcaphours') || {}).value);
+      var hard = !!(row.querySelector('.otcaphardin') || {}).checked;
+      if (id && hours) caps.byType[id] = { hours: hours, hard: hard };
+    });
+    return { month: month, caps: caps };
+  }
+  function otCapTypeLineHtml(id, cap, label) {
+    cap = cap || {};
+    return '<div class="otcapline" data-cap-type="' + esc(id) + '"><div class="field"><label>' + esc(label) + '</label><input class="otcaphours" inputmode="decimal" autocomplete="off" placeholder="Hours (e.g. 25)" value="' + esc(cap.hours != null ? String(cap.hours) : '') + '"></div>' +
+      '<label class="otexec" style="margin:0;padding:8px 10px"><input type="checkbox" class="otcaphardin"' + (cap.hard ? ' checked' : '') + '> Hard cap</label>' +
+      '<button type="button" class="btn sm" data-act="otCapRemoveType" data-id="' + esc(id) + '">Remove</button></div>';
+  }
+  function otCapsSheet(monthKey, seed) {
+    monthKey = monthKey || currentOtMonthKey();
+    var caps = seed || E.otCapsForMonth(otCapsStored(), monthKey);
+    var codes = otCodesStored();
+    var ym = monthKey.split('-');
+    var title = 'OT guidelines · ' + MONTHS[+ym[1] - 1] + ' ' + ym[0];
+    var prev = E.previousOtCapMonth(otCapsStored(), monthKey);
+    var ids = Object.keys(caps.byType || {});
+    var unused = E.otTypes(codes).filter(function (t) { return !caps.byType[t.id]; });
+    var body = '<form id="otCapForm" class="otcapform" data-sec="2k" data-month="' + esc(monthKey) + '" data-copied="' + esc(caps.copiedFrom || '') + '" onsubmit="return false">' +
+      '<p class="muted" style="margin:0 0 10px;font-size:13px">Set a monthly hours cap per OT code, and an optional overall cap. Hard caps block a new cash overtime entry that would go over unless you tick Approved by executive.</p>' +
+      '<p class="muted" id="otCapCashNote" style="margin:0 0 10px;font-size:13px">Caps count cash overtime only.</p>' +
+      (prev ? '<div class="otcappresets"><button type="button" class="btn sm" data-act="otCapCopyLast" data-month="' + esc(monthKey) + '">Copy last month</button></div>' : '') +
+      '<div class="field"><label for="otCapOverall">Overall monthly cap (hours, optional)</label><input id="otCapOverall" inputmode="decimal" autocomplete="off" placeholder="e.g. 55" value="' + esc(caps.overall && caps.overall.hours != null ? String(caps.overall.hours) : '') + '"></div>' +
+      '<label class="otexec" style="margin-top:0"><input type="checkbox" id="otCapOverallHard"' + (caps.overall && caps.overall.hard ? ' checked' : '') + '> Hard cap</label>' +
+      '<h3 style="margin:8px 0;font-size:14px">Caps by type</h3><div id="otCapTypeList">';
+    ids.forEach(function (id) { body += otCapTypeLineHtml(id, caps.byType[id], otType(id).label); });
+    body += '</div><div class="field" id="otCapAddField"><label for="otCapAddNew">Add a type cap</label>' +
+      (unused.length ? ('<select id="otCapAddSel" aria-label="Saved OT codes"><option value="">Saved code&hellip;</option>' +
+        unused.map(function (t) { return '<option value="' + esc(t.id) + '">' + esc(t.label) + '</option>'; }).join('') +
+        '</select>') : '<div class="empty" id="otCapAddEmpty" style="margin:0 0 8px">No saved codes yet. Type a new code below.</div>') +
+      '<div class="row" style="gap:8px;margin-top:6px"><input id="otCapAddNew" autocomplete="off" autocapitalize="words" placeholder="Or type a new code">' +
+      '<button type="button" class="btn sm" data-act="otCapAddType" id="otCapAddBtn">Add</button></div></div>' +
+      '<button type="button" class="btn primary block" data-act="otCapSave" id="otCapSaveBtn">Save guidelines</button></form>';
+    openSheet(title, body);
+  }
+  function otCodesManageSheet() {
+    var codes = E.otCodeList(otCodesStored());
+    var html = '<div id="otCodeManage"><p class="muted" style="margin:0 0 10px;font-size:13px">OT codes are saved on this device with your other settings, and only for your account.</p>';
+    if (!codes.length) html += '<div class="empty">No OT codes yet. Type one when you log overtime or add one on the OT guidelines sheet.</div>';
+    codes.forEach(function (c) {
+      html += '<div class="item" style="display:block"><div class="main"><div class="t1">' + esc(c.label) + '</div></div>' +
+        '<div class="row" style="gap:8px;margin-top:6px"><button type="button" class="btn sm" data-act="otCodeRename" data-id="' + esc(c.id) + '">Rename</button>' +
+        '<button type="button" class="btn sm danger" data-act="otCodeDelete" data-id="' + esc(c.id) + '">Delete</button></div></div>';
+    });
+    html += '<button type="button" class="btn sm block" data-act="closeSheet" style="margin-top:10px">Close</button></div>';
+    openSheet('Saved OT types', html);
+  }
+  function otCapNoteHtml(check) {
+    if (!check || (!check.blocks.length && !check.soft.length)) return '';
+    var parts = [];
+    check.blocks.forEach(function (b) {
+      parts.push('Hard cap: ' + b.label + ' would be ' + hrs(b.used) + ' of ' + hrs(b.cap) + '. Tick Approved by executive to save.');
+    });
+    check.soft.forEach(function (b) {
+      parts.push((b.over ? 'Over ' : 'Nearing ') + b.label + ' cap (' + hrs(b.used) + ' of ' + hrs(b.cap) + ').');
+    });
+    return parts.join(' ');
+  }
+  function otCapFormUpdate() {
+    var note = document.getElementById('otCapNote'), wrap = document.getElementById('otExecWrap');
+    if (!note && !wrap) return;
+    var date = (document.getElementById('otDate') || {}).value;
+    var mk = currentOtMonthKey(date);
+    var caps = E.otCapsForMonth(otCapsStored(), mk);
+    if (!E.otCapMonthHasCaps(caps)) {
+      if (note) { note.hidden = true; note.textContent = ''; note.className = 'otcapnote'; }
+      if (wrap) wrap.hidden = true;
+      var emptySug = document.getElementById('otCapSplitSug');
+      if (emptySug) { emptySug.hidden = true; }
+      return;
+    }
+    var t = otTypeFromForm();
+    var f = document.getElementById('otForm'), fe = otFormEntry();
+    var h = fe.hours ? +fe.hours : E.entryHours(fe);
+    var exec = !!(document.getElementById('otExecApproved') || {}).checked;
+    var draft = { id: (f && f.dataset.id) || '__new', date: date, type: t.id, hours: h, mode: 'hours', execApproved: exec, comp: fe.comp || 'cash', cashHours: fe.cashHours };
+    if (E.monthKeyOfOt(draft) && E.monthKeyOfOt(draft) !== mk) mk = E.monthKeyOfOt(draft);
+    var check = E.otCapCheck(mk, S.overtime, draft, caps, otCodesStored());
+    var txt = otCapNoteHtml(check);
+    if (note) {
+      note.hidden = !txt;
+      note.textContent = txt;
+      note.className = 'otcapnote' + (check.blocked || check.blocks.length ? ' block' : (txt ? ' warn' : ''));
+    }
+    if (wrap) wrap.hidden = !check.blocks.length;
+    var sugBox = document.getElementById('otCapSplitSug');
+    var sugMsg = document.getElementById('otCapSplitMsg');
+    var sugActs = document.getElementById('otCapSplitActs');
+    var sug = E.otCapSplitSuggest(mk, S.overtime, draft, caps, otCodesStored());
+    var sig = sug ? [sug.cashHours, sug.timeHours, sug.tight && sug.tight.id, sug.room].join('|') : '';
+    if (ui.otCapSplitSig && ui.otCapSplitSig !== sig) { ui.otCapKeepAsIs = false; ui.otCapSavePending = false; }
+    ui.otCapSplitSig = sig;
+    if (sugBox) {
+      if (sug && !ui.otCapKeepAsIs) {
+        sugBox.hidden = false;
+        if (sugMsg) sugMsg.textContent = sug.message;
+        if (sugActs) sugActs.hidden = !(sug.timeHours > 0);
+      } else {
+        sugBox.hidden = true;
+        if (sugMsg) sugMsg.textContent = '';
+      }
+    }
+  }
+  function otCapSplitDraft() {
+    var date = (document.getElementById('otDate') || {}).value;
+    var t = typeof otTypeFromForm === 'function' ? otTypeFromForm() : {};
+    var f = document.getElementById('otForm'), fe = typeof otFormEntry === 'function' ? otFormEntry() : {};
+    var h = fe.hours ? +fe.hours : (E.entryHours ? E.entryHours(fe) : 0);
+    if (!(h > 0)) return null;
+    var mk = currentOtMonthKey(date);
+    var caps = E.otCapsForMonth(otCapsStored(), mk);
+    var draft = { id: (f && f.dataset.id) || '__new', date: date, type: t.id, hours: h, mode: fe.mode || 'hours', start: fe.start, end: fe.end, startDate: fe.startDate, endDate: fe.endDate, comp: fe.comp || 'cash', cashHours: fe.cashHours };
+    if (E.monthKeyOfOt(draft) && E.monthKeyOfOt(draft) !== mk) mk = E.monthKeyOfOt(draft);
+    return E.otCapSplitSuggest(mk, S.overtime, draft, caps, otCodesStored());
+  }
+  function otSaveCapSplitTwo(sug) {
+    var f = document.getElementById('otForm'), x = otFormEntry(), date = (document.getElementById('otDate') || {}).value;
+    if (!date) return toast('Pick a date');
+    var typ0 = otTypeFromForm();
+    if (!typ0 || !(typ0.id || typ0.label)) return toast('Enter an OT code');
+    var hoursMode = ((document.getElementById('otMode') || {}).dataset.mode === 'hours');
+    if (!hoursMode && !(x.workStart && x.workEnd)) return toast('Enter the time actually worked (start and end)');
+    var h = x.hours ? +x.hours : E.entryHours(x);
+    if (!(h > 0)) return toast(hoursMode ? 'Enter the hours worked' : 'No overtime to log \u2014 time worked is within the scheduled tour.');
+    var tv = otTravCheck(); if (tv === false) return; var oc = otCmdRead(); if (oc === false) return;
+    var t = rememberOtTypeFromForm();
+    var notes = ((document.getElementById('otNotes') || {}).value || '').trim();
+    function mk(comp, hours, id) {
+      var o = { id: id, date: date, mode: 'hours', start: '', end: '', hours: hours, type: t.id, notes: notes, comp: comp, cashHours: '', updated: new Date().toISOString() };
+      if (tv) o.travel = tv; if (oc) o.otCmd = oc;
+      return o;
+    }
+    var cashH = sug.cashHours, timeH = sug.timeHours;
+    var existingId = (f && f.dataset.id) || '';
+    var cashE = cashH > 0 ? mk('cash', cashH, existingId || uid()) : null;
+    var timeE = timeH > 0 ? mk('time', timeH, (cashE && existingId) ? uid() : (existingId || uid())) : null;
+    if (cashE && timeE && timeE.travel) delete timeE.travel;
+    if (cashE && otCapGuardAndStamp(cashE)) return;
+    if (timeE) timeE.type = (rememberOtTypeFromForm() || t).id;
+    var i = -1;
+    if (existingId) S.overtime.forEach(function (o, k) { if (o.id === existingId) i = k; });
+    if (cashE) {
+      if (i >= 0) { if (otIsPaid(S.overtime[i])) { cashE.paid = true; cashE.paidDate = otPaidDate(S.overtime[i]); } S.overtime[i] = cashE; }
+      else S.overtime.push(cashE);
+    } else if (timeE) {
+      if (i >= 0) { if (otIsPaid(S.overtime[i])) { timeE.paid = true; timeE.paidDate = otPaidDate(S.overtime[i]); } S.overtime[i] = timeE; timeE = null; }
+      else { S.overtime.push(timeE); timeE = null; }
+    }
+    if (timeE) S.overtime.push(timeE);
+    save(); closeSheet(); render();
+    toast('Logged: ' + E.fmtHM(Math.round((cashH || 0) * 60)) + ' cash + ' + E.fmtHM(Math.round((timeH || 0) * 60)) + ' time');
+  }
+  function otCapGuardAndStamp(entry) {
+    var t = rememberOtTypeFromForm();
+    entry.type = t.id;
+    var execEl = document.getElementById('otExecApproved');
+    var mk = E.monthKeyOfOt(entry) || currentOtMonthKey(entry.date);
+    var caps = E.otCapsForMonth(otCapsStored(), mk);
+    var approved = !!(execEl && execEl.checked);
+    if (approved) { entry.execApproved = true; entry.execApprovedAt = new Date().toISOString(); }
+    else { delete entry.execApproved; delete entry.execApprovedAt; }
+    if (!E.otCapMonthHasCaps(caps)) return null;
+    var check = E.otCapCheck(mk, S.overtime, entry, caps, otCodesStored());
+    if (check.blocked) {
+      otCapFormUpdate();
+      var wrap = document.getElementById('otExecWrap'); if (wrap) wrap.hidden = false;
+      toast('This entry is over a hard OT cap. Tick \u201cApproved by executive\u201d to save.');
+      return check;
+    }
+    if (!check.blocks.length) { delete entry.execApproved; delete entry.execApprovedAt; }
+    return null;
+  }
   function lvType(id) { for (var i = 0; i < C.leaveTypes.length; i++) if (C.leaveTypes[i].id === id) return C.leaveTypes[i]; return null; }
   function otInRange(a, b) { return S.overtime.filter(function (e) { var d = E.otDay(e); return d >= a && d <= b; }); } // 20:00+ starts count for the next day
   // That day's scheduled tour (start + length) decides day vs night OT.
@@ -7943,31 +8708,20 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }
     return '<div class="today-detail" id="todayDetail">' + rows.join('') + '</div>';
   }
-  function glanceDetailHtml(nextRdo, np, po) {
-    var sq = mySquad(), o = tourOpts(), rows = [];
-    if (nextRdo) {
-      rows.push('<div class="dlbl">Next RDO</div>');
-      rows.push('<div class="drow">' + esc(fmt(nextRdo.blockStart) + ' \u2013 ' + fmt(nextRdo.blockEnd) + ' (' + nextRdo.length + (nextRdo.length === 1 ? ' day' : ' days') + ')') + '</div>');
-      var following = E.nextOff(nextRdo.blockEnd + 1, sq.id, o);
-      if (following) rows.push('<div class="dsub">Following block: ' + esc(fmt(following.blockStart) + ' \u2013 ' + fmt(following.blockEnd) + ' (' + following.length + (following.length === 1 ? ' day' : ' days') + ')') + '</div>');
+  function glanceDetailHtml() {
+    var mk = currentOtMonthKey();
+    var sum = E.otGlanceMonthSummary(mk, S.overtime, otCodesStored());
+    var rows = [];
+    rows.push('<div class="dlbl glot-hd" id="glanceOtTitle">' + esc(sum.label) + '</div>');
+    if (sum.empty) {
+      rows.push('<div class="drow glot-empty" id="glanceOtEmpty">No overtime yet this month</div>');
     } else {
-      rows.push('<div class="dlbl">Next RDO</div><div class="drow">None upcoming</div>');
+      rows.push('<div class="drow glot-tot" id="glanceOtTotal">Total: Cash ' + hrs(sum.cashHours) + ' / Time ' + hrs(sum.timeHours) + '</div>');
+      sum.rows.forEach(function (r) {
+        rows.push('<div class="glot-row" data-ot-type="' + esc(r.id) + '"><span class="glot-lab">' + esc(r.label) + '</span><span class="glot-hrs">Cash ' + hrs(r.cashHours) + ' / Time ' + hrs(r.timeHours) + '</span></div>');
+      });
     }
-    rows.push('<div class="dlbl">Next Payday</div>');
-    if (np || np === 0) {
-      var pp = E.periodsForPayday(np, po);
-      rows.push('<div class="drow">Pay period: ' + esc(fmt(pp.regular.start) + ' \u2013 ' + fmt(pp.regular.end)) + '</div>');
-      if (pp.overtime && (pp.overtime.start !== pp.regular.start || pp.overtime.end !== pp.regular.end)) {
-        rows.push('<div class="dsub">Overtime period: ' + esc(fmt(pp.overtime.start) + ' \u2013 ' + fmt(pp.overtime.end)) + '</div>');
-      }
-      var otWin = pp.overtime || pp.regular, otSum = sumOT(otInRange(otWin.start, otWin.end));
-      rows.push('<div class="drow">Expected overtime: ' + hrs(otSum.h) + '</div>');
-      var after = E.nextPayday(np + 1, po);
-      if (after || after === 0) rows.push('<div class="dsub">Next payday after: ' + esc(fmt(after)) + '</div>');
-    } else {
-      rows.push('<div class="drow">None upcoming</div>');
-    }
-    return '<div class="glance-detail" id="glanceDetail">' + rows.join('') + '</div>';
+    return '<div class="glance-detail" id="glanceDetail" data-sec="1c" data-act="otFromGlance" role="link" tabindex="0" aria-label="Open overtime totals">' + rows.join('') + '</div>';
   }
   function glanceWhen(n) {
     return n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : 'in ' + n + ' days';
@@ -8000,8 +8754,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var todayLine = '<div class="home-strip" id="homeStrip">' +
       '<div class="hstat hstat-today' + (ui.todayOpen ? ' open' : '') + '" data-sec="1a" data-act="todayToggle" role="button" tabindex="0" aria-expanded="' + (ui.todayOpen ? 'true' : 'false') + '"><div class="hstat-hd"><div class="big">Today: ' + todayStatus + '</div><span class="chev" aria-hidden="true">' + (ui.todayOpen ? '▾' : '▸') + '</span></div>' + (todaySmall ? '<div class="small">' + todaySmall + '</div>' : '') + (ui.todayOpen ? dayExpandHtml(T) : '') + '</div>' +
       '<div class="hstat hstat-glance' + (ui.glanceOpen ? ' open' : '') + '" data-sec="1b" data-act="glanceToggle" role="button" tabindex="0" aria-expanded="' + (ui.glanceOpen ? 'true' : 'false') + '"><div class="hstat-hd"><div class="lbl">At a Glance</div><span class="chev" aria-hidden="true">' + (ui.glanceOpen ? '▾' : '▸') + '</span></div>' +
-        '<div class="glin">Next RDO: ' + rdoGlance + '</div>' +
-        '<div class="glin" data-sec="1c">Next Payday: ' + payGlance + '</div>' + (ui.glanceOpen ? glanceDetailHtml(nextRdo, np, po) : '') + '</div></div>';
+        '<div class="glin" id="glanceRdo">Next RDO: ' + rdoGlance + '</div>' +
+        '<div class="glin" id="glancePayday">Next Payday: ' + payGlance + '</div>' + (ui.glanceOpen ? glanceDetailHtml() : '') + '</div></div>';
     if (Object.keys(E.validateProfile(S.profile)).length) todayLine = '<div class="ddpair" data-sec="1h" style="border-color:#b45309;background:#fffbeb;margin:0 0 10px"><b>Finish your profile</b><div style="font-size:13.5px">Rank, first and last name, tax number and reference number are required.</div><button class="btn sm" data-act="settings" style="margin-top:6px">Open settings</button></div>' + todayLine;
     var html = suggestBar('Calendar') + todayLine;
 
@@ -8054,7 +8808,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       else if (E.hasPaidDetail(asg)) marks += asgCalendarBadge({ id: 'paiddetail', paid: true, short: 'PAID', color: '#A16207' });
       if (lt) marks += '<i class="m-lv" style="background:' + lt.color + '">' + lt.short + '</i>';
       else if (lv && lv.note) marks += '<i class="m-note">Note</i>';
-      var label = fmt(d, 'long') + (pc ? ', ' + pc.name + ' day' + (tr.shift === 'pm' || tr.shift === 'am' ? ', ' + PDU.shifts[tr.shift].label + ' tour ' + tr.start + ' to ' + tr.end : '') : '') + (tr.ddWork ? ', day for day: working this RDO' : tr.ddOff ? ', day for day: RDO' : tr.dropped ? ', not working' : mine ? ', your RDO' : ', workday') + (asgT ? ', assignment: ' + E.assignmentLabel(asg) : '') + (tr.plus15 ? ', plus 15 minutes, tour ' + E.fmtHM(tr.len) : '') + (tr.modified ? ', modified tour ' + E.fmtHM(tr.len) : '') + (E.isPayday(d, po) ? ', payday' : '') + (lt ? ', ' + lt.label : '') + (ots ? ', overtime logged' : '');
+      var label = fmt(d, 'long') + (pc ? ', ' + pc.name + ' day' + (tr.shift === 'pm' || tr.shift === 'am' ? ', ' + PDU.shifts[tr.shift].label + ' tour ' + tr.start + ' to ' + tr.end : '') : '') + (tr.ddWork ? ', day for day: working this RDO' : tr.ddOff ? ', day for day: RDO' : tr.dropped ? ', not working' : mine ? ', your RDO' : ', workday') + (asgT ? ', assignment: ' + E.assignmentLabel(asg) : '') + (tr.plus15 ? ', plus 15 minutes, tour ' + E.fmtHM(tr.len) : '') + (E.isTourChange(tr) ? ', modified tour ' + E.fmtHM(tr.len) : '') + (E.isPayday(d, po) ? ', payday' : '') + (lt ? ', ' + lt.label : '') + (ots ? ', overtime logged' : '');
       cells += '<button class="cell' + (mine ? ' rdo' : ' work') + (E.isPayday(d, po) ? ' payday' : '') + (d === T ? ' today' : '') + (lt ? ' leave' : '') + '" style="' + style + '" data-act="day" data-d="' + d + '" aria-label="' + esc(label) + '">' +
         '<span class="dn">' + E.parts(d).d + '</span>' + (tag ? '<span class="tag">' + tag + '</span>' : '') +
         '<span class="marks">' + marks + '</span></button>';
@@ -8246,6 +9000,35 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return out;
   }
   function payOtEntries() { return ui.payOt ? otInRange(ui.payOt.start, ui.payOt.end) : null; }
+  function otTypeKey(e) { return String((e && e.type) || '') || 'other'; }
+  function otMatchesTypeFilter(e) {
+    var fil = ui.otTypeFilter || 'all';
+    if (!fil || fil === 'all') return true;
+    return otTypeKey(e) === fil;
+  }
+  function otTypesPresent(list) {
+    var seen = {}, rows = [];
+    (list || []).forEach(function (e) {
+      var id = otTypeKey(e);
+      if (seen[id]) return;
+      seen[id] = 1;
+      rows.push({ id: id, label: otType(id).label });
+    });
+    rows.sort(function (a, b) { return String(a.label).localeCompare(String(b.label), 'en', { sensitivity: 'base' }); });
+    return rows;
+  }
+  function otTypeFilterHtml(list) {
+    var types = otTypesPresent(list || S.overtime || []);
+    var fil = ui.otTypeFilter || 'all';
+    if (fil !== 'all' && !types.some(function (t) { return t.id === fil; })) fil = ui.otTypeFilter = 'all';
+    if (!types.length) return '';
+    var html = '<div class="ottypefil" id="otTypeFilter" role="tablist" aria-label="Filter by OT type"><span class="otfil-lab">Type</span>' +
+      '<button type="button" class="btn sm' + (fil === 'all' ? ' on' : '') + '" data-act="otTypeFilter" data-v="all" id="otTypeFilterAll">All</button>';
+    types.forEach(function (t) {
+      html += '<button type="button" class="btn sm' + (fil === t.id ? ' on' : '') + '" data-act="otTypeFilter" data-v="' + esc(t.id) + '">' + esc(t.label) + '</button>';
+    });
+    return html + '</div>';
+  }
   function otTools(list) {
     var scoped = list != null;
     list = list || S.overtime || [];
@@ -8258,7 +9041,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '<button type="button" class="btn sm' + (fil === 'paid' ? ' on' : '') + '" data-act="otFilter" data-v="paid">Paid</button>' +
       '<button type="button" class="btn sm' + (fil === 'all' ? ' on' : '') + '" data-act="otFilter" data-v="all">All</button>' +
       (ui.otSel ? '<button type="button" class="btn sm" data-act="otMarkPaid" id="otMarkPaid">Mark paid' + (n ? ' (' + n + ')' : '') + '</button>' +
-        '<button type="button" class="btn sm" data-act="otMarkUnpaid" id="otMarkUnpaid">Mark unpaid</button>' : '') +
+        '<button type="button" class="btn sm" data-act="otMarkUnpaid" id="otMarkUnpaid">Mark unpaid</button>' +
+        '<button type="button" class="btn sm" data-act="otChangeType" id="otChangeType">Change OT type' + (n ? ' (' + n + ')' : '') + '</button>' : '') +
+      otTypeFilterHtml(list) +
       '</div>';
   }
   function applyOtPaidDate(iso, ids) {
@@ -8338,6 +9123,94 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       payOtSheet(ui.payOt.start, ui.payOt.end, ui.payOt.payday);
     }
   }
+  function otBulkTypeSheet() {
+    var n = otSelCount(payOtEntries());
+    if (!n) return toast('Select at least one entry.');
+    var codes = E.otTypes(otCodesStored());
+    var html = '<form id="otBulkTypeForm" onsubmit="return false"><p class="muted" id="otBulkTypeIntro" style="margin:0 0 10px;font-size:13px">Change the OT code on ' + n + ' selected ' + (n === 1 ? 'entry' : 'entries') + '. Pick a saved code or type a new one.</p>';
+    if (codes.length) {
+      html += '<div class="pdvpick" id="otBulkTypeList" style="position:relative;display:block">';
+      codes.forEach(function (c) {
+        html += '<button type="button" class="pdvopt otcodeopt" data-act="otBulkTypePick" data-id="' + esc(c.id) + '"><b>' + esc(c.label) + '</b><span class="muted">Saved code</span></button>';
+      });
+      html += '</div>';
+    } else html += '<div class="empty" id="otBulkTypeEmpty">No OT codes saved yet. Type a new code below.</div>';
+    html += '<div class="field" style="margin-top:10px"><label for="otBulkTypeNew">New code</label><div class="row" style="gap:8px"><input id="otBulkTypeNew" autocomplete="off" autocapitalize="words" placeholder="Type a new OT code"><button type="button" class="btn sm" data-act="otBulkTypeAdd" id="otBulkTypeAddBtn">Use this code</button></div></div></form>';
+    openSheet('Change OT type', html);
+  }
+  function otBulkTypeHardBlocks(nextEntries, codes) {
+    var months = {}, blocked = [];
+    (nextEntries || []).forEach(function (e) {
+      var mk = E.monthKeyOfOt(e);
+      if (mk) months[mk] = 1;
+    });
+    Object.keys(months).forEach(function (mk) {
+      var caps = E.otCapsForMonth(otCapsStored(), mk);
+      if (!E.otCapMonthHasCaps(caps)) return;
+      var usage = E.otCapUsage(mk, nextEntries, caps, codes);
+      (usage.rows || []).concat(usage.overall ? [usage.overall] : []).forEach(function (row) {
+        if (row && row.hard && row.over) blocked.push(row.label + ' (' + mk + ')');
+      });
+    });
+    return blocked;
+  }
+  function applyOtBulkType(typeId, typeLabel, execApproved) {
+    var scoped = payOtEntries();
+    var n = otSelCount(scoped);
+    if (!n) return toast('Select at least one entry.');
+    var set = otSelSet(scoped);
+    var t = E.resolveOtType(typeId, typeLabel, otCodesStored());
+    if (!t || !(t.id || t.label)) return toast('Pick or type an OT code');
+    S.settings = S.settings || {};
+    if (t.custom && t.label) { S.settings.otCodes = E.rememberOtCode(S.settings.otCodes, { id: t.id, label: t.label }); }
+    var next = (S.overtime || []).map(function (e) {
+      if (!set[e.id]) return e;
+      var copy = Object.assign({}, e, { type: t.id });
+      if (execApproved) copy.execApproved = true;
+      return copy;
+    });
+    var blocked = execApproved ? [] : otBulkTypeHardBlocks(next, S.settings.otCodes);
+    if (blocked.length) {
+      confirmDlg({
+        title: 'Hard cap',
+        body: '<p>Changing these entries to ' + esc(t.label) + ' would go over a hard cap: ' + esc(blocked.join(', ')) + '.</p><label class="otexec"><input type="checkbox" id="otBulkExec"> Approved by executive</label>',
+        ok: 'Apply anyway',
+        onOk: function (w) {
+          var box = w.querySelector('#otBulkExec');
+          if (!box || !box.checked) { toast('Tick Approved by executive to go over a hard cap'); return false; }
+          applyOtBulkType(t.id, t.label, true);
+        }
+      });
+      return;
+    }
+    var changed = 0;
+    (S.overtime || []).forEach(function (e) {
+      if (!set[e.id]) return;
+      e.type = t.id;
+      if (execApproved) e.execApproved = true;
+      e.updated = new Date().toISOString();
+      changed++;
+    });
+    if (!changed) return toast('Select at least one entry.');
+    ui.otSel = false; ui.otSelIds = {};
+    save();
+    closeSheet();
+    render();
+    refreshPayOtSheetIfOpen();
+    toast('Changed OT type on ' + changed + ' ' + (changed === 1 ? 'entry' : 'entries') + ' to ' + t.label);
+  }
+  function confirmOtBulkType(typeId, typeLabel) {
+    var n = otSelCount(payOtEntries());
+    if (!n) return toast('Select at least one entry.');
+    var t = E.resolveOtType(typeId, typeLabel, otCodesStored());
+    if (!t || !(t.id || t.label)) return toast('Pick or type an OT code');
+    confirmDlg({
+      title: 'Change OT type',
+      body: '<p>Change the OT code on <b>' + n + '</b> ' + (n === 1 ? 'entry' : 'entries') + ' to <b>' + esc(t.label) + '</b>?</p>',
+      ok: 'Change ' + n,
+      onOk: function () { applyOtBulkType(t.id, t.label, false); }
+    });
+  }
   function entryIsPaid(kind, key) {
     if (kind === 'ot') return otIsPaid(overtimeById(key));
     var a = (S.assignments || {})[key], pd = E.cleanPaidDetail((a && a.pd) || {});
@@ -8375,12 +9248,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function otLogHtml(list) {
     var fil = ui.otFilter || 'all';
     list = (list || []).slice().filter(function (e) {
+      if (!otMatchesTypeFilter(e)) return false;
       if (fil === 'unpaid') return !otIsPaid(e);
       if (fil === 'paid') return otIsPaid(e);
       return true;
     }).sort(function (p, q) { return p.date < q.date ? 1 : p.date > q.date ? -1 : (q.start || '').localeCompare(p.start || ''); });
     var html = '<div class="card otlog" data-sec="2c">';
-    if (!list.length) html += '<div class="empty">' + (fil === 'unpaid' ? 'No unpaid overtime.' : fil === 'paid' ? 'No overtime marked paid yet.' : 'No overtime logged yet.') + '</div>';
+    if (!list.length) html += '<div class="empty">' + (fil === 'unpaid' ? 'No unpaid overtime.' : fil === 'paid' ? 'No overtime marked paid yet.' : (ui.otTypeFilter && ui.otTypeFilter !== 'all' ? 'No overtime of that type in this list.' : 'No overtime logged yet.')) + '</div>';
     else {
       otGroupByYearMonth(list, function (e) { return e.date; }).forEach(function (yr) {
         var yList = []; yr.order.forEach(function (m) { yList = yList.concat(yr.months[m]); });
@@ -8468,14 +9342,14 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       title = 'Q' + qr.quarter + ' ' + qr.year;
       sub = OT_QMONTHS[qr.quarter - 1];
     }
-    list = otInRange(range.start, range.end);
+    list = otInRange(range.start, range.end).filter(otMatchesTypeFilter);
     s = otHoursOf(list);
     if (scope === 'period') {
       nav = '<div class="ot-range-now"><b>' + title + '</b><span>' + sub + '</span></div>';
     } else {
       nav = '<div class="yearsel ot-range-nav"><button type="button" class="navbtn" data-act="otScopeStep" data-dir="-1" aria-label="Previous ' + scope + '">&lsaquo;</button><b>' + title + (sub ? '<span class="ot-qmonths">' + sub + '</span>' : '') + '</b><button type="button" class="navbtn" data-act="otScopeStep" data-dir="1" aria-label="Next ' + scope + '">&rsaquo;</button></div>';
     }
-    note = 'by date worked \u00b7 travel not counted toward OT caps \u00b7 ' + payMdNum(range.start) + '\u2013' + payMdNum(range.end);
+    note = 'by date worked \u00b7 caps count cash OT only \u00b7 travel not counted toward OT caps \u00b7 ' + payMdNum(range.start) + '\u2013' + payMdNum(range.end);
     var monthsHtml = '', openMonths;
     if (scope === 'quarter' || scope === 'year') {
       openMonths = ui.otMonthsOpen !== false;
@@ -8495,12 +9369,15 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         '<div class="tot"><small>Total</small><b>' + hrs(s.totalHours) + '</b></div>' +
       '</div>' +
       monthsHtml +
-      '<div class="ot-range-note">' + note + '</div></div>';
+      '<div class="ot-range-note">' + note + '</div></div>' +
+      otTypeTotalsHtml(list);
   }
   function viewOvertime() {
     var html = suggestBar('Overtime') + otViewSeg();
     if (ui.otView === 'pd') return html + '<button type="button" class="btn primary block" data-act="pdNew" id="pdNewBtn" style="margin:0 0 10px">+ Paid detail</button>' + viewPaidDetailLog();
+    html += otCapReminderHtml();
     html += otAccrualHtml();
+    html += otCapUsageHtml(ui.otScope === 'month' ? (ui.otScopeY + '-' + ('0' + ui.otScopeM).slice(-2)) : currentOtMonthKey());
     html += '<button class="btn primary block" data-act="otNew" data-sec="2b" style="margin-bottom:10px">+ Log overtime</button>';
     html += otTools();
     html += otLogHtml(S.overtime);
@@ -10641,7 +11518,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         '<button type="button" class="btn sm chip' + (ui.dirHospLevel1 ? ' on' : '') + '" data-act="hospChip" data-filter="level1" aria-pressed="' + (ui.dirHospLevel1 ? 'true' : 'false') + '">Level 1 Trauma</button>' +
       '</div>' +
       '</div>' +
-      '<div class="map-legend" data-sec="4m"><p>Reference map only — it does not give turn-by-turn directions. Use Google, Apple, or Waze for that.</p><p class="build-tag muted" id="mapBuildTag">Build r121 · patrol-66851633649c</p></div>' +
+      '<div class="map-legend" data-sec="4m"><p>Reference map only — it does not give turn-by-turn directions. Use Google, Apple, or Waze for that.</p><p class="build-tag muted" id="mapBuildTag">Build r125 · patrol-64ad21d757ab</p></div>' +
       '</div>';
     var mapTools = '<div class="dir-map-chrome">' +
       '<div class="dir-map-search"><input id="dirQ" class="dirq acIn" data-ac="map" type="text" value="' + esc(q) + '" placeholder="Search an address or precinct" aria-label="Search an address or precinct" autocomplete="off"></div>' +
@@ -11289,6 +12166,80 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       try { return f.apply(null, a); } finally { NAV.pending = prev; }
     };
   }
+  var BODY_LOCK = { count: 0, y: 0, applied: false, touchY: 0 };
+  function overlayOpenCount() {
+    var n = 0;
+    if (sheetRoot && sheetRoot.querySelector('.sheet')) n++;
+    if (document.querySelector('.cfmwrap')) n++;
+    if (document.querySelector('.sugpop:not([hidden])')) n++;
+    var mc = document.getElementById('miniCalWrap');
+    if (mc && !mc.hidden) n++;
+    return n;
+  }
+  function applyBodyScrollLock() {
+    if (BODY_LOCK.applied) return;
+    BODY_LOCK.y = window.scrollY || document.documentElement.scrollTop || 0;
+    document.body.classList.add('scroll-lock');
+    document.body.style.position = 'fixed';
+    document.body.style.top = '-' + BODY_LOCK.y + 'px';
+    document.body.style.left = '0';
+    document.body.style.right = '0';
+    document.body.style.width = '100%';
+    document.documentElement.style.overflow = 'hidden';
+    BODY_LOCK.applied = true;
+  }
+  function releaseBodyScrollLock() {
+    if (!BODY_LOCK.applied) return;
+    var y = BODY_LOCK.y || 0;
+    document.body.classList.remove('scroll-lock');
+    document.body.style.position = '';
+    document.body.style.top = '';
+    document.body.style.left = '';
+    document.body.style.right = '';
+    document.body.style.width = '';
+    document.documentElement.style.overflow = '';
+    BODY_LOCK.applied = false;
+    window.scrollTo(0, y);
+  }
+  function lockBodyScroll() {
+    BODY_LOCK.count++;
+    if (BODY_LOCK.count === 1) applyBodyScrollLock();
+  }
+  function unlockBodyScroll() {
+    if (BODY_LOCK.count > 0) BODY_LOCK.count--;
+    if (BODY_LOCK.count === 0) releaseBodyScrollLock();
+  }
+  function syncBodyScrollLock() {
+    var n = overlayOpenCount();
+    if (n) {
+      if (!BODY_LOCK.applied) {
+        BODY_LOCK.count = n;
+        applyBodyScrollLock();
+      } else BODY_LOCK.count = n;
+    } else {
+      BODY_LOCK.count = 0;
+      releaseBodyScrollLock();
+    }
+  }
+  try {
+    window.__patrolBodyScrollLock = function () {
+      return { count: BODY_LOCK.count, y: BODY_LOCK.y, applied: BODY_LOCK.applied, top: document.body.style.top, scrollY: window.scrollY };
+    };
+  } catch (e) {}
+  function overlayScrollable(el) {
+    if (!el || !el.closest) return null;
+    var node = el.closest('.sheet, .cfm, .sugcard, .mcal, .acdrop, .daysel-list');
+    if (!node) return null;
+    if (node.scrollHeight > node.clientHeight + 1) return node;
+    return node;
+  }
+  function overlayCanScroll(node, dy) {
+    if (!node) return false;
+    if (node.scrollHeight <= node.clientHeight + 1) return false;
+    if (dy > 0) return node.scrollTop > 0;
+    if (dy < 0) return node.scrollTop + node.clientHeight < node.scrollHeight - 1;
+    return false;
+  }
   function openSheet(title, body, section) {
     var sug = '', p = NAV.pending, open = !!sheetRoot.firstElementChild;
     if (!open) NAV.stack = [];
@@ -11302,6 +12253,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var back = NAV.stack.length ? '<button type="button" class="sback" data-act="navBack" id="sheetBack" aria-label="Back">&lsaquo; Back</button>' : '';
     sheetRoot.innerHTML = '<div class="sheet-bg" data-act="sheetBg"><div class="sheet' + (back ? ' sub' : '') + '" role="dialog" aria-modal="true" aria-label="' + esc(title) + '"><div class="sbar"><div class="grab"></div><div class="shead"' + (pg ? ' data-sec="' + pg + '"' : '') + '>' + back + '<h3>' + esc(title) + '</h3><div class="shead-acts">' + sug + '<button class="x" data-act="closeSheet" aria-label="' + (back ? 'Close and go back' : 'Close') + '">&times;</button></div></div></div>' + body + '</div></div>';
     syncNearestBtn();
+    syncBodyScrollLock();
   }
   // Back / X / Escape: the previous page exactly as it was left (or close, at the top level).
   function navBack() {
@@ -11311,6 +12263,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (prev.node) { sheetRoot.appendChild(prev.node); var sh = prev.node.querySelector('.sheet'); if (sh) sh.scrollTop = prev.scroll || 0; prev.node = null; }
     else if (prev.fn) { NAV.stack.push(prev); NAV.cur = { key: '' }; sheetRoot.innerHTML = '<div></div>'; prev.fn(); }
     syncNearestBtn();
+    syncBodyScrollLock();
   }
   // After a save / delete in a sheet: a sub-page returns to a fresh copy of the page it came from; a top-level sheet closes.
   function closeSheet() {
@@ -11318,7 +12271,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (prev && prev.fn) { NAV.cur = { key: '' }; prev.node = null; sheetRoot.innerHTML = '<div></div>'; prev.fn(); syncNearestBtn(); return; }
     closeAll();
   }
-  function closeAll() { NAV.stack = []; NAV.cur = null; sheetRoot.innerHTML = ''; syncNearestBtn(); }
+  function closeAll() { NAV.stack = []; NAV.cur = null; sheetRoot.innerHTML = ''; syncNearestBtn(); syncBodyScrollLock(); }
 
   function daySheet(d, sheetOpts) {
     sheetOpts = sheetOpts || {};
@@ -11561,10 +12514,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     wrap.hidden = false;
     miniCalSyncChrome();
     miniCalRender();
+    syncBodyScrollLock();
   }
   function miniCalClose() {
     var wrap = document.getElementById('miniCalWrap'); if (wrap) wrap.hidden = true;
     MC.open = false; MC.forId = ''; MC.multi = false; MC.locked = ''; MC.selected = []; MC.kind = ''; MC.onChange = null;
+    syncBodyScrollLock();
   }
   function shiftIso(iso, days) {
     if (!E.isISODate(iso)) return iso || '';
@@ -11705,6 +12660,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     wrap.hidden = false;
     miniCalSyncChrome();
     miniCalRender();
+    syncBodyScrollLock();
   }
   function miniCalToggle(iso) {
     if (!MC.multi || !E.isISODate(iso)) return;
@@ -12506,7 +13462,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   var SEC_TITLES = {
     '1a': 'Today',
     '1b': 'At a Glance',
-    '1c': 'Next Payday',
+    '1c': 'Overtime summary',
     '1d': 'Calendar',
     '1e': 'Upcoming assignments',
     '1f': 'Retirement',
@@ -12847,8 +13803,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     el.hidden = false;
     el.innerHTML = '<div class="sugcard"><h3>New suggestion</h3><p><b>' + sugSectionHeadHtml(rec.section) + '</b> · ' + esc(rec.username || '') + '</p><p>' + esc((rec.message || '').slice(0, 280)) + '</p>' +
       '<div class="row"><button type="button" class="btn primary sm" data-act="inboxOpen">Open inbox</button><button type="button" class="btn sm" data-act="sugPopDismiss">Dismiss</button></div></div>';
+    syncBodyScrollLock();
   }
-  function hideSugPop() { var el = document.getElementById('sugPop'); if (el) { el.hidden = true; el.innerHTML = ''; } }
+  function hideSugPop() { var el = document.getElementById('sugPop'); if (el) { el.hidden = true; el.innerHTML = ''; } syncBodyScrollLock(); }
   function fmtInboxTime(ts) { var d = new Date(ts); if (isNaN(d)) return ''; return d.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); }
   function loadMessages() {
     return Promise.resolve(cloudClient().from('messages').select('id,sender_id,sender_username,sender_is_admin,recipient_id,suggestion_id,body,created_at,read_at').order('created_at', { ascending: true }).then(q));
@@ -14001,7 +14958,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var hasSavedTour = !addEntry && !!(src.timesSet || src.start || src.end || src.len);
     var openLeave = hideTour && hasSavedTour;
     var togHtml = addEntry ? '' : '<button type="button" class="tourtimes-tog" id="tourTimesToggle" data-act="tourTimesToggle" aria-expanded="' + (openLeave ? 'true' : 'false') + '" aria-controls="tourBox"' + (hideTour ? '' : ' hidden') + '>' + (openLeave ? 'Hide tour times <span class="ttchev" aria-hidden="true">&#9652;</span>' : 'Show tour times <span class="ttchev" aria-hidden="true">&#9662;</span>') + '</button>';
-    var html = togHtml + '<div class="card daycard" id="tourBox" data-sec="6c" data-status="' + st + '" data-orig="' + st + '" data-rdo="' + (t.rdo ? '1' : '0') + '" data-add="' + (addEntry ? '1' : '') + '" data-eid="' + esc(editingId) + '" data-tour-open="' + (openLeave ? '1' : '0') + '" data-tour-touched="' + (openLeave ? '1' : '0') + '"' + (hideTour && !openLeave ? ' hidden' : '') + '><h3 style="font-size:15px">' + (addEntry ? 'Additional entry' : 'Tour this day') + (t.modified && !addEntry ? ' <span class="chip" style="background:#0f172a;color:#fff;border-color:transparent">Modified</span>' : '') + '</h3>';
+    var html = togHtml + '<div class="card daycard" id="tourBox" data-sec="6c" data-status="' + st + '" data-orig="' + st + '" data-rdo="' + (t.rdo ? '1' : '0') + '" data-add="' + (addEntry ? '1' : '') + '" data-eid="' + esc(editingId) + '" data-tour-open="' + (openLeave ? '1' : '0') + '" data-tour-touched="' + (openLeave ? '1' : '0') + '"' + (hideTour && !openLeave ? ' hidden' : '') + '><h3 style="font-size:15px">' + (addEntry ? 'Additional entry' : 'Tour this day') + (E.isTourChange(t) && !addEntry ? ' <span class="chip" style="background:#0f172a;color:#fff;border-color:transparent">Modified</span>' : '') + '</h3>';
     if (addEntry) html += '<div class="hint">Add another overtime tour on ' + esc(E.fmtMDY(iso)) + '. Your earlier entries for this day are kept.</div>';
     var pduWork = t.pdu && (t.shift === 'pm' || t.shift === 'am');
     var pduBox = pduWork && !addEntry ? '<div class="pduinfo" id="pduSched" data-sl="' + t.schedLen + '" data-ss="' + t.schedStart + '" data-lbl="' + PDU.shifts[t.shift].label + '"><b>Scheduled ' + PDU.shifts[t.shift].label + ' tour</b> &middot; ' + t.schedStart + '–' + E.tourEnd(t.schedStart, t.schedLen).end + ' &middot; counts <b>' + E.fmtHM(t.schedLen) + '</b>' + (t.plus15 || (t.schedLen !== PDU.shifts[t.shift].len) ? ' <i class="m-p15" style="font-style:normal;font-size:11px;font-weight:800;padding:1px 5px;border-radius:4px">+15</i><div style="font-size:12.5px">Includes the extra 15 minutes (Detective Duty Schedule). <button type="button" class="btn sm" data-act="x15Open" data-y="' + E.parts(d).y + '" style="min-height:28px;padding:0 8px">Ranges</button></div>' : '') +
@@ -14351,7 +15308,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }).join('');
     w.innerHTML = '<div class="cfm" role="dialog" aria-modal="true" aria-labelledby="cfmT"><h3 id="cfmT">' + esc(o.title) + '</h3><div class="cfmbody">' + o.body + '</div><div class="cfmbtns cfmchoices">' + choices + '<button type="button" class="btn" id="cfmNo">Cancel</button></div></div>';
     document.body.appendChild(w);
-    var close = function () { w.remove(); document.removeEventListener('keydown', key, true); }, key = function (e) { if (e.key === 'Escape') { e.stopPropagation(); if (o.onCancel) o.onCancel(); close(); } };
+    var close = function () { w.remove(); document.removeEventListener('keydown', key, true); syncBodyScrollLock(); }, key = function (e) { if (e.key === 'Escape') { e.stopPropagation(); if (o.onCancel) o.onCancel(); close(); } };
     document.addEventListener('keydown', key, true);
     w.addEventListener('click', function (e) {
       var btn = e.target && e.target.closest ? e.target.closest('[data-choice]') : null;
@@ -14364,19 +15321,21 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     });
     if (o.focusCancel) { var no = document.getElementById('cfmNo'); if (no) no.focus(); }
     else { var first = w.querySelector('[data-choice]'); if (first) first.focus(); }
+    syncBodyScrollLock();
   }
   function confirmDlg(o) {
     var old = document.getElementById('cfmDlg'); if (old) old.remove();
     var w = document.createElement('div'); w.id = 'cfmDlg'; w.className = 'cfmwrap';
     w.innerHTML = '<div class="cfm" role="alertdialog" aria-modal="true" aria-labelledby="cfmT"><h3 id="cfmT">' + esc(o.title) + '</h3><div class="cfmbody">' + o.body + '</div><div class="cfmbtns"><button type="button" class="btn" id="cfmNo">Cancel</button><button type="button" class="btn ' + (o.danger ? 'delbtn' : 'primary') + '" id="cfmYes">' + esc(o.ok || 'OK') + '</button></div></div>';
     document.body.appendChild(w);
-    var close = function () { w.remove(); document.removeEventListener('keydown', key, true); }, key = function (e) { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
+    var close = function () { w.remove(); document.removeEventListener('keydown', key, true); syncBodyScrollLock(); }, key = function (e) { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
     document.addEventListener('keydown', key, true);
     w.addEventListener('click', function (e) {
       if (e.target === w || e.target.id === 'cfmNo') { if (o.onCancel) o.onCancel(); close(); }
       else if (e.target.id === 'cfmYes') { if (o.onOk && o.onOk(w) === false) return; close(); }
     });
     document.getElementById('cfmNo').focus();
+    syncBodyScrollLock();
   }
   function overtimeById(id) {
     var i, e = null; (S.overtime || []).forEach(function (o) { if (String(o.id) === String(id)) e = o; }); return e;
@@ -14820,7 +15779,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     else { delete o.schedStart; delete o.schedEnd; delete o.schedStartDate; delete o.schedEndDate; }
   }
   function otSheet(entry, dateISO) {
-    var e = entry || { id: '', date: dateISO || E.toISO(T), mode: 'times', start: '', end: '', hours: '', type: C.overtimeTypes[0].id, notes: '' };
+    ui.otCapKeepAsIs = false; ui.otCapSavePending = false; ui.otCapApplyingSplit = false; ui.otCapSplitSig = '';
+    var e = entry || { id: '', date: dateISO || E.toISO(T), mode: 'times', start: '', end: '', hours: '', type: '', notes: '' };
     var hasTimes = !!(e.workStart || e.start), times = e.mode !== 'hours' || hasTimes, lkEnd = !e.linkedTour && !!e.linkedEnd, lkEntry = !!e.linkedEntry, lk = !!e.linkedTour || lkEnd || lkEntry, lkIso = e.linkedTour || e.linkedEnd || e.date, lkRef = e.linkedTour || e.linkedEnd || e.linkedEntry || '', ro = lk ? ' disabled' : '';
     var win = otResolveWindows(e);
     openSheet(entry ? 'Edit overtime' : 'Log overtime',
@@ -14829,7 +15789,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '<div class="field" data-sec="8a"><label for="otDate">Date</label><input type="date" class="dateIn" id="otDate" value="' + esc(e.date) + '" required' + ro + '>' +
       (lk ? '' : '<div class="otmore" id="otMoreWrap"><button type="button" class="btn sm" data-act="otMoreDates" id="otMoreDatesBtn">Add more dates</button><div class="mcalexchips" id="otMoreChips" hidden></div><div class="hint pdwarn" id="otMoreWarn" hidden></div></div>') +
       '</div>' +
-      '<div class="field" data-sec="8b"><label for="otType">Type</label><select id="otType">' + C.overtimeTypes.map(function (t) { return '<option value="' + t.id + '"' + (t.id === e.type ? ' selected' : '') + '>' + esc(t.label) + '</option>'; }).join('') + '</select></div>' +
+      otTypeFieldHtml(e.type ? otType(e.type) : { id: '', label: '' }) +
       cmdPicker('ot', e.otCmd || null, { sec: '8c', label: 'Overtime location (command / precinct)', hint: 'Where the overtime was worked. Used to suggest travel time from your permanent command.' }) +
       '<div id="otMode" hidden data-mode="' + (times ? 'times' : 'hours') + '"></div>' +
       '<div id="otSlipTimes"' + (times ? '' : ' hidden') + '>' +
@@ -14844,6 +15804,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       (entry ? (otIsPaid(e)
         ? '<button type="button" class="btn block" data-act="otUnmarkPaidOne" data-id="' + esc(e.id) + '" id="otUnmarkPaidOne" style="margin-top:8px">Unmark paid</button>'
         : '<button type="button" class="btn block" data-act="otMarkPaidOne" data-id="' + esc(e.id) + '" id="otMarkPaidOne" style="margin-top:8px">Mark paid</button>') : '') +
+      '<div id="otCapSplitSug" class="otcapnote warn" hidden role="status"><div id="otCapSplitMsg"></div><div class="row otcapsplitacts" id="otCapSplitActs"><button type="button" class="btn primary sm" data-act="otCapApplySplit" id="otCapApplySplit">Apply split</button><button type="button" class="btn sm" data-act="otCapKeepAsIs" id="otCapKeepAsIs">Keep as is</button></div></div>' +
+      '<div id="otCapNote" class="otcapnote" hidden role="status"></div>' +
+      '<label class="otexec" id="otExecWrap"' + (e.execApproved ? '' : ' hidden') + '><input type="checkbox" id="otExecApproved"' + (e.execApproved ? ' checked' : '') + '> Approved by executive</label>' +
       '<button class="btn primary block" data-act="otSave">' + (entry ? 'Save changes' : 'Add overtime') + '</button>' +
       (entry ? '<button class="btn danger block" data-act="otDelete" style="margin-top:8px">Delete entry</button>' : '') + '</form>');
     otPreview(); otTravResolve();
@@ -14967,6 +15930,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         nx.textContent = 'Starts 20:00 or later: counts for ' + (dv ? fmt(E.toDay(dv) + 1) : 'the next day') + ' (hours and pay period).';
       } else { nx.hidden = true; nx.textContent = ''; }
     }
+    if (typeof otCapFormUpdate === 'function') otCapFormUpdate();
   }
 
   function travelLine(r) {
@@ -15097,7 +16061,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         '<button type="button" class="' + ((s.defaultCalendar || 'google') === 'apple' ? 'on' : '') + '" data-act="calDefault" data-v="apple">Apple</button></div>' +
       '<h3 style="margin-top:20px" data-sec="9m">Subscribe to calendar</h3>' + calendarSubscribeHtml() +
       '<button class="btn danger block" data-act="reset" data-sec="9k" style="margin-top:20px">Erase all data</button>' +
-      '<p class="build-tag muted" id="appBuildTag">Build r121 · patrol-66851633649c</p>');
+      '<p class="build-tag muted" id="appBuildTag">Build r125 · patrol-64ad21d757ab</p>');
   }
 
   // ---------- Day summary: what's saved on a date; tap an entry to view or change it ----------
@@ -16032,7 +16996,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       if (E.hasPaidDetail(a)) items.push('Paid detail' + (a.pd && a.pd.vendor ? ': ' + a.pd.vendor : ''));
       if (a && a.type && a.type !== 'paiddetail' && !(E.assignmentType(a.type) || {}).paid) items.push('Assignment: ' + E.assignmentLabel(a));
       if (lv && lv.type) items.push('Leave: ' + lvType(lv.type).label); if (lv && lv.note) items.push('Note');
-      if (tr && (tr.start || tr.end || tr.len || tr.timesSet || tr.status || tr.short || E.tourEntries(tr).length || E.assignmentEntries(tr).length)) items.push(tr.status === 'dd' || tr.status === 'ddoff' ? 'Day-for-day swap (also clears ' + fmt(E.toDay(tr.swap), 'md') + ')' : 'Tour changes' + (tr.short ? ' (refunds ' + E.fmtHM(tr.short.minutes) + ' ' + C.shortLeaveLabels[tr.short.type] + ')' : ''));
+      if (tr && (tr.start || tr.end || tr.len || tr.timesSet || tr.status || tr.short || E.tourEntries(tr).length || E.assignmentEntries(tr).length)) {
+        if (tr.status === 'dd' || tr.status === 'ddoff') items.push('Day-for-day swap (also clears ' + fmt(E.toDay(tr.swap), 'md') + ')');
+        else if (tr.status === 'work' || tr.extra) items.push('Extra tour on RDO (overtime)');
+        else items.push('Tour changes' + (tr.short ? ' (refunds ' + E.fmtHM(tr.short.minutes) + ' ' + C.shortLeaveLabels[tr.short.type] + ')' : ''));
+      }
       if (ots.length) items.push(ots.length + ' overtime entr' + (ots.length === 1 ? 'y' : 'ies'));
       if ((S.slips || {})[iso]) items.push(slipKindOf(iso) + ' (PDF)');
       var list = '<ul class="cfmlist">' + items.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
@@ -16256,26 +17224,189 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       }
       otPreview();
     },
+    otCodes: function () {
+      var p = document.getElementById('otTypePicker');
+      if (p) otShowTypes(p.hidden);
+      else otCodesManageSheet();
+    },
+    otTypePick: function (t) {
+      var list = document.getElementById('otTypeList');
+      var rows = (list && list._rows) || [];
+      otApplyType(rows[+t.dataset.i]);
+    },
+    otTypeAdd: function () {
+      var inp = document.getElementById('otTypeInput');
+      var t = E.resolveOtType('', inp ? inp.value : '', otCodesStored());
+      otApplyType(t);
+    },
+    otCodesManage: function () { otCodesManageSheet(); },
+    otCodeRename: function (t) {
+      var id = t.dataset.id, cur = otType(id);
+      var name = prompt('Rename type', cur.label || '');
+      if (name == null) return;
+      name = String(name).replace(/\s+/g, ' ').trim();
+      if (!name) return toast('Enter a name');
+      S.settings = S.settings || {};
+      S.settings.otCodes = E.renameOtCode(S.settings.otCodes, id, name);
+      save();
+      otCodesManageSheet();
+      toast('Type renamed');
+    },
+    otCodeDelete: function (t) {
+      var id = t.dataset.id, cur = otType(id);
+      if (!confirm('Delete saved type \u201c' + (cur.label || id) + '\u201d? Existing overtime entries keep this type.')) return;
+      S.settings = S.settings || {};
+      S.settings.otCodes = E.deleteOtCode(S.settings.otCodes, id);
+      save();
+      otCodesManageSheet();
+      toast('Type deleted');
+    },
+    otCapsSetup: function (t) {
+      var mk = (t && t.dataset.month) || currentOtMonthKey();
+      otCapsSheet(mk);
+    },
+    otCapPreset: function (t) {
+      var form = document.getElementById('otCapForm');
+      var mk = (form && form.dataset.month) || currentOtMonthKey();
+      var applied = E.applyOtCapPreset(t.dataset.id, otCodesStored());
+      S.settings = S.settings || {};
+      S.settings.otCodes = applied.codes;
+      otCapsSheet(mk, applied.caps);
+      toast('Filled ' + (applied.preset && applied.preset.name || 'preset') + ' caps \u2014 save to keep them.');
+    },
+    otCapCopyLast: function (t) {
+      var form = document.getElementById('otCapForm');
+      var mk = (t && t.dataset.month) || (form && form.dataset.month) || currentOtMonthKey();
+      var prev = E.previousOtCapMonth(otCapsStored(), mk);
+      if (!prev) return toast('No earlier month has guidelines to copy.');
+      var caps = E.copyOtCaps(prev.caps);
+      caps.copiedFrom = prev.key;
+      if (form) {
+        otCapsSheet(mk, caps);
+        toast('Copied from ' + prev.key + ' \u2014 save to keep them.');
+        return;
+      }
+      S.settings = S.settings || {};
+      S.settings.otCaps = S.settings.otCaps || {};
+      S.settings.otCaps[mk] = caps;
+      save();
+      render();
+      toast('Copied guidelines from ' + prev.key);
+    },
+    otCapAddType: function () {
+      var list = document.getElementById('otCapTypeList'); if (!list) return;
+      var sel = document.getElementById('otCapAddSel');
+      var inp = document.getElementById('otCapAddNew');
+      var typed = inp ? String(inp.value || '').replace(/\s+/g, ' ').trim() : '';
+      var id = '', label = '';
+      if (typed) {
+        var t = E.resolveOtType('', typed, otCodesStored());
+        if (!t || !t.label) return toast('Enter a code');
+        S.settings = S.settings || {};
+        if (t.custom) { S.settings.otCodes = E.rememberOtCode(S.settings.otCodes, { id: t.id, label: t.label }); save(true); }
+        id = t.id; label = t.label;
+      } else if (sel && sel.value) {
+        id = sel.value; label = otType(id).label;
+      } else return toast('Pick a saved code or type a new one');
+      if (list.querySelector('[data-cap-type="' + String(id).replace(/"/g, '') + '"]')) return toast('That code already has a cap.');
+      list.insertAdjacentHTML('beforeend', otCapTypeLineHtml(id, {}, label));
+      if (inp) inp.value = '';
+      if (sel) {
+        var opt = sel.querySelector('option[value="' + String(id).replace(/"/g, '') + '"]');
+        if (opt) opt.remove();
+        sel.value = '';
+      }
+      var empty = document.getElementById('otCapAddEmpty'); if (empty) empty.remove();
+    },
+    otCapRemoveType: function (t) {
+      var row = t.closest && t.closest('[data-cap-type]');
+      if (row) row.remove();
+    },
+    otCapSave: function () {
+      var read = otCapFormRead(); if (!read) return;
+      S.settings = S.settings || {};
+      S.settings.otCaps = S.settings.otCaps || {};
+      S.settings.otCaps[read.month] = read.caps;
+      save();
+      closeSheet();
+      render();
+      toast(E.otCapMonthHasCaps(read.caps) ? 'OT guidelines saved' : 'OT guidelines cleared');
+    },
+    otCapReminderLater: function () {
+      ui.otCapReminderDismissed = currentOtMonthKey();
+      var b = document.getElementById('otCapReminder'); if (b) b.remove();
+    },
+
+    otCapApplySplit: function () {
+      var sug = otCapSplitDraft();
+      if (!sug) return toast('No split to apply');
+      var date = (document.getElementById('otDate') || {}).value;
+      var opts = E.otCompOptions(profAt(date), date);
+      var canSplit = opts.allowed.indexOf('split') >= 0;
+      var seg = document.getElementById('otComp');
+      if (sug.cashHours <= 0) {
+        if (seg) seg.dataset.comp = 'time';
+        var sw0 = document.getElementById('otSplitWrap'); if (sw0) sw0.hidden = true;
+        ui.otCapApplyingSplit = true;
+        otPreview();
+        A.otSave();
+        ui.otCapApplyingSplit = false;
+        return;
+      }
+      if (canSplit && sug.timeHours > 0) {
+        if (seg) seg.dataset.comp = 'split';
+        var sw = document.getElementById('otSplitWrap'); if (sw) sw.hidden = false;
+        var cashIn = document.getElementById('otCashH');
+        var timeIn = document.getElementById('otTimeDur');
+        if (cashIn) cashIn.value = E.fmtHM(Math.round(sug.cashHours * 60));
+        if (timeIn) timeIn.value = E.fmtHM(Math.round(sug.timeHours * 60));
+        var form = document.getElementById('otForm'); if (form) form.dataset.splitSrc = 'hours';
+        ui.otCapApplyingSplit = true;
+        otPreview();
+        A.otSave();
+        ui.otCapApplyingSplit = false;
+        return;
+      }
+      otSaveCapSplitTwo(sug);
+    },
+    otCapKeepAsIs: function () {
+      ui.otCapKeepAsIs = true;
+      ui.otCapSavePending = false;
+      var box = document.getElementById('otCapSplitSug'); if (box) box.hidden = true;
+      otCapFormUpdate();
+    },
     otSave: function () {
       var f = document.getElementById('otForm'), x = otFormEntry(), date = document.getElementById('otDate').value;
       if (!date) return toast('Pick a date');
+      var typ0 = otTypeFromForm();
+      if (!typ0 || !(typ0.id || typ0.label)) return toast('Enter an OT code');
       var hoursMode = ((document.getElementById('otMode') || {}).dataset.mode === 'hours');
       if (!hoursMode && !(x.workStart && x.workEnd)) return toast('Enter the time actually worked (start and end)');
       var h = x.hours ? +x.hours : E.entryHours(x);
       if (!(h > 0)) return toast(hoursMode ? 'Enter the hours worked' : 'No overtime to log — time worked is within the scheduled tour.');
       var sp = otSplitCheck(h); if (sp) { var ce = document.getElementById('otCashH'); if (ce) ce.focus(); return toast(sp); }
       var tv = otTravCheck(); if (tv === false) return; var oc = otCmdRead(); if (oc === false) return;
+      if (!ui.otCapApplyingSplit && !ui.otCapKeepAsIs) {
+        var splitSug = otCapSplitDraft();
+        if (splitSug && splitSug.timeHours > 0) {
+          ui.otCapSavePending = true;
+          otCapFormUpdate();
+          toast('You\'re close to a cap. Apply the split, or keep as is.');
+          return;
+        }
+      }
       var extras = (f.dataset.linked ? [] : moreDatesGet(f).filter(function (d) { return d !== date; }));
       var notes = moreDatesConflictList('ot', extras, x);
       if (f.dataset.linked) {
         otApplyToLinked(x, date);
         var still = S.overtime.filter(function (o) { return o.id === f.dataset.id; })[0];
         if (!still) { save(); closeSheet(); render(); return toast('Overtime removed — time worked is within the scheduled tour.'); }
-        still.type = document.getElementById('otType').value; still.notes = document.getElementById('otNotes').value.trim(); still.comp = x.comp; still.cashHours = x.comp === 'split' ? x.cashHours : '';
+        still.notes = document.getElementById('otNotes').value.trim(); still.comp = x.comp; still.cashHours = x.comp === 'split' ? x.cashHours : '';
         if (tv) still.travel = tv; else delete still.travel; if (oc) still.otCmd = oc; else delete still.otCmd;
         still.updated = new Date().toISOString();
         if (otPaidDate(still)) { still.paid = true; still.paidDate = otPaidDate(still); }
         otStampWindows(still, x);
+        if (otCapGuardAndStamp(still)) return;
         save(); closeSheet(); render(); return toast('Overtime updated');
       }
       if (!f.dataset.id && S.overtime.some(function (o) { return o.linkedTour === date; }) && !confirm('This day already has an extra RDO tour in your overtime log. Add a separate entry anyway? Only do this for different hours so nothing is counted twice.')) return;
@@ -16289,6 +17420,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         return o;
       }
       var e = stampOt({ id: f.dataset.id || uid() }, x, date);
+      if (otCapGuardAndStamp(e)) return;
       var i = -1; S.overtime.forEach(function (o, k) { if (o.id === e.id) i = k; });
       if (i >= 0) { if (otIsPaid(S.overtime[i])) { e.paid = true; e.paidDate = otPaidDate(S.overtime[i]); } S.overtime[i] = e; } else S.overtime.push(e);
       var added = 0, skipped = [];
@@ -16296,7 +17428,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         var xx = otFormEntryForDate(d);
         var hh = xx.hours ? +xx.hours : E.entryHours(xx);
         if (!(hh > 0)) { skipped.push(E.fmtMDY(d)); return; }
-        S.overtime.push(stampOt({ id: uid() }, xx, d));
+        var extraE = stampOt({ id: uid() }, xx, d);
+        extraE.type = e.type;
+        if (e.execApproved) { extraE.execApproved = true; extraE.execApprovedAt = e.execApprovedAt; }
+        else { delete extraE.execApproved; delete extraE.execApprovedAt; }
+        if (otCapGuardAndStamp(extraE)) { skipped.push(E.fmtMDY(d) + ' (over a hard cap)'); return; }
+        S.overtime.push(extraE);
         added++;
       });
       if (skipped.length) notes.push('No overtime to log on ' + skipped.join(', ') + ' (within the scheduled tour).');
@@ -16346,6 +17483,15 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       render();
     },
     otFilter: function (t) { ui.otFilter = t.dataset.v || 'all'; render(); },
+    otTypeFilter: function (t) { ui.otTypeFilter = t.dataset.v || 'all'; render(); },
+    otChangeType: function () { otBulkTypeSheet(); },
+    otBulkTypePick: function (t) { confirmOtBulkType(t.dataset.id, ''); },
+    otBulkTypeAdd: function () {
+      var inp = document.getElementById('otBulkTypeNew');
+      var label = inp ? String(inp.value || '').replace(/\s+/g, ' ').trim() : '';
+      if (!label) return toast('Type a new OT code');
+      confirmOtBulkType('', label);
+    },
     otMarkPaid: function () {
       var n = otSelCount(payOtEntries());
       if (!n) return toast('Select at least one entry.');
@@ -16602,6 +17748,15 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     },
     todayToggle: function () { var on = !(ui.todayOpen || ui.glanceOpen); ui.todayOpen = ui.glanceOpen = on; render(); },
     glanceToggle: function () { var on = !(ui.todayOpen || ui.glanceOpen); ui.todayOpen = ui.glanceOpen = on; render(); },
+    otFromGlance: function () {
+      ui.tab = 'overtime';
+      ui.otScope = 'month';
+      var mk = currentOtMonthKey(), p = (mk || '').split('-');
+      if (p.length === 2) { ui.otScopeY = +p[0]; ui.otScopeM = +p[1]; }
+      if (typeof closeAll === 'function') closeAll();
+      window.scrollTo(0, 0);
+      render();
+    },
     asgEntryAdd: function (t) { asgEntrySheet(+t.dataset.d); },
     asgEntryEdit: function (t) { asgEntrySheet(+t.dataset.d, t.dataset.eid || ''); },
     asgEntrySave: function (t) { asgEntrySave(+t.dataset.d, t.dataset.eid || ''); },
@@ -16919,6 +18074,29 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     otEditArmed = Date.now();
     A.otEditDetails(t, ev);
   }, true);
+  document.addEventListener('touchstart', function (ev) {
+    var tch = ev.touches && ev.touches[0];
+    BODY_LOCK.touchY = tch ? tch.clientY : 0;
+  }, { passive: true });
+  document.addEventListener('touchmove', function (ev) {
+    if (!BODY_LOCK.applied && !overlayOpenCount()) return;
+    var tch = ev.touches && ev.touches[0];
+    if (!tch) return;
+    var dy = tch.clientY - BODY_LOCK.touchY;
+    var tgt = ev.target;
+    if (tgt && tgt.closest) {
+      // Let the grab handle and 2c/7a/7b swipe rows keep their own gestures.
+      if (tgt.closest('.grab, .sbar')) {
+        var sh0 = tgt.closest('.sheet');
+        if (sh0 && sh0.scrollTop <= 0 && dy > 0) return;
+      }
+      if (tgt.closest('.swrow')) return;
+      var node = overlayScrollable(tgt);
+      if (node && overlayCanScroll(node, dy)) return;
+      if (node && node.classList.contains('sheet') && overlayCanScroll(node, dy)) return;
+    }
+    ev.preventDefault();
+  }, { passive: false });
   document.addEventListener('pointerdown', swipeDown);
   document.addEventListener('pointermove', swipeMove, { passive: false });
   document.addEventListener('pointerup', swipeUp);
@@ -17131,6 +18309,17 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
   document.addEventListener('input', function (ev) {
     if (/^ot(Start|End|Hours|Date|CashH|SchedStart|SchedEnd|CashFrom|CashTo|TimeFrom|TimeTo|TimeDur|WorkedDur|Total)$/.test(ev.target.id)) otPreview();
+    if (ev.target.id === 'otTypeInput') {
+      var hid = document.getElementById('otType');
+      var resolved = E.resolveOtType('', ev.target.value, otCodesStored());
+      if (hid) hid.value = resolved.isNew ? '' : (resolved.id || '');
+      var picker = document.getElementById('otTypePicker');
+      if (picker && picker.hidden) otShowTypes(true);
+      otRenderTypes((document.getElementById('otTypeQ') || {}).value || ev.target.value);
+      if (typeof otPreview === 'function') otPreview();
+    }
+    if (ev.target.id === 'otTypeQ') otRenderTypes(ev.target.value);
+    if (ev.target.id === 'otExecApproved' && typeof otCapFormUpdate === 'function') otCapFormUpdate();
     if (ev.target.id === 'pdStart' || ev.target.id === 'pdEnd') pdAutoDur();
     if (ev.target.id === 'pdVendorQ') pdRenderVendors(ev.target.value);
     if (ev.target.id === 'pdVendor') {
