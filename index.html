@@ -11,7 +11,7 @@
   var dark=p==='dark'||(p==='auto'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.setAttribute('data-theme', dark?'dark':'light');
   var m=document.querySelector('meta[name="theme-color"]');
-  if(m) m.setAttribute('content', dark?'#0d1b2e':'#0b1f3a');
+  if(m) m.setAttribute('content', dark?'#142033':'#0b1f3a');
 })();
 </script>
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -25,12 +25,12 @@
 <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <style>
-:root{--navy:#0b1f3a;--navy2:#16345f;--bg:#eef1f6;--card:#fff;--ink:#0f172a;--muted:#4b5a70;--line:#cfd6e2;--pay:#047857;--ot:#6d28d9;--accent:#1d4ed8;--danger:#b91c1c;--radius:14px;--tabh:64px;--tab-bg:#fff;--tab-fg:#5b6678;--btn-bg:#fff;--chip-bg:#fff;--sheet-bg:#fff;--input-bg:#fff;--soft:#eef1f6;--soft2:#f5f7fb;--ok-bg:#ecfdf5;--ok-fg:#065f46;--ok-line:#bbf7d0;--warn-bg:#fffbeb;--warn-fg:#713f12;--warn-line:#fcd34d;--bad-bg:#fef2f2;--bad-fg:#991b1b;--note-red:#dc2626;--theme:#0b1f3a;color-scheme:light}
+:root{--navy:#0b1f3a;--navy2:#16345f;--bg:#eef1f6;--card:#fff;--ink:#0f172a;--muted:#4b5a70;--line:#cfd6e2;--pay:#047857;--ot:#6d28d9;--accent:#1d4ed8;--danger:#b91c1c;--radius:14px;--tabh:64px;--tab-bg:#fff;--tab-fg:#5b6678;--btn-bg:#fff;--chip-bg:#fff;--sheet-bg:#fff;--input-bg:#fff;--soft:#eef1f6;--soft2:#f5f7fb;--ok-bg:#ecfdf5;--ok-fg:#065f46;--ok-line:#bbf7d0;--warn-bg:#fffbeb;--warn-fg:#713f12;--warn-line:#fcd34d;--bad-bg:#fef2f2;--bad-fg:#991b1b;--note-red:#dc2626;--theme:#0b1f3a;--safe-top:env(safe-area-inset-top, 0px);color-scheme:light}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+html,body{margin:0;background:var(--navy);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
 button,input,select,textarea{font:inherit;color:inherit}
-#app{max-width:560px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
-.topstack{position:sticky;top:0;z-index:20;flex:none}.payban-host[hidden]{display:none!important}.payban-host{background:var(--bg);min-width:0}header.top{position:relative;top:auto;z-index:auto;background:var(--navy);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+#app{max-width:560px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink)}#safeTop{position:fixed;top:0;left:0;right:0;height:var(--safe-top,0px);background:var(--navy);background-image:none;z-index:100000;pointer-events:none}
+.topstack{position:sticky;top:0;z-index:20;flex:none;background:var(--navy);background-image:none}.payban-host[hidden]{display:none!important}.payban-host{background:var(--bg);min-width:0}header.top{position:relative;top:auto;z-index:auto;background:var(--navy);background-image:none;color:#fff;padding:calc(10px + var(--safe-top, env(safe-area-inset-top, 0px))) 16px 10px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 6px rgba(0,0,0,.25)}
 header.top .brand{display:flex;align-items:center;gap:10px;min-width:0}header.top .hdrlogo{width:36px;height:36px;border-radius:8px;background:#0b1f3a;flex-shrink:0;display:block;object-fit:cover}header.top h1{margin:0;font-size:20px;letter-spacing:.2px;line-height:1;align-self:center}
 .iconbtn{background:transparent;border:0;color:#fff;width:48px;height:48px;border-radius:12px;display:grid;place-items:center;cursor:pointer}
 .iconbtn:active{background:var(--navy2)}
@@ -45,7 +45,7 @@ header.top .brand{display:flex;align-items:center;gap:10px;min-width:0}header.to
 .suggestbtn{min-height:36px;padding:0 12px;font-size:13px;background:#fff;border-color:#9db4f0;color:var(--navy)}
 .shead-acts{display:flex;align-items:center;gap:6px;flex-shrink:0}
 .shead-acts .suggestbtn{min-height:36px}
-.sugpop{position:fixed;inset:0;background:rgba(5,15,30,.45);z-index:70;display:flex;align-items:flex-end;justify-content:center;padding:0}
+.sugpop{position:fixed;inset:0;background:rgba(5,15,30,.45);z-index:70;display:flex;align-items:flex-end;justify-content:center;padding:var(--safe-top, env(safe-area-inset-top, 0px)) 0 0}
 .sugpop .sugcard{background:#fff;width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -8px 24px rgba(15,23,42,.2)}
 .sugcard h3{margin:0 0 6px}
 .sugcard p{margin:0 0 12px;font-size:14.5px;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -371,16 +371,16 @@ h3{font-size:17px;margin:0 0 6px}
 .field input,.field select,.field textarea{width:100%;min-height:48px;border:1px solid #b9c3d3;border-radius:10px;padding:10px 12px;background:#fff;font-size:16px}
 .field textarea{min-height:76px;resize:vertical}
 .field .hint{font-size:12.5px;color:var(--muted);margin-top:4px}
-.sheet-bg{position:fixed;inset:0;background:rgba(5,15,30,.55);z-index:50;display:flex;align-items:flex-end;justify-content:center;padding-top:env(safe-area-inset-top,0px);animation:fade .15s}
-.sheet{background:var(--sheet-bg,#fff);color:var(--ink);width:100%;max-width:560px;max-height:92vh;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;border-radius:18px 18px 0 0;padding:0 16px calc(18px + env(safe-area-inset-bottom));scroll-padding-top:96px;animation:up .18s ease-out}
+.sheet-bg{position:fixed;inset:0;background:rgba(5,15,30,.55);z-index:50;display:flex;align-items:flex-end;justify-content:center;padding-top:var(--safe-top, env(safe-area-inset-top, 0px));animation:fade .15s}.sheet-bg::before{content:"";position:absolute;top:0;left:0;right:0;height:var(--safe-top, env(safe-area-inset-top, 0px));background:var(--navy);background-image:none;pointer-events:none}
+.sheet{background:var(--sheet-bg,#fff);color:var(--ink);width:100%;max-width:560px;max-height:calc(100dvh - var(--safe-top, env(safe-area-inset-top, 0px)) - 8px);overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;border-radius:18px 18px 0 0;padding:0 16px calc(18px + env(safe-area-inset-bottom));scroll-padding-top:96px;animation:up .18s ease-out}
 body.scroll-lock{position:fixed;left:0;right:0;width:100%;overflow:hidden;overscroll-behavior:none}
 .cfm,.sugpop .sugcard,.mcal{overscroll-behavior:contain;touch-action:pan-y}
 .sheet .swrow,.swrow{touch-action:pan-x pan-y}
-.sheet .sbar{position:sticky;top:0;z-index:8;background:var(--sheet-bg,#fff);margin:0 -16px 8px;padding:8px 16px 10px;border-bottom:1px solid var(--line,#cfd6e2);box-shadow:0 8px 0 var(--sheet-bg,#fff)}
+.sheet .sbar{position:sticky;top:0;z-index:8;background:var(--sheet-bg,#fff);background-image:none;-webkit-backdrop-filter:none;backdrop-filter:none;margin:0 -16px 8px;padding:8px 16px 10px;border-bottom:1px solid var(--line,#cfd6e2);box-shadow:0 8px 0 var(--sheet-bg,#fff)}
 .sheet .grab{width:44px;height:5px;border-radius:5px;background:#c8cfdb;margin:4px auto 8px}
-.sheet .sbar .shead{display:flex;justify-content:space-between;align-items:center;margin-bottom:0;background:var(--sheet-bg,#fff)}
+.sheet .sbar .shead{display:flex;justify-content:space-between;align-items:center;margin-bottom:0;background:var(--sheet-bg,#fff);background-image:none}.sheet .sbar .shead h3{color:var(--ink)}
 .sheet .sback{min-height:40px;padding:0 12px 0 8px;margin-right:8px;border-radius:10px;border:0;background:var(--soft,#eef1f6);font-weight:800;font-size:15px;color:var(--ink,#0f172a);cursor:pointer;flex-shrink:0}
-.sheet .sbar .shead h3{flex:1;min-width:0}
+.sheet .sbar .shead h3{flex:1;min-width:0;color:var(--ink)}
 .travsum{display:block;font-size:11.5px;color:#0f766e;font-weight:600}.travchip{background:#ecfdf5;border:1px solid #99f6e4;color:#0f766e}
 .travbox{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px 2px;margin-bottom:12px;background:#fbfcfe}
 .travsug{font-size:13px;margin:2px 0 4px}.cmdpct{color:#0f766e;font-weight:700}.travline{margin-top:4px}
@@ -388,7 +388,7 @@ body.scroll-lock{position:fixed;left:0;right:0;width:100%;overflow:hidden;oversc
 body.beta [data-sec]{position:relative}
 body.beta [data-sec]::after{content:attr(data-sec);position:absolute;top:2px;right:2px;z-index:5;font:800 9.5px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.02em;color:#7c3aed;background:rgba(245,243,255,.92);border:1px solid #ddd6fe;border-radius:5px;padding:2px 4px;pointer-events:none}
 body.beta .shead[data-sec]::after,body.beta .sugbar[data-sec]::after,body.beta #btnSuggest[data-sec]::after{top:-4px;left:0;right:auto;font-size:10.5px}
-.sheet .x{width:44px;height:44px;border-radius:10px;border:0;background:var(--soft,#eef1f6);font-size:22px;cursor:pointer}
+.sheet .x{width:44px;height:44px;border-radius:10px;border:0;background:var(--soft,#eef1f6);color:var(--ink,#0f172a);font-size:22px;cursor:pointer}
 @keyframes up{from{transform:translateY(40px);opacity:.5}to{transform:none;opacity:1}}
 @keyframes fade{from{opacity:0}}
 .ddpair{background:#fff;border:2px solid #0f172a;border-radius:12px;padding:10px;margin:6px 0 10px;font-size:14px}
@@ -516,8 +516,8 @@ body.beta .shead[data-sec]::after,body.beta .sugbar[data-sec]::after,body.beta #
 .onb .hero h2{margin:0 0 4px;font-size:22px}
 .sqpick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .sqpick button{min-height:64px;border-radius:12px;border:3px solid transparent;font-weight:900;font-size:16px;cursor:pointer}
-.sqpick .steadybtn,.sqpick .t12btn,.sqpick .t17btn{grid-column:1/-1;min-height:52px}
-.steadypanel{margin-top:10px;padding:10px;border:2px solid #00C8B8;border-radius:12px;background:#e8fffb}
+.sqpick .steadybtn,.sqpick .t12btn,.sqpick .t17btn,.sqpick .flipbtn{grid-column:1/-1;min-height:52px}
+.steadypanel{margin-top:10px;padding:10px;border:2px solid #00C8B8;border-radius:12px;background:#e8fffb}.flippanel{margin-top:10px;padding:10px;border:2px solid #6D28D9;border-radius:12px;background:#f5f3ff}html[data-theme="dark"] .flippanel{background:#2a2150;border-color:#6D28D9;color:var(--ink)}
 .t12panel,.t17panel{margin-top:10px;padding:12px;border:1.5px solid var(--line,#e5e7eb);border-radius:14px;background:#fff}
 .t12panel > label,.t17panel > label{display:block;font-weight:700;font-size:13px;margin:0 0 8px;color:var(--navy,#0b1f3a)}
 .t12panel .t12seg,.t17panel .t17seg{margin:0}
@@ -600,7 +600,7 @@ body.beta .shead[data-sec]::after,body.beta .sugbar[data-sec]::after,body.beta #
 .privnote{font-size:12.5px;color:#334155;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:8px 10px;margin:6px 0 10px}.privsec .privnote p{margin:0 0 8px}.privsec .privnote p:last-child{margin:0}
 .privbanner{background:#fefce8;border:1px solid #fde68a;border-radius:12px;padding:10px 12px;margin:0 0 10px;font-size:13.5px}
 .acct{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
-.admrow{display:flex;flex-direction:column;align-items:stretch;gap:4px;min-width:0}.admrow .main{flex:0 0 auto;width:100%;min-width:0}.admrow .admhead{display:flex;align-items:flex-start;gap:8px;width:100%;min-width:0}.admrow .t1{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0;flex:1 1 auto}.admrow .admname{min-width:0;overflow-wrap:anywhere;word-break:break-word}.admrow .dirstat,.admrow .betatag,.admrow .admyou{flex:0 0 auto;white-space:nowrap;max-width:100%;margin-left:0}.admrow .t2{white-space:normal;overflow:visible;text-overflow:unset;overflow-wrap:anywhere;word-break:break-word}.admbtns{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-start;width:100%;flex:0 0 auto}.admrow .admbtns .btn{min-height:44px;flex:0 1 auto;white-space:nowrap;max-width:100%}.admopts{position:relative;flex:0 0 auto}.admopts-btn.btn.sm{min-height:44px;padding:0 12px;white-space:nowrap}.admopts-menu{position:absolute;right:0;top:calc(100% + 4px);z-index:80;min-width:220px;max-width:min(280px,calc(100vw - 16px));padding:4px;display:flex;flex-direction:column;gap:0;background:var(--card,#fff);color:var(--ink);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18)}.admopts-menu[hidden]{display:none!important}.admopts-menu button{display:block;width:100%;text-align:left;min-height:44px;padding:8px 12px;border:0;border-radius:8px;background:transparent;color:var(--ink);font:inherit;font-weight:700;font-size:14px;cursor:pointer}.admopts-menu button.primary{color:#1d4ed8}.admopts-menu button.danger{color:#b91c1c}.admopts-menu button:hover,.admopts-menu button:focus{background:var(--soft);outline:none}.admh{margin:14px 0 6px;font-size:15px}.dirstat{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.02em;border-radius:6px;padding:2px 6px;margin-left:6px;vertical-align:middle;line-height:1.3}.dirstat-on{background:#dcfce7;color:#166534}.dirstat-pending{background:#fef3c7;color:#92400e}.dirstat-off{background:#e2e8f0;color:#334155}#sugPickBanner{position:fixed;top:0;left:0;right:0;z-index:55;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px;background:#f5f3ff;color:#4c1d95;border-bottom:2px solid #c4b5fd;font-weight:800;font-size:14px;line-height:1.3}
+.admrow{display:flex;flex-direction:column;align-items:stretch;gap:4px;min-width:0}.admrow .main{flex:0 0 auto;width:100%;min-width:0}.admrow .admhead{display:flex;align-items:flex-start;gap:8px;width:100%;min-width:0}.admrow .t1{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0;flex:1 1 auto}.admrow .admname{min-width:0;overflow-wrap:anywhere;word-break:break-word}.admrow .dirstat,.admrow .betatag,.admrow .admyou{flex:0 0 auto;white-space:nowrap;max-width:100%;margin-left:0}.admrow .t2{white-space:normal;overflow:visible;text-overflow:unset;overflow-wrap:anywhere;word-break:break-word}.admbtns{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-start;width:100%;flex:0 0 auto}.admrow .admbtns .btn{min-height:44px;flex:0 1 auto;white-space:nowrap;max-width:100%}.admopts{position:relative;flex:0 0 auto}.admopts-btn.btn.sm{min-height:44px;padding:0 12px;white-space:nowrap}.admopts-menu{position:absolute;right:0;top:calc(100% + 4px);z-index:80;min-width:220px;max-width:min(280px,calc(100vw - 16px));padding:4px;display:flex;flex-direction:column;gap:0;background:var(--card,#fff);color:var(--ink);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18)}.admopts-menu[hidden]{display:none!important}.admopts-menu button{display:block;width:100%;text-align:left;min-height:44px;padding:8px 12px;border:0;border-radius:8px;background:transparent;color:var(--ink);font:inherit;font-weight:700;font-size:14px;cursor:pointer}.admopts-menu button.primary{color:#1d4ed8}.admopts-menu button.danger{color:#b91c1c}.admopts-menu button:hover,.admopts-menu button:focus{background:var(--soft);outline:none}.admh{margin:14px 0 6px;font-size:15px}.dirstat{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.02em;border-radius:6px;padding:2px 6px;margin-left:6px;vertical-align:middle;line-height:1.3}.dirstat-on{background:#dcfce7;color:#166534}.dirstat-pending{background:#fef3c7;color:#92400e}.dirstat-off{background:#e2e8f0;color:#334155}#sugPickBanner{position:fixed;top:0;left:0;right:0;z-index:55;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(10px + var(--safe-top, env(safe-area-inset-top, 0px))) 12px 10px;background:#f5f3ff;color:#4c1d95;border-bottom:2px solid #c4b5fd;font-weight:800;font-size:14px;line-height:1.3}
 #sugPickBanner .btn{flex:none;background:#fff;color:#4c1d95;border-color:#c4b5fd}
 body.sugpick [data-sec]{position:relative;outline:2px solid #7c3aed;outline-offset:2px;border-radius:10px;cursor:pointer}
 body.sugpick [data-sec]::after{content:attr(data-sec);position:absolute;top:2px;right:2px;z-index:6;font:800 9.5px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.02em;color:#5b21b6;background:#ede9fe;border:1px solid #c4b5fd;border-radius:5px;padding:2px 4px;pointer-events:none}
@@ -939,7 +939,7 @@ html[data-theme="dark"]{
   --warn-bg:#3a2a0a;--warn-fg:#fde68a;--warn-line:#92400e;--bad-bg:#3f1515;--bad-fg:#fca5a5;
   --note-red:#ff7b7b;--theme:#0d1b2e;--btn-primary:#2563eb;color-scheme:dark
 }
-html[data-theme="dark"] html,html[data-theme="dark"] body,html[data-theme="dark"] #app{background:var(--bg);color:var(--ink)}
+html[data-theme="dark"] html,html[data-theme="dark"] body{background:var(--navy);color:var(--ink)}html[data-theme="dark"] #app{background:var(--bg);color:var(--ink)}
 html[data-theme="dark"] button,html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea{color:inherit;background:var(--input-bg);border-color:var(--line)}
 html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea{color:var(--ink);background:var(--input-bg);caret-color:var(--ink)}
 html[data-theme="dark"] nav.tabs button.on,html[data-theme="dark"] nav.tabs button.on .tablbl,html[data-theme="dark"] nav.tabs button.on svg{color:var(--accent);stroke:currentColor}
@@ -1184,6 +1184,7 @@ html[data-theme="dark"] #vdirPdfQ{
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 </head>
 <body>
+<div id="safeTop" aria-hidden="true"></div>
 <div id="bootSplash" role="img" aria-label="FINEST HQ"><img src="icons/finest-hq-in-shield.png" alt="FINEST HQ"></div>
 <div id="app">
   <div id="topStack" class="topstack">
@@ -2818,6 +2819,18 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     // Colored days are working days. Anchor: Squad A works Jan 1–2, 2026; B Jan 3–4; C Jan 5–6; A Jan 7–8; and so on, open-ended both ways.
     // Saved keys 17hr:a / 17hr:b / 17hr:c. Paydays stay on the app's Friday cycle (the source calendar's Thursdays are ignored).
     // TODO: annual and paid hours for this chart are deferred.
+    // Alternating (Flip-Flop): one Sun–Sat week of day tours starting 08:00, the other of 4x12 tours starting 16:00.
+    // Weeks align to pay periods: a pay week is the Sun–Sat week that includes payday Friday. The user picks which
+    // tour they work on pay week (the other week gets the other tour) and their fixed RDO weekdays.
+    // End time = start + the member's default tour length. Key format "flip:days:5-6" or "flip:x12:0-6".
+    flip: {
+      name: 'Alternating (Flip-Flop)',
+      daysStart: '08:00',
+      x12Start: '16:00',
+      color: '#6D28D9', ink: '#FFFFFF', colorName: 'Purple',
+      daysWork: { color: '#FEF3C7', ink: '#78350F', label: 'DAYS' },
+      x12Work: { color: '#1E3A8A', ink: '#FFFFFF', label: '4x12' }
+    },
     tour17: {
       name: '17-Hour Protection Teams',
       cycle: 6,
@@ -3670,10 +3683,46 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   var DOW3 = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   function steadyKey(a) { return 'steady:' + a + '-' + ((a + 1) % 7); }
   function parseChart(key) {
-    key = String(key == null ? '' : key); var m = key.match(/^steady:(\d)-(\d)$/), p = key.match(/^pdu:(\w+)$/), t12 = key.match(/^12hr:([ab])$/i), t17 = key.match(/^17hr:([abc])$/i);
-    return m ? { type: 'steady', days: [+m[1], +m[2]], key: key } : p ? { type: 'pdu', team: p[1], key: key } : t12 ? { type: '12hr', squad: t12[1].toLowerCase(), key: '12hr:' + t12[1].toLowerCase() } : t17 ? { type: '17hr', squad: t17[1].toLowerCase(), key: '17hr:' + t17[1].toLowerCase() } : { type: 'squad', squad: key, key: key };
+    key = String(key == null ? '' : key); var m = key.match(/^steady:(\d)-(\d)$/), p = key.match(/^pdu:(\w+)$/), t12 = key.match(/^12hr:([ab])$/i), t17 = key.match(/^17hr:([abc])$/i), fl = key.match(/^flip:(days|x12):(\d(?:-\d)*)$/);
+    if (m) return { type: 'steady', days: [+m[1], +m[2]], key: key };
+    if (p) return { type: 'pdu', team: p[1], key: key };
+    if (t12) return { type: '12hr', squad: t12[1].toLowerCase(), key: '12hr:' + t12[1].toLowerCase() };
+    if (t17) return { type: '17hr', squad: t17[1].toLowerCase(), key: '17hr:' + t17[1].toLowerCase() };
+    if (fl) { var days = fl[2].split('-').map(Number); return { type: 'flip', payTour: fl[1], days: days, key: flipKey(fl[1], days) }; }
+    return { type: 'squad', squad: key, key: key };
   }
-  function validChartKey(key, unitId) { var c = parseChart(key); return c.type === 'steady' ? (c.days[0] < 7 && c.days[1] === (c.days[0] + 1) % 7) : c.type === 'pdu' ? !!pduTeam(c.team) : c.type === '12hr' ? !!tour12Squad(c.squad) : c.type === '17hr' ? !!tour17Squad(c.squad) : !!squad(c.squad, unitId); }
+  function flipKey(payTour, days) {
+    var t = payTour === 'x12' ? 'x12' : 'days', ds = [];
+    (days || []).forEach(function (d) { d = +d; if (d >= 0 && d <= 6 && ds.indexOf(d) < 0) ds.push(d); });
+    ds.sort(function (a, b) { return a - b; });
+    return 'flip:' + t + ':' + ds.join('-');
+  }
+  function validFlip(c) {
+    if (!c || c.type !== 'flip') return false;
+    if (c.payTour !== 'days' && c.payTour !== 'x12') return false;
+    if (!c.days || !c.days.length) return false;
+    var seen = {};
+    for (var i = 0; i < c.days.length; i++) {
+      var d = c.days[i];
+      if (d !== (d | 0) || d < 0 || d > 6 || seen[d]) return false;
+      seen[d] = 1;
+    }
+    return flipKey(c.payTour, c.days) === c.key;
+  }
+  // Sun–Sat week that includes payday Friday (paydays are every 14 days from the fixed Friday anchor).
+  function isPayWeek(day, o) {
+    var start = day - parts(day).dow;
+    return isPayday(start + 5, o);
+  }
+  function flipTourIsDays(day, c, o) {
+    var pay = isPayWeek(day, o);
+    return c && c.payTour === 'days' ? pay : !pay;
+  }
+  function flipStart(day, c, o) {
+    var F = CONFIG.flip;
+    return flipTourIsDays(day, c, o) ? F.daysStart : F.x12Start;
+  }
+  function validChartKey(key, unitId) { var c = parseChart(key); return c.type === 'steady' ? (c.days[0] < 7 && c.days[1] === (c.days[0] + 1) % 7) : c.type === 'pdu' ? !!pduTeam(c.team) : c.type === '12hr' ? !!tour12Squad(c.squad) : c.type === '17hr' ? !!tour17Squad(c.squad) : c.type === 'flip' ? validFlip(c) : !!squad(c.squad, unitId); }
   // ---- 12 hour tour RDO ----
   function tour12Key(id) { return '12hr:' + String(id || '').toLowerCase(); }
   function tour12Squad(id) { var t = CONFIG.tour12.squads, k = String(id || '').toLowerCase(); for (var i = 0; i < t.length; i++) if (t[i].id === k) return t[i]; return null; }
@@ -3745,6 +3794,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       return { key: c.key, type: '12hr', name: CONFIG.tour12.name + ' · ' + s12.name, short: s12.short, color: s12.color, ink: s12.ink, colorName: s12.colorName, squad: s12.id, tourLen: CONFIG.tour12.tourLen }; }
     if (c.type === '17hr') { var s17 = tour17Squad(c.squad); if (!s17) return null;
       return { key: c.key, type: '17hr', name: CONFIG.tour17.name + ' · ' + s17.name, short: s17.short, color: s17.color, ink: s17.ink, colorName: s17.colorName, squad: s17.id, tourLen: CONFIG.tour17.tourLen, tourStart: CONFIG.tour17.defaultStart }; }
+    if (c.type === 'flip') { if (!validFlip(c)) return null; var rdo = c.days.map(function (d) { return DOW3[d]; }).join('/');
+      var payLab = c.payTour === 'x12' ? '4x12 1600' : 'Days 0800';
+      return { key: c.key, type: 'flip', name: 'Alternating (Flip-Flop) · ' + payLab + ' on pay week · ' + rdo + ' off', short: 'Flip', color: CONFIG.flip.color, ink: CONFIG.flip.ink, colorName: CONFIG.flip.colorName, payTour: c.payTour, days: c.days, rdoLabel: rdo }; }
     if (c.type === 'pdu') { var t = pduTeam(c.team); if (!t) return null; var rc = CONFIG.pdu.colors[Object.keys(t.map).filter(function (k) { return t.map[k] === 'rdo'; })[0]];
       return { key: c.key, type: 'pdu', name: 'PDU ' + t.name, short: t.short, team: t.id, color: rc.color, ink: rc.ink, colorName: rc.name, rdoColor: rc.name }; }
     if (c.type === 'steady') { var nm = DOW3[c.days[0]] + '/' + DOW3[c.days[1]]; return { key: c.key, type: 'steady', name: 'Steady ' + nm, short: nm, color: CONFIG.steady.color, ink: CONFIG.steady.ink, colorName: 'Teal', days: c.days }; }
@@ -3764,6 +3816,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (c.type === 'pdu') return pduShift(day, c.team) === 'rdo';
     if (c.type === '12hr') return tour12IsOff(day, c.squad);
     if (c.type === '17hr') return tour17IsOff(day, c.squad);
+    if (c.type === 'flip') return c.days.indexOf(parts(day).dow) >= 0;
     var s = squad(c.squad, unitId); return !!s && s.offsets.indexOf(cycleOffset(day, unitId)) >= 0;
   }
   function nextDayOff(fromDay, squadId, unitId) {
@@ -4053,6 +4106,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }
     if (c.type === '17hr') {
       return { shift: null, len: CONFIG.tour17.tourLen, start: ds || CONFIG.tour17.defaultStart };
+    }
+    if (c.type === 'flip') {
+      return { shift: null, len: dl, start: flipStart(day, c, opts.pay || CONFIG.payday) };
     }
     if (c.type === 'pdu') {
       var sh = pduShift(day, c.team), P = CONFIG.pdu.shifts, x;
@@ -4385,7 +4441,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function isPoliceOfficerRank(rank) { return (rank || '') === 'po'; }
   function chartKind(chart) {
     var c = parseChart(chart || '');
-    return c.type === 'steady' ? 'steady' : c.type === '12hr' ? '12hr' : c.type === '17hr' ? '17hr' : 'rotating';
+    return c.type === 'steady' ? 'steady' : c.type === '12hr' ? '12hr' : c.type === '17hr' ? '17hr' : c.type === 'flip' ? 'flip' : 'rotating';
   }
   // Date used for years-in-rank (chart time). Optional hist `promoted` on the first entry of this rank stint wins;
   // otherwise the existing promotionDate / stint effective date / hire date. Does not change pay-step promotionDate.
@@ -4421,6 +4477,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var kind = chartKind(chart), inv = !!(rec && rec.investigative) || !!p.investigative;
     if (parseChart(chart).type === '12hr') return { ok: false, status: 'ineligible', reason: '12hr', rank: rank, chartKind: '12hr', chart: chart }; // no chart time on 12 hour tour RDO
     if (parseChart(chart).type === '17hr') return { ok: false, status: 'ineligible', reason: '17hr', rank: rank, chartKind: '17hr', chart: chart }; // no chart time on 17-Hour Protection Teams
+    if (parseChart(chart).type === 'flip') return { ok: false, status: 'ineligible', reason: 'flip', rank: rank, chartKind: 'flip', chart: chart }; // no chart time on Alternating (Flip-Flop)
     if (isPoliceOfficerRank(rank)) {
       if (kind !== 'steady') return { ok: false, status: 'ineligible', reason: 'po-rotating', rank: rank, chartKind: kind, chart: chart };
       return { ok: true, status: 'accrue', reason: 'po-steady', rank: rank, chartKind: kind, chart: chart };
@@ -4715,7 +4772,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     else if ((list || []).some(function (x) { return x.id !== editingId && x.effective === r.effective; })) e.effective = 'Another entry already starts on this date';
     if (!r.rank || !rankOf(r.rank)) e.rank = 'Choose your rank';
     else if (r.rank === 'other' && !String(r.rankOther || '').trim()) e.rankOther = 'Enter your rank or title';
-    if (!r.chart) e.chart = 'Pick your squad, steady RDO days or PDU team';
+    if (!r.chart) e.chart = 'Pick your squad, steady RDO days, PDU team, or Flip-Flop chart';
     if (!(r.tourLen > 0)) e.tourLen = 'Enter your tour length, e.g. 8:15';
     return e;
   }
@@ -7814,6 +7871,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     unit: unit, squad: squad, cycleOffset: cycleOffset, squadsOff: squadsOff, squadsWorking: squadsWorking, isRDO: isRDO,
     tour12Key: tour12Key, tour12Squad: tour12Squad, tour12Offset: tour12Offset, tour12OffPhase: tour12OffPhase, tour12OffSquad: tour12OffSquad, tour12IsOff: tour12IsOff, tour12SquadsOff: tour12SquadsOff, tour12SquadsWorking: tour12SquadsWorking, tour12OvertimeMin: tour12OvertimeMin,
     tour17Key: tour17Key, tour17Squad: tour17Squad, tour17Offset: tour17Offset, tour17WorkPhase: tour17WorkPhase, tour17WorkSquad: tour17WorkSquad, tour17IsOff: tour17IsOff, tour17SquadsOff: tour17SquadsOff, tour17SquadsWorking: tour17SquadsWorking, tour17OvertimeMin: tour17OvertimeMin,
+    flipKey: flipKey, validFlip: validFlip, isPayWeek: isPayWeek, flipTourIsDays: flipTourIsDays, flipStart: flipStart,
     nextDayOff: nextDayOff, chartDayBlock: chartDayBlock, nextWorkday: nextWorkday, countRDOs: countRDOs, isTourChange: isTourChange, countTourChanges: countTourChanges, isPayday: isPayday, nextPayday: nextPayday,
     periodsForPayday: periodsForPayday, regularPaydayFor: regularPaydayFor, overtimePaydayFor: overtimePaydayFor, regularPeriodFor: regularPeriodFor, overtimePeriodFor: overtimePeriodFor, payPeriodsInYear: payPeriodsInYear, hoursBetween: hoursBetween, entryHours: entryHours,
     otPay: otPay, regularDaysWorked: regularDaysWorked, parseHM: parseHM, fmtHM: fmtHM, formatTourInput: formatTourInput, tourLenError: tourLenError, tourEnd: tourEnd, formatTimeInput: formatTimeInput, normTime: normTime, countsNextDay: countsNextDay, otDay: otDay, attrDay: attrDay, tourEndInfo: tourEndInfo, fmtMDY: fmtMDY, defaultTourWindow: defaultTourWindow, tourSpanMinutes: tourSpanMinutes, suggestEndDate: suggestEndDate, workedVsScheduled: workedVsScheduled, cleanTourEntry: cleanTourEntry, tourEntries: tourEntries, isAssignmentEntry: isAssignmentEntry, cleanAssignmentEntry: cleanAssignmentEntry, assignmentEntries: assignmentEntries, mergeTourEntries: mergeTourEntries, writeAssignmentEntries: writeAssignmentEntries, assignmentTimeText: assignmentTimeText, assignmentReminderText: assignmentReminderText, paidDetailBrief: paidDetailBrief, dayAssignments: dayAssignments, assignmentEventWindow: assignmentEventWindow, dayTour: dayTour, tourDisplay: tourDisplay, schedTour: schedTour, assignmentType: assignmentType, cleanAssignment: cleanAssignment, validateAssignment: validateAssignment, assignmentLabel: assignmentLabel, assignmentSuggestions: assignmentSuggestions, applySite: applySite, CLOUD_PRIVATE: CLOUD_PRIVATE, normUsername: normUsername, usernameIsReserved: usernameIsReserved, usernameError: usernameError, passwordError: passwordError, usernameEmail: usernameEmail, stableStr: stableStr, hashStr: hashStr, stripPrivate: stripPrivate, syncRecords: syncRecords, applyRecord: applyRecord, syncPlan: syncPlan, markPushed: markPushed, mergeRemote: mergeRemote, seedMeta: seedMeta, restampDirty: restampDirty, hasLocalData: hasLocalData, recId: recId, SLIP: SLIP, detectPaper: detectPaper, homography: homography, applyH: applyH, warpPerspective: warpPerspective, warpSize: warpSize, paperAspect: paperAspect, enhanceScan: enhanceScan, slipPdf: slipPdf, jpegSize: jpegSize, bytesToB64: bytesToB64, b64ToBytes: b64ToBytes, slipKind: slipKind, cleanSlipMeta: cleanSlipMeta, fmtBytes: fmtBytes, fullCorners: fullCorners, orderCorners: orderCorners, convexHull: convexHull, sameAddr: sameAddr, normAddr: normAddr, selectedCourts: selectedCourts, siteByName: siteByName, migrateAssignments: migrateAssignments, trainingLocations: trainingLocations, courtList: courtList, applyCourt: applyCourt, previousCourts: previousCourts, assignmentLocation: assignmentLocation, assignmentNavAddress: assignmentNavAddress, upcomingItems: upcomingItems, commandById: commandById, isPduCommand: isPduCommand, isFtuCommand: isFtuCommand, searchCommands: searchCommands, phoneDigits: phoneDigits, fmtPhone: fmtPhone, telHref: telHref, cleanDirMine: cleanDirMine, cleanDirPhone: cleanDirPhone, cleanDirCustom: cleanDirCustom, emptyDirMine: emptyDirMine, dirKindMatch: dirKindMatch, searchDirectory: searchDirectory, dirUnitCanon: dirUnitCanon, dirUnitCompact: dirUnitCompact, dirUnitAbbrevTable: dirUnitAbbrevTable, dirUnitInitialism: dirUnitInitialism, dirUnitExpandAbbrev: dirUnitExpandAbbrev, isDirPersonLine: isDirPersonLine, extractDirUnitLabel: extractDirUnitLabel, groupDirTextLines: groupDirTextLines, buildVerifiedDirectoryIndex: buildVerifiedDirectoryIndex, searchVerifiedDirectory: searchVerifiedDirectory, cleanCommand: cleanCommand, commandNeedsAddress: commandNeedsAddress, commandShort: commandShort, geoSuggest: geoSuggest, fmtGeoSearch: fmtGeoSearch, fmtPhoton: fmtPhoton, fmtGoogle: fmtGoogle, localAddrMatches: localAddrMatches, mergeSuggestions: mergeSuggestions, geoUrl: geoUrl, titleCase: titleCase, commandError: commandError, routeUrl: routeUrl, routeUrls: routeUrls, navPoint: navPoint, computeEta2: computeEta2, siteForAddress: siteForAddress, addressSuggestions: addressSuggestions, navUrls: navUrls, buildBackup: buildBackup, computeEta: computeEta, fmtClock: fmtClock, fmtDur: fmtDur, ETA_MSG: ETA_MSG, upcomingAssignments: upcomingAssignments, extra15Rule: extra15Rule, extra15On: extra15On, extra15Key: extra15Key, extra15Range: extra15Range, extra15RuleRange: extra15RuleRange, validateExtra15: validateExtra15, pduKey: pduKey, pduTeam: pduTeam, pduColor: pduColor, pduShift: pduShift, pduTeamsOn: pduTeamsOn, pduCycleDay: pduCycleDay, periodHours: periodHours, leaveLineLabel: leaveLineLabel, regularPeriodExcusals: regularPeriodExcusals, formatRegularPeriodExcusalLine: formatRegularPeriodExcusalLine, calendarQuarter: calendarQuarter, quarterRange: quarterRange, shiftQuarter: shiftQuarter, otHoursSplitFromResult: otHoursSplitFromResult, otHoursSplit: otHoursSplit, setDayForDay: setDayForDay, clearDayForDay: clearDayForDay, syncExtraOT: syncExtraOT, rdoOtSpan: rdoOtSpan, dayEntryOption: dayEntryOption, dayEntryOptions: dayEntryOptions, defaultDayEntry: defaultDayEntry, dayEntryOf: dayEntryOf, hasPaidDetail: hasPaidDetail, isISODate: isISODate, serviceLength: serviceLength, serviceInfo: serviceInfo, longevityBracket: longevityBracket, payRow: payRow, payPlacement: payPlacement, payNextChange: payNextChange, payInfo: payInfo, payStepLabel: payStepLabel, tourIsNight: tourIsNight, otEntryPay: otEntryPay, otPayList: otPayList, otCompOptions: otCompOptions, parsePaidDetail: parsePaidDetail, stripBoroSuffix: stripBoroSuffix, splitPaidAddress: splitPaidAddress, joinPaidAddress: joinPaidAddress, mergePaidVendors: mergePaidVendors, rememberPaidVendor: rememberPaidVendor, paidVendorKey: paidVendorKey, textMatchKey: textMatchKey, titleCaseName: titleCaseName, canonicalLabel: canonicalLabel, previousDetailNames: previousDetailNames, previousDetailLocations: previousDetailLocations, vendorNameList: vendorNameList, unifyDuplicateLabels: unifyDuplicateLabels, parseIntersection: parseIntersection, isIntersectionQuery: isIntersectionQuery, normalizeIntersectionQuery: normalizeIntersectionQuery, parsePaidAmount: parsePaidAmount, paidDetailAmount: paidDetailAmount, paidDetailTaxDate: paidDetailTaxDate, daysBetweenISO: daysBetweenISO, paidDetailTiming: paidDetailTiming, paidDetailTimingCaptions: paidDetailTimingCaptions, paidVendorNames: paidVendorNames, cleanVendorGroups: cleanVendorGroups, vendorReportName: vendorReportName, addVendorToGroup: addVendorToGroup, removeVendorFromGroup: removeVendorFromGroup, renameVendorGroup: renameVendorGroup, ungroupVendor: ungroupVendor, suggestVendorGroups: suggestVendorGroups, paidDetailTaxReport: paidDetailTaxReport, buildPaidDetailXlsx: buildPaidDetailXlsx, buildPaidDetailCsv: buildPaidDetailCsv, parseXlsx: parseXlsx, paidDetailRate: paidDetailRate, paidDetailMinutes: paidDetailMinutes, paidDetailPay: paidDetailPay, paidDetailTotals: paidDetailTotals, paidDetailWindow: paidDetailWindow, paidDetailConflict: paidDetailConflict, paidDetailNotes: paidDetailNotes, paidDetailDay: paidDetailDay, paidDetailDuration: paidDetailDuration, roundPaidMin: roundPaidMin, cleanPaidDetail: cleanPaidDetail, addMonthsISO: addMonthsISO, addYearsISO: addYearsISO, retirementDateOf: retirementDateOf, retirementRemain: retirementRemain, retirementCountdown: retirementCountdown, endCompare: endCompare, parseTourCross: parseTourCross, inferTourOT: inferTourOT, syncEndOT: syncEndOT, syncWorkedOT: syncWorkedOT, syncEntryOT: syncEntryOT, leaveBalances: leaveBalances, parseBalanceHM: parseBalanceHM, bankDayMinutes: bankDayMinutes, fmtDayEquiv: fmtDayEquiv, fmtChart: fmtChart, chartTimeFromTour: chartTimeFromTour, isDetectiveRank: isDetectiveRank, isSergeantRank: isSergeantRank, isLieutenantRank: isLieutenantRank, isPoliceOfficerRank: isPoliceOfficerRank, chartKind: chartKind, rankStartDate: rankStartDate, yearsInRankAtLeast: yearsInRankAtLeast, chartTimeEligibility: chartTimeEligibility, chartTimeForDay: chartTimeForDay, chartTimeRange: chartTimeRange, shortLeaveEntries: shortLeaveEntries, dayHasEntries: dayHasEntries, isFullDayExcusal: isFullDayExcusal, leaveRangeIsos: leaveRangeIsos, leaveRangeConflicts: leaveRangeConflicts, applyLeaveRange: applyLeaveRange, vacationRangeIsos: vacationRangeIsos, vacationRangeConflicts: vacationRangeConflicts, applyVacationRange: applyVacationRange, deleteDay: deleteDay,
@@ -8513,15 +8571,39 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return !first;
   }
   // ---------- charts (squad / steady RDO) ----------
+  function flipPanelHtml(px, c) {
+    var on = !!(c && c.type === 'flip');
+    var tour = on ? c.payTour : '';
+    var rdos = on ? c.days : [];
+    var h = '<div id="' + px + 'Flip" class="flippanel"' + (on ? '' : ' hidden') + '>';
+    h += '<div class="muted" style="font-size:13px;margin-bottom:8px">Which tour do you work on pay week?</div>';
+    h += '<div class="seg" style="margin-bottom:10px">';
+    h += '<button type="button" class="' + (tour === 'days' ? 'on' : '') + '" data-act="chartPick" data-px="' + px + '" data-key="flip" data-flip-tour="days">Days 0800</button>';
+    h += '<button type="button" class="' + (tour === 'x12' ? 'on' : '') + '" data-act="chartPick" data-px="' + px + '" data-key="flip" data-flip-tour="x12">4x12 1600</button></div>';
+    h += '<div class="muted" style="font-size:13px;margin-bottom:6px">Your RDO days (same days every week):</div><div class="picks" style="margin-top:0">';
+    h += [0,1,2,3,4,5,6].map(function (d) {
+      return '<button type="button" class="pick' + (rdos.indexOf(d) >= 0 ? ' on' : '') + '" data-act="chartPick" data-px="' + px + '" data-key="flip" data-flip-rdo="' + d + '">' + E.DOW3[d] + '</button>';
+    }).join('') + '</div>';
+    h += '<div class="muted" style="font-size:12.5px;margin-top:8px">Weeks run Sunday–Saturday and line up with pay periods. Pay week is the week that includes payday Friday; the other week gets the other tour. End time is your start plus your regular tour length.</div></div>';
+    return h;
+  }
+  function flipKeyFromPanel(px) {
+    var flipP = document.getElementById(px + 'Flip'); if (!flipP) return '';
+    var tb = flipP.querySelector('[data-flip-tour].on'), days = [];
+    Array.prototype.forEach.call(flipP.querySelectorAll('[data-flip-rdo].on'), function (b) { days.push(+b.dataset.flipRdo); });
+    if (!tb || !days.length) return '';
+    return E.flipKey(tb.dataset.flipTour, days);
+  }
   function chartPicker(px, key) {
-    var c = key ? E.parseChart(key) : null, steady = c && c.type === 'steady', pdu = c && c.type === 'pdu', t12 = c && c.type === '12hr', t17 = c && c.type === '17hr', q = C.steady.quickPairs, cu = C.steady.customPairs;
+    var c = key ? E.parseChart(key) : null, steady = c && c.type === 'steady', pdu = c && c.type === 'pdu', t12 = c && c.type === '12hr', t17 = c && c.type === '17hr', flip = c && c.type === 'flip', q = C.steady.quickPairs, cu = C.steady.customPairs;
     var curA = steady ? c.days[0] : null, inQuick = steady && q.indexOf(curA) >= 0;
     var h = '<div id="' + px + 'ChartBox"><div class="sqpick">' + E.unit(U()).squads.map(function (s) {
       return '<button type="button" data-act="chartPick" data-px="' + px + '" data-key="' + s.id + '" class="' + (key === s.id ? 'on' : '') + '" style="background:' + s.color + ';color:' + s.ink + '">' + esc(s.name) + '</button>';
     }).join('') + '<button type="button" class="steadybtn' + (steady ? ' on' : '') + '" data-act="chartPick" data-px="' + px + '" data-key="steady" style="background:' + C.steady.color + ';color:' + C.steady.ink + '">Steady RDO</button>' +
       '<button type="button" class="steadybtn' + (pdu ? ' on' : '') + '" data-act="chartPick" data-px="' + px + '" data-key="pdu" style="background:' + PDU.color + ';color:' + PDU.ink + '">PDU (Precinct Detective Squad)</button>' +
       '<button type="button" class="t12btn' + (t12 ? ' on' : '') + '" data-act="chartPick" data-px="' + px + '" data-key="12hr" style="background:#E83020;color:#fff">12 hour tour RDO</button>' +
-      '<button type="button" class="t17btn' + (t17 ? ' on' : '') + '" data-act="chartPick" data-px="' + px + '" data-key="17hr" style="background:#5818F8;color:#fff">17-Hour Protection Teams</button></div>' +
+      '<button type="button" class="t17btn' + (t17 ? ' on' : '') + '" data-act="chartPick" data-px="' + px + '" data-key="17hr" style="background:#5818F8;color:#fff">17-Hour Protection Teams</button>' +
+      '<button type="button" class="flipbtn' + (flip ? ' on' : '') + '" data-act="chartPick" data-px="' + px + '" data-key="flip" style="background:#6D28D9;color:#fff">Alternating (Flip-Flop)</button></div>' +
       '<div id="' + px + 'Pdu" class="pdupanel"' + (pdu ? '' : ' hidden') + '><div class="muted" style="font-size:13px;margin-bottom:6px">Pick your PDU team:</div><div class="teams">' +
       PDU.teams.map(function (t) { var k = E.pduKey(t.id), rc = PDU.colors[Object.keys(t.map).filter(function (x) { return t.map[x] === 'rdo'; })[0]];
         return '<button type="button" class="' + (key === k ? 'on' : '') + '" data-act="chartPick" data-px="' + px + '" data-key="' + k + '"><span class="cdot" style="background:' + rc.color + '"></span>' + esc(t.name) +
@@ -8534,6 +8616,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       q.map(function (a) { var k = E.steadyKey(a); return '<button type="button" class="pick' + (key === k ? ' on' : '') + '" data-act="chartPick" data-px="' + px + '" data-key="' + k + '">' + E.DOW3[a] + '/' + E.DOW3[(a + 1) % 7] + '</button>'; }).join('') + '</div>' +
       '<div class="field" style="margin:10px 0 0"><label for="' + px + 'SteadyOther">Other consecutive days</label><select id="' + px + 'SteadyOther" data-px="' + px + '"><option value="">Choose&hellip;</option>' +
       cu.map(function (a) { var k = E.steadyKey(a); return '<option value="' + k + '"' + (steady && !inQuick && key === k ? ' selected' : '') + '>' + E.DOW3[a] + '/' + E.DOW3[(a + 1) % 7] + '</option>'; }).join('') + '</select></div></div>' +
+      flipPanelHtml(px, c && c.type === 'flip' ? c : null) +
       '<input type="hidden" id="' + px + 'Chart" value="' + esc(key || '') + '"><div class="hint" id="' + px + 'ChartHint"></div><div class="err" id="' + px + 'Chart-err"></div></div>';
     return h;
   }
@@ -8541,11 +8624,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var k = document.getElementById(px + 'Chart').value, el = document.getElementById(px + 'ChartHint'), er = document.getElementById(px + 'Chart-err'); if (!el) return;
     if (er && k) er.textContent = '';
     var ci = k && E.chartInfo(k, U());
-    el.textContent = !ci ? 'Squad 1 RDOs are yellow, Squad 2 blue, Squad 3 red (rotating 15-day chart). Steady RDO = the same two days off every week (teal). PDU = detective squad teams. 12 hour tour RDO = Squad A and Squad B on a 6-day cycle. 17-Hour Protection Teams = Squads A, B and C; each works 2 days and is off 4.'
+    el.textContent = !ci ? 'Squad 1 RDOs are yellow, Squad 2 blue, Squad 3 red (rotating 15-day chart). Steady RDO = the same two days off every week (teal). PDU = detective squad teams. 12 hour tour RDO = Squad A and Squad B on a 6-day cycle. 17-Hour Protection Teams = Squads A, B and C; each works 2 days and is off 4. Alternating (Flip-Flop) = one week of day tours at 08:00 and one week of 4x12 tours at 16:00, Sunday–Saturday, aligned to pay periods.'
       : ci.type === 'pdu' ? ci.name + ': PM, PM, AM, AM, RDO, RDO. ' + shiftText('pm') + ', ' + shiftText('am') + '. RDOs on ' + ci.colorName + ' days.'
       : ci.type === 'steady' ? ci.name + ': ' + ci.short + ' off every week; all other days are workdays.'
       : ci.type === '12hr' ? ci.name + ': 12-hour tours, 6-day cycle. No chart time on this chart.'
       : ci.type === '17hr' ? ci.name + ': 17-hour tours (06:00–23:00 by default; you can change the start), 6-day cycle (2 on, 4 off). No chart time on this chart.'
+      : ci.type === 'flip' ? ci.name + ': Days 0800 one week, 4x12 1600 the next (Sun–Sat, aligned to pay periods). End time is start plus your regular tour length. No chart time on this chart.'
       : ci.name + ': rotating 15-day chart (5 on, 3 off, 5 on, 2 off).';
   }
   function syncLegacySquad() { S.profile.charts = E.sortCharts(S.profile.charts); S.profile.squad = E.chartAt(T, S.profile.charts); }
@@ -8788,6 +8872,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       else if (tr.ddOff) { style = 'background:' + cs.color + ';color:' + cs.ink + ';border:2px solid #0f172a'; tag = 'RDO'; }
       else if (tr.dropped) { style = 'background:#dde3ec;color:#334155'; tag = 'NOT WKG'; }
       else if (mine) { style = 'background:' + (pc ? pc.color : cs.color) + ';color:' + (pc ? pc.ink : cs.ink); tag = 'RDO'; }
+      else if (cs.type === 'flip' && !mine) {
+        var flC = E.parseChart(E.chartAt(d, calSq.id)), daysWk = E.flipTourIsDays(d, flC), fw = daysWk ? C.flip.daysWork : C.flip.x12Work;
+        style = 'background:' + fw.color + ';color:' + fw.ink;
+        tag = fw.label + (tr.start ? '<span class="tm">' + t12(tr.start) + '–' + t12(tr.end) + '</span>' : '');
+      }
       else if (pc && (tr.shift === 'pm' || tr.shift === 'am')) { var sx = PDU.shifts[tr.shift]; style = 'background:' + sx.color + ';color:' + sx.ink + ';box-shadow:inset 0 5px 0 ' + pc.color; tag = sx.label + (tr.start ? '<span class="tm">' + t12(tr.start) + '–' + t12(tr.end) + '</span>' : ''); }
       if (pc && !all && tr.ddWork) tag += tr.start ? '<span class="tm">' + t12(tr.start) + '–' + t12(tr.end) + '</span>' : '';
       if (all && (tr.dropped || tr.dd)) tag = tr.dropped ? 'NOT WKG' : tr.ddWork ? 'WORK' : 'RDO';
@@ -8828,6 +8917,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
            : all && t12View ? C.tour12.squads.map(function (s) { return '<span><i class="sw" style="background:' + s.color + '"></i>' + esc(s.name) + ' RDO</span>'; }).join('')
            : all ? E.unit(u).squads.map(function (s) { return '<span><i class="sw" style="background:' + s.color + '"></i>' + esc(s.name) + ' RDO</span>'; }).join('')
            : pdView ? '<span><i class="sw" style="background:' + PDU.shifts.pm.color + '"></i>PM 4p–1a (9:00)</span><span><i class="sw" style="background:#fff"></i>AM 8a–4p (8:00)</span><span><i class="sw" style="background:' + calSq.color + '"></i>' + (peeking ? esc(calSq.name) + ' RDO' : 'Your RDO') + ' (' + esc(calSq.colorName) + ')</span><span><i class="sw" style="background:#fff;box-shadow:inset 0 5px 0 ' + PDU.colors.blue.color + '"></i>Top stripe = chart color</span><span><i class="m-p15" style="font-style:normal;font-size:10px;font-weight:800;padding:1px 4px;border-radius:4px">+15</i>Extra 15 min (PM 9:15, AM 8:15)</span>'
+           : calSq.type === 'flip' ? '<span><i class="sw" style="background:' + C.flip.daysWork.color + '"></i>Days 0800 week</span><span><i class="sw" style="background:' + C.flip.x12Work.color + ';color:' + C.flip.x12Work.ink + '"></i>4x12 1600 week</span><span><i class="sw" style="background:' + calSq.color + '"></i>' + (peeking ? esc(calSq.name) + ' RDO' : 'Your RDO') + '</span>'
            : '<span><i class="sw" style="background:' + calSq.color + '"></i>' + (peeking ? esc(calSq.name) + ' RDO' : 'Your RDO') + '</span><span><i class="sw" style="background:#f7f9fc"></i>Workday</span>') +
       '<span><i class="m-ot" style="font-style:normal;font-size:10px;font-weight:800;padding:1px 4px;border-radius:4px">OT</i>Overtime</span>' +
       '<span><i class="m-pay" style="font-style:normal;font-size:10px;font-weight:800;padding:1px 4px;border-radius:4px">PAY</i>Payday</span>' +
@@ -11518,7 +11608,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         '<button type="button" class="btn sm chip' + (ui.dirHospLevel1 ? ' on' : '') + '" data-act="hospChip" data-filter="level1" aria-pressed="' + (ui.dirHospLevel1 ? 'true' : 'false') + '">Level 1 Trauma</button>' +
       '</div>' +
       '</div>' +
-      '<div class="map-legend" data-sec="4m"><p>Reference map only — it does not give turn-by-turn directions. Use Google, Apple, or Waze for that.</p><p class="build-tag muted" id="mapBuildTag">Build r125 · patrol-64ad21d757ab</p></div>' +
+      '<div class="map-legend" data-sec="4m"><p>Reference map only — it does not give turn-by-turn directions. Use Google, Apple, or Waze for that.</p><p class="build-tag muted" id="mapBuildTag">Build r127 · patrol-7f713c7b6c6e</p></div>' +
       '</div>';
     var mapTools = '<div class="dir-map-chrome">' +
       '<div class="dir-map-search"><input id="dirQ" class="dirq acIn" data-ac="map" type="text" value="' + esc(q) + '" placeholder="Search an address or precinct" aria-label="Search an address or precinct" autocomplete="off"></div>' +
@@ -14407,7 +14497,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var theme = resolvedTheme();
     document.documentElement.setAttribute('data-theme', theme);
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', theme === 'dark' ? '#0d1b2e' : '#0b1f3a');
+    if (meta) meta.setAttribute('content', theme === 'dark' ? '#142033' : '#0b1f3a');
   }
   function setAppearance(v) {
     try {
@@ -16061,7 +16151,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         '<button type="button" class="' + ((s.defaultCalendar || 'google') === 'apple' ? 'on' : '') + '" data-act="calDefault" data-v="apple">Apple</button></div>' +
       '<h3 style="margin-top:20px" data-sec="9m">Subscribe to calendar</h3>' + calendarSubscribeHtml() +
       '<button class="btn danger block" data-act="reset" data-sec="9k" style="margin-top:20px">Erase all data</button>' +
-      '<p class="build-tag muted" id="appBuildTag">Build r125 · patrol-64ad21d757ab</p>');
+      '<p class="build-tag muted" id="appBuildTag">Build r127 · patrol-7f713c7b6c6e</p>');
   }
 
   // ---------- Day summary: what's saved on a date; tap an entry to view or change it ----------
@@ -16485,11 +16575,21 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       if (chev) chev.innerHTML = open ? '&#9662;' : '&#9656;';
     },
     chartPick: function (t) {
-      var px = t.dataset.px, k = t.dataset.key, inp = document.getElementById(px + 'Chart'), panel = document.getElementById(px + 'Steady'), pp = document.getElementById(px + 'Pdu'), t12p = document.getElementById(px + 'T12'), t17p = document.getElementById(px + 'T17'), box = document.getElementById(px + 'ChartBox');
-      if (k === 'steady' || k === 'pdu' || k === '12hr' || k === '17hr') { if (inp.value.indexOf(k + ':') !== 0) inp.value = ''; }
-      else inp.value = k;
+      var px = t.dataset.px, k = t.dataset.key, inp = document.getElementById(px + 'Chart'), panel = document.getElementById(px + 'Steady'), pp = document.getElementById(px + 'Pdu'), t12p = document.getElementById(px + 'T12'), t17p = document.getElementById(px + 'T17'), flipP = document.getElementById(px + 'Flip'), box = document.getElementById(px + 'ChartBox');
+      var flipTour = t.dataset.flipTour, flipRdo = t.dataset.flipRdo;
+      if (flipTour || flipRdo != null) {
+        if (flipP) {
+          if (flipTour) Array.prototype.forEach.call(flipP.querySelectorAll('[data-flip-tour]'), function (b) { b.classList.toggle('on', b.dataset.flipTour === flipTour); });
+          if (flipRdo != null) { var rb = flipP.querySelector('[data-flip-rdo="' + flipRdo + '"]'); if (rb) rb.classList.toggle('on'); }
+          inp.value = flipKeyFromPanel(px);
+        }
+      } else if (k === 'steady' || k === 'pdu' || k === '12hr' || k === '17hr' || k === 'flip') {
+        if (k === 'flip') { if (inp.value.indexOf('flip:') !== 0) inp.value = ''; }
+        else if (inp.value.indexOf(k + ':') !== 0) inp.value = '';
+      } else inp.value = k;
       panel.hidden = !(k === 'steady' || /^steady:/.test(inp.value)); pp.hidden = !(k === 'pdu' || /^pdu:/.test(inp.value)); if (t12p) t12p.hidden = !(k === '12hr' || /^12hr:/.test(inp.value)); if (t17p) t17p.hidden = !(k === '17hr' || /^17hr:/.test(inp.value));
-      Array.prototype.forEach.call(box.querySelectorAll('[data-act="chartPick"]'), function (b) { var bk = b.dataset.key; b.classList.toggle('on', bk === inp.value || (bk === 'steady' && !panel.hidden) || (bk === 'pdu' && !pp.hidden) || (bk === '12hr' && t12p && !t12p.hidden) || (bk === '17hr' && t17p && !t17p.hidden)); });
+      if (flipP) flipP.hidden = !(k === 'flip' || flipTour || flipRdo != null || /^flip:/.test(inp.value));
+      Array.prototype.forEach.call(box.querySelectorAll('[data-act="chartPick"]'), function (b) { var bk = b.dataset.key; b.classList.toggle('on', bk === inp.value || (bk === 'steady' && !panel.hidden) || (bk === 'pdu' && !pp.hidden) || (bk === '12hr' && t12p && !t12p.hidden) || (bk === '17hr' && t17p && !t17p.hidden) || (bk === 'flip' && flipP && !flipP.hidden)); });
       if (/^12hr:/.test(inp.value)) { var tl = document.getElementById(px === 'he' ? 'heTour' : px === 'onb' ? 'onbTour' : ''); if (tl) tl.value = '12:00'; }
       if (/^17hr:/.test(inp.value)) {
         var tl17 = document.getElementById(px === 'he' ? 'heTour' : px === 'onb' ? 'onbTour' : ''); if (tl17) tl17.value = '17:00';
@@ -16512,7 +16612,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     chartSave: function (t) {
       var id = t.dataset.id, k = document.getElementById('ceChart').value, effEl = document.getElementById('ceEff'), eff = effEl ? effEl.value : '';
       var list = S.profile.charts, isFirst = id && E.sortCharts(list)[0].id === id;
-      if (!k || !E.validChartKey(k, U())) { document.getElementById('ceChart-err').textContent = 'Pick a squad, steady RDO days or a PDU team'; return; }
+      if (!k || !E.validChartKey(k, U())) { document.getElementById('ceChart-err').textContent = 'Pick a squad, steady RDO days, a PDU team, or a Flip-Flop chart'; return; }
       if (!isFirst && !eff) { document.getElementById('ceEff-err').textContent = 'Pick the effective date'; return; }
       if (!isFirst && list.some(function (c) { return c.id !== id && c.effective === eff; })) { document.getElementById('ceEff-err').textContent = 'Another change already starts on this date; edit that one instead'; return; }
       if (!isFirst && eff <= (E.sortCharts(list)[0].effective || '') && E.sortCharts(list)[0].id !== id && E.sortCharts(list)[0].effective) { /* earlier than the first: becomes the new first */ }
@@ -16531,7 +16631,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       if (!showProfileErrors('onb', E.validateProfile(pf))) return toast('Please fix the highlighted fields');
       if (!checkCommand('onb')) return;
       var ck = document.getElementById('onbChart').value;
-      if (!ck || !E.validChartKey(ck, U())) { var ce = document.getElementById('onbChart-err'); if (ce) ce.textContent = 'Pick your squad, steady RDO days or PDU team'; return toast('Pick your chart'); }
+      if (!ck || !E.validChartKey(ck, U())) { var ce = document.getElementById('onbChart-err'); if (ce) ce.textContent = 'Pick your squad, steady RDO days, PDU team, or Flip-Flop chart'; return toast('Pick your chart'); }
       var tl = E.parseHM(document.getElementById('onbTour').value);
       if (/^pdu:/.test(ck) && !document.getElementById('onbTour').value.trim()) tl = PDU.shifts.am.len; // PDU: chart sets PM/AM tours; regular tour only used for other charts
       if (!tl) { tourPrev('onbTour'); document.getElementById('onbTour').focus(); return toast(E.tourLenError(document.getElementById('onbTour').value).msg || 'Enter your tour length, e.g. 8:15'); }
