@@ -2831,7 +2831,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         { id: 'b', name: 'Squad B', short: 'B', color: '#E83020', ink: '#FFFFFF', colorName: 'Red' }
       ]
     },
-    // 17-Hour Protection Teams: fixed 6-day cycle. Each squad works 2 consecutive days, then is off 4.
+    // 17-Hour Tours: fixed 6-day cycle. Each squad works 2 consecutive days, then is off 4.
     // Colored days are working days. Anchor: Squad A works Jan 1–2, 2026; B Jan 3–4; C Jan 5–6; A Jan 7–8; and so on, open-ended both ways.
     // Saved keys 17hr:a / 17hr:b / 17hr:c. Paydays stay on the app's Friday cycle (the source calendar's Thursdays are ignored).
     // TODO: annual and paid hours for this chart are deferred.
@@ -2848,7 +2848,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       x12Work: { color: '#1E3A8A', ink: '#FFFFFF', label: '4x12' }
     },
     tour17: {
-      name: '17-Hour Protection Teams',
+      name: '17-Hour Tours',
       cycle: 6,
       block: 2,
       anchor: '2026-01-01',
@@ -3754,7 +3754,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (!(workedMin > thr)) return 0;
     return Math.max(0, workedMin - base);
   }
-  // ---- 17-Hour Protection Teams ----
+  // ---- 17-Hour Tours ----
   function tour17Key(id) { return '17hr:' + String(id || '').toLowerCase(); }
   function tour17Squad(id) { var t = CONFIG.tour17.squads, k = String(id || '').toLowerCase(); for (var i = 0; i < t.length; i++) if (t[i].id === k) return t[i]; return null; }
   function tour17Offset(day) { var C17 = CONFIG.tour17; return mod(day - toDay(C17.anchor), C17.cycle); }
@@ -4492,7 +4492,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var chart = (rec && rec.chart) || p.chart || (p.squad && !Array.isArray(p.squad) ? p.squad : '') || chartAt(isISODate(iso) ? toDay(iso) : today(), p.charts);
     var kind = chartKind(chart), inv = !!(rec && rec.investigative) || !!p.investigative;
     if (parseChart(chart).type === '12hr') return { ok: false, status: 'ineligible', reason: '12hr', rank: rank, chartKind: '12hr', chart: chart }; // no chart time on 12 hour tour RDO
-    if (parseChart(chart).type === '17hr') return { ok: false, status: 'ineligible', reason: '17hr', rank: rank, chartKind: '17hr', chart: chart }; // no chart time on 17-Hour Protection Teams
+    if (parseChart(chart).type === '17hr') return { ok: false, status: 'ineligible', reason: '17hr', rank: rank, chartKind: '17hr', chart: chart }; // no chart time on 17-Hour Tours
     if (parseChart(chart).type === 'flip') return { ok: false, status: 'ineligible', reason: 'flip', rank: rank, chartKind: 'flip', chart: chart }; // no chart time on Alternating (Flip-Flop)
     if (isPoliceOfficerRank(rank)) {
       if (kind !== 'steady') return { ok: false, status: 'ineligible', reason: 'po-rotating', rank: rank, chartKind: kind, chart: chart };
@@ -8641,7 +8641,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }).join('') + '<button type="button" class="steadybtn' + (steady ? ' on' : '') + '" data-act="chartPick" data-px="' + px + '" data-key="steady" style="background:' + C.steady.color + ';color:' + C.steady.ink + '">Steady RDO</button>' +
       '<button type="button" class="steadybtn' + (pdu ? ' on' : '') + '" data-act="chartPick" data-px="' + px + '" data-key="pdu" style="background:' + PDU.color + ';color:' + PDU.ink + '">PDU (Precinct Detective Squad)</button>' +
       '<button type="button" class="t12btn' + (t12 ? ' on' : '') + '" data-act="chartPick" data-px="' + px + '" data-key="12hr" style="background:#E83020;color:#fff">12 hour tour RDO</button>' +
-      '<button type="button" class="t17btn' + (t17 ? ' on' : '') + '" data-act="chartPick" data-px="' + px + '" data-key="17hr" style="background:#5818F8;color:#fff">17-Hour Protection Teams</button>' +
+      '<button type="button" class="t17btn' + (t17 ? ' on' : '') + '" data-act="chartPick" data-px="' + px + '" data-key="17hr" style="background:#5818F8;color:#fff">17-Hour Tours</button>' +
       '<button type="button" class="flipbtn' + (flip ? ' on' : '') + '" data-act="chartPick" data-px="' + px + '" data-key="flip" style="background:#6D28D9;color:#fff">Alternating (Flip-Flop)</button></div>' +
       '<div id="' + px + 'Pdu" class="pdupanel"' + (pdu ? '' : ' hidden') + '><div class="muted" style="font-size:13px;margin-bottom:6px">Pick your PDU team:</div><div class="teams">' +
       PDU.teams.map(function (t) { var k = E.pduKey(t.id), rc = PDU.colors[Object.keys(t.map).filter(function (x) { return t.map[x] === 'rdo'; })[0]];
@@ -8663,7 +8663,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var k = document.getElementById(px + 'Chart').value, el = document.getElementById(px + 'ChartHint'), er = document.getElementById(px + 'Chart-err'); if (!el) return;
     if (er && k) er.textContent = '';
     var ci = k && E.chartInfo(k, U());
-    el.textContent = !ci ? 'Squad 1 RDOs are yellow, Squad 2 blue, Squad 3 red (rotating 15-day chart). Steady RDO = the same two days off every week (teal). PDU = detective squad teams. 12 hour tour RDO = Squad A and Squad B on a 6-day cycle. 17-Hour Protection Teams = Squads A, B and C; each works 2 days and is off 4. Alternating (Flip-Flop) = one week of day tours at 08:00 and one week of 4x12 tours at 16:00, Sunday–Saturday, aligned to pay periods.'
+    el.textContent = !ci ? 'Squad 1 RDOs are yellow, Squad 2 blue, Squad 3 red (rotating 15-day chart). Steady RDO = the same two days off every week (teal). PDU = detective squad teams. 12 hour tour RDO = Squad A and Squad B on a 6-day cycle. 17-Hour Tours = Squads A, B and C; each works 2 days and is off 4. Alternating (Flip-Flop) = one week of day tours at 08:00 and one week of 4x12 tours at 16:00, Sunday–Saturday, aligned to pay periods.'
       : ci.type === 'pdu' ? ci.name + ': PM, PM, AM, AM, RDO, RDO. ' + shiftText('pm') + ', ' + shiftText('am') + '. RDOs on ' + ci.colorName + ' days.'
       : ci.type === 'steady' ? ci.name + ': ' + ci.short + ' off every week; all other days are workdays.'
       : ci.type === '12hr' ? ci.name + ': 12-hour tours, 6-day cycle. No chart time on this chart.'
@@ -8720,7 +8720,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function peekLabel(peek) {
     if (!peek) return '';
     if (peek.kind === 'all') {
-      return peek.chart === '12hr' ? 'All 12 hour tour squads' : peek.chart === '17hr' ? 'All 17-Hour Protection Teams' : peek.chart === 'pdu' ? 'All PDU teams' : 'All patrol squads';
+      return peek.chart === '12hr' ? 'All 12 hour tour squads' : peek.chart === '17hr' ? 'All 17-Hour Tours' : peek.chart === 'pdu' ? 'All PDU teams' : 'All patrol squads';
     }
     var ci = E.chartInfo(peek.key, U());
     return ci ? ci.name.replace(' · ', ' — ') : String(peek.key || '');
@@ -8731,7 +8731,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     h += '<div class="peek-gl">Overviews</div><div class="picks">';
     h += '<button type="button" class="pick' + onAll('patrol') + '" data-act="calPeek" data-kind="all" data-chart="patrol">All patrol squads</button>';
     h += '<button type="button" class="pick' + onAll('12hr') + '" data-act="calPeek" data-kind="all" data-chart="12hr">All 12 hour tour squads</button>';
-    h += '<button type="button" class="pick' + onAll('17hr') + '" data-act="calPeek" data-kind="all" data-chart="17hr">All 17-Hour Protection Teams</button>';
+    h += '<button type="button" class="pick' + onAll('17hr') + '" data-act="calPeek" data-kind="all" data-chart="17hr">All 17-Hour Tours</button>';
     h += '<button type="button" class="pick' + onAll('pdu') + '" data-act="calPeek" data-kind="all" data-chart="pdu">All PDU teams</button></div>';
     h += '<div class="peek-gl">Patrol</div><div class="picks">';
     E.unit(U()).squads.forEach(function (sq) {
@@ -8742,7 +8742,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       var k = E.tour12Key(sq.id);
       h += '<button type="button" class="pick' + onKey(k) + '" data-act="calPeek" data-kind="chart" data-key="' + k + '" style="background:' + sq.color + ';color:' + sq.ink + '">' + esc(sq.name) + '</button>';
     });
-    h += '</div><div class="peek-gl">17-Hour Protection Teams</div><div class="picks">';
+    h += '</div><div class="peek-gl">17-Hour Tours</div><div class="picks">';
     C.tour17.squads.forEach(function (sq) {
       var k = E.tour17Key(sq.id);
       h += '<button type="button" class="pick' + onKey(k) + '" data-act="calPeek" data-kind="chart" data-key="' + k + '" style="background:' + sq.color + ';color:' + sq.ink + '">' + esc(sq.name) + '</button>';
@@ -11647,7 +11647,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         '<button type="button" class="btn sm chip' + (ui.dirHospLevel1 ? ' on' : '') + '" data-act="hospChip" data-filter="level1" aria-pressed="' + (ui.dirHospLevel1 ? 'true' : 'false') + '">Level 1 Trauma</button>' +
       '</div>' +
       '</div>' +
-      '<div class="map-legend" data-sec="4m"><p>Reference map only — it does not give turn-by-turn directions. Use Google, Apple, or Waze for that.</p><p class="build-tag muted" id="mapBuildTag">Build r128 · patrol-test-6664eda39033</p></div>' +
+      '<div class="map-legend" data-sec="4m"><p>Reference map only — it does not give turn-by-turn directions. Use Google, Apple, or Waze for that.</p><p class="build-tag muted" id="mapBuildTag">Build r129 · patrol-test-1e33d4ee8f9e</p></div>' +
       '</div>';
     var mapTools = '<div class="dir-map-chrome">' +
       '<div class="dir-map-search"><input id="dirQ" class="dirq acIn" data-ac="map" type="text" value="' + esc(q) + '" placeholder="Search an address or precinct" aria-label="Search an address or precinct" autocomplete="off"></div>' +
@@ -12247,7 +12247,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '<div>Working: ' + work.map(function (s) { return esc(s.name); }).join(' & ') + '</div></div>';
     var mine = E.isRDO(d, sq.id, u), lv = S.leave[E.toISO(d)], lt = lv && lvType(lv.type), tr = E.dayTour(d, sq.id, tourOpts());
     html += '<div class="card" data-sec="5c"><b>You (' + esc(sq.name) + '):</b> ' + (tr.working ? (tr.extra ? 'Extra tour on RDO (overtime)' : tr.ddWork ? 'Day for day: working this RDO' : 'Scheduled to work') + ', tour ' + tourText(tr) : tr.dropped ? 'Not working (changed)' : tr.ddOff ? 'Day for day: off' : 'Regular day off') + (lt ? ' &middot; ' + lt.label + ' leave' : '') + (E.isPayday(d, payOpts()) ? ' &middot; <b style="color:var(--pay)">Payday</b>' : '') +
-      '<div class="muted" style="font-size:13px;margin-top:4px">' + (tr.pdu ? 'PDU ' + pduColorInfo(d).name + ' day (day ' + E.pduCycleDay(d) + ' of 6)' + (tr.shift === 'pm' || tr.shift === 'am' ? ' &middot; your ' + PDU.shifts[tr.shift].label + ' tour' : '') : sq.type === '12hr' ? '6-day 12 hour tour RDO cycle (day ' + (E.tour12Offset(d) + 1) + ' of 6): ' + esc(E.tour12OffSquad(d).name) + ' off' : sq.type === '17hr' ? '6-day 17-Hour Protection Teams cycle (day ' + (E.tour17Offset(d) + 1) + ' of 6): ' + esc(E.tour17WorkSquad(d).name) + ' working' : 'Cycle day ' + (E.cycleOffset(d, u) + 1) + ' of ' + E.unit(u).pattern.cycleLength + ' (' + esc(E.unit(u).pattern.description) + ')') + '</div></div>';
+      '<div class="muted" style="font-size:13px;margin-top:4px">' + (tr.pdu ? 'PDU ' + pduColorInfo(d).name + ' day (day ' + E.pduCycleDay(d) + ' of 6)' + (tr.shift === 'pm' || tr.shift === 'am' ? ' &middot; your ' + PDU.shifts[tr.shift].label + ' tour' : '') : sq.type === '12hr' ? '6-day 12 hour tour RDO cycle (day ' + (E.tour12Offset(d) + 1) + ' of 6): ' + esc(E.tour12OffSquad(d).name) + ' off' : sq.type === '17hr' ? '6-day 17-Hour Tours cycle (day ' + (E.tour17Offset(d) + 1) + ' of 6): ' + esc(E.tour17WorkSquad(d).name) + ' working' : 'Cycle day ' + (E.cycleOffset(d, u) + 1) + ' of ' + E.unit(u).pattern.cycleLength + ' (' + esc(E.unit(u).pattern.description) + ')') + '</div></div>';
     var ws = d - E.parts(d).dow, strip = '';
     for (var i = 0; i < 7; i++) {
       var x = ws + i, s = (sq.type === '17hr' ? E.tour17WorkSquad(x) : sq.type === '12hr' ? E.tour12OffSquad(x) : E.squadsOff(x, u)[0]), p = E.parts(x);
@@ -12417,7 +12417,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       (function () { var b = E.chartDayBlock(d, sq.id, u); return b ? '<span class="daypos" data-sec="6l">' + esc(b.label) + '</span>' : ''; })() +
       '<button type="button" class="btn sm othersquads-btn" data-act="otherSquads" data-sec="6j" aria-expanded="false" aria-controls="otherSquads">Other squads</button>' +
       '<div id="otherSquads" class="othersquads-box" hidden>' +
-      '<span class="chip">Off (' + (sq.type === '17hr' ? '17-Hour Protection Teams' : sq.type === '12hr' ? '12 hour tour RDO' : 'patrol') + '): ' + off.map(function (s) { return s.name; }).join(', ') + '</span><span class="chip">Working: ' + work.map(function (s) { return s.short; }).join(' & ') + '</span>' +
+      '<span class="chip">Off (' + (sq.type === '17hr' ? '17-Hour Tours' : sq.type === '12hr' ? '12 hour tour RDO' : 'patrol') + '): ' + off.map(function (s) { return s.name; }).join(', ') + '</span><span class="chip">Working: ' + work.map(function (s) { return s.short; }).join(' & ') + '</span>' +
       (sq.type === '12hr' || sq.type === '17hr' ? '' : '<span class="chip"><span class="cdot" style="background:' + dcol.color + '"></span>&nbsp;PDU ' + dcol.name + ': PM ' + pon.pm.short + ' · AM ' + pon.am.short + ' · ' + pon.rdo.short + ' off</span>') + '</div></div>';
     var entry = E.dayEntryOf(d, sq.id, tourOpts());
     var curOpt = E.dayEntryOption(entry.id) || { id: entry.id, label: entry.id, color: '#334155' };
@@ -16190,7 +16190,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         '<button type="button" class="' + ((s.defaultCalendar || 'google') === 'apple' ? 'on' : '') + '" data-act="calDefault" data-v="apple">Apple</button></div>' +
       '<h3 style="margin-top:20px" data-sec="9m">Subscribe to calendar</h3>' + calendarSubscribeHtml() +
       '<button class="btn danger block" data-act="reset" data-sec="9k" style="margin-top:20px">Erase all data</button>' +
-      '<p class="build-tag muted" id="appBuildTag">Build r128 · patrol-test-6664eda39033</p>');
+      '<p class="build-tag muted" id="appBuildTag">Build r129 · patrol-test-1e33d4ee8f9e</p>');
   }
 
   // ---------- Day summary: what's saved on a date; tap an entry to view or change it ----------
