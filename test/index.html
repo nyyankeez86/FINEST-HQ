@@ -26,7 +26,7 @@
 <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <style>
-:root{--navy:#0b1f3a;--navy2:#16345f;--bg:#eef1f6;--card:#fff;--ink:#0f172a;--muted:#4b5a70;--line:#cfd6e2;--pay:#047857;--ot:#6d28d9;--accent:#1d4ed8;--danger:#b91c1c;--radius:14px;--tabh:64px;--tab-bg:#fff;--tab-fg:#5b6678;--btn-bg:#fff;--chip-bg:#fff;--sheet-bg:#fff;--input-bg:#fff;--soft:#eef1f6;--soft2:#f5f7fb;--ok-bg:#ecfdf5;--ok-fg:#065f46;--ok-line:#bbf7d0;--warn-bg:#fffbeb;--warn-fg:#713f12;--warn-line:#fcd34d;--bad-bg:#fef2f2;--bad-fg:#991b1b;--note-red:#dc2626;--theme:#0b1f3a;--safe-top:env(safe-area-inset-top, 0px);color-scheme:light}
+:root{--navy:#0b1f3a;--navy2:#16345f;--bg:#eef1f6;--card:#fff;--ink:#0f172a;--muted:#4b5a70;--line:#cfd6e2;--pay:#047857;--ot:#6d28d9;--accent:#1d4ed8;--danger:#b91c1c;--radius:14px;--tabh:64px;--tab-bg:#fff;--tab-fg:#5b6678;--btn-bg:#fff;--chip-bg:#fff;--sheet-bg:#fff;--input-bg:#fff;--soft:#eef1f6;--soft2:#f5f7fb;--ok-bg:#ecfdf5;--ok-fg:#065f46;--ok-line:#bbf7d0;--warn-bg:#fffbeb;--warn-fg:#713f12;--warn-line:#fcd34d;--bad-bg:#fef2f2;--bad-fg:#991b1b;--note-red:#dc2626;--theme:#0b1f3a;--chip-on:#0b1f3a;--chip-on-fg:#fff;--safe-top:env(safe-area-inset-top, 0px);color-scheme:light}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--navy);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -159,7 +159,8 @@ html[data-theme="dark"] .pdvopt span{color:var(--muted)}
 .ot-accrual .ot-month-row .ot-mcol{color:var(--muted);font-weight:600}
 .otviewseg{display:flex;gap:6px;margin:0 0 10px}
 .otviewseg .btn{flex:1}
-.otviewseg .btn.on{background:#0f172a;color:#fff;border-color:#0f172a}
+.otviewseg .btn.on{background:var(--chip-on,#0b1f3a);color:var(--chip-on-fg,#fff);border-color:var(--chip-on,#0b1f3a)}
+.otviewseg .btn.on::before,.chip.on::before{content:"\2713\00a0";font-weight:900}
 .ottools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px}
 .ottypefil{display:flex;flex-wrap:wrap;gap:6px;align-items:center;flex:1 0 100%;margin:2px 0 0}
 .ottypefil .otfil-lab{font-size:12px;font-weight:700;color:var(--muted,#4b5a70)}
@@ -258,8 +259,9 @@ h3{font-size:17px;margin:0 0 6px}
 .monthnav .title{font-size:19px;font-weight:800;text-align:center;flex:1}
 .navbtn{width:48px;height:48px;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:22px;font-weight:700;cursor:pointer}
 .seg{display:flex;background:#e3e8f0;border-radius:12px;padding:3px;gap:3px}
-.seg button{flex:1;min-height:40px;border:0;border-radius:9px;background:transparent;font-weight:700;font-size:14px;color:#3b4658;cursor:pointer}
-.seg button.on{background:#fff;color:var(--navy);box-shadow:0 1px 2px rgba(0,0,0,.15)}
+.seg button{flex:1;min-height:40px;border:1.5px solid transparent;border-radius:9px;background:transparent;font-weight:700;font-size:14px;color:var(--ink,#0f172a);cursor:pointer}
+.seg button.on{background:var(--chip-on,var(--navy));color:var(--chip-on-fg,#fff);border-color:var(--chip-on,var(--navy));box-shadow:none}
+.seg button.on::before{content:"\2713\00a0";font-weight:900}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 .cal .dow{text-align:center;font-size:12px;font-weight:800;color:var(--muted);padding:2px 0}
 .cell{position:relative;min-height:62px;border-radius:10px;border:1px solid #d3dae6;background:#f7f9fc;padding:3px 3px 2px;text-align:left;display:flex;flex-direction:column;cursor:pointer;overflow:hidden}
@@ -290,8 +292,9 @@ h3{font-size:17px;margin:0 0 6px}
 .x15tag{font-size:11px;font-weight:800;padding:1px 6px;border-radius:999px;background:#e2e8f0;color:#334155}
 .x15tag.ov{background:#B45309;color:#fff}
 .picks{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.pick{min-height:40px;min-width:58px;padding:0 10px;border-radius:10px;border:1px solid #b9c3d3;background:#fff;font-weight:800;font-size:15px;cursor:pointer}
-.pick.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.pick{min-height:40px;min-width:58px;padding:0 10px;border-radius:10px;border:1.5px solid var(--line,#cfd6e2);background:var(--card,#fff);color:var(--ink,#0f172a);font-weight:800;font-size:15px;cursor:pointer}
+.pick.on{background:var(--chip-on,var(--navy));border-color:var(--chip-on,var(--navy));color:var(--chip-on-fg,#fff)}
+.pick.on::before{content:"\2713\00a0";font-weight:900}
 .m-note{background:#fff;color:#111;border:1px solid #888}
 .cell.today{outline:3px solid var(--navy);outline-offset:-1px}
 .cell.leave{background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.0) 0 6px,rgba(14,116,144,.14) 6px 12px)}
@@ -518,7 +521,18 @@ body.beta .shead[data-sec]::after,body.beta .sugbar[data-sec]::after,body.beta #
 .sqpick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .sqpick button{min-height:64px;border-radius:12px;border:3px solid transparent;font-weight:900;font-size:16px;cursor:pointer}
 .sqpick .steadybtn,.sqpick .t12btn,.sqpick .t17btn,.sqpick .flipbtn{grid-column:1/-1;min-height:52px}
-.steadypanel{margin-top:10px;padding:10px;border:2px solid #00C8B8;border-radius:12px;background:#e8fffb}.flippanel{margin-top:10px;padding:10px;border:2px solid #6D28D9;border-radius:12px;background:#f5f3ff}html[data-theme="dark"] .flippanel{background:#2a2150;border-color:#6D28D9;color:var(--ink)}
+.steadypanel{margin-top:10px;padding:10px;border:2px solid #00C8B8;border-radius:12px;background:#e8fffb}.flippanel{margin-top:10px;padding:10px;border:2px solid #6D28D9;border-radius:12px;background:#f5f3ff}html[data-theme="dark"] .flippanel{background:#2a2150;border-color:#6D28D9;color:var(--ink)}.flippanel .pick{background:var(--card,#fff);color:var(--ink,#0f172a);border:1.5px solid var(--line,#cfd6e2);box-shadow:none}.flippanel .pick.on{background:#6D28D9;border-color:#6D28D9;color:#fff}.flippanel .pick.on::before{content:"\2713\00a0";font-weight:900}.flippanel .seg{background:var(--soft,#eef1f6);padding:3px;border-radius:12px;gap:4px}.flippanel .seg button{background:var(--card,#fff);color:var(--ink,#0f172a);border:1.5px solid var(--line,#cfd6e2);box-shadow:none}.flippanel .seg button.on{background:#6D28D9;color:#fff;border-color:#6D28D9;box-shadow:none}.flippanel .seg button.on::before{content:"\2713\00a0";font-weight:900}html[data-theme="dark"] .flippanel .pick,html[data-theme="dark"] .flippanel .seg button{background:var(--input-bg,#121821);color:var(--ink);border-color:var(--line,#2c394c);box-shadow:none}html[data-theme="dark"] .flippanel .pick.on,html[data-theme="dark"] .flippanel .seg button.on{background:var(--chip-on,#6D28D9);color:var(--chip-on-fg,#fff);border-color:var(--chip-on,#6D28D9)}
+html[data-theme="dark"] .steadypanel,html[data-theme="dark"] .pdupanel,html[data-theme="dark"] .t12panel,html[data-theme="dark"] .t17panel,html[data-theme="dark"] .flippanel{background:var(--soft,#151c27);color:var(--ink)}
+html[data-theme="dark"] .steadypanel{border-color:#00C8B8}
+html[data-theme="dark"] .pdupanel{border-color:#7c5cbf}
+html[data-theme="dark"] .t12panel,html[data-theme="dark"] .t17panel{border-color:var(--line);background:var(--soft,#151c27)}
+html[data-theme="dark"] .steadypanel .muted,html[data-theme="dark"] .pdupanel .muted,html[data-theme="dark"] .flippanel .muted,html[data-theme="dark"] .t12panel .muted,html[data-theme="dark"] .t17panel .muted{color:#c5d0e0}
+html[data-theme="dark"] .steadypanel label,html[data-theme="dark"] .t12panel > label,html[data-theme="dark"] .t17panel > label,html[data-theme="dark"] .steadypanel .field label{color:var(--ink)}
+.pdupanel .teams button.on{background:var(--chip-on,#0b1f3a);color:var(--chip-on-fg,#fff);border-color:var(--chip-on,#0b1f3a)}
+.pdupanel .teams button.on::before{content:"\2713\00a0";font-weight:900}
+.sqpick button.on::before{content:"\2713\00a0";font-weight:900}
+html[data-theme="dark"] .pdupanel .teams button{background:var(--input-bg,#121821);color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] .pdupanel .teams button.on{background:var(--chip-on,#6D28D9);color:var(--chip-on-fg,#fff);border-color:var(--chip-on,#6D28D9)}
 .t12panel,.t17panel{margin-top:10px;padding:12px;border:1.5px solid var(--line,#e5e7eb);border-radius:14px;background:#fff}
 .t12panel > label,.t17panel > label{display:block;font-weight:700;font-size:13px;margin:0 0 8px;color:var(--navy,#0b1f3a)}
 .t12panel .t12seg,.t17panel .t17seg{margin:0}
@@ -938,18 +952,18 @@ html[data-theme="dark"]{
   --tab-bg:#151b24;--tab-fg:#b0bccb;--btn-bg:#232b38;--chip-bg:#232b38;--sheet-bg:#1a2230;--input-bg:#121821;
   --soft:#151c27;--soft2:#121821;--ok-bg:#0c2f24;--ok-fg:#6ee7b7;--ok-line:#115e47;
   --warn-bg:#3a2a0a;--warn-fg:#fde68a;--warn-line:#92400e;--bad-bg:#3f1515;--bad-fg:#fca5a5;
-  --note-red:#ff7b7b;--theme:#0d1b2e;--btn-primary:#2563eb;color-scheme:dark
+  --note-red:#ff7b7b;--theme:#0d1b2e;--btn-primary:#2563eb;--chip-on:#6D28D9;--chip-on-fg:#fff;color-scheme:dark
 }
 html[data-theme="dark"] html,html[data-theme="dark"] body{background:var(--navy);color:var(--ink)}html[data-theme="dark"] #app{background:var(--bg);color:var(--ink)}
 html[data-theme="dark"] button,html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea{color:inherit;background:var(--input-bg);border-color:var(--line)}
 html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea{color:var(--ink);background:var(--input-bg);caret-color:var(--ink)}
 html[data-theme="dark"] nav.tabs button.on,html[data-theme="dark"] nav.tabs button.on .tablbl,html[data-theme="dark"] nav.tabs button.on svg{color:var(--accent);stroke:currentColor}
-html[data-theme="dark"] .pick.on,html[data-theme="dark"] .navdefchips .chip.on,html[data-theme="dark"] .appearchips .chip.on,html[data-theme="dark"] .dirchips .chip.on,html[data-theme="dark"] .navdefchips .chip.on,html[data-theme="dark"] .map-toolbar .btn.on,html[data-theme="dark"] .otviewseg .btn.on{background:var(--navy);border-color:var(--navy);color:#fff}
+html[data-theme="dark"] .pick.on,html[data-theme="dark"] .navdefchips .chip.on,html[data-theme="dark"] .appearchips .chip.on,html[data-theme="dark"] .dirchips .chip.on,html[data-theme="dark"] .navdefchips .chip.on,html[data-theme="dark"] .map-toolbar .btn.on,html[data-theme="dark"] .otviewseg .btn.on{background:var(--chip-on,#6D28D9);border-color:var(--chip-on,#6D28D9);color:var(--chip-on-fg,#fff)}
 html[data-theme="dark"] .btn.primary{background:var(--btn-primary,#2563eb);border-color:var(--btn-primary,#2563eb);color:#fff}
 html[data-theme="dark"] .btn.danger{background:#dc2626;border-color:#dc2626;color:#fff}
 html[data-theme="dark"] .seg{background:var(--soft)}
-html[data-theme="dark"] .seg button{background:transparent;color:var(--ink)}
-html[data-theme="dark"] .seg button.on{background:var(--card);color:var(--accent);box-shadow:0 1px 2px rgba(0,0,0,.4)}
+html[data-theme="dark"] .seg button{background:transparent;color:var(--ink);border-color:transparent}
+html[data-theme="dark"] .seg button.on{background:var(--chip-on,#6D28D9);color:var(--chip-on-fg,#fff);border-color:var(--chip-on,#6D28D9);box-shadow:none}
 html[data-theme="dark"] .tot,.period .grid3 div,.pblock .pay-days,.grid3 .pay-ot-tile{background:var(--soft2);color:var(--ink)}
 html[data-theme="dark"] .pblock.on .grid3 .pay-ot-tile,.pblock.on .pay-days{background:var(--card)}
 html[data-theme="dark"] .yearsel b,.payban .yearsel b{color:var(--accent)}
@@ -1012,12 +1026,12 @@ html[data-theme="dark"] .dirchips .chip.on,
 html[data-theme="dark"] .appearchips .chip.on,
 html[data-theme="dark"] .fuelchips .chip.on,
 html[data-theme="dark"] .chip.on{
-  background:var(--navy);color:#fff;border-color:var(--navy)
+  background:var(--chip-on,#6D28D9);color:var(--chip-on-fg,#fff);border-color:var(--chip-on,#6D28D9)
 }
 html[data-theme="dark"] .pick{
   background:var(--btn-bg);color:var(--ink);border-color:var(--line)
 }
-html[data-theme="dark"] .pick.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+html[data-theme="dark"] .pick.on{background:var(--chip-on,#6D28D9);color:var(--chip-on-fg,#fff);border-color:var(--chip-on,#6D28D9)}
 html[data-theme="dark"] .btn{
   background:var(--btn-bg);color:var(--ink);border-color:var(--line)
 }
@@ -8580,11 +8594,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var h = '<div id="' + px + 'Flip" class="flippanel"' + (on ? '' : ' hidden') + '>';
     h += '<div class="muted" style="font-size:13px;margin-bottom:8px">Which tour do you work on pay week?</div>';
     h += '<div class="seg" style="margin-bottom:10px">';
-    h += '<button type="button" class="' + (tour === 'days' ? 'on' : '') + '" data-act="chartPick" data-px="' + px + '" data-key="flip" data-flip-tour="days">Days 0800</button>';
-    h += '<button type="button" class="' + (tour === 'x12' ? 'on' : '') + '" data-act="chartPick" data-px="' + px + '" data-key="flip" data-flip-tour="x12">4x12 1600</button></div>';
+    h += '<button type="button" class="' + (tour === 'days' ? 'on' : '') + '" data-act="chartPick" data-px="' + px + '" data-key="flip" data-flip-tour="days" aria-pressed="' + (tour === 'days' ? 'true' : 'false') + '">Days 0800</button>';
+    h += '<button type="button" class="' + (tour === 'x12' ? 'on' : '') + '" data-act="chartPick" data-px="' + px + '" data-key="flip" data-flip-tour="x12" aria-pressed="' + (tour === 'x12' ? 'true' : 'false') + '">4x12 1600</button></div>';
     h += '<div class="muted" style="font-size:13px;margin-bottom:6px">Your RDO days (same days every week):</div><div class="picks" style="margin-top:0">';
     h += [0,1,2,3,4,5,6].map(function (d) {
-      return '<button type="button" class="pick' + (rdos.indexOf(d) >= 0 ? ' on' : '') + '" data-act="chartPick" data-px="' + px + '" data-key="flip" data-flip-rdo="' + d + '">' + E.DOW3[d] + '</button>';
+      return '<button type="button" class="pick' + (rdos.indexOf(d) >= 0 ? ' on' : '') + '" data-act="chartPick" data-px="' + px + '" data-key="flip" data-flip-rdo="' + d + '" aria-pressed="' + (rdos.indexOf(d) >= 0 ? 'true' : 'false') + '">' + E.DOW3[d] + '</button>';
     }).join('') + '</div>';
     h += '<div class="muted" style="font-size:12.5px;margin-top:8px">Weeks run Sunday–Saturday and line up with pay periods. Pay week is the week that includes payday Friday; the other week gets the other tour. End time is your start plus your regular tour length.</div></div>';
     return h;
@@ -8595,6 +8609,29 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     Array.prototype.forEach.call(flipP.querySelectorAll('[data-flip-rdo].on'), function (b) { days.push(+b.dataset.flipRdo); });
     if (!tb || !days.length) return '';
     return E.flipKey(tb.dataset.flipTour, days);
+  }
+  function syncPickerPressed(px) {
+    var box = document.getElementById(px + 'ChartBox'); if (!box) return;
+    Array.prototype.forEach.call(box.querySelectorAll('[data-act="chartPick"]'), function (b) {
+      b.setAttribute('aria-pressed', b.classList.contains('on') ? 'true' : 'false');
+    });
+  }
+  function syncFlipChips(px) {
+    var flipP = document.getElementById(px + 'Flip'); if (!flipP) return;
+    var inp = document.getElementById(px + 'Chart');
+    var c = inp && inp.value ? E.parseChart(inp.value) : null;
+    var tour = (c && c.type === 'flip') ? c.payTour : '';
+    var rdos = (c && c.type === 'flip') ? c.days : [];
+    Array.prototype.forEach.call(flipP.querySelectorAll('[data-flip-tour]'), function (b) {
+      var on = !!tour && b.dataset.flipTour === tour;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    Array.prototype.forEach.call(flipP.querySelectorAll('[data-flip-rdo]'), function (b) {
+      var on = rdos.indexOf(+b.dataset.flipRdo) >= 0;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
   }
   function chartPicker(px, key) {
     var c = key ? E.parseChart(key) : null, steady = c && c.type === 'steady', pdu = c && c.type === 'pdu', t12 = c && c.type === '12hr', t17 = c && c.type === '17hr', flip = c && c.type === 'flip', q = C.steady.quickPairs, cu = C.steady.customPairs;
@@ -8608,14 +8645,14 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '<button type="button" class="flipbtn' + (flip ? ' on' : '') + '" data-act="chartPick" data-px="' + px + '" data-key="flip" style="background:#6D28D9;color:#fff">Alternating (Flip-Flop)</button></div>' +
       '<div id="' + px + 'Pdu" class="pdupanel"' + (pdu ? '' : ' hidden') + '><div class="muted" style="font-size:13px;margin-bottom:6px">Pick your PDU team:</div><div class="teams">' +
       PDU.teams.map(function (t) { var k = E.pduKey(t.id), rc = PDU.colors[Object.keys(t.map).filter(function (x) { return t.map[x] === 'rdo'; })[0]];
-        return '<button type="button" class="' + (key === k ? 'on' : '') + '" data-act="chartPick" data-px="' + px + '" data-key="' + k + '"><span class="cdot" style="background:' + rc.color + '"></span>' + esc(t.name) +
+        return '<button type="button" class="' + (key === k ? 'on' : '') + '" data-act="chartPick" data-px="' + px + '" data-key="' + k + '" aria-pressed="' + (key === k ? 'true' : 'false') + '"><span class="cdot" style="background:' + rc.color + '"></span>' + esc(t.name) +
           '<small>' + ['blue', 'yellow', 'green'].map(function (x) { return PDU.colors[x].name[0] + '=' + (t.map[x] === 'rdo' ? 'RDO' : t.map[x].toUpperCase()); }).join(' ') + '</small></button>'; }).join('') + '</div></div>' +
       '<div id="' + px + 'T12" class="t12panel"' + (t12 ? '' : ' hidden') + '><label>Squad</label><div class="seg t12seg">' +
-      C.tour12.squads.map(function (s) { var k = E.tour12Key(s.id); return '<button type="button" class="' + (key === k ? 'on' : '') + '" data-act="chartPick" data-px="' + px + '" data-key="' + k + '">' + esc(s.name) + '</button>'; }).join('') + '</div></div>' +
+      C.tour12.squads.map(function (s) { var k = E.tour12Key(s.id); return '<button type="button" class="' + (key === k ? 'on' : '') + '" data-act="chartPick" data-px="' + px + '" data-key="' + k + '" aria-pressed="' + (key === k ? 'true' : 'false') + '">' + esc(s.name) + '</button>'; }).join('') + '</div></div>' +
       '<div id="' + px + 'T17" class="t17panel"' + (t17 ? '' : ' hidden') + '><label>Squad</label><div class="seg t17seg">' +
-      C.tour17.squads.map(function (s) { var k = E.tour17Key(s.id); return '<button type="button" class="' + (key === k ? 'on' : '') + '" data-act="chartPick" data-px="' + px + '" data-key="' + k + '">' + esc(s.name) + '</button>'; }).join('') + '</div></div>' +
+      C.tour17.squads.map(function (s) { var k = E.tour17Key(s.id); return '<button type="button" class="' + (key === k ? 'on' : '') + '" data-act="chartPick" data-px="' + px + '" data-key="' + k + '" aria-pressed="' + (key === k ? 'true' : 'false') + '">' + esc(s.name) + '</button>'; }).join('') + '</div></div>' +
       '<div id="' + px + 'Steady" class="steadypanel"' + (steady ? '' : ' hidden') + '><div class="muted" style="font-size:13px;margin-bottom:6px">Pick your two weekly days off:</div><div class="picks" style="margin-top:0">' +
-      q.map(function (a) { var k = E.steadyKey(a); return '<button type="button" class="pick' + (key === k ? ' on' : '') + '" data-act="chartPick" data-px="' + px + '" data-key="' + k + '">' + E.DOW3[a] + '/' + E.DOW3[(a + 1) % 7] + '</button>'; }).join('') + '</div>' +
+      q.map(function (a) { var k = E.steadyKey(a); return '<button type="button" class="pick' + (key === k ? ' on' : '') + '" data-act="chartPick" data-px="' + px + '" data-key="' + k + '" aria-pressed="' + (key === k ? 'true' : 'false') + '">' + E.DOW3[a] + '/' + E.DOW3[(a + 1) % 7] + '</button>'; }).join('') + '</div>' +
       '<div class="field" style="margin:10px 0 0"><label for="' + px + 'SteadyOther">Other consecutive days</label><select id="' + px + 'SteadyOther" data-px="' + px + '"><option value="">Choose&hellip;</option>' +
       cu.map(function (a) { var k = E.steadyKey(a); return '<option value="' + k + '"' + (steady && !inQuick && key === k ? ' selected' : '') + '>' + E.DOW3[a] + '/' + E.DOW3[(a + 1) % 7] + '</option>'; }).join('') + '</select></div></div>' +
       flipPanelHtml(px, c && c.type === 'flip' ? c : null) +
@@ -8662,7 +8699,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         : '<div class="field"><label for="ceEff">Effective date</label><input type="date" id="ceEff" value="' + esc(eff) + '"><div class="hint">The new chart applies from this date on. Earlier dates keep the previous chart.</div><div class="err" id="ceEff-err"></div></div>') +
       '<button class="btn primary block" data-act="chartSave" data-id="' + esc(entry ? entry.id : '') + '">' + (entry ? 'Save' : 'Add change') + '</button>' +
       '<button class="btn block" data-act="chartOpen" style="margin-top:8px">Back to My chart</button>');
-    chartHint('ce');
+    chartHint('ce'); syncFlipChips('ce'); syncPickerPressed('ce');
   }
 
   function viewOnboarding() {
@@ -11610,7 +11647,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         '<button type="button" class="btn sm chip' + (ui.dirHospLevel1 ? ' on' : '') + '" data-act="hospChip" data-filter="level1" aria-pressed="' + (ui.dirHospLevel1 ? 'true' : 'false') + '">Level 1 Trauma</button>' +
       '</div>' +
       '</div>' +
-      '<div class="map-legend" data-sec="4m"><p>Reference map only — it does not give turn-by-turn directions. Use Google, Apple, or Waze for that.</p><p class="build-tag muted" id="mapBuildTag">Build r127 · patrol-test-7f713c7b6c6e</p></div>' +
+      '<div class="map-legend" data-sec="4m"><p>Reference map only — it does not give turn-by-turn directions. Use Google, Apple, or Waze for that.</p><p class="build-tag muted" id="mapBuildTag">Build r128 · patrol-test-6664eda39033</p></div>' +
       '</div>';
     var mapTools = '<div class="dir-map-chrome">' +
       '<div class="dir-map-search"><input id="dirQ" class="dirq acIn" data-ac="map" type="text" value="' + esc(q) + '" placeholder="Search an address or precinct" aria-label="Search an address or precinct" autocomplete="off"></div>' +
@@ -16153,7 +16190,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         '<button type="button" class="' + ((s.defaultCalendar || 'google') === 'apple' ? 'on' : '') + '" data-act="calDefault" data-v="apple">Apple</button></div>' +
       '<h3 style="margin-top:20px" data-sec="9m">Subscribe to calendar</h3>' + calendarSubscribeHtml() +
       '<button class="btn danger block" data-act="reset" data-sec="9k" style="margin-top:20px">Erase all data</button>' +
-      '<p class="build-tag muted" id="appBuildTag">Build r127 · patrol-test-7f713c7b6c6e</p>');
+      '<p class="build-tag muted" id="appBuildTag">Build r128 · patrol-test-6664eda39033</p>');
   }
 
   // ---------- Day summary: what's saved on a date; tap an entry to view or change it ----------
@@ -16430,7 +16467,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '<div class="hdiff" id="heDiff" role="status" aria-live="polite"></div>' +
       '<button class="btn primary block" data-act="histSave" data-id="' + esc(rec ? rec.id : '') + '" id="heSave">' + (isNew ? 'Save new entry' : 'Save changes') + '</button>' +
       '<button class="btn block" data-act="histBack" style="margin-top:8px">Back to Settings</button></div>', 'Rank & assignment');
-    chartHint('he'); tourPrev('heTour'); histDiffLine(); cmdChanged('he'); heInvSync();
+    chartHint('he'); syncFlipChips('he'); syncPickerPressed('he'); tourPrev('heTour'); histDiffLine(); cmdChanged('he'); heInvSync();
   }
   function heInvSync() { var r = ((document.getElementById('heRank') || {}).value || ''), w = document.getElementById('heInvWrap'); if (w) w.hidden = !E.isDetectiveRank(r); }
   function readHistForm() {
@@ -16591,7 +16628,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       } else inp.value = k;
       panel.hidden = !(k === 'steady' || /^steady:/.test(inp.value)); pp.hidden = !(k === 'pdu' || /^pdu:/.test(inp.value)); if (t12p) t12p.hidden = !(k === '12hr' || /^12hr:/.test(inp.value)); if (t17p) t17p.hidden = !(k === '17hr' || /^17hr:/.test(inp.value));
       if (flipP) flipP.hidden = !(k === 'flip' || flipTour || flipRdo != null || /^flip:/.test(inp.value));
-      Array.prototype.forEach.call(box.querySelectorAll('[data-act="chartPick"]'), function (b) { var bk = b.dataset.key; b.classList.toggle('on', bk === inp.value || (bk === 'steady' && !panel.hidden) || (bk === 'pdu' && !pp.hidden) || (bk === '12hr' && t12p && !t12p.hidden) || (bk === '17hr' && t17p && !t17p.hidden) || (bk === 'flip' && flipP && !flipP.hidden)); });
+      Array.prototype.forEach.call(box.querySelectorAll('[data-act="chartPick"]'), function (b) {
+        if (b.hasAttribute('data-flip-tour') || b.hasAttribute('data-flip-rdo')) return;
+        var bk = b.dataset.key;
+        b.classList.toggle('on', bk === inp.value || (bk === 'steady' && !panel.hidden) || (bk === 'pdu' && !pp.hidden) || (bk === '12hr' && t12p && !t12p.hidden) || (bk === '17hr' && t17p && !t17p.hidden) || (bk === 'flip' && flipP && !flipP.hidden));
+      });
+      if (flipP && !flipP.hidden) syncFlipChips(px);
+      syncPickerPressed(px);
       if (/^12hr:/.test(inp.value)) { var tl = document.getElementById(px === 'he' ? 'heTour' : px === 'onb' ? 'onbTour' : ''); if (tl) tl.value = '12:00'; }
       if (/^17hr:/.test(inp.value)) {
         var tl17 = document.getElementById(px === 'he' ? 'heTour' : px === 'onb' ? 'onbTour' : ''); if (tl17) tl17.value = '17:00';
