@@ -11649,7 +11649,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         '<button type="button" class="btn sm chip' + (ui.dirHospLevel1 ? ' on' : '') + '" data-act="hospChip" data-filter="level1" aria-pressed="' + (ui.dirHospLevel1 ? 'true' : 'false') + '">Level 1 Trauma</button>' +
       '</div>' +
       '</div>' +
-      '<div class="map-legend" data-sec="4m"><p>Reference map only — it does not give turn-by-turn directions. Use Google, Apple, or Waze for that.</p><p class="build-tag muted" id="mapBuildTag">Build r131 · patrol-test-f92de24f48aa</p></div>' +
+      '<div class="map-legend" data-sec="4m"><p>Reference map only — it does not give turn-by-turn directions. Use Google, Apple, or Waze for that.</p><p class="build-tag muted" id="mapBuildTag">Build r132 · patrol-test-c40dae264d47</p></div>' +
       '</div>';
     var mapTools = '<div class="dir-map-chrome">' +
       '<div class="dir-map-search"><input id="dirQ" class="dirq acIn" data-ac="map" type="text" value="' + esc(q) + '" placeholder="Search an address or precinct" aria-label="Search an address or precinct" autocomplete="off"></div>' +
@@ -13372,6 +13372,101 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
   function q(res) { if (res && res.error) throw res.error; return res ? res.data : null; }
   function canChangePassword() { return !!(CL.enabled && CS && CS.uid); }
+  function recoveryEmailError(e, required) {
+    e = String(e || '').trim().toLowerCase();
+    if (!e) return required ? 'Enter an email address' : '';
+    if (e.length > 200) return 'That email is too long';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) return 'Enter a valid email address';
+    var dom = String((CL.cfg && CL.cfg.USERNAME_EMAIL_DOMAIN) || 'users.patrol-schedule.invalid').toLowerCase();
+    if (e.slice(-dom.length - 1) === '@' + dom || /\.invalid$/i.test(e.split('@')[1] || '')) return 'Enter a real email address';
+    return '';
+  }
+  function isSyntheticAuthEmail(email) {
+    var dom = String((CL.cfg && CL.cfg.USERNAME_EMAIL_DOMAIN) || 'users.patrol-schedule.invalid').toLowerCase();
+    return String(email || '').toLowerCase().slice(-dom.length - 1) === '@' + dom;
+  }
+  function callEdge(name, body, useJwt) {
+    if (typeof window.__mockEdge === 'function') return Promise.resolve(window.__mockEdge(name, body, { jwt: !!useJwt }));
+    var headers = { 'Content-Type': 'application/json', apikey: (CL.cfg && CL.cfg.SUPABASE_ANON_KEY) || '' };
+    var tokP = useJwt
+      ? Promise.resolve(cloudClient().auth.getSession()).then(function (r) { return r && r.data && r.data.session && r.data.session.access_token; })
+      : Promise.resolve((CL.cfg && CL.cfg.SUPABASE_ANON_KEY) || '');
+    return tokP.then(function (tok) {
+      headers.Authorization = 'Bearer ' + (tok || (CL.cfg && CL.cfg.SUPABASE_ANON_KEY) || '');
+      return fetch(functionsUrl(name), { method: 'POST', headers: headers, body: JSON.stringify(body || {}) }).then(function (res) {
+        return res.json().then(function (j) { return { status: res.status, body: j || {} }; }, function () { return { status: res.status, body: {} }; });
+      });
+    });
+  }
+  function loadRecoveryEmail() {
+    if (!CL.enabled || !CS.uid) { ui.recoveryEmail = null; return Promise.resolve(null); }
+    return Promise.resolve(cloudClient().from('recovery_emails').select('email,confirmed_at,pending_email,pending_sent_at').eq('user_id', CS.uid).maybeSingle()).then(q).then(function (row) {
+      ui.recoveryEmail = row || null;
+      var el = document.getElementById('recoveryEmailRow');
+      if (el) el.outerHTML = recoveryEmailRow();
+      return ui.recoveryEmail;
+    }).catch(function () { ui.recoveryEmail = ui.recoveryEmail || null; return ui.recoveryEmail; });
+  }
+  function recoveryEmailRow() {
+    if (!canChangePassword()) return '';
+    var rec = ui.recoveryEmail, line, btn;
+    if (rec && rec.email) {
+      line = 'Recovery email: <b>' + esc(rec.email) + '</b>';
+      btn = 'Change recovery email';
+    } else if (rec && rec.pending_email) {
+      line = 'Confirmation sent to <b>' + esc(rec.pending_email) + '</b>. Open the link in that inbox to finish.';
+      btn = 'Change recovery email';
+    } else {
+      line = 'Add a recovery email so you can reset your password if you forget it. You still sign in with your username.';
+      btn = 'Add recovery email';
+    }
+    return '<div id="recoveryEmailRow" style="margin:4px 0 12px"><div class="muted" style="font-size:13px;margin-bottom:8px">' + line + '</div><button type="button" class="btn sm" data-act="recoveryEmailOpen" id="recoveryEmailBtn">' + btn + '</button></div>';
+  }
+  function recoveryEmailSheet() {
+    var rec = ui.recoveryEmail || {};
+    var has = !!(rec.email || rec.pending_email);
+    openSheet(has ? 'Change recovery email' : 'Add recovery email',
+      '<div id="recoveryEmailSheet"><p class="muted">This is only used if you forget your password. You still sign in with your username. We\u2019ll send a confirmation link to the address you enter.</p>' +
+      '<form id="recoveryEmailForm" onsubmit="return false" autocomplete="on">' +
+      '<div class="field"><label for="recEmailCur">Current password</label><input id="recEmailCur" type="password" autocomplete="current-password"><div class="err" id="recEmailCur-err"></div></div>' +
+      '<div class="field"><label for="recEmail">Recovery email</label><input id="recEmail" type="email" autocomplete="email" maxlength="200" autocapitalize="none" autocorrect="off" spellcheck="false" value="' + esc(rec.pending_email || rec.email || '') + '"><div class="err" id="recEmail-err"></div></div>' +
+      '<button type="submit" class="btn primary block" data-act="recoveryEmailSave" id="recEmailBtn">Send confirmation link</button></form></div>');
+  }
+  function upsertPendingRecoveryEmail(email) {
+    if (!CS.uid) return Promise.resolve();
+    var row = { user_id: CS.uid, pending_email: email, pending_sent_at: new Date().toISOString() };
+    return Promise.resolve(cloudClient().from('recovery_emails').upsert(row, { onConflict: 'user_id' })).then(function (res) {
+      if (res && res.error && !/unique|duplicate|23505/i.test(errText(res.error))) throw res.error;
+    });
+  }
+  function finalizeRecoveryEmail() {
+    return callEdge('finalize-recovery-email', {}, true).then(function (res) {
+      return Promise.resolve(cloudClient().auth.getSession()).then(function (r) {
+        var sess = r && r.data && r.data.session;
+        if (sess && cloudClient().auth.setSession) {
+          return Promise.resolve(cloudClient().auth.setSession({ access_token: sess.access_token, refresh_token: sess.refresh_token || '' })).catch(function () {});
+        }
+      }).then(function () { return loadRecoveryEmail(); }).then(function () {
+        if (res && res.status === 409) { toast('Couldn\'t confirm that email. Try a different one.'); return res; }
+        if (res && res.status >= 400) { toast('Couldn\'t finish confirming the recovery email. Try again from Settings.'); return res; }
+        toast('Recovery email confirmed');
+        return res;
+      });
+    });
+  }
+  function startRecoveryEmail(email) {
+    var opts = {}, redirectTo = appRedirectTo();
+    if (/^https?:/i.test(redirectTo)) opts.emailRedirectTo = redirectTo;
+    return Promise.resolve(cloudClient().auth.updateUser({ email: email, options: opts })).then(q).then(function () {
+      return upsertPendingRecoveryEmail(email).catch(function () {}).then(function () {
+        return Promise.resolve(cloudClient().auth.getUser ? cloudClient().auth.getUser() : cloudClient().auth.getSession()).then(function (r) {
+          var user = (r && r.data && (r.data.user || (r.data.session && r.data.session.user))) || null;
+          if (user && user.email && !isSyntheticAuthEmail(user.email)) return finalizeRecoveryEmail().then(function () { return { confirmed: true }; });
+          return loadRecoveryEmail().then(function () { return { pending: true }; });
+        });
+      });
+    });
+  }
   // Current app URL (test or live) for recovery redirects. Never include tokens from the address bar.
   function appRedirectTo() {
     try {
@@ -13452,27 +13547,41 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       toast(msg);
       return Promise.resolve(false);
     }
-    var after = function () {
+    var typ = String(p.type || '').toLowerCase();
+    var isEmailChange = typ.indexOf('email_change') !== -1;
+    var isRecovery = typ === 'recovery' || typ === 'magiclink';
+    var afterSession = function (session) {
       clearAuthCallbackParams();
+      var email = session && session.user && session.user.email;
+      if (isEmailChange || (!typ && email && !isSyntheticAuthEmail(email))) {
+        return finalizeRecoveryEmail().then(function () {
+          var uid = session && session.user && session.user.id;
+          if (uid) return afterAuth(uid);
+        }).then(function () { return 'email'; });
+      }
       ui.pwRecovery = true;
       ui.pwRecoveryDone = false;
       setNewPasswordSheet();
-      return true;
+      return 'recovery';
     };
-    if (p.access_token && (p.type === 'recovery' || p.refresh_token)) {
-      return Promise.resolve(c.auth.setSession({ access_token: p.access_token, refresh_token: p.refresh_token || '' })).then(q).then(after).catch(function (e) {
+    if (p.access_token && (isRecovery || isEmailChange || p.refresh_token)) {
+      return Promise.resolve(c.auth.setSession({ access_token: p.access_token, refresh_token: p.refresh_token || '' })).then(q).then(function (d) {
+        return afterSession((d && d.session) || d);
+      }).catch(function (e) {
         clearAuthCallbackParams();
         toast(authMsg(e));
         return false;
       });
     }
-    if (p.code && (!p.type || p.type === 'recovery' || p.type === 'email')) {
+    if (p.code && (!typ || isRecovery || isEmailChange || typ === 'email')) {
       if (!c.auth.exchangeCodeForSession) {
         clearAuthCallbackParams();
-        toast('This reset link has expired or already been used. Request a new one.');
+        toast(isEmailChange ? 'This confirmation link has expired or already been used.' : 'This reset link has expired or already been used. Request a new one.');
         return Promise.resolve(false);
       }
-      return Promise.resolve(c.auth.exchangeCodeForSession(p.code)).then(q).then(after).catch(function (e) {
+      return Promise.resolve(c.auth.exchangeCodeForSession(p.code)).then(q).then(function (d) {
+        return afterSession((d && d.session) || d);
+      }).catch(function (e) {
         clearAuthCallbackParams();
         toast(authMsg(e));
         return false;
@@ -13509,6 +13618,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '<div class="field"><label for="rqPass">Password <span class="req">*</span></label><input id="rqPass" type="password" autocomplete="new-password" maxlength="72" placeholder="At least 8 characters"><div class="err" id="rqPass-err"></div></div>' +
       '<div class="field"><label for="rqPass2">Confirm password <span class="req">*</span></label><input id="rqPass2" type="password" autocomplete="new-password" maxlength="72"><div class="err" id="rqPass2-err"></div></div>' +
       '<div class="field"><label for="rqName">Name (optional)</label><input id="rqName" autocomplete="name" maxlength="80" placeholder="So the admin knows who you are"></div>' +
+      '<div class="field"><label for="rqEmail">Recovery email (optional)</label><input id="rqEmail" type="email" autocomplete="email" maxlength="200" placeholder="So you can reset your password" autocapitalize="none" autocorrect="off" spellcheck="false"><div class="hint">We’ll send a confirmation link. You still sign in with your username, not this email.</div><div class="err" id="rqEmail-err"></div></div>' +
       cmdPicker('req', null) +
       privacySectionHtml({ title: true, top: '16px' }) +
       '<button type="submit" class="btn primary block" data-act="authRequest" id="rqBtn">Send request</button></form>' +
@@ -13540,6 +13650,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function afterAuth(uid) {
     return fetchProfile(uid).then(function (p) {
       setProfile(p, uid);
+      loadRecoveryEmail();
       if (CS.status === 'approved') { if (!adoptDevice(uid)) return signOutLocal(); render(); inboxListen(); refreshDirAccess(true); if (/(?:\?|&)inbox=1(?:&|$)/.test(location.search || '')) setTimeout(function () { openInbox(); }, 200); if (SM.migrating) toast('Uploading the schedule saved on this device to your account\u2026'); return syncNow('signin'); }
       render();
     });
@@ -13659,7 +13770,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function accountPanel() {
     if (!CL.enabled) return '';
     return '<h3 style="margin-top:0" id="acctHead" data-sec="9a">Account</h3><div class="acct"><div><b>' + esc(CS.username || '') + '</b>' + (CS.role === 'admin' ? ' <span class="betatag">admin</span>' : '') + '<div class="muted" id="syncLine" style="font-size:13px">' + esc(syncLine()) + '</div></div></div>' +
-      '<div class="row" style="margin-bottom:6px"><button class="btn sm" data-act="syncNowBtn">Sync now</button>' + (canChangePassword() ? '<button class="btn sm" data-act="pwChangeOpen" id="pwChangeBtn">Change password</button>' : '') + (CS.role === 'admin' ? '<button class="btn sm" data-act="adminOpen" id="adminBtn">Admin: beta users</button>' + (isDirectoryAdmin() ? '<button class="btn sm" data-act="dirAccessAdminOpen" id="dirAccessAdminBtn">Verified Access<span class="vdir-badge" id="dirAccessBadge"' + (CL.dirPendingCount ? '' : ' hidden') + '>' + (CL.dirPendingCount ? CL.dirPendingCount : '') + '</span></button>' : '') : '') + '<button class="btn sm" data-act="authSignOut">Sign out</button></div>';
+      '<div class="row" style="margin-bottom:6px"><button class="btn sm" data-act="syncNowBtn">Sync now</button>' + (canChangePassword() ? '<button class="btn sm" data-act="pwChangeOpen" id="pwChangeBtn">Change password</button>' : '') + (CS.role === 'admin' ? '<button class="btn sm" data-act="adminOpen" id="adminBtn">Admin: beta users</button>' + (isDirectoryAdmin() ? '<button class="btn sm" data-act="dirAccessAdminOpen" id="dirAccessAdminBtn">Verified Access<span class="vdir-badge" id="dirAccessBadge"' + (CL.dirPendingCount ? '' : ' hidden') + '>' + (CL.dirPendingCount ? CL.dirPendingCount : '') + '</span></button>' : '') : '') + '<button class="btn sm" data-act="authSignOut">Sign out</button></div>' +
+      recoveryEmailRow();
   }
 
   // ---------- Beta suggestions (send to the admin) ----------
@@ -16312,7 +16424,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         '<button type="button" class="' + ((s.defaultCalendar || 'google') === 'apple' ? 'on' : '') + '" data-act="calDefault" data-v="apple">Apple</button></div>' +
       '<h3 style="margin-top:20px" data-sec="9m">Subscribe to calendar</h3>' + calendarSubscribeHtml() +
       '<button class="btn danger block" data-act="reset" data-sec="9k" style="margin-top:20px">Erase all data</button>' +
-      '<p class="build-tag muted" id="appBuildTag">Build r131 · patrol-test-f92de24f48aa</p>');
+      '<p class="build-tag muted" id="appBuildTag">Build r132 · patrol-test-c40dae264d47</p>');
+    loadRecoveryEmail();
   }
 
   // ---------- Day summary: what's saved on a date; tap an entry to view or change it ----------
@@ -17116,14 +17229,19 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         .catch(function (e) { busy('siBtn', false, 'Sign in'); fieldErr('siPass', authMsg(e)); });
     },
     authRequest: function () {
-      var u = document.getElementById('rqUser').value, p = document.getElementById('rqPass').value, p2 = document.getElementById('rqPass2').value, nm = document.getElementById('rqName').value.trim(), cmd = readCommand('req');
-      var bad = fieldErr('rqUser', E.usernameError(u)) | fieldErr('rqPass', E.passwordError(p)) | fieldErr('rqPass2', p2 === p ? '' : 'Passwords don\'t match') | !checkCommand('req');
+      var u = document.getElementById('rqUser').value, p = document.getElementById('rqPass').value, p2 = document.getElementById('rqPass2').value, nm = document.getElementById('rqName').value.trim(), em = document.getElementById('rqEmail') ? document.getElementById('rqEmail').value : '', cmd = readCommand('req');
+      var bad = fieldErr('rqUser', E.usernameError(u)) | fieldErr('rqPass', E.passwordError(p)) | fieldErr('rqPass2', p2 === p ? '' : 'Passwords don\'t match') | fieldErr('rqEmail', recoveryEmailError(em, false)) | !checkCommand('req');
       if (bad) return; if (!online()) return toast('No connection. Try again when you\'re online.');
       var un = E.normUsername(u); busy('rqBtn', true, 'Sending\u2026');
       Promise.resolve(cloudClient().auth.signUp({ email: E.usernameEmail(un, CL.cfg.USERNAME_EMAIL_DOMAIN), password: p, options: { data: { username: un, full_name: nm, command: cmd ? (E.cleanCommand(cmd) || {}).name || '' : '' } } })).then(q).then(function (d) {
         if (!d || !d.session) return Promise.resolve(cloudClient().auth.signInWithPassword({ email: E.usernameEmail(un, CL.cfg.USERNAME_EMAIL_DOMAIN), password: p })).then(q);
         return d;
       }).then(function (d) { CS = { username: un, fullName: nm }; ui.authTab = 'signin'; ui.lastUser = un; return afterAuth(d.user.id); })
+        .then(function () {
+          var addr = String(em || '').trim().toLowerCase();
+          if (!addr || recoveryEmailError(addr, false)) return;
+          return startRecoveryEmail(addr).catch(function () { toast('Account created. We couldn\'t send a recovery-email confirmation; you can add one later in Settings.'); });
+        })
         .catch(function (e) { busy('rqBtn', false, 'Send request'); fieldErr('rqUser', authMsg(e)); });
     },
     authCheck: function () { if (!online()) return toast('No connection'); busy('pendCheck', true, 'Checking\u2026'); afterAuth(CS.uid).then(function () { if (CS.status === 'pending') toast('Still waiting for approval'); }, function (e) { busy('pendCheck', false, 'Check again'); toast(authMsg(e)); }); },
@@ -17139,12 +17257,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       if (!online()) return toast('No connection. Try again when you\'re online.');
       ui.lastUser = raw.indexOf('@') === -1 ? E.normUsername(raw) : (ui.lastUser || '');
       busy('pwForgotBtn', true, 'Sending\u2026');
-      var opts = {}, redirectTo = appRedirectTo();
-      if (/^https?:/i.test(redirectTo)) opts.redirectTo = redirectTo;
-      Promise.resolve(cloudClient().auth.resetPasswordForEmail(email, opts)).then(function (res) {
-        var err = res && res.error;
-        if (err && /over_email_send_rate_limit|email_rate|rate.?limit|too many requests|429/i.test(errText(err))) throw err;
-        if (err && /failed to fetch|network|load failed|offline/i.test(errText(err))) throw err;
+      var payload = { identifier: String(raw || '').trim() }, redirectTo = appRedirectTo();
+      if (/^https?:/i.test(redirectTo)) payload.redirectTo = redirectTo;
+      callEdge('request-password-reset', payload, false).then(function (res) {
+        if (res && res.status === 429) throw { message: 'Too many reset emails. Try again in a few minutes.' };
+        if (res && res.status >= 500) throw { message: 'No connection. Try again when you\'re online.' };
         ui.pwForgotSent = true; forgotSheet();
       }).catch(function (e) { busy('pwForgotBtn', false, 'Send reset link'); toast(authMsg(e)); });
     },
@@ -17165,6 +17282,28 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       }).catch(function (e) { busy('pwSetBtn', false, 'Save new password'); fieldErr('pwSetNew', authMsg(e)); });
     },
     pwChangeOpen: function () { if (!canChangePassword()) return; changePasswordSheet(); },
+    recoveryEmailOpen: function () { if (!canChangePassword()) return; loadRecoveryEmail().then(function () { recoveryEmailSheet(); }); },
+    recoveryEmailSave: function () {
+      var cur = document.getElementById('recEmailCur').value, em = document.getElementById('recEmail').value;
+      var bad = fieldErr('recEmailCur', cur ? '' : 'Enter your current password') | fieldErr('recEmail', recoveryEmailError(em, true));
+      if (bad) return;
+      if (!online()) return toast('No connection. Try again when you\'re online.');
+      if (!CS.username) return toast('Sign in again, then add a recovery email.');
+      busy('recEmailBtn', true, 'Sending\u2026');
+      var login = E.usernameEmail(CS.username, CL.cfg.USERNAME_EMAIL_DOMAIN);
+      Promise.resolve(cloudClient().auth.signInWithPassword({ email: login, password: cur })).then(q).then(function () {
+        return startRecoveryEmail(String(em || '').trim().toLowerCase());
+      }).then(function (r) {
+        closeSheet();
+        if (r && r.confirmed) return;
+        toast('If that inbox exists, we sent a confirmation link.');
+      }).catch(function (e) {
+        busy('recEmailBtn', false, 'Send confirmation link');
+        var msg = authMsg(e);
+        if (/Wrong username or password/i.test(msg)) fieldErr('recEmailCur', 'Current password is incorrect');
+        else fieldErr('recEmail', msg);
+      });
+    },
     pwChangeSave: function () {
       var cur = document.getElementById('pwCur').value, p = document.getElementById('pwNew').value, p2 = document.getElementById('pwNew2').value;
       var bad = fieldErr('pwCur', cur ? '' : 'Enter your current password') | fieldErr('pwNew', E.passwordError(p)) | fieldErr('pwNew2', p2 === p ? '' : 'Passwords don\'t match');
@@ -18446,7 +18585,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   });
   document.addEventListener('submit', function (ev) {
     var id = ev.target && ev.target.id;
-    var map = { pwForgotForm: 'pwForgotSend', pwSetForm: 'pwSetSave', pwChangeForm: 'pwChangeSave' };
+    var map = { pwForgotForm: 'pwForgotSend', pwSetForm: 'pwSetSave', pwChangeForm: 'pwChangeSave', recoveryEmailForm: 'recoveryEmailSave' };
     if (!map[id] || !A[map[id]]) return;
     ev.preventDefault();
     A[map[id]]();
@@ -18784,6 +18923,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   forgotSheet = navable('pwForgot', forgotSheet, function () { return ''; });
   setNewPasswordSheet = navable('pwSet', setNewPasswordSheet, function () { return ''; });
   changePasswordSheet = navable('pwChange', changePasswordSheet, function () { return ''; });
+  recoveryEmailSheet = navable('recoveryEmail', recoveryEmailSheet, function () { return ''; });
   histEditor = navable('hist', histEditor, function (r) { return r ? r.id : 'new'; });
   chartEditor = navable('chart', chartEditor, function (e) { return e ? e.id : 'new'; });
   suggestSheet = navable('suggest', suggestSheet, function () { return ''; });
