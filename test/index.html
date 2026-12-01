@@ -375,6 +375,16 @@ h3{font-size:17px;margin:0 0 6px}
 .field input,.field select,.field textarea{width:100%;min-height:48px;border:1px solid #b9c3d3;border-radius:10px;padding:10px 12px;background:#fff;font-size:16px}
 .field textarea{min-height:76px;resize:vertical}
 .field .hint{font-size:12.5px;color:var(--muted);margin-top:4px}
+.otusecmd{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:4px 0 8px;min-height:44px;font-size:13px;font-weight:600;color:var(--ink,#0f172a)}
+.otusecmd label{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;font-weight:600}
+.otusecmd input[type="checkbox"]{width:18px;height:18px;margin:0;accent-color:var(--navy,#0b1f3a);flex:0 0 auto}
+.otcodechips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
+.otcodechip.on{background:var(--navy,#0b1f3a);color:#fff;border-color:var(--navy,#0b1f3a)}
+#otTypeErr{margin:6px 0 0}
+#otTypeErr:empty,#otSchedErr:empty{display:none !important}
+#otSchedErr{margin:6px 0 0}
+.otstartmode{margin:8px 0 10px}
+.otstartmode .pick{flex:1 1 calc(50% - 4px);justify-content:center;text-align:center}
 .sheet-bg{position:fixed;inset:0;background:rgba(5,15,30,.55);z-index:50;display:flex;align-items:flex-end;justify-content:center;padding-top:var(--safe-top, env(safe-area-inset-top, 0px));animation:fade .15s}.sheet-bg::before{content:"";position:absolute;top:0;left:0;right:0;height:var(--safe-top, env(safe-area-inset-top, 0px));background:var(--navy);background-image:none;pointer-events:none}
 .sheet{background:var(--sheet-bg,#fff);color:var(--ink);width:100%;max-width:560px;max-height:calc(100dvh - var(--safe-top, env(safe-area-inset-top, 0px)) - 8px);overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;border-radius:18px 18px 0 0;padding:0 16px calc(18px + env(safe-area-inset-bottom));scroll-padding-top:96px;animation:up .18s ease-out}
 body.scroll-lock{position:fixed;left:0;right:0;width:100%;overflow:hidden;overscroll-behavior:none}
@@ -3886,7 +3896,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function timeToMin(t) { if (!t || !/^\d{1,2}:\d{2}$/.test(t)) return null; var p = t.split(':').map(Number); return p[0] * 60 + p[1]; }
   function hoursBetween(start, end) { // overnight shifts roll past midnight
     var a = timeToMin(start), b = timeToMin(end); if (a === null || b === null) return 0;
-    var m = b - a; if (m <= 0) m += 1440; return Math.round(m / 60 * 100) / 100;
+    var m = b - a; if (m <= 0) m += 1440; return m / 60; // exact hours so summed entries don't lose a minute
   }
   function entryHours(e) { if (!e) return 0; if (e.mode === 'times') return hoursBetween(e.start, e.end); var h = parseFloat(e.hours); return isFinite(h) && h > 0 ? h : 0; }
   function otPay(hours, rate, mult) { return Math.round(hours * (parseFloat(rate) || 0) * (parseFloat(mult) || 0) * 100) / 100; }
@@ -7322,15 +7332,21 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var iso = String((entry && entry.date) || '');
     return /^\d{4}-\d{2}/.test(iso) ? iso.slice(0, 7) : '';
   }
-  // Cash vs time hours from the entry's Paid as field (split uses cashHours; remainder is time).
+  // Cash vs time hours from the entry's Paid as field.
+  // Split: cashHours goes only to cash; timeHours goes only to time. If timeHours is
+  // missing (older saved entries), derive it as total - cashHours. Never count the
+  // full total toward both cash and time.
   function otEntryCashTime(entry) {
     var h = entryHours(entry) || 0;
     var mode = OT_COMP.indexOf(entry && entry.comp) >= 0 ? entry.comp : 'cash';
-    var cash = 0, time = 0;
+    var cash = 0, time = 0, storedTime;
     if (mode === 'time') time = h;
     else if (mode === 'split') {
       cash = Math.max(0, Math.min(h, parseFloat(entry.cashHours) || 0));
-      time = Math.max(0, h - cash);
+      storedTime = (entry && entry.timeHours != null && entry.timeHours !== '') ? parseFloat(entry.timeHours) : NaN;
+      if (isFinite(storedTime) && storedTime >= 0) time = storedTime;
+      else time = Math.max(0, h - cash);
+      if (cash + time > h + 1e-9) time = Math.max(0, h - cash);
     } else cash = h;
     cash = Math.round(cash * 1e6) / 1e6;
     time = Math.round(time * 1e6) / 1e6;
@@ -7376,23 +7392,24 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     };
   }
   function otTotalsByType(entries, stored, payById) {
-    var map = {}, rows = [], allH = 0, allP = 0, allN = 0;
+    var map = {}, rows = [], allH = 0, allCash = 0, allTime = 0, allP = 0, allN = 0;
     (entries || []).forEach(function (e) {
       if (!e) return;
       var id = String(e.type || '') || 'other';
-      var h = entryHours(e) || 0;
+      var s = otEntryCashTime(e);
       var p = 0;
       if (payById && payById[e.id] && isFinite(+payById[e.id].pay)) p = +payById[e.id].pay;
-      if (!map[id]) map[id] = { id: id, hours: 0, pay: 0, count: 0 };
-      map[id].hours += h; map[id].pay += p; map[id].count += 1;
-      allH += h; allP += p; allN += 1;
+      if (!map[id]) map[id] = { id: id, hours: 0, cashHours: 0, timeHours: 0, pay: 0, count: 0 };
+      map[id].cashHours += s.cashHours; map[id].timeHours += s.timeHours;
+      map[id].hours += s.totalHours; map[id].pay += p; map[id].count += 1;
+      allCash += s.cashHours; allTime += s.timeHours; allH += s.totalHours; allP += p; allN += 1;
     });
     Object.keys(map).forEach(function (id) {
-      var t = otTypeOf(id, stored);
-      rows.push({ id: id, label: t.label, hours: Math.round(map[id].hours * 100) / 100, pay: Math.round(map[id].pay * 100) / 100, count: map[id].count, custom: !!t.custom });
+      var t = otTypeOf(id, stored), r = map[id];
+      rows.push({ id: id, label: t.label, hours: Math.round(r.hours * 1e6) / 1e6, cashHours: Math.round(r.cashHours * 1e6) / 1e6, timeHours: Math.round(r.timeHours * 1e6) / 1e6, pay: Math.round(r.pay * 100) / 100, count: r.count, custom: !!t.custom });
     });
     rows.sort(function (a, b) { return String(a.label).localeCompare(String(b.label), 'en', { sensitivity: 'base' }); });
-    return { rows: rows, all: { hours: Math.round(allH * 100) / 100, pay: Math.round(allP * 100) / 100, count: allN } };
+    return { rows: rows, all: { hours: Math.round(allH * 1e6) / 1e6, cashHours: Math.round(allCash * 1e6) / 1e6, timeHours: Math.round(allTime * 1e6) / 1e6, pay: Math.round(allP * 100) / 100, count: allN } };
   }
   function parseCapHours(v) {
     if (v == null || v === '') return null;
@@ -7442,9 +7459,29 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     });
     return out;
   }
+  // Pre-per-month settings.otCaps was a single {overall, byType} object. Keep that as a default
+  // for any YYYY-MM that has no caps of its own (compatible sync, no migration required).
+  function otCapsLegacyDefault(stored) {
+    if (!stored || typeof stored !== 'object' || Array.isArray(stored)) return null;
+    if (stored.default && typeof stored.default === 'object' && !Array.isArray(stored.default)) {
+      var d0 = cleanOtCapMonth(stored.default);
+      return otCapMonthHasCaps(d0) ? d0 : null;
+    }
+    var keys = Object.keys(stored), hasYm = keys.some(function (k) { return /^\d{4}-\d{2}$/.test(k); });
+    if (hasYm) return null;
+    if (stored.overall || stored.byType) {
+      var d = cleanOtCapMonth(stored);
+      return otCapMonthHasCaps(d) ? d : null;
+    }
+    return null;
+  }
   function otCapsForMonth(stored, monthKey) {
     var map = otCapsMap(stored);
-    return map[monthKey] || { overall: null, byType: {}, reminderDismissed: false, copiedFrom: '' };
+    if (map[monthKey] && otCapMonthHasCaps(map[monthKey])) return map[monthKey];
+    if (map[monthKey]) return map[monthKey];
+    var fallback = otCapsLegacyDefault(stored);
+    if (fallback) return { overall: fallback.overall, byType: fallback.byType, reminderDismissed: false, copiedFrom: 'default' };
+    return { overall: null, byType: {}, reminderDismissed: false, copiedFrom: '' };
   }
   function previousOtCapMonth(stored, monthKey) {
     var map = otCapsMap(stored);
@@ -7668,8 +7705,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }
     if (inc.overtime) (data.overtime || []).forEach(function (e) {
       var d = toDay(e.date); if (d < o.from || d > o.to) return;
-      var mins = Math.round(entryHours(e) * 60), id = String(e.id).replace(/[^A-Za-z0-9_-]/g, '');
-      var sum = 'OT: ' + otTypeOf(e.type).label + ' (' + fmtHM(mins) + ')', desc = (e.linkedTour ? 'Extra tour on RDO. ' : '') + (e.notes || '');
+      var split = otEntryCashTime(e), mins = Math.round((split.totalHours || entryHours(e) || 0) * 60), id = String(e.id).replace(/[^A-Za-z0-9_-]/g, '');
+      var splitTxt = (e.comp === 'split') ? ('; ' + fmtHM(Math.round(split.cashHours * 60)) + ' cash + ' + fmtHM(Math.round(split.timeHours * 60)) + ' time') : (e.comp === 'time' ? '; time' : '');
+      var sum = 'OT: ' + otTypeOf(e.type).label + ' (' + fmtHM(mins) + splitTxt + ')', desc = (e.linkedTour ? 'Extra tour on RDO. ' : '') + (e.notes || '');
       if (!o.allDay && e.mode === 'times' && e.start) timed('ot-' + id, sum, desc, d, timeToMin(e.start), mins, 'Overtime'); else allDay('ot-' + id, sum, desc, d, 'Overtime');
     });
     ev.sort(function (a, b) { return a.day - b.day || (a.allDay === b.allDay ? a.startMin - b.startMin : a.allDay ? -1 : 1); });
@@ -7902,7 +7940,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     travelEligible: travelEligible, travelSuggest: travelSuggest, travelMinutes: travelMinutes, cleanTravel: cleanTravel, travelPay: travelPay, precinctAt: precinctAt, precinctForAddress: precinctForAddress, inNycBox: inNycBox,
     finishTimeInput: finishTimeInput, otEntryPayBase: otEntryPayBase,
     cleanFuelFilter: cleanFuelFilter, fuelMatches: fuelMatches, fuelRmpIncompatible: fuelRmpIncompatible, haversineMiles: haversineMiles, nearestFuel: nearestFuel, FUEL_RMP_NOTE: FUEL_RMP_NOTE, FUEL_SOURCE_NOTE: FUEL_SOURCE_NOTE, FUEL_TYPES: FUEL_TYPES, pointInGeom: pointInGeom, firstContaining: firstContaining, nearestStation: nearestStation, coverAt: coverAt,
-    otTypeOf: otTypeOf, builtinOtTypes: builtinOtTypes, otCustomId: otCustomId, isBuiltinOtId: isBuiltinOtId, cleanOtCode: cleanOtCode, otCodeList: otCodeList, otTypes: otTypes, rememberOtCode: rememberOtCode, renameOtCode: renameOtCode, deleteOtCode: deleteOtCode, resolveOtType: resolveOtType, monthKeyOfOt: monthKeyOfOt, otEntryCashTime: otEntryCashTime, otGlanceMonthSummary: otGlanceMonthSummary, otTotalsByType: otTotalsByType, parseCapHours: parseCapHours, cleanOtCapLine: cleanOtCapLine, cleanOtCapMonth: cleanOtCapMonth, otCapMonthHasCaps: otCapMonthHasCaps, otCapsMap: otCapsMap, otCapsForMonth: otCapsForMonth, previousOtCapMonth: previousOtCapMonth, copyOtCaps: copyOtCaps, otCapPresets: otCapPresets, applyOtCapPreset: applyOtCapPreset, otHoursForCaps: otHoursForCaps, otCapUsage: otCapUsage, otCapCheck: otCapCheck, otCapRoundHours: otCapRoundHours, otCapFmtHours: otCapFmtHours, otCapSplitMessage: otCapSplitMessage, otCapSplitSuggest: otCapSplitSuggest
+    otTypeOf: otTypeOf, builtinOtTypes: builtinOtTypes, otCustomId: otCustomId, isBuiltinOtId: isBuiltinOtId, cleanOtCode: cleanOtCode, otCodeList: otCodeList, otTypes: otTypes, rememberOtCode: rememberOtCode, renameOtCode: renameOtCode, deleteOtCode: deleteOtCode, resolveOtType: resolveOtType, monthKeyOfOt: monthKeyOfOt, otEntryCashTime: otEntryCashTime, otGlanceMonthSummary: otGlanceMonthSummary, otTotalsByType: otTotalsByType, parseCapHours: parseCapHours, cleanOtCapLine: cleanOtCapLine, cleanOtCapMonth: cleanOtCapMonth, otCapMonthHasCaps: otCapMonthHasCaps, otCapsMap: otCapsMap, otCapsLegacyDefault: otCapsLegacyDefault, otCapsForMonth: otCapsForMonth, previousOtCapMonth: previousOtCapMonth, copyOtCaps: copyOtCaps, otCapPresets: otCapPresets, applyOtCapPreset: applyOtCapPreset, otHoursForCaps: otHoursForCaps, otCapUsage: otCapUsage, otCapCheck: otCapCheck, otCapRoundHours: otCapRoundHours, otCapFmtHours: otCapFmtHours, otCapSplitMessage: otCapSplitMessage, otCapSplitSuggest: otCapSplitSuggest
   };
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
@@ -7928,6 +7966,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
   function money(v) { return '$' + (Math.round(v * 100) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
   function hrs(v) { return E.fmtHM(Math.round((v || 0) * 60)); } // decimal hours -> H:MM
+  // Worked hours only: cash as H:MM ($), time as H:MM (T). No dollars, no earned/comp time.
+  function otWorkedLabel(cashH, timeH) {
+    var parts = [];
+    if ((cashH || 0) > 1e-9) parts.push(hrs(cashH) + ' ($)');
+    if ((timeH || 0) > 1e-9) parts.push(hrs(timeH) + ' (T)');
+    return parts.length ? parts.join(' + ') : hrs(0);
+  }
   function dec(v) { return (Math.round((v || 0) * 100) / 100) + ' h'; }
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
   function toast(msg, ms, action) {
@@ -8062,6 +8107,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var hid = document.getElementById('otType'), inp = document.getElementById('otTypeInput');
     if (hid) hid.value = t.id || '';
     if (inp) inp.value = t.label || '';
+    otTypeError('');
+    var chips = document.getElementById('otCodeChips');
+    if (chips) Array.prototype.forEach.call(chips.querySelectorAll('.otcodechip'), function (b) {
+      var on = !!(t.id && b.dataset.id === t.id);
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
     otShowTypes(false);
     if (typeof otPreview === 'function') otPreview();
   }
@@ -8094,15 +8146,52 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       if (q && !q.parentNode.hidden) q.focus();
     }
   }
-  function otTypeFieldHtml(cur) {
+  function otUsedCodes(exceptId) {
+    var list = S.overtime || [], map = {}, i, e, id, t, rec, out = [];
+    for (i = 0; i < list.length; i++) {
+      e = list[i]; if (!e || (exceptId && e.id === exceptId)) continue;
+      id = String(e.type || ''); if (!id) continue;
+      t = otType(id);
+      rec = map[id] || (map[id] = { id: id, label: (t && t.label) || id, count: 0, last: '' });
+      rec.count += 1;
+      var when = e.updated || e.date || '';
+      if (when > rec.last) rec.last = when;
+      if (t && t.label) rec.label = t.label;
+    }
+    out = Object.keys(map).map(function (k) { return map[k]; });
+    out.sort(function (a, b) {
+      if (a.last !== b.last) return a.last < b.last ? 1 : -1;
+      if (a.count !== b.count) return b.count - a.count;
+      return String(a.label).localeCompare(String(b.label), 'en', { sensitivity: 'base' });
+    });
+    return out;
+  }
+  function otTypeError(msg) {
+    var el = document.getElementById('otTypeErr'), inp = document.getElementById('otTypeInput');
+    if (!el) return;
+    el.textContent = msg || '';
+    if (inp) {
+      if (msg) inp.setAttribute('aria-invalid', 'true');
+      else inp.removeAttribute('aria-invalid');
+    }
+    if (msg && inp) try { inp.focus(); } catch (err) {}
+  }
+  function otTypeFieldHtml(cur, exceptId) {
     cur = cur || { id: '', label: '' };
     var types = E.otTypes(otCodesStored());
-    var empty = !types.length;
+    var used = otUsedCodes(exceptId);
+    var chips = used.slice(0, 8);
+    var chipHtml = chips.length ? ('<div class="otcodechips" id="otCodeChips" role="list" aria-label="Recently used OT codes">' + chips.map(function (t) {
+      var on = cur.id && t.id === cur.id ? ' on' : '';
+      return '<button type="button" class="pick otcodechip' + on + '" role="listitem" data-act="otTypeChip" data-id="' + esc(t.id) + '"' + (on ? ' aria-pressed="true"' : ' aria-pressed="false"') + '>' + esc(t.label) + '</button>';
+    }).join('') + '</div>') : '';
+    var dataHtml = used.length ? ('<datalist id="otRecentCodes">' + used.map(function (t) { return '<option value="' + esc(t.label) + '">'; }).join('') + '</datalist>') : '';
     return '<div class="field" data-sec="8b" id="otTypeField"><div class="pdvendhd"><label for="otTypeInput">OT code</label>' +
       (types.length ? '<button type="button" class="btn sm" data-act="otCodes" id="otCodesBtn">Saved codes</button>' : '') + '</div>' +
-      (empty ? '<div class="empty" id="otTypeEmpty">No OT codes saved yet. Type a code below to add one.</div>' : '') +
-      '<input id="otTypeInput" value="' + esc(cur.label || '') + '" autocomplete="off" autocapitalize="words" placeholder="Type a new OT code">' +
+      '<input id="otTypeInput" value="' + esc(cur.label || '') + '" autocomplete="off" autocapitalize="words" placeholder="Type a code or pick a recent one"' + (used.length ? ' list="otRecentCodes"' : '') + ' aria-describedby="otTypeErr">' +
       '<input type="hidden" id="otType" value="' + esc(cur.id || '') + '">' +
+      dataHtml + chipHtml +
+      '<div class="err" id="otTypeErr" role="alert"></div>' +
       '<div class="pdvpick" id="otTypePicker" hidden><div' + (types.length < 6 ? ' hidden' : '') + '><input id="otTypeQ" type="search" autocomplete="off" placeholder="Search codes"></div><div id="otTypeList"></div></div></div>';
   }
   function rememberOtTypeFromForm() {
@@ -8120,9 +8209,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (!tot.rows.length) return '';
     var html = '<div class="ottytot" data-sec="2h" id="otTypeTotals"><h3>OT by type</h3>';
     tot.rows.forEach(function (row) {
-      html += '<div class="ottyrow"><span class="ottylab">' + esc(row.label) + '</span><span class="ottyhrs">' + hrs(row.hours) + '</span>' + (showPay ? '<span class="ottypay">' + money(row.pay) + '</span>' : '') + '</div>';
+      html += '<div class="ottyrow"><span class="ottylab">' + esc(row.label) + '</span><span class="ottyhrs">Cash ' + hrs(row.cashHours) + ' / Time ' + hrs(row.timeHours) + '</span>' + (showPay ? '<span class="ottypay">' + money(row.pay) + '</span>' : '') + '</div>';
     });
-    html += '<div class="ottyall"><span class="ottylab">All OT combined</span><span class="ottyhrs">' + hrs(tot.all.hours) + '</span>' + (showPay ? '<span class="ottypay">' + money(tot.all.pay) + '</span>' : '') + '</div></div>';
+    html += '<div class="ottyall"><span class="ottylab">All OT combined</span><span class="ottyhrs">Cash ' + hrs(tot.all.cashHours) + ' / Time ' + hrs(tot.all.timeHours) + '</span>' + (showPay ? '<span class="ottypay">' + money(tot.all.pay) + '</span>' : '') + '</div></div>';
     return html;
   }
   function otCapBarRow(row) {
@@ -8138,14 +8227,40 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }
     return '<div class="otcaprow' + cls + '"><div class="otcaphd"><b>' + esc(row.label) + (row.hard ? ' <span class="otcaphard">Hard cap</span>' : '') + '</b><span class="otcapmeta">' + hrs(row.used) + ' / ' + hrs(row.cap) + '</span></div><span class="otcaprem">' + remTxt + '</span><div class="otcapbar' + cls + '" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(pct) + '" aria-label="' + esc(row.label + ' ' + hrs(row.used) + ' of ' + hrs(row.cap)) + '"><span style="width:' + pct + '%"></span></div></div>';
   }
+  function otCapMonthKey() {
+    if (ui.otCapMonth && /^\d{4}-\d{2}$/.test(ui.otCapMonth)) return ui.otCapMonth;
+    if (ui.otScope === 'month' && ui.otScopeY && ui.otScopeM) return ui.otScopeY + '-' + ('0' + ui.otScopeM).slice(-2);
+    return currentOtMonthKey();
+  }
+  function otCapShiftMonth(mk, dir) {
+    var p = String(mk || '').split('-'), y = +p[0], m = +p[1] + (dir || 0);
+    if (!y || !m) return mk;
+    while (m < 1) { m += 12; y--; }
+    while (m > 12) { m -= 12; y++; }
+    if (y < 2000 || y > 2100) return mk;
+    return y + '-' + ('0' + m).slice(-2);
+  }
+  function otCapMonthNavHtml(monthKey, inForm) {
+    monthKey = monthKey || otCapMonthKey();
+    var ym = String(monthKey).split('-'), mon = (MONTHS[+ym[1] - 1] || '') + ' ' + ym[0];
+    var idNav = inForm ? 'otCapFormMonthNav' : 'otCapMonthNav';
+    var idLab = inForm ? 'otCapFormMonthLabel' : 'otCapMonthLabel';
+    return '<div class="yearsel ot-cap-nav" id="' + idNav + '"><button type="button" class="navbtn" data-act="otCapMonthStep" data-dir="-1" aria-label="Previous month">&lsaquo;</button><b id="' + idLab + '">' + esc(mon) + '</b><button type="button" class="navbtn" data-act="otCapMonthStep" data-dir="1" aria-label="Next month">&rsaquo;</button></div>';
+  }
   function otCapUsageHtml(monthKey) {
-    monthKey = monthKey || currentOtMonthKey();
+    monthKey = monthKey || otCapMonthKey();
     var caps = E.otCapsForMonth(otCapsStored(), monthKey);
-    if (!E.otCapMonthHasCaps(caps)) return '';
-    var usage = E.otCapUsage(monthKey, S.overtime, caps, otCodesStored());
     var ym = monthKey.split('-');
-    var title = MONTHS[+ym[1] - 1] + ' ' + ym[0] + ' Cash OT caps';
-    var html = '<div class="card otcapcard" data-sec="2i" id="otCapUsage"><div class="pdvendhd"><h3>' + esc(title) + '</h3><button type="button" class="btn sm" data-act="otCapsSetup" data-month="' + esc(monthKey) + '">Edit</button></div>';
+    var title = 'Cash OT caps';
+    var html = '<div class="card otcapcard" data-sec="2i" id="otCapUsage"><div class="pdvendhd"><h3>' + esc(title) + '</h3><button type="button" class="btn sm" data-act="otCapsSetup" data-month="' + esc(monthKey) + '" id="otCapEditBtn">Edit</button></div>' + otCapMonthNavHtml(monthKey);
+    if (!E.otCapMonthHasCaps(caps)) {
+      var prev = E.previousOtCapMonth(otCapsStored(), monthKey);
+      html += '<p class="muted" id="otCapEmptyMonth" style="margin:8px 0 0;font-size:13px">No guidelines for ' + esc((MONTHS[+ym[1] - 1] || '') + ' ' + ym[0]) + '.</p>';
+      html += '<div class="otguidacts" style="margin-top:8px"><button type="button" class="btn primary sm" data-act="otCapsSetup" data-month="' + esc(monthKey) + '">Enter guidelines</button>' +
+        (prev ? '<button type="button" class="btn sm" data-act="otCapCopyLast" data-month="' + esc(monthKey) + '">Copy last month</button>' : '') + '</div></div>';
+      return html;
+    }
+    var usage = E.otCapUsage(monthKey, S.overtime, caps, otCodesStored());
     usage.rows.forEach(function (row) { html += otCapBarRow(row); });
     if (usage.overall) html += otCapBarRow(usage.overall);
     var nearList = (usage.rows || []).concat(usage.overall ? [usage.overall] : []);
@@ -8165,7 +8280,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var prev = E.previousOtCapMonth(otCapsStored(), mk);
     var ym = mk.split('-');
     var mon = MONTHS[+ym[1] - 1] + ' ' + ym[0];
-    return '<div class="otguidban" data-sec="2j" id="otCapReminder" role="status"><b>Enter this month\'s OT guidelines</b>Set ' + esc(mon) + ' overtime caps so usage can be tracked.' +
+    return '<div class="otguidban" data-sec="2j" id="otCapReminder" role="status"><b>Enter this month\'s OT guidelines</b>Set ' + esc(mon) + ' overtime caps so usage can be tracked. Use the month picker on the Cash OT caps card to view or edit a previous month.' +
       '<div class="otguidacts"><button type="button" class="btn primary sm" data-act="otCapsSetup" data-month="' + esc(mk) + '" id="otCapEnterBtn">Enter guidelines</button>' +
       (prev ? '<button type="button" class="btn sm" data-act="otCapCopyLast" data-month="' + esc(mk) + '" id="otCapCopyBtn">Copy last month</button>' : '') +
       '<button type="button" class="linkbtn" data-act="otCapReminderLater" id="otCapLaterBtn">Later</button></div></div>';
@@ -8200,7 +8315,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var ids = Object.keys(caps.byType || {});
     var unused = E.otTypes(codes).filter(function (t) { return !caps.byType[t.id]; });
     var body = '<form id="otCapForm" class="otcapform" data-sec="2k" data-month="' + esc(monthKey) + '" data-copied="' + esc(caps.copiedFrom || '') + '" onsubmit="return false">' +
-      '<p class="muted" style="margin:0 0 10px;font-size:13px">Set a monthly hours cap per OT code, and an optional overall cap. Hard caps block a new cash overtime entry that would go over unless you tick Approved by executive.</p>' +
+      otCapMonthNavHtml(monthKey, true) +
+      '<p class="muted" style="margin:10px 0;font-size:13px">Set a monthly hours cap per OT code, and an optional overall cap. Hard caps block a new cash overtime entry that would go over unless you tick Approved by executive.</p>' +
       '<p class="muted" id="otCapCashNote" style="margin:0 0 10px;font-size:13px">Caps count cash overtime only.</p>' +
       (prev ? '<div class="otcappresets"><button type="button" class="btn sm" data-act="otCapCopyLast" data-month="' + esc(monthKey) + '">Copy last month</button></div>' : '') +
       '<div class="field"><label for="otCapOverall">Overall monthly cap (hours, optional)</label><input id="otCapOverall" inputmode="decimal" autocomplete="off" placeholder="e.g. 55" value="' + esc(caps.overall && caps.overall.hours != null ? String(caps.overall.hours) : '') + '"></div>' +
@@ -8361,7 +8477,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   var payMemo = null;
   function payList() { if (!payMemo) { payMemo = E.otPayList(S.overtime, { profile: S.profile, profileAt: profAt, multiplier: mult(), tourFor: otTourFor }); setTimeout(function () { payMemo = null; }, 0); } return payMemo; }
   function entryPay(e) { return (e && payList().byId[e.id]) || E.otEntryPay(e, { profile: profAt(e && e.date), multiplier: mult(), tour: otTourFor(e && e.date) }); }
-  function sumOT(list) { var h = 0, pay = 0, comp = 0, tm = 0, tp = 0, tc = 0; list.forEach(function (e) { var r = entryPay(e), t = r.travel; h += E.entryHours(e); pay += r.pay; comp += r.compMinutes || 0; if (t && !t.ineligible && t.minutes) { tm += t.minutes; tp += t.pay || 0; tc += t.compMinutes || 0; } }); return { hours: Math.round(h * 100) / 100, pay: Math.round(pay * 100) / 100, comp: comp, travel: { minutes: tm, pay: Math.round(tp * 100) / 100, comp: tc } }; }
+  function sumOT(list) { var h = 0, pay = 0, comp = 0, tm = 0, tp = 0, tc = 0, cash = 0, time = 0; list.forEach(function (e) { var r = entryPay(e), t = r.travel, s = E.otEntryCashTime(e); h += E.entryHours(e); cash += s.cashHours; time += s.timeHours; pay += r.pay; comp += r.compMinutes || 0; if (t && !t.ineligible && t.minutes) { tm += t.minutes; tp += t.pay || 0; tc += t.compMinutes || 0; } }); return { hours: cash + time, cashHours: cash, timeHours: time, pay: Math.round(pay * 100) / 100, comp: comp, travel: { minutes: tm, pay: Math.round(tp * 100) / 100, comp: tc } }; }
   // Travel time as its own line (already included in the pay / comp totals next to it).
   function travelSumText(s) { var t = s && s.travel; if (!t || !t.minutes) return ''; return '<span class="travsum">incl. travel ' + E.fmtHM(t.minutes) + (t.pay ? ' &middot; ' + money(t.pay) : '') + (t.comp ? ' &middot; ' + E.fmtHM(t.comp) + ' comp' : '') + '</span>'; }
   function payText(s) { return s.comp && !s.pay ? E.fmtHM(s.comp) + ' comp' : money(s.pay) + (s.comp ? ' + ' + E.fmtHM(s.comp) + ' comp' : ''); }
@@ -8497,7 +8613,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   // Command picker (precinct / PSA / transit district, or Other)
   function cmdPicker(px, c, o) {
     c = c || null; o = o || {};
-    return '<div class="field cmdpick" id="' + px + 'Cmd"' + (o.sec ? ' data-sec="' + o.sec + '"' : '') + ' data-id="' + esc(c ? c.id : '') + '"><label for="' + px + 'CmdQ">' + (o.label || 'Command <span class="rec">recommended</span>') + '</label>' +
+    return '<div class="field cmdpick" id="' + px + 'Cmd"' + (o.sec ? ' data-sec="' + o.sec + '"' : '') + ' data-id="' + esc(c ? c.id : '') + '"><label for="' + px + 'CmdQ">' + (o.label || 'Command <span class="rec">recommended</span>') + '</label>' + (o.afterLabel || '') +
       '<div id="' + px + 'CmdSel">' + cmdSelHtml(px, c) + '</div>' +
       '<input id="' + px + 'CmdQ" class="cmdq" data-px="' + px + '" autocomplete="off" placeholder="Search: 75, PSA 2, TD 33, 75 detective, SRG, Harbor&hellip;"' + (c ? ' hidden' : '') + '>' +
       '<div class="cmdlist" id="' + px + 'CmdList"></div>' +
@@ -9097,7 +9213,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
   function otRow(e, opts) {
     opts = opts || {};
-    var h = E.entryHours(e), d = E.toDay(e.date), sel = !!(opts.select && ui.otSel);
+    var d = E.toDay(e.date), sel = !!(opts.select && ui.otSel);
     var when = fmt(d) + (e.mode === 'times' && e.start ? ' · ' + esc(e.start) + '–' + esc(e.end) : '') + (E.otDay(e) !== d ? ' · <b class="nxtxt">counts ' + fmt(d + 1) + '</b>' : '');
     var paid = otIsPaid(e), paidIso = otPaidDate(e), exp = fmt(E.overtimePaydayFor(d, payOpts()));
     var paidLbl = paid ? ('Paid' + (paidIso ? ' ' + E.fmtMDY(paidIso) : '')) : 'Unpaid';
@@ -9109,10 +9225,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return '<div class="swrow' + (on ? ' sw-sel' : '') + '" data-swipe="ot" data-id="' + esc(e.id) + '"><button class="item otitem" data-act="' + act + '" data-id="' + esc(e.id) + '"' + (sel ? ' aria-pressed="' + (on ? 'true' : 'false') + '"' : '') + '>' + chk +
       '<div class="main"><div class="t1">' + esc(otType(e.type).label) + badge +
       (e.linkedTour ? ' <span class="chip otchip">RDO tour</span>' : e.linkedEnd ? ' <span class="chip otchip late">Late end</span>' : '') +
-      (function (t) { return t && !t.ineligible && t.minutes ? ' <span class="chip travchip otchip">Travel ' + E.fmtHM(t.minutes) + (t.comp === 'time' ? ' comp' : '') + '</span>' : ''; })(entryPay(e).travel) +
+      (function (t) { return t && !t.ineligible && t.minutes ? ' <span class="chip travchip otchip">Travel ' + E.fmtHM(t.minutes) + '</span>' : ''; })(entryPay(e).travel) +
       '</div><div class="t2">' + when + (e.notes ? ' · ' + esc(e.notes) : '') + '</div>' +
       '<div class="t2 otexp">Expected pay date ' + exp + (paid ? ' · ' + paidLbl : '') + '</div></div>' +
-      '<div class="right">' + hrs(h) + '<small>' + (function (r) { return payText({ pay: r.pay, comp: r.compMinutes || 0 }); })(entryPay(e)) + '</small></div></button></div>';
+      (function (s) { return '<div class="right">' + otWorkedLabel(s.cashHours, s.timeHours) + '</div>'; })(E.otEntryCashTime(e)) + '</button></div>';
   }
   function otSelAllowed(list) {
     if (!list) return null;
@@ -9387,14 +9503,14 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var html = '<div class="card otlog" data-sec="2c">';
     if (!list.length) html += '<div class="empty">' + (fil === 'unpaid' ? 'No unpaid overtime.' : fil === 'paid' ? 'No overtime marked paid yet.' : (ui.otTypeFilter && ui.otTypeFilter !== 'all' ? 'No overtime of that type in this list.' : 'No overtime logged yet.')) + '</div>';
     else {
-      otGroupByYearMonth(list, function (e) { return e.date; }).forEach(function (yr) {
+      otGroupByYearMonth(list, function (e) { var d = E.otDay(e); return d ? E.toISO(d) : (e.date || ''); }).forEach(function (yr) {
         var yList = []; yr.order.forEach(function (m) { yList = yList.concat(yr.months[m]); });
         var ys = sumOT(yList), yClosed = otCollapsed('y', yr.year);
-        html += '<button type="button" class="otyhd" data-act="otToggle" data-k="y" data-v="' + yr.year + '"><span>' + chev(yClosed) + ' ' + yr.year + '</span><span>' + hrs(ys.hours) + ' · ' + payText(ys) + '</span></button>';
+        html += '<button type="button" class="otyhd" data-act="otToggle" data-k="y" data-v="' + yr.year + '"><span>' + chev(yClosed) + ' ' + yr.year + '</span><span>' + otWorkedLabel(ys.cashHours, ys.timeHours) + '</span></button>';
         if (yClosed) return;
         yr.order.forEach(function (mk) {
           var g = yr.months[mk], s = sumOT(g), mClosed = otCollapsed('m', mk);
-          html += '<button type="button" class="otmhd" data-act="otToggle" data-k="m" data-v="' + mk + '"><span>' + chev(mClosed) + ' ' + MONTHS[+mk.slice(5, 7) - 1] + '</span><span>' + hrs(s.hours) + ' · ' + payText(s) + (s.travel.minutes ? ' · travel ' + E.fmtHM(s.travel.minutes) : '') + '</span></button>';
+          html += '<button type="button" class="otmhd" data-act="otToggle" data-k="m" data-v="' + mk + '"><span>' + chev(mClosed) + ' ' + MONTHS[+mk.slice(5, 7) - 1] + '</span><span>' + otWorkedLabel(s.cashHours, s.timeHours) + '</span></button>';
           if (!mClosed) html += '<div class="list otlist">' + g.map(function (e) { return otRow(e, { select: true }); }).join('') + '</div>';
         });
       });
@@ -9420,7 +9536,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function otHoursOf(list) {
     var cash = 0, time = 0, travelMin = 0;
     (list || []).forEach(function (e) {
-      var r = entryPay(e), s = E.otHoursSplitFromResult(r);
+      var s = E.otEntryCashTime(e), r = entryPay(e);
       cash += s.cashHours; time += s.timeHours;
       if (r.travel && !r.travel.ineligible && r.travel.minutes) travelMin += r.travel.minutes;
     });
@@ -9508,7 +9624,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (ui.otView === 'pd') return html + '<button type="button" class="btn primary block" data-act="pdNew" id="pdNewBtn" style="margin:0 0 10px">+ Paid detail</button>' + viewPaidDetailLog();
     html += otCapReminderHtml();
     html += otAccrualHtml();
-    html += otCapUsageHtml(ui.otScope === 'month' ? (ui.otScopeY + '-' + ('0' + ui.otScopeM).slice(-2)) : currentOtMonthKey());
+    html += otCapUsageHtml(otCapMonthKey());
     html += '<button class="btn primary block" data-act="otNew" data-sec="2b" style="margin-bottom:10px">+ Log overtime</button>';
     html += otTools();
     html += otLogHtml(S.overtime);
@@ -11649,7 +11765,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         '<button type="button" class="btn sm chip' + (ui.dirHospLevel1 ? ' on' : '') + '" data-act="hospChip" data-filter="level1" aria-pressed="' + (ui.dirHospLevel1 ? 'true' : 'false') + '">Level 1 Trauma</button>' +
       '</div>' +
       '</div>' +
-      '<div class="map-legend" data-sec="4m"><p>Reference map only — it does not give turn-by-turn directions. Use Google, Apple, or Waze for that.</p><p class="build-tag muted" id="mapBuildTag">Build r132 · patrol-test-c40dae264d47</p></div>' +
+      '<div class="map-legend" data-sec="4m"><p>Reference map only — it does not give turn-by-turn directions. Use Google, Apple, or Waze for that.</p><p class="build-tag muted" id="mapBuildTag">Build r133 · patrol-test-e97e5c33dca2</p></div>' +
       '</div>';
     var mapTools = '<div class="dir-map-chrome">' +
       '<div class="dir-map-search"><input id="dirQ" class="dirq acIn" data-ac="map" type="text" value="' + esc(q) + '" placeholder="Search an address or precinct" aria-label="Search an address or precinct" autocomplete="off"></div>' +
@@ -12823,8 +12939,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (!typed || !typed.start || !typed.end) return true;
     var capS = document.getElementById('otSchedStartDate'), capE = document.getElementById('otSchedEndDate');
     if ((capS && capS.dataset.user === '1') || (capE && capE.dataset.user === '1')) return false;
-    var def = otDefaultWin(origIso);
-    return !!(def && def.start && typed.start === def.start && typed.end === def.end);
+    var box = document.getElementById('otSchedBox');
+    if (box && box.dataset.user === '1') return false;
+    var wr = otReadWorked();
+    var def = otSchedWindowForMode('default', wr, origIso), act = otSchedWindowForMode('actual', wr, origIso);
+    if (def && def.start && typed.start === def.start && typed.end === def.end) return true;
+    if (act && act.start && typed.start === act.start && typed.end === act.end) return true;
+    return !!(box && box.dataset.modeFilled === '1');
   }
   function otFormEntryForDate(targetIso) {
     var dateEl = document.getElementById('otDate');
@@ -13328,7 +13449,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       addrBlock(a, sel, iso, st) +
       '<div id="asgSlipHost" data-iso="' + iso + '">' + (inPaidSlip ? '' : slipHtml(iso, sel)) + '</div>' +
       '<div class="field" id="asgNotesWrap" style="margin-top:10px"' + (sel ? '' : ' hidden') + '><label for="asgNotes">Assignment notes (optional)</label><textarea id="asgNotes" placeholder="e.g. report to 1 Police Plaza, bring vest">' + esc(a.notes || '') + '</textarea></div>' +
-      '<div class="hint">Assignments don\'t change hours. You can plan any date ahead, even a year or more out. Saved with "Save day" below.</div></div>' +
+      '<div class="hint" id="asgPlanHint">Assignments don\'t change hours. You can plan any date ahead, even a year or more out. Saved with "Save day" below.</div></div>' +
       paidSection(a, iso, inPaidSlip ? slipHtml(iso, 'paiddetail') : '');
   }
   // ---------- Cloud: beta accounts (Supabase Auth), approval gate, offline-first sync ----------
@@ -13371,7 +13492,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return m;
   }
   function q(res) { if (res && res.error) throw res.error; return res ? res.data : null; }
-  function canChangePassword() { return !!(CL.enabled && CS && CS.uid); }
+  // r132 Forgot password / Change password / recovery email. On for live and test (Zee approved).
+  var RECOVERY_UI_BUILD = true;
+  function recoveryUiOn() { return !!RECOVERY_UI_BUILD; }
+  window.RECOVERY_UI_BUILD = RECOVERY_UI_BUILD;
+  window.recoveryUiOn = recoveryUiOn;
+  function canChangePassword() { return recoveryUiOn() && !!(CL.enabled && CS && CS.uid); }
   function recoveryEmailError(e, required) {
     e = String(e || '').trim().toLowerCase();
     if (!e) return required ? 'Enter an email address' : '';
@@ -13399,6 +13525,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     });
   }
   function loadRecoveryEmail() {
+    if (!recoveryUiOn()) { ui.recoveryEmail = null; return Promise.resolve(null); }
     if (!CL.enabled || !CS.uid) { ui.recoveryEmail = null; return Promise.resolve(null); }
     return Promise.resolve(cloudClient().from('recovery_emails').select('email,confirmed_at,pending_email,pending_sent_at').eq('user_id', CS.uid).maybeSingle()).then(q).then(function (row) {
       ui.recoveryEmail = row || null;
@@ -13538,6 +13665,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     Promise.resolve(cloudClient().auth.signOut()).catch(function () {});
   }
   function consumeRecoveryLink(c) {
+    if (!recoveryUiOn()) return Promise.resolve(false);
     var p = parseAuthCallbackParams();
     var hasCallback = !!(p.error || p.error_description || p.error_code || p.access_token || p.code);
     if (!hasCallback) return Promise.resolve(false);
@@ -13606,7 +13734,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '<form id="siForm" data-act-submit="authSignIn" autocomplete="on" onsubmit="return false">' +
       '<div class="field"><label for="siUser">Username</label><input id="siUser" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" value="' + esc(ui.lastUser || '') + '"><div class="err" id="siUser-err"></div></div>' +
       '<div class="field"><label for="siPass">Password</label><input id="siPass" name="password" type="password" autocomplete="current-password"><div class="err" id="siPass-err"></div></div>' +
-      '<div class="authforgot"><button type="button" class="linkbtn" data-act="pwForgotOpen" id="pwForgotLink">Forgot password?</button></div>' +
+      (recoveryUiOn() ? '<div class="authforgot"><button type="button" class="linkbtn" data-act="pwForgotOpen" id="pwForgotLink">Forgot password?</button></div>' : '') +
       '<button type="submit" class="btn primary block" data-act="authSignIn" id="siBtn">Sign in</button></form>' +
       privacySectionHtml({ title: true, top: '16px' }) +
       '<div class="authfoot">No account yet? <button type="button" class="linkbtn" data-act="authTab" data-t="request">Request beta access</button></div></div>';
@@ -13618,7 +13746,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '<div class="field"><label for="rqPass">Password <span class="req">*</span></label><input id="rqPass" type="password" autocomplete="new-password" maxlength="72" placeholder="At least 8 characters"><div class="err" id="rqPass-err"></div></div>' +
       '<div class="field"><label for="rqPass2">Confirm password <span class="req">*</span></label><input id="rqPass2" type="password" autocomplete="new-password" maxlength="72"><div class="err" id="rqPass2-err"></div></div>' +
       '<div class="field"><label for="rqName">Name (optional)</label><input id="rqName" autocomplete="name" maxlength="80" placeholder="So the admin knows who you are"></div>' +
-      '<div class="field"><label for="rqEmail">Recovery email (optional)</label><input id="rqEmail" type="email" autocomplete="email" maxlength="200" placeholder="So you can reset your password" autocapitalize="none" autocorrect="off" spellcheck="false"><div class="hint">We’ll send a confirmation link. You still sign in with your username, not this email.</div><div class="err" id="rqEmail-err"></div></div>' +
+      (recoveryUiOn() ? '<div class="field"><label for="rqEmail">Recovery email (optional)</label><input id="rqEmail" type="email" autocomplete="email" maxlength="200" placeholder="So you can reset your password" autocapitalize="none" autocorrect="off" spellcheck="false"><div class="hint">We’ll send a confirmation link. You still sign in with your username, not this email.</div><div class="err" id="rqEmail-err"></div></div>' : '') +
       cmdPicker('req', null) +
       privacySectionHtml({ title: true, top: '16px' }) +
       '<button type="submit" class="btn primary block" data-act="authRequest" id="rqBtn">Send request</button></form>' +
@@ -13662,7 +13790,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var c = cloudClient();
     if (c.auth && c.auth.onAuthStateChange) {
       c.auth.onAuthStateChange(function (ev) {
-        if (ev === 'PASSWORD_RECOVERY' && !ui.pwRecovery) { ui.pwRecovery = true; ui.pwRecoveryDone = false; setNewPasswordSheet(); }
+        if (ev === 'PASSWORD_RECOVERY' && recoveryUiOn() && !ui.pwRecovery) { ui.pwRecovery = true; ui.pwRecoveryDone = false; setNewPasswordSheet(); }
       });
     }
     consumeRecoveryLink(c).then(function (recovered) {
@@ -15922,6 +16050,78 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var rec = recAt(E.toDay(iso));
     return E.defaultTourWindow(iso, rec.tourStart, rec.tourLen);
   }
+  function otSchedStartModePref() { return (S.settings && S.settings.otSchedStartMode === 'default') ? 'default' : 'actual'; }
+  function otSchedModeCurrent() {
+    var box = document.getElementById('otSchedStartMode');
+    if (box && box.dataset.mode) return box.dataset.mode === 'default' ? 'default' : 'actual';
+    return otSchedStartModePref();
+  }
+  function otSchedWindowForMode(mode, wr, iso) {
+    iso = iso || ((document.getElementById('otDate') || {}).value || '');
+    var def = otDefaultWin(iso), len = tourLenMin() || ((S.profile && S.profile.tourLen) || 0);
+    if (mode === 'default') return { start: def.start, end: def.end, startDate: def.startDate, endDate: def.endDate };
+    var start = (wr && wr.start) || '', startDate = (wr && wr.startDate) || iso;
+    if (!start || !(len > 0)) return { start: start, end: '', startDate: startDate, endDate: startDate };
+    var te = E.tourEnd(start, len);
+    if (!te) return { start: start, end: '', startDate: startDate, endDate: startDate };
+    var endDate = startDate && E.isISODate(startDate) ? E.toISO(E.toDay(startDate) + (te.nextDay ? 1 : 0)) : startDate;
+    return { start: start, end: te.end, startDate: startDate, endDate: endDate };
+  }
+  function otSyncSchedModeUI(mode) {
+    var box = document.getElementById('otSchedStartMode'); if (!box) return;
+    box.dataset.mode = mode;
+    Array.prototype.forEach.call(box.querySelectorAll('.pick'), function (b) {
+      var on = b.dataset.v === mode;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+  function otFillSchedFromMode(mode, wr, iso) {
+    var w = otSchedWindowForMode(mode, wr, iso);
+    var c = document.getElementById('otSchedStart'), d = document.getElementById('otSchedEnd');
+    if (c) c.value = w.start || '';
+    if (d) d.value = w.end || '';
+    if (w.startDate) setDateCap('otSchedStartDate', w.startDate, 'auto');
+    if (w.endDate) setDateCap('otSchedEndDate', w.endDate, 'auto');
+    var sb = document.getElementById('otSchedBox'); if (sb) { sb.dataset.modeFilled = '1'; delete sb.dataset.user; }
+    return w;
+  }
+  function otMaybeFillSched(wr, meta) {
+    var form = document.getElementById('otForm'), box = document.getElementById('otSchedBox');
+    if (!form || !box || form.dataset.id || box.dataset.frozen === '1' || box.dataset.user === '1') return;
+    if (meta && meta.hideForRdo) return;
+    var mode = otSchedModeCurrent();
+    if (mode === 'actual' && !(wr && wr.start)) return;
+    var iso = (meta && meta.iso) || ((document.getElementById('otDate') || {}).value || '');
+    var w = otSchedWindowForMode(mode, wr, iso);
+    if (!w.start || !w.end) return;
+    var c = document.getElementById('otSchedStart'), d = document.getElementById('otSchedEnd');
+    if (c && d && c.value === (w.start || '') && d.value === (w.end || '') && dateIso('otSchedStartDate') === w.startDate && dateIso('otSchedEndDate') === w.endDate) return;
+    otFillSchedFromMode(mode, wr, iso);
+  }
+  function inferOtSchedStartMode(sched, wr, iso) {
+    if (!sched || !sched.start) return '';
+    var def = otSchedWindowForMode('default', wr, iso), act = otSchedWindowForMode('actual', wr, iso);
+    if (def.start && sched.start === def.start && sched.end === def.end) return 'default';
+    if (act.start && sched.start === act.start && sched.end === act.end) return 'actual';
+    return '';
+  }
+  function otSchedVisible() {
+    var box = document.getElementById('otSchedBox');
+    if (!box || box.hidden) return false;
+    var st = box.ownerDocument && box.ownerDocument.defaultView && box.ownerDocument.defaultView.getComputedStyle(box);
+    if (st && (st.display === 'none' || st.visibility === 'hidden')) return false;
+    return true;
+  }
+  function otSchedError(msg) {
+    var el = document.getElementById('otSchedErr'), a = document.getElementById('otSchedStart');
+    if (el) el.textContent = msg || '';
+    if (a) {
+      if (msg) a.setAttribute('aria-invalid', 'true');
+      else a.removeAttribute('aria-invalid');
+      if (msg) try { a.focus(); } catch (err) {}
+    }
+  }
   function otReadWorked() {
     var iso = ((document.getElementById('otDate') || {}).value || '');
     var rawS = ((document.getElementById('otStart') || {}).value || '').trim(), rawE = ((document.getElementById('otEnd') || {}).value || '').trim();
@@ -15954,12 +16154,17 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var m = E.tourSpanMinutes(startDate, start, endDate || startDate, end);
     return m ? E.fmtHM(m) : '';
   }
-  function otTimeBlockHtml(kind, title, sec, startDate, endDate, start, end) {
+  function otTimeBlockHtml(kind, title, sec, startDate, endDate, start, end, o) {
     var isW = kind === 'worked';
+    o = o || {};
     var sid = isW ? 'otStart' : 'otSchedStart', eid = isW ? 'otEnd' : 'otSchedEnd';
     var ds = isW ? 'otWorkedStartDate' : 'otSchedStartDate', de = isW ? 'otWorkedEndDate' : 'otSchedEndDate';
     var dur = isW ? 'otWorkedDur' : 'otSchedDur', box = isW ? 'otWorkedBox' : 'otSchedBox';
-    return '<div class="otslip" id="' + box + '" data-sec="' + sec + '"><h4>' + title + '</h4>' +
+    var mode = o.mode || '';
+    var toggle = isW ? '' : ('<div class="picks otstartmode" id="otSchedStartMode" data-mode="' + mode + '" role="radiogroup" aria-label="Which start time to use">' +
+      '<button type="button" class="pick' + (mode === 'default' ? ' on' : '') + '" data-act="otSchedStartMode" data-v="default" aria-pressed="' + (mode === 'default' ? 'true' : 'false') + '">Default tour start</button>' +
+      '<button type="button" class="pick' + (mode === 'actual' ? ' on' : '') + '" data-act="otSchedStartMode" data-v="actual" aria-pressed="' + (mode === 'actual' ? 'true' : 'false') + '">Actual start</button></div>');
+    return '<div class="otslip" id="' + box + '" data-sec="' + sec + '"' + (o.frozen ? ' data-frozen="1"' : '') + '><h4>' + title + '</h4>' + toggle +
       '<div class="row"><div class="field">' + dateFrame(ds, startDate || '', 'Date from') + '</div>' +
       '<div class="field">' + dateFrame(de, endDate || startDate || '', 'Date to') + '</div></div>' +
       '<div class="row"><div class="field"><label for="' + sid + '">Time from</label><input id="' + sid + '" class="timeIn" inputmode="numeric" enterkeyhint="next" maxlength="13" autocomplete="off" placeholder="HH:MM or 1722x0137" value="' + esc(start || '') + '"></div>' +
@@ -15968,7 +16173,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '<button type="button" class="btn sm schedfill" data-act="otFillTour" data-for="' + kind + '">Default Tour</button>' +
       '<div class="hint entryhint">' + (isW
         ? 'Empty until you type a time or tap Default Tour (fills your default tour). 24-hour time: type digits (730 &rarr; 07:30, 2300 &rarr; 23:00).'
-        : 'Empty until you type a time or tap Default Tour. Overtime is worked time beyond this scheduled window. If you leave it blank, the tour you entered (a changed tour included) is the baseline — not your original default tour.') + '</div></div>';
+        : 'Empty until you type a time or tap Default tour start, Actual start, or Default Tour. Overtime is worked time beyond this scheduled window.') + '</div>' +
+      (isW ? '' : '<div class="err" id="otSchedErr" role="alert"></div>') + '</div>';
   }
   function otResolveWindows(e) {
     var iso = e.date || E.toISO(T), tour = S.tours[iso] || {}, def = otDefaultWin(iso), src = tour;
@@ -15997,11 +16203,21 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (snap && snap.wr && snap.wr.start && snap.wr.end && snap.meta && snap.meta.hideForRdo) return { start: snap.wr.start, end: snap.wr.end, startDate: snap.wr.startDate, endDate: snap.wr.endDate };
     return null;
   }
+  function otSplitActiveId() {
+    var a = document.activeElement;
+    return (a && /^(otCashH|otTimeDur|otCashFrom|otCashTo|otTimeFrom|otTimeTo)$/.test(a.id)) ? a.id : '';
+  }
+  function otNormSplitInput(el) {
+    if (!el) return;
+    var fv = E.finishTimeInput(el.value);
+    if (fv !== el.value) el.value = fv;
+  }
   function otFillRow(fromId, toId, durId, start, end, durMin) {
+    var active = otSplitActiveId();
     var a = document.getElementById(fromId), b = document.getElementById(toId), d = document.getElementById(durId);
-    if (a && start != null) a.value = start;
-    if (b && end != null) b.value = end;
-    if (d && durMin != null && E.parseHM(d.value || '') !== (durMin || null)) d.value = durMin ? E.fmtHM(durMin) : '';
+    if (a && start != null && a.id !== active) a.value = start;
+    if (b && end != null && b.id !== active) b.value = end;
+    if (d && durMin != null && d.id !== active && E.parseHM(d.value || '') !== (durMin || null)) d.value = durMin ? E.fmtHM(durMin) : '';
   }
   function otSyncSplit(otMin, opts) {
     var wrap = document.getElementById('otSplitWrap'); if (wrap) wrap.hidden = ((document.getElementById('otComp') || {}).dataset.comp !== 'split');
@@ -16079,8 +16295,16 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       kind = otMin > 0 ? 'ot' : 'on';
     } else {
       var sc = otReadSched(false);
-      vs = E.inferTourOT(wr, { sched: sc, tourLen: tourLenMin() || ((S.profile && S.profile.tourLen) || 0), vsOpts: workedVSOpts(meta.iso) });
-      if (vs) { otMin = vs.kind === 'ot' ? vs.otMin : 0; kind = vs.kind; }
+      if (sc.start && sc.end) {
+        vs = E.inferTourOT(wr, { sched: sc, tourLen: tourLenMin() || ((S.profile && S.profile.tourLen) || 0), vsOpts: workedVSOpts(meta.iso) });
+        if (vs) { otMin = vs.kind === 'ot' ? vs.otMin : 0; kind = vs.kind; }
+      } else if (wr.start && wr.end) {
+        var probe = E.inferTourOT(wr, { sched: { start: '', end: '' }, tourLen: tourLenMin() || ((S.profile && S.profile.tourLen) || 0), vsOpts: workedVSOpts(meta.iso) });
+        var defWin = otDefaultWin(meta.iso);
+        var vsDef = (defWin && defWin.start && defWin.end) ? E.workedVsScheduled(wr, defWin, workedVSOpts(meta.iso)) : null;
+        if ((probe && probe.kind === 'ot') || (vsDef && vsDef.kind === 'ot')) kind = 'ot';
+        otMin = 0;
+      }
       if (schedBox) schedBox.hidden = !(custom || kind === 'ot');
       var sEl = document.getElementById('otSchedDur');
       if (sEl) {
@@ -16095,16 +16319,52 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     otSyncSplit(otMin, { splitSrc: opts.splitSrc, snap: snap });
     return snap;
   }
-  function otSplitCheck(h) {
-    var form = document.getElementById('otForm');
-    var comp = ((document.getElementById('otComp') || {}).dataset.comp) || 'cash';
-    if (comp !== 'split') return '';
+  function otSplitParts(h) {
     var cashH = E.parseHM(((document.getElementById('otCashH') || {}).value || ''));
     var timeH = E.parseHM(((document.getElementById('otTimeDur') || {}).value || ''));
     var tot = Math.round((h || 0) * 60);
-    if (!(cashH > 0 && timeH > 0)) return 'Split: enter a cash share and a time share, both greater than 0.';
-    if (cashH > tot || timeH > tot) return 'Split: neither share can be more than the total overtime (' + hrs(h) + ').';
-    if (cashH + timeH !== tot) return 'Split: cash and time must add up to the total overtime (' + hrs(h) + ').';
+    cashH = cashH || 0; timeH = timeH || 0;
+    return { cashMin: cashH, timeMin: timeH, totMin: tot, sumMin: cashH + timeH, remMin: tot - (cashH + timeH) };
+  }
+  function otSplitMismatchHide() {
+    var box = document.getElementById('otSplitMismatch'); if (box) box.hidden = true;
+  }
+  function otSplitMismatchShow(p) {
+    var box = document.getElementById('otSplitMismatch'), msg = document.getElementById('otSplitMismatchMsg');
+    var timeBtn = document.getElementById('otSplitRemTime'), cashBtn = document.getElementById('otSplitRemCash');
+    if (!box || !msg || !(p && p.remMin > 0)) return;
+    msg.textContent = 'The split must equal the total overtime (' + E.fmtHM(p.totMin) + '). Cash ' + E.fmtHM(p.cashMin) + ' + Time ' + E.fmtHM(p.timeMin) + ' = ' + E.fmtHM(p.sumMin) + ', so ' + E.fmtHM(p.remMin) + ' is left. Put the remainder into Time or Cash.';
+    if (timeBtn) timeBtn.textContent = 'Add ' + E.fmtHM(p.remMin) + ' to time';
+    if (cashBtn) cashBtn.textContent = 'Add ' + E.fmtHM(p.remMin) + ' to cash';
+    box.hidden = false;
+    try { box.scrollIntoView({ block: 'center' }); } catch (err) {}
+  }
+  function otSplitApplyRemainder(side) {
+    var h = (function () { var fe = otFormEntry(); return fe.hours ? +fe.hours : E.entryHours(fe); })();
+    var p = otSplitParts(h); if (!(p.remMin > 0)) { otSplitMismatchHide(); return; }
+    if (side === 'cash') {
+      var c = document.getElementById('otCashH'); if (c) c.value = E.fmtHM(p.cashMin + p.remMin);
+    } else {
+      var t = document.getElementById('otTimeDur'); if (t) t.value = E.fmtHM(p.timeMin + p.remMin);
+    }
+    var form = document.getElementById('otForm'); if (form) form.dataset.splitSrc = side === 'cash' ? 'cash-h' : 'time-h';
+    otSplitMismatchHide();
+    var err = document.getElementById('otSplitErr'); if (err) err.textContent = '';
+    otPreview();
+  }
+  function otSplitCheck(h) {
+    var form = document.getElementById('otForm');
+    var comp = ((document.getElementById('otComp') || {}).dataset.comp) || 'cash';
+    if (comp !== 'split') { otSplitMismatchHide(); return ''; }
+    var p = otSplitParts(h);
+    if (!(p.cashMin > 0 && p.timeMin > 0)) { otSplitMismatchHide(); return 'Split: enter a cash share and a time share, both greater than 0.'; }
+    if (p.cashMin > p.totMin || p.timeMin > p.totMin) { otSplitMismatchHide(); return 'Split: neither share can be more than the total overtime (' + hrs(h) + ').'; }
+    if (p.sumMin !== p.totMin) {
+      if (p.remMin > 0) { otSplitMismatchShow(p); return 'The split must equal the total overtime (' + hrs(h) + ').'; }
+      otSplitMismatchHide();
+      return 'Split: cash and time must add up to the total overtime (' + hrs(h) + ').';
+    }
+    otSplitMismatchHide();
     if (form && form.dataset.splitErr === '1') return (document.getElementById('otSplitErr') || {}).textContent || 'Split amounts don\'t add up.';
     return '';
   }
@@ -16141,7 +16401,69 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (x.schedStart) { o.schedStart = x.schedStart; o.schedEnd = x.schedEnd; o.schedStartDate = x.schedStartDate; o.schedEndDate = x.schedEndDate; }
     else { delete o.schedStart; delete o.schedEnd; delete o.schedStartDate; delete o.schedEndDate; }
   }
-  function otSheet(entry, dateISO) {
+  function myCommand(iso) {
+    var rec = recAt(iso && E.isISODate(iso) ? E.toDay(iso) : (iso != null && iso !== '' ? iso : T)) || {};
+    return E.cleanCommand(rec.command || (S.profile && S.profile.command) || null);
+  }
+  function sameCommand(a, b) {
+    a = E.cleanCommand(a); b = E.cleanCommand(b);
+    if (!a && !b) return true;
+    if (!a || !b) return false;
+    if (a.id && b.id && a.id === b.id) return a.id !== 'other' || String(a.name || '').trim().toLowerCase() === String(b.name || '').trim().toLowerCase();
+    return false;
+  }
+  function otUseMyCmdPref() { return !S.settings || S.settings.otUseMyCommand !== false; }
+  function setOtUseMyCmdPref(on) { S.settings = S.settings || {}; S.settings.otUseMyCommand = !!on; save(); }
+  function applyCommand(px, c) {
+    var box = document.getElementById(px + 'Cmd'); if (!box) return;
+    c = E.cleanCommand(c);
+    var id = (c && c.id) || '', listed = id && id !== 'other' ? E.commandById(id) : null;
+    var shown = id === 'other' ? c : (listed ? Object.assign({}, listed, c || {}) : c);
+    box.dataset.id = id;
+    document.getElementById(px + 'CmdSel').innerHTML = cmdSelHtml(px, shown);
+    var q = document.getElementById(px + 'CmdQ'); if (q) { q.hidden = !!id; if (!id) q.value = ''; }
+    var list = document.getElementById(px + 'CmdList'); if (list) list.innerHTML = '';
+    var oth = document.getElementById(px + 'CmdOther'); if (oth) oth.hidden = id !== 'other';
+    if (id === 'other') {
+      var n = document.getElementById(px + 'CmdName'), a = document.getElementById(px + 'CmdAddr');
+      if (n) n.value = (c && c.name) || '';
+      if (a) a.value = (c && c.address) || '';
+    }
+    cmdChanged(px);
+  }
+  function otUseMyCmdRow(entry) {
+    var iso = (entry && entry.date) || E.toISO(T), mine = myCommand(iso), has = !!mine;
+    var existing = entry && entry.id && entry.otCmd;
+    var checked = has && ((existing && sameCommand(entry.otCmd, mine)) || (!existing && otUseMyCmdPref()));
+    var hint = has ? '' : '<div class="hint" id="otUseMyCmdHint">Add your permanent command in Settings, under Rank &amp; assignment. Once it is saved, this box will fill the overtime location for you.</div>';
+    return '<div class="otusecmd" id="otUseMyCmdRow">' +
+      '<label for="otUseMyCmd"><input type="checkbox" id="otUseMyCmd"' + (checked ? ' checked' : '') + '> Use my command</label>' +
+      hint + '</div>';
+  }
+  function otUseMyCmdToggle(persist) {
+    var box = document.getElementById('otUseMyCmd'); if (!box) return;
+    var on = !!box.checked, iso = otTravDay(), mine = myCommand(iso);
+    if (on && !mine) {
+      box.checked = false;
+      toast('Add your command in Settings first, under Rank & assignment');
+      return;
+    }
+    if (persist !== false) setOtUseMyCmdPref(on);
+    if (on) applyCommand('ot', mine);
+    else applyCommand('ot', null);
+  }
+  function otUseMyCmdOnDateChange() {
+    var box = document.getElementById('otUseMyCmd'); if (!box || !box.checked) return;
+    var mine = myCommand(otTravDay());
+    if (mine) applyCommand('ot', mine);
+  }
+  function otUseMyCmdSyncFromPicker() {
+    var box = document.getElementById('otUseMyCmd'); if (!box) return;
+    var mine = myCommand(otTravDay()), cur = readCommand('ot');
+    box.checked = !!(mine && cur && sameCommand(cur, mine));
+  }
+
+    function otSheet(entry, dateISO) {
     ui.otCapKeepAsIs = false; ui.otCapSavePending = false; ui.otCapApplyingSplit = false; ui.otCapSplitSig = '';
     var e = entry || { id: '', date: dateISO || E.toISO(T), mode: 'times', start: '', end: '', hours: '', type: '', notes: '' };
     var hasTimes = !!(e.workStart || e.start), times = e.mode !== 'hours' || hasTimes, lkEnd = !e.linkedTour && !!e.linkedEnd, lkEntry = !!e.linkedEntry, lk = !!e.linkedTour || lkEnd || lkEntry, lkIso = e.linkedTour || e.linkedEnd || e.date, lkRef = e.linkedTour || e.linkedEnd || e.linkedEntry || '', ro = lk ? ' disabled' : '';
@@ -16152,18 +16474,18 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '<div class="field" data-sec="8a"><label for="otDate">Date</label><input type="date" class="dateIn" id="otDate" value="' + esc(e.date) + '" required' + ro + '>' +
       (lk ? '' : '<div class="otmore" id="otMoreWrap"><button type="button" class="btn sm" data-act="otMoreDates" id="otMoreDatesBtn">Add more dates</button><div class="mcalexchips" id="otMoreChips" hidden></div><div class="hint pdwarn" id="otMoreWarn" hidden></div></div>') +
       '</div>' +
-      otTypeFieldHtml(e.type ? otType(e.type) : { id: '', label: '' }) +
-      cmdPicker('ot', e.otCmd || null, { sec: '8c', label: 'Overtime location (command / precinct)', hint: 'Where the overtime was worked. Used to suggest travel time from your permanent command.' }) +
+      otTypeFieldHtml(e.type ? otType(e.type) : { id: '', label: '' }, e.id) +
+      cmdPicker('ot', (function () { var mine = myCommand(e.date || E.toISO(T)), existing = e.id && e.otCmd; if (existing) return e.otCmd; return (otUseMyCmdPref() && mine) ? mine : (e.otCmd || null); })(), { sec: '8c', label: 'Overtime location (command / precinct)', hint: 'Where the overtime was worked. Used to suggest travel time from your permanent command.', afterLabel: otUseMyCmdRow(e) }) +
       '<div id="otMode" hidden data-mode="' + (times ? 'times' : 'hours') + '"></div>' +
       '<div id="otSlipTimes"' + (times ? '' : ' hidden') + '>' +
       otTimeBlockHtml('worked', 'Time actually worked', '8d', win.work.startDate, win.work.endDate, win.work.start, win.work.end) +
-      otTimeBlockHtml('sched', 'Time scheduled to work', '8i', win.sched.startDate, win.sched.endDate, win.sched.start, win.sched.end) +
+      otTimeBlockHtml('sched', 'Time scheduled to work', '8i', win.sched.startDate, win.sched.endDate, win.sched.start, win.sched.end, { frozen: !!(e.id && e.schedStart), mode: e.id ? inferOtSchedStartMode(win.sched, win.work, e.date || E.toISO(T)) : '' }) +
       '</div>' +
       '<div class="field" id="otHoursWrap"' + (times ? ' hidden' : '') + '><label for="otHours">Hours (H:MM)</label><input id="otHours" inputmode="decimal" autocomplete="off" placeholder="e.g. 4:30" value="' + esc(e.hours && !times ? E.fmtHM(Math.round(parseFloat(e.hours) * 60)) : '') + '"' + (lk && !times ? ro : '') + '></div>' +
       '<div class="ottotal" data-sec="8j"><div><b>Total overtime performed</b><div class="muted" style="font-size:12.5px">Worked time minus scheduled time. You can\'t edit this.</div></div><input id="otTotal" class="durOut otTotalIn" readonly tabindex="-1" value="0:00" aria-label="Total overtime performed"></div>' +
       otCompField(e) + travelField(e) +
       '<div class="card otpaycard daycard" data-sec="8g" style="margin-bottom:12px"><b id="otPreview">0 h &middot; $0.00</b><div class="muted otrate" id="otRateLine"></div><div class="muted otnxnote" id="otNxNote" hidden></div></div>' +
-      '<div class="field" data-sec="8h"><label for="otNotes">Notes</label><textarea id="otNotes" placeholder="Case #, location, approving supervisor...">' + esc(e.notes || '') + '</textarea></div>' +
+      '<div class="field" data-sec="8h"><label for="otNotes">Notes</label><textarea id="otNotes" placeholder="Case #, location, approving supervisor..." autocomplete="off">' + esc((e && e.id) ? (e.notes || '') : '') + '</textarea></div>' +
       (entry ? (otIsPaid(e)
         ? '<button type="button" class="btn block" data-act="otUnmarkPaidOne" data-id="' + esc(e.id) + '" id="otUnmarkPaidOne" style="margin-top:8px">Unmark paid</button>'
         : '<button type="button" class="btn block" data-act="otMarkPaidOne" data-id="' + esc(e.id) + '" id="otMarkPaidOne" style="margin-top:8px">Mark paid</button>') : '') +
@@ -16224,13 +16546,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
   function otCmdRead() { var c = readCommand('ot'); if (c === undefined || !c) return null; if (E.commandError(c)) { checkCommand('ot'); return false; } return withPctCache(E.cleanCommand(c)) || null; }
   function otCompField(e) {
-    var c = e.comp || 'cash', ch = e.comp === 'split' && e.cashHours ? E.fmtHM(Math.round(parseFloat(e.cashHours) * 60)) : '';
-    var th = '';
-    if (e.comp === 'split' && e.cashHours) {
-      var tot = e.hours ? Math.round(parseFloat(e.hours) * 60) : 0;
-      var cm = Math.round(parseFloat(e.cashHours) * 60);
-      if (tot && tot > cm) th = E.fmtHM(tot - cm);
-    }
+    var c = e.comp || 'cash', s0 = (c === 'split') ? E.otEntryCashTime(e) : null;
+    var ch = s0 && s0.cashHours ? E.fmtHM(Math.round(s0.cashHours * 60)) : '';
+    var th = s0 && s0.timeHours ? E.fmtHM(Math.round(s0.timeHours * 60)) : '';
     return '<div class="field" id="otCompWrap" data-sec="8e"><label>Paid as</label><div class="seg" id="otComp" data-comp="' + esc(c) + '">' +
       [['cash', 'Cash'], ['time', 'Time'], ['split', 'Split']].map(function (x) { return '<button type="button" data-act="otComp" data-c="' + x[0] + '" class="' + (c === x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div>' +
       '<div class="hint">Cash or Time applies the full overtime total. Split opens the compensation option below.</div>' +
@@ -16244,7 +16562,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '<div class="field"><label for="otTimeFrom">Time from</label><input id="otTimeFrom" class="timeIn" inputmode="numeric" pattern="[0-9:]*" maxlength="5" autocomplete="off" placeholder="HH:MM"></div>' +
       '<div class="field"><label for="otTimeTo">Time to</label><input id="otTimeTo" class="timeIn" inputmode="numeric" pattern="[0-9:]*" maxlength="5" autocomplete="off" placeholder="HH:MM"></div>' +
       '<div class="field otdur"><label for="otTimeDur">Hrs : Min</label><input id="otTimeDur" class="otSplitIn" inputmode="numeric" pattern="[0-9:]*" maxlength="5" autocomplete="off" placeholder="HH:MM" value="' + esc(th) + '"></div></div></div>' +
-      '<div class="err" id="otSplitErr"></div></div>' +
+      '<div class="err" id="otSplitErr"></div>' +
+      '<div id="otSplitMismatch" class="otcapnote warn" hidden role="status"><div id="otSplitMismatchMsg"></div><div class="row otcapsplitacts" id="otSplitMismatchActs">' +
+      '<button type="button" class="btn primary sm" data-act="otSplitRemTime" id="otSplitRemTime">Add remainder to time</button>' +
+      '<button type="button" class="btn sm" data-act="otSplitRemCash" id="otSplitRemCash">Add remainder to cash</button></div></div></div>' +
       '<div class="hint" id="otCompNote"></div></div>';
   }
   // Enable only the choices the rank allows on that date; fall back to the first allowed one.
@@ -16268,7 +16589,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         otMin = (wr.start && wr.end) ? (E.tourSpanMinutes(wr.startDate, wr.start, wr.endDate || wr.startDate, wr.end) || 0) : 0;
       }
       else {
-        var base = otReadSched(true);
+        var base = otReadSched(false);
         if (base && base.start && base.end) vs = workedVS(wr, base);
         if (vs && vs.kind === 'ot') { start = vs.otStart; end = vs.otEnd; startDate = vs.otStartDate; endDate = vs.otEndDate; otMin = vs.otMin; }
       }
@@ -16278,7 +16599,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return { travel: otTravRead(), mode: mode, start: start || '', end: end || '', startDate: startDate, endDate: endDate, hours: otMin ? otMin / 60 : '',
       workStart: wr.start || '', workEnd: wr.end || '', workStartDate: wr.startDate || '', workEndDate: wr.endDate || '',
       schedStart: sc.start || '', schedEnd: sc.end || '', schedStartDate: sc.startDate || '', schedEndDate: sc.endDate || '',
-      comp: comp, cashHours: comp === 'split' && chm ? chm / 60 : '' };
+      comp: comp, cashHours: comp === 'split' && chm ? chm / 60 : '', timeHours: comp === 'split' && E.parseHM(((document.getElementById('otTimeDur') || {}).value || '')) ? E.parseHM(((document.getElementById('otTimeDur') || {}).value || '')) / 60 : '' };
   }
   function otPreview() { var el = document.getElementById('otPreview'); if (!el) return; if (typeof otSyncSlip === 'function') otSyncSlip({ splitSrc: ((document.getElementById('otForm') || { dataset: {} }).dataset.splitSrc) || '' }); otCompSync(); otTravSync(); var fe = otFormEntry(), h = fe.hours ? +fe.hours : E.entryHours(fe), dv = (document.getElementById('otDate') || {}).value; var fid = (document.getElementById('otForm') || { dataset: {} }).dataset.id, payEntry = Object.assign({ id: '__form', date: dv }, fe, { mode: 'hours', hours: h }); var pr = E.otPayList(S.overtime.filter(function (o) { return o.id !== fid; }).concat([payEntry]), { profile: S.profile, profileAt: profAt, multiplier: mult(), tourFor: otTourFor }).byId.__form, rl = document.getElementById('otRateLine'); if (rl) rl.innerHTML = otRateLine(pr, dv);
     el.innerHTML = hrs(h) + ' &middot; ' + payText({ pay: pr.pay, comp: pr.compMinutes || 0 });
@@ -16424,7 +16745,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         '<button type="button" class="' + ((s.defaultCalendar || 'google') === 'apple' ? 'on' : '') + '" data-act="calDefault" data-v="apple">Apple</button></div>' +
       '<h3 style="margin-top:20px" data-sec="9m">Subscribe to calendar</h3>' + calendarSubscribeHtml() +
       '<button class="btn danger block" data-act="reset" data-sec="9k" style="margin-top:20px">Erase all data</button>' +
-      '<p class="build-tag muted" id="appBuildTag">Build r132 · patrol-test-c40dae264d47</p>');
+      '<p class="build-tag muted" id="appBuildTag">Build r133 · patrol-test-e97e5c33dca2</p>');
     loadRecoveryEmail();
   }
 
@@ -16923,11 +17244,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       var px = t.dataset.px, id = t.dataset.id, box = document.getElementById(px + 'Cmd'), c = id === 'other' ? { id: 'other' } : E.commandById(id); box.dataset.id = id;
       document.getElementById(px + 'CmdSel').innerHTML = cmdSelHtml(px, c); document.getElementById(px + 'CmdQ').hidden = true; document.getElementById(px + 'CmdQ').value = ''; document.getElementById(px + 'CmdList').innerHTML = '';
       document.getElementById(px + 'CmdOther').hidden = id !== 'other'; if (id === 'other') document.getElementById(px + 'CmdName').focus(); else if (E.commandNeedsAddress(id)) document.getElementById(px + 'CmdUAddr').focus();
-      cmdChanged(px);
+      cmdChanged(px); if (px === 'ot') otUseMyCmdSyncFromPicker();
     },
     cmdClear: function (t) {
       var px = t.dataset.px; document.getElementById(px + 'Cmd').dataset.id = ''; document.getElementById(px + 'CmdSel').innerHTML = ''; document.getElementById(px + 'CmdOther').hidden = true;
-      var q = document.getElementById(px + 'CmdQ'); q.hidden = false; q.focus(); cmdChanged(px);
+      var q = document.getElementById(px + 'CmdQ'); q.hidden = false; q.focus(); cmdChanged(px); if (px === 'ot') otUseMyCmdSyncFromPicker();
     },
     calPrev: function () { ui.calM--; if (ui.calM < 1) { ui.calM = 12; ui.calY--; } render(); },
     calNext: function () { ui.calM++; if (ui.calM > 12) { ui.calM = 1; ui.calY++; } render(); },
@@ -17250,7 +17571,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       if (unsynced && CS.status === 'approved' && !confirm('Some changes haven\'t been uploaded yet. They stay on this device and upload the next time you sign in here. Sign out?')) return;
       closeAll(); Promise.resolve(cloudClient().auth.signOut()).catch(function () {}).then(function () { ui.lastUser = CS.username; CS = {}; saveCS(); clearRestrictedDirCache(); ui.authTab = 'signin'; render(); toast('Signed out. Your data stays on this device until another account signs in.'); });
     },
-    pwForgotOpen: function () { ui.pwForgotSent = false; forgotSheet(); },
+    pwForgotOpen: function () { if (!recoveryUiOn()) return; ui.pwForgotSent = false; forgotSheet(); },
     pwForgotSend: function () {
       var raw = document.getElementById('pwForgotId') ? document.getElementById('pwForgotId').value : '', email = resetEmailFromIdentifier(raw);
       if (fieldErr('pwForgotId', email ? '' : 'Enter your username or email')) return;
@@ -17669,6 +17990,15 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       if (hw) hw.hidden = t.dataset.m === 'times';
       otPreview();
     },
+    otSchedStartMode: function (t) {
+      var mode = t.dataset.v === 'default' ? 'default' : 'actual';
+      var box = document.getElementById('otSchedBox');
+      if (box) { delete box.dataset.frozen; delete box.dataset.user; }
+      otSyncSchedModeUI(mode);
+      otFillSchedFromMode(mode, otReadWorked(), ((document.getElementById('otDate') || {}).value || ''));
+      otSchedError('');
+      otPreview();
+    },
     otFillTour: function (t) {
       var iso = ((document.getElementById('otDate') || {}).value || ''), w = otDefaultWin(iso);
       var which = t.dataset.for;
@@ -17680,6 +18010,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         var c = document.getElementById('otSchedStart'), d = document.getElementById('otSchedEnd');
         if (c) c.value = w.start || ''; if (d) d.value = w.end || '';
         setDateCap('otSchedStartDate', w.startDate); setDateCap('otSchedEndDate', w.endDate);
+        var sb = document.getElementById('otSchedBox'); if (sb) sb.dataset.user = '1';
+        otSyncSchedModeUI('default');
       }
       otPreview();
     },
@@ -17687,6 +18019,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       var p = document.getElementById('otTypePicker');
       if (p) otShowTypes(p.hidden);
       else otCodesManageSheet();
+    },
+    otTypeChip: function (t) {
+      var id = t.dataset.id;
+      otApplyType(id ? otType(id) : { id: '', label: '' });
     },
     otTypePick: function (t) {
       var list = document.getElementById('otTypeList');
@@ -17720,8 +18056,17 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       otCodesManageSheet();
       toast('Type deleted');
     },
+    otCapMonthStep: function (t) {
+      var dir = t && t.getAttribute && +t.getAttribute('data-dir');
+      if (!dir) return;
+      var from = (document.getElementById('otCapForm') && document.getElementById('otCapForm').dataset.month) || otCapMonthKey();
+      ui.otCapMonth = otCapShiftMonth(from, dir);
+      if (document.getElementById('otCapForm')) otCapsSheet(ui.otCapMonth);
+      else render();
+    },
     otCapsSetup: function (t) {
-      var mk = (t && t.dataset.month) || currentOtMonthKey();
+      var mk = (t && t.dataset.month) || otCapMonthKey();
+      ui.otCapMonth = mk;
       otCapsSheet(mk);
     },
     otCapPreset: function (t) {
@@ -17784,7 +18129,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     otCapSave: function () {
       var read = otCapFormRead(); if (!read) return;
       S.settings = S.settings || {};
-      S.settings.otCaps = S.settings.otCaps || {};
+      var prevStored = S.settings.otCaps, legacy = E.otCapsLegacyDefault(prevStored);
+      S.settings.otCaps = E.otCapsMap(prevStored) || {};
+      if (legacy && !S.settings.otCaps.default) S.settings.otCaps.default = { overall: legacy.overall, byType: legacy.byType };
       S.settings.otCaps[read.month] = read.caps;
       save();
       closeSheet();
@@ -17834,15 +18181,27 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       var box = document.getElementById('otCapSplitSug'); if (box) box.hidden = true;
       otCapFormUpdate();
     },
+    otSplitRemTime: function () { otSplitApplyRemainder('time'); },
+    otSplitRemCash: function () { otSplitApplyRemainder('cash'); },
     otSave: function () {
       var f = document.getElementById('otForm'), x = otFormEntry(), date = document.getElementById('otDate').value;
       if (!date) return toast('Pick a date');
       var typ0 = otTypeFromForm();
-      if (!typ0 || !(typ0.id || typ0.label)) return toast('Enter an OT code');
+      if (!typ0 || !(typ0.id || typ0.label)) { otTypeError('Enter an OT code'); return toast('Enter an OT code'); }
       var hoursMode = ((document.getElementById('otMode') || {}).dataset.mode === 'hours');
       if (!hoursMode && !(x.workStart && x.workEnd)) return toast('Enter the time actually worked (start and end)');
+      if (!hoursMode && otSchedVisible()) {
+        var sc0 = otReadSched(false);
+        if (!(sc0 && sc0.start && sc0.end)) {
+          otSchedError('Enter the time scheduled to work, or tap Default tour start or Actual start.');
+          return toast('Enter the time scheduled to work');
+        }
+        otSchedError('');
+      }
       var h = x.hours ? +x.hours : E.entryHours(x);
       if (!(h > 0)) return toast(hoursMode ? 'Enter the hours worked' : 'No overtime to log — time worked is within the scheduled tour.');
+      otNormSplitInput(document.getElementById('otCashH'));
+      otNormSplitInput(document.getElementById('otTimeDur'));
       var sp = otSplitCheck(h); if (sp) { var ce = document.getElementById('otCashH'); if (ce) ce.focus(); return toast(sp); }
       var tv = otTravCheck(); if (tv === false) return; var oc = otCmdRead(); if (oc === false) return;
       if (!ui.otCapApplyingSplit && !ui.otCapKeepAsIs) {
@@ -17860,7 +18219,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         otApplyToLinked(x, date);
         var still = S.overtime.filter(function (o) { return o.id === f.dataset.id; })[0];
         if (!still) { save(); closeSheet(); render(); return toast('Overtime removed — time worked is within the scheduled tour.'); }
-        still.notes = document.getElementById('otNotes').value.trim(); still.comp = x.comp; still.cashHours = x.comp === 'split' ? x.cashHours : '';
+        still.notes = document.getElementById('otNotes').value.trim(); still.comp = x.comp; still.cashHours = x.comp === 'split' ? x.cashHours : ''; still.timeHours = x.comp === 'split' ? x.timeHours : '';
         if (tv) still.travel = tv; else delete still.travel; if (oc) still.otCmd = oc; else delete still.otCmd;
         still.updated = new Date().toISOString();
         if (otPaidDate(still)) { still.paid = true; still.paidDate = otPaidDate(still); }
@@ -17872,7 +18231,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       function stampOt(entry, xx, iso) {
         var hh = xx.hours ? +xx.hours : E.entryHours(xx);
         var o = { id: entry.id, date: iso, mode: xx.mode, start: xx.start || '', end: xx.end || '', hours: hh,
-          type: document.getElementById('otType').value, notes: document.getElementById('otNotes').value.trim(), comp: xx.comp, cashHours: xx.comp === 'split' ? xx.cashHours : '', updated: new Date().toISOString() };
+          type: document.getElementById('otType').value, notes: document.getElementById('otNotes').value.trim(), comp: xx.comp, cashHours: xx.comp === 'split' ? xx.cashHours : '', timeHours: xx.comp === 'split' ? xx.timeHours : '', updated: new Date().toISOString() };
         if (xx.startDate) o.startDate = xx.startDate; if (xx.endDate) o.endDate = xx.endDate;
         otStampWindows(o, xx);
         if (tv) o.travel = tv; if (oc) o.otCmd = oc;
@@ -18774,11 +19133,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (timePairStartId(el.id)) { try { el.blur(); } catch (e) {} }
   }
   document.addEventListener('input', function (ev) {
+    if (/^otSched(Start|End)$/.test(ev.target.id)) { var sb = document.getElementById('otSchedBox'); if (sb) sb.dataset.user = '1'; otSchedError(''); }
     if (/^ot(Start|End|Hours|Date|CashH|SchedStart|SchedEnd|CashFrom|CashTo|TimeFrom|TimeTo|TimeDur|WorkedDur|Total)$/.test(ev.target.id)) otPreview();
     if (ev.target.id === 'otTypeInput') {
       var hid = document.getElementById('otType');
       var resolved = E.resolveOtType('', ev.target.value, otCodesStored());
       if (hid) hid.value = resolved.isNew ? '' : (resolved.id || '');
+      otTypeError('');
       var picker = document.getElementById('otTypePicker');
       if (picker && picker.hidden) otShowTypes(true);
       otRenderTypes((document.getElementById('otTypeQ') || {}).value || ev.target.value);
@@ -18816,11 +19177,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (ev.target.classList.contains('cmdq')) cmdResults(ev.target.dataset.px, ev.target.value);
     if (ev.target.id === 'dirQ') { if (ui.tab === 'map') { ui.mapQ = ev.target.value; dirMapSearch(); } else { ui.dirQ = ev.target.value; refreshDirList(); } if (ui.tab === 'map' || ui.tab === 'directory') hideSearchTabs(); }
     if (ev.target.classList.contains('otSplitIn')) {
-      var sv = ev.target.value, del = /^delete/.test(ev.inputType || '');
-      var sf = /^\d{1,2}:\d{2}$/.test(String(sv).trim()) ? String(sv).trim() : E.formatTimeInput(sv, del);
-      if (sf !== sv) ev.target.value = sf;
       var form = document.getElementById('otForm'); if (form) form.dataset.splitSrc = ev.target.id === 'otTimeDur' ? 'time-h' : 'cash-h';
-      otPreview();
+      if (/^\d{1,2}:\d{2}$/.test(String(ev.target.value || '').trim())) otPreview();
     }
     if (ev.target.classList.contains('timeIn')) {
       var tv = ev.target.value;
@@ -18867,6 +19225,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (/^(onbStart|stStart|heStart|dayStart)$/.test(ev.target.id)) { var ti = document.querySelector('.tourIn[data-start="' + ev.target.id + '"]'); if (ti) tourPrev(ti.id); }
   });
   document.addEventListener('change', function (ev) {
+    if (ev.target.classList && ev.target.classList.contains('otSplitIn')) {
+      otNormSplitInput(ev.target);
+      var form = document.getElementById('otForm'); if (form) form.dataset.splitSrc = ev.target.id === 'otTimeDur' ? 'time-h' : 'cash-h';
+      otPreview();
+    }
     if (ev.target.classList && ev.target.classList.contains('timeIn')) {
       if (E.parseTourCross(ev.target.value) && (ev.target.id === 'dayStart' || ev.target.id === 'otStart' || ev.target.id === 'schedStart' || ev.target.id === 'otSchedStart')) {
         if (ev.target.id === 'dayStart') applyTourCross('dayStart', 'dayEnd', 'workedStartDate', 'workedEndDate');
@@ -18880,7 +19243,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }
     if (/^st(Rank|Hire|Promo|Override)$/.test(ev.target.id)) refreshPay();
     if (ev.target.id === 'heEff' || ev.target.id === 'heRank') { histDiffLine(); if (ev.target.id === 'heRank') heInvSync(); }
-    if (ev.target.id === 'otDate') { otSyncDateFrames(); otPreview(); otTravResolve(); moreDatesOnPrimaryChange(); }
+    if (ev.target.id === 'otDate') { otSyncDateFrames(); otPreview(); otTravResolve(); moreDatesOnPrimaryChange(); otUseMyCmdOnDateChange(); }
+    if (ev.target.id === 'otUseMyCmd') otUseMyCmdToggle(true);
     if (/^(ot|he|onb)Cmd(UAddr|Addr)$/.test(ev.target.id)) cmdChanged(ev.target.id.replace(/Cmd(UAddr|Addr)$/, ''));
     if (ev.target.id === 'pdDur') { var dm = E.parseHM(ev.target.value); if (dm) ev.target.value = E.fmtHM(E.roundPaidMin(dm)); pdRemind(); } // :59 rounds up
     if (ev.target.id === 'pdTaxYear') pdTaxSheet(ev.target.value);
