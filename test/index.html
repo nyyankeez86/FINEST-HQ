@@ -563,6 +563,15 @@ html[data-theme="dark"] .pdupanel .teams button.on{background:var(--chip-on,#6D2
 .tot b{font-size:20px;display:block}
 .tot span{font-size:13px;font-weight:700;color:var(--pay)}
 .tot em{font-style:normal;font-size:11px;color:var(--muted);display:block}
+[data-sec="3a"].card{padding:8px;margin-bottom:8px;border-radius:10px}
+[data-sec="3a"] .tot-row{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+[data-sec="3a"] .tot{padding:4px 5px 5px;border-radius:8px;min-width:0}
+[data-sec="3a"] .tot small{font-size:9px;letter-spacing:.2px;line-height:1.2}
+[data-sec="3a"] .tot b{font-size:15px;line-height:1.2}
+[data-sec="3a"] .ysum-note{margin-top:4px;font-size:10px;font-weight:600;color:var(--muted);line-height:1.25;overflow-wrap:anywhere}
+html[data-theme="dark"] [data-sec="3a"] .tot{background:var(--soft2);color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] [data-sec="3a"] .ysum-note{color:var(--muted)}
+
 .status-line{display:flex;flex-wrap:wrap;gap:3px;margin:4px 0 12px;align-items:center;font-size:14px}
 .status-line>.chip,.status-line>.daypos,.status-line>.othersquads-btn{font-size:14px;font-weight:700;line-height:1.2;white-space:nowrap}
 .status-line>.chip{margin:0;padding:3px 8px}
@@ -9950,9 +9959,14 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         '</div>' + (s.travel.minutes ? '<div class="muted travper" style="font-size:12px;margin-top:4px">Travel time: ' + E.fmtHM(s.travel.minutes) + (s.travel.pay ? ' &middot; ' + money(s.travel.pay) + ' cash' : '') + (s.travel.comp ? ' &middot; ' + E.fmtHM(s.travel.comp) + ' comp' : '') + ' (included above)</div>' : '') + '</div></div></div>';
     }).join('');
     th = Math.round(th * 100) / 100;
-    return suggestBar('Pay') + payBannerHtml(y, periods) + '<div class="card" data-sec="3a">' +
-      '<div class="tot-row"><div class="tot"><small>Paydays</small><b>' + periods.length + '</b></div><div class="tot"><small>OT hours paid</small><b>' + hrs(th) + '</b></div><div class="tot"><small>Est. OT pay</small><b style="font-size:17px">' + money(tpay) + '</b>' + (ttr ? '<span class="travsum" id="payYearTravel">incl. travel ' + E.fmtHM(ttr) + (ttrp ? ' &middot; ' + money(ttrp) : '') + '</span>' : '') + '</div>' +
-      '<div class="tot"><small>Chart time</small><b>' + (ctY.pendingDays && !ctY.minutes ? 'Pending' : E.fmtChart(ctY.minutes)) + '</b>' + (ctY.pendingDays ? '<em>' + ctY.pendingDays + ' day' + (ctY.pendingDays === 1 ? '' : 's') + ' pending</em>' : '<em>accrued this year</em>') + '</div></div></div>' + cards + '<i class="pay-end-space" aria-hidden="true"></i>';
+    var ysumNotes = [];
+    if (ttr) ysumNotes.push('incl. travel ' + E.fmtHM(ttr) + (ttrp ? ' \u00b7 ' + money(ttrp) : ''));
+    if (ctY.pendingDays) ysumNotes.push(ctY.pendingDays + ' day' + (ctY.pendingDays === 1 ? '' : 's') + ' pending');
+    return suggestBar('Pay') + payBannerHtml(y, periods) + '<div class="card ysum" data-sec="3a">' +
+      '<div class="tot-row"><div class="tot"><small>Paydays</small><b>' + periods.length + '</b></div><div class="tot"><small>OT hours paid</small><b>' + hrs(th) + '</b></div><div class="tot"><small>Est. OT pay</small><b>' + money(tpay) + '</b></div>' +
+      '<div class="tot"><small>Chart time</small><b>' + (ctY.pendingDays && !ctY.minutes ? 'Pending' : E.fmtChart(ctY.minutes)) + '</b></div></div>' +
+      (ysumNotes.length ? '<div class="ysum-note"' + (ttr ? ' id="payYearTravel"' : '') + '>' + ysumNotes.join(' \u00b7 ') + '</div>' : '') +
+      '</div>' + cards + '<i class="pay-end-space" aria-hidden="true"></i>';
   }
 
   function viewLeave() {
@@ -11800,7 +11814,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         '<button type="button" class="btn sm chip' + (ui.dirHospLevel1 ? ' on' : '') + '" data-act="hospChip" data-filter="level1" aria-pressed="' + (ui.dirHospLevel1 ? 'true' : 'false') + '">Level 1 Trauma</button>' +
       '</div>' +
       '</div>' +
-      '<div class="map-legend" data-sec="4m"><p>Reference map only — it does not give turn-by-turn directions. Use Google, Apple, or Waze for that.</p><p class="build-tag muted" id="mapBuildTag">Build r134 · patrol-test-b5d467e178d9</p></div>' +
+      '<div class="map-legend" data-sec="4m"><p>Reference map only — it does not give turn-by-turn directions. Use Google, Apple, or Waze for that.</p><p class="build-tag muted" id="mapBuildTag">Build r135 · patrol-test-25bc384acc5b</p></div>' +
       '</div>';
     var mapTools = '<div class="dir-map-chrome">' +
       '<div class="dir-map-search"><input id="dirQ" class="dirq acIn" data-ac="map" type="text" value="' + esc(q) + '" placeholder="Search an address or precinct" aria-label="Search an address or precinct" autocomplete="off"></div>' +
@@ -16881,7 +16895,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         '<button type="button" class="' + ((s.defaultCalendar || 'google') === 'apple' ? 'on' : '') + '" data-act="calDefault" data-v="apple">Apple</button></div>' +
       '<h3 style="margin-top:20px" data-sec="9m">Subscribe to calendar</h3>' + calendarSubscribeHtml() +
       '<button class="btn danger block" data-act="reset" data-sec="9k" style="margin-top:20px">Erase all data</button>' +
-      '<p class="build-tag muted" id="appBuildTag">Build r134 · patrol-test-b5d467e178d9</p>');
+      '<p class="build-tag muted" id="appBuildTag">Build r135 · patrol-test-25bc384acc5b</p>');
     loadRecoveryEmail();
   }
 
