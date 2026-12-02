@@ -11814,7 +11814,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         '<button type="button" class="btn sm chip' + (ui.dirHospLevel1 ? ' on' : '') + '" data-act="hospChip" data-filter="level1" aria-pressed="' + (ui.dirHospLevel1 ? 'true' : 'false') + '">Level 1 Trauma</button>' +
       '</div>' +
       '</div>' +
-      '<div class="map-legend" data-sec="4m"><p>Reference map only — it does not give turn-by-turn directions. Use Google, Apple, or Waze for that.</p><p class="build-tag muted" id="mapBuildTag">Build r135 · patrol-test-25bc384acc5b</p></div>' +
+      '<div class="map-legend" data-sec="4m"><p>Reference map only — it does not give turn-by-turn directions. Use Google, Apple, or Waze for that.</p><p class="build-tag muted" id="mapBuildTag">Build r136 · patrol-test-1612c14d1ebf</p></div>' +
       '</div>';
     var mapTools = '<div class="dir-map-chrome">' +
       '<div class="dir-map-search"><input id="dirQ" class="dirq acIn" data-ac="map" type="text" value="' + esc(q) + '" placeholder="Search an address or precinct" aria-label="Search an address or precinct" autocomplete="off"></div>' +
@@ -13633,11 +13633,14 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (/invalid login credentials/i.test(m)) return 'Wrong username or password';
     if (/reserved/i.test(m)) return 'That username is reserved. Pick another one.';
     if (/already registered|already exists|duplicate key|database error saving new user|unique/i.test(m)) return 'That username is taken. Pick another one.';
+    // r136: link errors first, so "Email link is invalid or has expired" is not shown as an account-address problem
+    if (/otp_expired|expired|already been used|access_denied|email link is invalid|invalid.*(token|otp|link)/i.test(m)) return 'This link has expired or was already used. Request a new one.';
+    if (/patrol-schedule\.invalid/i.test(m) && /email.*(invalid|not authorized)/i.test(m)) return 'We couldn\'t send the confirmation link because of a server setting, not your email address. Please try again later.';
+    if (/you can only request this after|email_change.*(rate|frequency)/i.test(m)) return 'A link was just sent. Wait a minute, then try again.';
     if (/email.*(invalid|not authorized)/i.test(m)) return 'The sign-up service rejected the account address. The admin needs to check the setup (see SETUP.md, step 3).';
     if (/email not confirmed/i.test(m)) return 'The admin needs to turn off "Confirm email" in Supabase (see SETUP.md).';
     if (/failed to fetch|network|load failed|offline/i.test(m)) return 'No connection. Try again when you\'re online.';
     if (/over_email_send_rate_limit|email_rate|rate.?limit|too many requests|429/i.test(m)) return 'Too many reset emails. Try again in a few minutes.';
-    if (/otp_expired|expired|already been used|access_denied|invalid.*(token|otp|link)/i.test(m)) return 'This reset link has expired or already been used. Request a new one.';
     return m;
   }
   function q(res) { if (res && res.error) throw res.error; return res ? res.data : null; }
@@ -13730,10 +13733,14 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       });
     });
   }
+  // r136: supabase-js takes the redirect as the SECOND argument: updateUser(attrs, { emailRedirectTo }).
+  // (r132-r135 put it inside the attributes object, where it was silently ignored, so the
+  // confirmation link fell back to the project Site URL.)
   function startRecoveryEmail(email) {
-    var opts = {}, redirectTo = appRedirectTo();
+    email = String(email || '').trim().toLowerCase();
+    var redirectTo = appRedirectTo(), opts = {};
     if (/^https?:/i.test(redirectTo)) opts.emailRedirectTo = redirectTo;
-    return Promise.resolve(cloudClient().auth.updateUser({ email: email, options: opts })).then(q).then(function () {
+    return Promise.resolve(cloudClient().auth.updateUser({ email: email }, opts)).then(q).then(function () {
       return upsertPendingRecoveryEmail(email).catch(function () {}).then(function () {
         return Promise.resolve(cloudClient().auth.getUser ? cloudClient().auth.getUser() : cloudClient().auth.getSession()).then(function (r) {
           var user = (r && r.data && (r.data.user || (r.data.session && r.data.session.user))) || null;
@@ -16895,7 +16902,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         '<button type="button" class="' + ((s.defaultCalendar || 'google') === 'apple' ? 'on' : '') + '" data-act="calDefault" data-v="apple">Apple</button></div>' +
       '<h3 style="margin-top:20px" data-sec="9m">Subscribe to calendar</h3>' + calendarSubscribeHtml() +
       '<button class="btn danger block" data-act="reset" data-sec="9k" style="margin-top:20px">Erase all data</button>' +
-      '<p class="build-tag muted" id="appBuildTag">Build r135 · patrol-test-25bc384acc5b</p>');
+      '<p class="build-tag muted" id="appBuildTag">Build r136 · patrol-test-1612c14d1ebf</p>');
     loadRecoveryEmail();
   }
 
@@ -17758,6 +17765,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     recoveryEmailOpen: function () { if (!canChangePassword()) return; loadRecoveryEmail().then(function () { recoveryEmailSheet(); }); },
     recoveryEmailSave: function () {
       var cur = document.getElementById('recEmailCur').value, em = document.getElementById('recEmail').value;
+      em = String(em || '').trim().toLowerCase(); var emEl = document.getElementById('recEmail'); if (emEl) emEl.value = em;
       var bad = fieldErr('recEmailCur', cur ? '' : 'Enter your current password') | fieldErr('recEmail', recoveryEmailError(em, true));
       if (bad) return;
       if (!online()) return toast('No connection. Try again when you\'re online.');
