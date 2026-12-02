@@ -838,6 +838,41 @@ a.vdir-pdf-link{position:absolute;display:block;z-index:2;background:rgba(37,99,
 .vdir-pdf-hilite{position:absolute;z-index:3;pointer-events:none;background:rgba(250,204,21,.45);outline:2px solid #facc15;border-radius:3px;animation:vdirHilite 2.2s ease-out forwards}
 @keyframes vdirHilite{0%{opacity:1}65%{opacity:1}100%{opacity:0}}
 
+/* r139: 5m–5o verified contact list (loaded at runtime from Supabase, never bundled or cached) */
+.vdir-btns{display:flex;flex-direction:column;gap:8px}
+#vlistWrap{position:fixed;inset:0;z-index:6000;background:var(--bg);color:var(--ink);display:flex;flex-direction:column}
+#vlistWrap[hidden]{display:none!important}
+.vlist-bar{display:flex;align-items:center;gap:10px;padding:calc(8px + var(--safe-top, 0px)) 12px 8px;padding-left:max(12px, env(safe-area-inset-left, 0px));padding-right:max(12px, env(safe-area-inset-right, 0px));background:var(--navy);color:#fff;flex-shrink:0}
+@media (display-mode: standalone){.vlist-bar{padding-top:calc(8px + max(var(--safe-top, 0px), 47px))}}
+.vlist-bar h2{margin:0;font-size:17px;font-weight:800;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff}
+#vlistClose{flex:0 0 auto;min-width:44px;min-height:44px;padding:0 14px;background:#fff;color:#0b1f3a;border:0;border-radius:10px;font-weight:700}
+.vlist-tools{padding:10px 12px 4px;background:var(--bg);flex-shrink:0;border-bottom:1px solid var(--line)}
+#vlistQ{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:16px;background:var(--input-bg);color:var(--ink)}
+.vlist-row{display:flex;gap:8px;align-items:center;margin-top:8px}
+#vlistBureau{flex:1;min-width:0;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font-size:15px;background:var(--input-bg);color:var(--ink)}
+.vlist-kinds{display:flex;gap:6px;margin:8px 0 6px;flex-wrap:wrap}
+.vlist-kinds .chip{margin:0;min-height:36px;cursor:pointer;position:relative}
+.vlist-kinds .chip::after{content:"";position:absolute;left:0;right:0;top:50%;height:44px;transform:translateY(-50%)}
+.vlist-meta{font-size:12.5px;color:var(--muted);margin:2px 0 4px}
+#vlistList{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:8px 12px calc(24px + env(safe-area-inset-bottom, 0px));overscroll-behavior:contain}
+.vlist-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 8px}
+.vlist-card .t1{font-weight:800;font-size:15px;color:var(--ink)}
+.vlist-card .t2{color:var(--muted);font-size:12.5px;margin-top:2px}
+.vlist-card .vl-tag{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;border-radius:999px;padding:2px 7px;margin-left:6px;vertical-align:2px;background:var(--soft);color:var(--muted);border:1px solid var(--line)}
+.vlist-phones{display:flex;flex-direction:column;gap:2px;margin-top:6px}
+.vlist-phone{display:flex;align-items:center;gap:8px;min-height:32px}
+.vlist-phone .ty{font-size:12px;color:var(--muted);min-width:64px}
+.vlist-card a.vl-tel,.vlist-card a.vl-mail{font-weight:700;color:var(--accent);text-decoration:none;font-size:15px;display:inline-flex;align-items:center;min-height:32px}
+.vlist-card a.vl-mail{font-size:13.5px;word-break:break-all}
+.vlist-addr{font-size:13.5px;margin-top:6px;color:var(--ink)}
+.vlist-card .navbtns{margin-top:6px}
+.vlist-src{font-size:11.5px;color:var(--muted);margin-top:6px}
+.vlist-more{display:block;width:100%;margin:4px 0 8px}
+.vlist-empty{color:var(--muted);text-align:center;padding:24px 8px}
+.vlist-lock{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:12px;text-align:center}
+html[data-theme="dark"] .vlist-card a.vl-tel,html[data-theme="dark"] .vlist-card a.vl-mail{color:#93c5fd}
+html[data-theme="dark"] #vlistClose{background:#e8eef6;color:#0b1f3a}
+
 
 
 
@@ -11856,7 +11891,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         '<button type="button" class="btn sm chip' + (ui.dirHospLevel1 ? ' on' : '') + '" data-act="hospChip" data-filter="level1" aria-pressed="' + (ui.dirHospLevel1 ? 'true' : 'false') + '">Level 1 Trauma</button>' +
       '</div>' +
       '</div>' +
-      '<div class="map-legend" data-sec="4m"><p>Reference map only — it does not give turn-by-turn directions. Use Google, Apple, or Waze for that.</p><p class="build-tag muted" id="mapBuildTag">Build r138 · patrol-test-c3784dca52b8</p></div>' +
+      '<div class="map-legend" data-sec="4m"><p>Reference map only — it does not give turn-by-turn directions. Use Google, Apple, or Waze for that.</p><p class="build-tag muted" id="mapBuildTag">Build r139 · patrol-test-08a1d9c680c9</p></div>' +
       '</div>';
     var mapTools = '<div class="dir-map-chrome">' +
       '<div class="dir-map-search"><input id="dirQ" class="dirq acIn" data-ac="map" type="text" value="' + esc(q) + '" placeholder="Search an address or precinct" aria-label="Search an address or precinct" autocomplete="off"></div>' +
@@ -11877,6 +11912,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     CL.dirPendingCount = 0;
     CL.dirAccessLoaded = false;
     closeVerifiedDirectoryPdf();
+    closeVerifiedContacts();
   }
   function dirAccessReady() { return !!(CL.enabled && CS && CS.uid && CS.status === 'approved'); }
   function latestDirRequest(rows) {
@@ -11903,7 +11939,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       CL.dirReq = latestDirRequest(reqs);
       CL.dirPendingCount = isDirectoryAdmin() ? ((parts[2] || []).length) : 0;
       CL.dirAccessLoaded = true;
-      if (!verified) closeVerifiedDirectoryPdf();
+      if (!verified) { closeVerifiedDirectoryPdf(); closeVerifiedContacts(); }
       refreshDirVerifiedUi();
       var badge = document.getElementById('dirAccessBadge');
       if (badge) { badge.hidden = !CL.dirPendingCount; badge.textContent = CL.dirPendingCount ? String(CL.dirPendingCount) : ''; }
@@ -11919,8 +11955,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }
     if (CL.dirVerified || isDirectoryAdmin()) {
       return '<div class="card vdir" id="vdirCard" data-sec="5k"><div class="vdir-head"><h3>Verified directory</h3></div>' +
-        '<p class="vdir-status">Open the verified roster PDF to tap phone numbers and addresses.</p>' +
-        '<button type="button" class="btn primary block" data-act="dirOpenPdf" id="vdirOpenBtn">Verified directory</button></div>';
+        '<p class="vdir-status">Search the verified contact list, or open the roster PDF.</p>' +
+        '<div class="vdir-btns"><button type="button" class="btn primary block" data-act="vlistOpen" id="vlistOpenBtn">Verified contact list</button>' +
+        '<button type="button" class="btn block" data-act="dirOpenPdf" id="vdirOpenBtn">Verified directory</button></div></div>';
     }
     var req = CL.dirReq, status = req && req.status, body;
     if (status === 'pending') {
@@ -11952,6 +11989,150 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       s.onerror = function () { reject(new Error('Could not load the PDF viewer')); };
       document.head.appendChild(s);
     });
+  }
+  // r139: 5m–5o Verified contact list. Rows come from public.restricted_directory_units at runtime
+  // (RLS: verified members or Zee only). Kept in memory only while the page is open: never bundled,
+  // never written to localStorage, and the service worker does not cache Supabase calls.
+  var VLIST_PAGE = 1000, VLIST_SHOW = 80;
+  var VLIST_PHONE_LABELS = { main: 'Main', desk: 'Desk', fax: 'Fax', wheel: 'Wheel' };
+  function vlistCanOpen() { return dirAccessReady() && !!(CL.dirVerified || isDirectoryAdmin()); }
+  function vlistFetchAll() {
+    var c = cloudClient(), out = [];
+    function pageFrom(from) {
+      return Promise.resolve(c.from('restricted_directory_units')
+        .select('id,kind,label,bureau,unit,sub_unit,phones,address,email,page,sort_order')
+        .order('sort_order', { ascending: true })
+        .range(from, from + VLIST_PAGE - 1)).then(q).then(function (rows) {
+          rows = Array.isArray(rows) ? rows : [];
+          out = out.concat(rows);
+          if (rows.length === VLIST_PAGE && out.length < 20000) return pageFrom(from + VLIST_PAGE);
+          return out;
+        });
+    }
+    return pageFrom(0);
+  }
+  function vlistPhones(r) {
+    var p = r && r.phones;
+    if (typeof p === 'string') { try { p = JSON.parse(p); } catch (e) { p = []; } }
+    return Array.isArray(p) ? p.filter(function (x) { return x && x.number; }) : [];
+  }
+  function vlistHay(r) {
+    if (r._hay) return r._hay;
+    var ph = vlistPhones(r);
+    r._hay = [r.label, r.bureau, r.unit, r.sub_unit, r.address, r.email].concat(ph.map(function (x) { return x.number + ' ' + (x.type || ''); })).join(' ').toLowerCase();
+    r._digits = ph.map(function (x) { return E.phoneDigits(x.number); }).join(' ');
+    return r._hay;
+  }
+  function vlistFilter() {
+    var rows = CL.vlistRows || [], st = CL.vlist || {};
+    var qs = String(st.q || '').toLowerCase().trim(), toks = qs ? qs.split(/\s+/) : [];
+    var qd = E.phoneDigits(qs);
+    return rows.filter(function (r) {
+      if (st.kind && r.kind !== st.kind) return false;
+      if (st.bureau && (r.bureau || '') !== st.bureau) return false;
+      if (!toks.length) return true;
+      var hay = vlistHay(r);
+      if (qd.length >= 3 && qd.length === qs.replace(/[\s().\-+]/g, '').length) return r._digits.indexOf(qd) >= 0;
+      return toks.every(function (t) { return hay.indexOf(t) >= 0; });
+    });
+  }
+  function vlistAddrNavigable(a) {
+    return /\b\d{5}\b/.test(a) || (/^\s*\d+[\w-]*\s+\S/.test(a) && /\b(street|st|avenue|ave|road|rd|place|pl|boulevard|blvd|plaza|parkway|pkwy|drive|dr|lane|ln|way|broadway|expressway|expwy|terrace|court|ct|highway|hwy)\b\.?/i.test(a));
+  }
+  function vlistCardHtml(r) {
+    var trail = [r.bureau, r.unit, r.sub_unit].filter(function (x, i, a) { return x && x !== r.label && a.indexOf(x) === i; });
+    var phones = vlistPhones(r).map(function (p) {
+      var t = String(p.type || '').trim(), lab = VLIST_PHONE_LABELS[t.toLowerCase()] || t || 'Phone';
+      var href = E.telHref(p.number);
+      return '<div class="vlist-phone"><span class="ty">' + esc(lab) + '</span>' + (href ? '<a class="vl-tel" href="' + esc(href) + '">' + esc(p.number) + '</a>' : '<span>' + esc(p.number) + '</span>') + '</div>';
+    }).join('');
+    var addr = String(r.address || '').trim();
+    var nav = addr && vlistAddrNavigable(addr) ? navLinksHtml(E.navUrls({ address: addr }), 'vlist-nav') : '';
+    return '<div class="vlist-card" data-id="' + esc(r.id) + '"><div class="t1">' + esc(r.label) + (r.kind === 'role' ? '<span class="vl-tag">Title</span>' : '') + '</div>' +
+      (trail.length ? '<div class="t2">' + esc(trail.join(' \u203a ')) + '</div>' : '') +
+      (phones ? '<div class="vlist-phones">' + phones + '</div>' : '') +
+      (addr ? '<div class="vlist-addr">' + esc(addr) + '</div>' + nav : '') +
+      (r.email ? '<div><a class="vl-mail" href="mailto:' + esc(r.email) + '">' + esc(r.email) + '</a></div>' : '') +
+      (r.page ? '<div class="vlist-src">Roster p. ' + esc(r.page) + '</div>' : '') + '</div>';
+  }
+  function renderVerifiedContacts() {
+    var list = document.getElementById('vlistList'), meta = document.getElementById('vlistMeta');
+    if (!list) return;
+    var st = CL.vlist || (CL.vlist = {});
+    if (st.state === 'loading') { list.innerHTML = '<p class="vlist-empty">Loading the verified contact list\u2026</p>'; if (meta) meta.textContent = ''; return; }
+    if (st.state === 'error') { list.innerHTML = '<p class="vlist-empty" id="vlistErr">Could not load the contact list. Check your connection and try again.</p><button type="button" class="btn block" data-act="vlistRetry">Try again</button>'; if (meta) meta.textContent = ''; return; }
+    if (st.state === 'locked') { list.innerHTML = '<div class="vlist-lock" id="vlistLocked"><p><b>Verified members only.</b></p><p class="vdir-status">Request verified access from the Directory tab.</p></div>'; if (meta) meta.textContent = ''; return; }
+    var rows = vlistFilter(), shown = rows.slice(0, st.show || VLIST_SHOW);
+    if (meta) meta.textContent = rows.length === (CL.vlistRows || []).length ? (rows.length + ' entries') : (rows.length + ' of ' + (CL.vlistRows || []).length + ' entries');
+    list.innerHTML = shown.length ? shown.map(vlistCardHtml).join('') + (rows.length > shown.length ? '<button type="button" class="btn vlist-more" data-act="vlistMore">Show more (' + (rows.length - shown.length) + ' left)</button>' : '')
+      : '<p class="vlist-empty">No matches.</p>';
+  }
+  function vlistBureauOptions() {
+    var seen = {}, list = [];
+    (CL.vlistRows || []).forEach(function (r) { var b = r.bureau || ''; if (b && !seen[b]) { seen[b] = 1; list.push(b); } });
+    var sel = (CL.vlist && CL.vlist.bureau) || '';
+    return '<option value="">All bureaus</option>' + list.map(function (b) { return '<option value="' + esc(b) + '"' + (b === sel ? ' selected' : '') + '>' + esc(b) + '</option>'; }).join('');
+  }
+  function vlistSyncTools() {
+    var sel = document.getElementById('vlistBureau');
+    if (sel) sel.innerHTML = vlistBureauOptions();
+    var kind = (CL.vlist && CL.vlist.kind) || '';
+    Array.prototype.forEach.call(document.querySelectorAll('#vlistKinds .chip'), function (b) {
+      var on = (b.getAttribute('data-kind') || '') === kind;
+      b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+  function loadVerifiedContacts() {
+    var st = CL.vlist || (CL.vlist = {});
+    if (!vlistCanOpen()) { st.state = 'locked'; CL.vlistRows = null; renderVerifiedContacts(); return Promise.resolve(); }
+    st.state = 'loading'; renderVerifiedContacts();
+    var gen = CL.vlistGen = (CL.vlistGen || 0) + 1;
+    return vlistFetchAll().then(function (rows) {
+      if (gen !== CL.vlistGen || !document.getElementById('vlistWrap')) return;
+      CL.vlistRows = rows;
+      st.state = 'ready';
+      vlistSyncTools();
+      renderVerifiedContacts();
+    }).catch(function () {
+      if (gen !== CL.vlistGen || !document.getElementById('vlistWrap')) return;
+      CL.vlistRows = null;
+      st.state = 'error'; renderVerifiedContacts();
+    });
+  }
+  function openVerifiedContacts() {
+    if (!vlistCanOpen()) { toast('Verified access is required to open the contact list'); return Promise.resolve(); }
+    closeVerifiedContacts();
+    CL.vlist = { q: '', kind: '', bureau: '', show: VLIST_SHOW, state: 'loading' };
+    var wrap = document.createElement('div');
+    wrap.id = 'vlistWrap';
+    wrap.setAttribute('data-sec', '5m');
+    wrap.setAttribute('role', 'dialog');
+    wrap.setAttribute('aria-modal', 'true');
+    wrap.setAttribute('aria-label', 'Verified contact list');
+    wrap.innerHTML = '<div class="vlist-bar"><button type="button" class="btn sm" data-act="vlistClose" id="vlistClose">Close</button><h2>Verified contacts</h2></div>' +
+      '<div class="vlist-tools" data-sec="5n"><input id="vlistQ" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Search unit, title, phone, or address" aria-label="Search the verified contact list">' +
+      '<div class="vlist-row"><select id="vlistBureau" aria-label="Filter by bureau"><option value="">All bureaus</option></select></div>' +
+      '<div class="vlist-kinds" id="vlistKinds" role="group" aria-label="Entry type">' +
+        '<button type="button" class="btn sm chip on" data-act="vlistKind" data-kind="" aria-pressed="true">All</button>' +
+        '<button type="button" class="btn sm chip" data-act="vlistKind" data-kind="unit" aria-pressed="false">Units</button>' +
+        '<button type="button" class="btn sm chip" data-act="vlistKind" data-kind="role" aria-pressed="false">Titles</button></div>' +
+      '<div class="vlist-meta" id="vlistMeta"></div></div>' +
+      '<div id="vlistList" data-sec="5o" aria-live="polite"></div>';
+    document.body.appendChild(wrap);
+    var inp = document.getElementById('vlistQ'), sel = document.getElementById('vlistBureau');
+    if (inp) inp.addEventListener('input', function () { CL.vlist.q = inp.value; CL.vlist.show = VLIST_SHOW; renderVerifiedContacts(); var l = document.getElementById('vlistList'); if (l) l.scrollTop = 0; });
+    if (sel) sel.addEventListener('change', function () { CL.vlist.bureau = sel.value; CL.vlist.show = VLIST_SHOW; renderVerifiedContacts(); var l = document.getElementById('vlistList'); if (l) l.scrollTop = 0; });
+    CL.vlistOnKey = function (ev) { if (ev.key === 'Escape' && document.getElementById('vlistWrap')) closeVerifiedContacts(); };
+    document.addEventListener('keydown', CL.vlistOnKey);
+    return loadVerifiedContacts();
+  }
+  function closeVerifiedContacts() {
+    CL.vlistGen = (CL.vlistGen || 0) + 1;
+    var wrap = document.getElementById('vlistWrap');
+    if (wrap && wrap.parentNode) wrap.parentNode.removeChild(wrap);
+    if (CL.vlistOnKey) { document.removeEventListener('keydown', CL.vlistOnKey); CL.vlistOnKey = null; }
+    CL.vlistRows = null;
+    CL.vlist = null;
   }
   function closeVerifiedDirectoryPdf() {
     if (CL.dirPdfObs && CL.dirPdfObs.disconnect) try { CL.dirPdfObs.disconnect(); } catch (e) {}
@@ -14242,6 +14423,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     '5j': 'Verified directory access: unverified signed-in members',
     '5k': 'Verified directory button',
     '5l': 'In-app PDF viewer for the verified',
+    '5m': 'Verified contact list page',
+    '5n': 'Verified contact list search and filters',
+    '5o': 'Verified contact list results',
     '6a': 'Status',
     '6b': 'This day',
     '6c': 'Tour this day',
@@ -17000,7 +17184,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         '<button type="button" class="' + ((s.defaultCalendar || 'google') === 'apple' ? 'on' : '') + '" data-act="calDefault" data-v="apple">Apple</button></div>' +
       '<h3 style="margin-top:20px" data-sec="9m">Subscribe to calendar</h3>' + calendarSubscribeHtml() +
       '<button class="btn danger block" data-act="reset" data-sec="9k" style="margin-top:20px">Erase all data</button>' +
-      '<p class="build-tag muted" id="appBuildTag">Build r138 · patrol-test-c3784dca52b8</p>');
+      '<p class="build-tag muted" id="appBuildTag">Build r139 · patrol-test-08a1d9c680c9</p>');
     loadRecoveryEmail();
   }
 
@@ -17919,6 +18103,14 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       Promise.resolve(openVerifiedDirectoryPdf()).then(function () { if (t) t.disabled = false; }, function () { if (t) t.disabled = false; });
     },
     dirClosePdf: function () { closeVerifiedDirectoryPdf(); },
+    vlistOpen: function (t) {
+      if (t) t.disabled = true;
+      Promise.resolve(openVerifiedContacts()).then(function () { if (t) t.disabled = false; }, function () { if (t) t.disabled = false; });
+    },
+    vlistClose: function () { closeVerifiedContacts(); },
+    vlistRetry: function () { loadVerifiedContacts(); },
+    vlistMore: function () { if (CL.vlist) { CL.vlist.show = (CL.vlist.show || VLIST_SHOW) + VLIST_SHOW; renderVerifiedContacts(); } },
+    vlistKind: function (t) { if (!CL.vlist) return; CL.vlist.kind = (t && t.getAttribute('data-kind')) || ''; CL.vlist.show = VLIST_SHOW; vlistSyncTools(); renderVerifiedContacts(); },
     dirPdfJump: function (t) {
       var i = t && t.dataset ? +t.dataset.i : -1;
       if (i >= 0) jumpVerifiedPdfMatch(i, true);
