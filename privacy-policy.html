@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>On The Job Privacy Policy</title>
+  <style>
+    :root { color-scheme: light; }
+    body { margin: 0; background: #f4f6f9; color: #0f172a; font: 17px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    main { max-width: 42rem; margin: 0 auto; padding: 32px 20px 64px; }
+    h1 { font-size: 1.85rem; line-height: 1.25; margin: 0 0 8px; }
+    h2 { font-size: 1.2rem; margin: 2rem 0 0.6rem; }
+    p, li { margin: 0 0 0.85rem; }
+    ul { margin: 0 0 1rem; padding-left: 1.2rem; }
+    table { width: 100%; border-collapse: collapse; margin: 0 0 1rem; font-size: 0.95rem; }
+    th, td { text-align: left; vertical-align: top; border: 1px solid #cfd6e2; padding: 8px 10px; }
+    th { background: #eef1f6; }
+    .meta { color: #4b5a70; margin: 0 0 1.25rem; }
+    .draft { background: #fff7ed; border: 1px solid #fdba74; border-radius: 10px; padding: 12px 14px; margin: 0 0 1.5rem; }
+    .contact { background: #fff; border: 1px solid #cfd6e2; border-radius: 10px; padding: 12px 14px; }
+    a { color: #1d4ed8; }
+    footer { color: #4b5a70; font-size: 0.9rem; margin-top: 2.5rem; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>On The Job Privacy Policy</h1>
+  <p class="meta">Effective date: December 1, 2026</p>
+
+  <p>This Privacy Policy describes how On The Job (“the app,” “we”) handles information when you use the On The Job web app and any future official store builds that use the same services. It is based on the current product, including its cloud database rules, and on features in the TEST Map/Directory build that use location to sort nearby fuel sites.</p>
+  <p>On The Job is a scheduling and reference tool for invited New York City Police Department users. It is currently invite-only (beta). A request to use the app is reviewed by an app administrator before an account is approved.</p>
+  <p>This is a product description, not legal advice. The publisher should have it reviewed before submitting it to the Apple App Store or Google Play.</p>
+
+  <h2 id="contact">1. Contact</h2>
+  <div class="contact">
+    <p>On The Job<br>
+    Privacy contact email: <strong>FINESTHQapp@gmail.com</strong></p>
+    <p style="margin:0">Please do not include tax numbers, shield numbers, reference numbers, or other sensitive pedigree information in email.</p>
+  </div>
+
+  <h2 id="who">2. Whose information this covers</h2>
+  <p>This policy applies to people who request beta access or sign in, use the app on a device (including in local, signed-out mode), subscribe a calendar app to their On The Job feed, or send a suggestion.</p>
+  <p>The app is intended for adult, invited department users. It is not directed at children. See <a href="#children">Children</a>.</p>
+
+  <h2 id="cloud">3. Information we collect and store in the cloud</h2>
+  <p>When cloud sign-in is turned on, the app uses <strong>Supabase</strong> (Postgres, Auth, Storage, and Edge Functions) as the hosted database and account service. Your account and the records described below are stored there.</p>
+
+  <h3>Account</h3>
+  <p>When you request access, you choose a username and password and may provide an optional name and your command. The app creates a sign-in identifier in the form of a username plus a configured email domain (this is not a personal email address you type). Supabase Auth stores that identifier and a hashed password. A profile is created with your username, optional name, optional command, approval status, role (user or administrator), and related timestamps.</p>
+  <p>An administrator can see the account roster (username, the name you provided, approval status, role, and, through the profiles table, command) in order to approve or deny access. Administrators cannot read your synced schedule, other <code>user_records</code>, or the tax and reference numbers described below through the app’s row-level security policies.</p>
+
+  <h3 id="tax-ref">Tax number and reference number</h3>
+  <p>Your tax number and reference number are stored in your account and are visible only to you. Only your signed-in account can read or update those fields (own-row access). Other users and app administrators cannot read them through the app’s row-level security policies. They come back when you sign in on a new device. They are stored separately from your general synced schedule (<code>user_records</code>).</p>
+
+  <h3>Schedule and other synced records</h3>
+  <p>If your account is approved, the app syncs the following to your own rows in the database (last-write-wins), and they come down to any device where you sign in:</p>
+  <ul>
+    <li>profile information that is not listed as device-only (for example rank, name used in the app, command, chart, tour, hire date, and assignment history),</li>
+    <li>app settings, except the private fields listed in <a href="#device">section 4</a>,</li>
+    <li>tours and daily schedule entries,</li>
+    <li>overtime,</li>
+    <li>leave,</li>
+    <li>assignments, including paid-detail <em>entries you type or save</em> (vendor, address, times, amounts, and similar fields),</li>
+    <li>extra tour / +15 overrides,</li>
+    <li>slip metadata,</li>
+    <li>personal directory contacts (<code>dirMine</code>), and</li>
+    <li>calendar-sync preferences.</li>
+  </ul>
+  <p>These rows are tied to your user id. Other users cannot read them. App administrators also cannot read them through the app’s row-level security policies. That is not the same as end-to-end encryption; see <a href="#security">Security</a>.</p>
+
+  <h3>Court and certification slips (files)</h3>
+  <p>If you add a court or certification slip, the PDF and a thumbnail are stored in a private storage folder for your user id, and slip metadata is synced as above. Only your signed-in account can read or write those files through the app’s storage rules. This is separate from paid-detail <em>screenshots</em>, which stay on the device (see section 4).</p>
+
+  <h3>Personal directory contacts (<code>dirMine</code>)</h3>
+  <p>You may add your own phone numbers to a directory entry, or add a fully custom contact. Those personal contacts are saved only in your account (<code>dirMine</code>) and sync only to your own database rows. They are not shared with other users and are not merged into the public department directory. The public directory itself is reference data published in the app (from official sources), not information we collect from you.</p>
+
+  <h3>Suggestions</h3>
+  <p>If you send a suggestion, the app stores the section you tagged, your message, your username, the time, and any screenshot you attach. Screenshots are stored in a private folder and may be sent only to an app administrator. Administrators can read suggestions and attached screenshots. Other ordinary users cannot.</p>
+
+  <h3>Push subscriptions</h3>
+  <p>If you turn on notifications, the app stores a push subscription for that device or browser (endpoint and keys, plus a user-agent string) on your own row. Approved users may save or delete only their own subscription. Notices about new suggestions are sent to administrator devices. You can turn notifications off, which removes or stops using that subscription. A future official store app may also use Apple Push Notification service (APNs) and Firebase Cloud Messaging (FCM) for the same purpose; those providers would then receive a device push token.</p>
+
+  <h3>Optional calendar feed</h3>
+  <p>If you create a calendar subscription, the app issues a long, unguessable token and a private feed URL. Calendar apps do not sign in with your password; anyone who has that URL can read a generated calendar of your tours, paydays, overtime, leave, and assignments until you rotate the token or delete your account. Treat the URL like a secret. The token is stored in a table that ordinary users and administrators cannot query directly.</p>
+
+  <h2 id="device">4. Information that stays on the device only</h2>
+  <p>The app is written so the following stay <strong>on the device only</strong> and are <strong>not uploaded</strong> to the cloud. They are also stripped by the server if they were ever included in a sync by mistake:</p>
+  <ul>
+    <li>shield number,</li>
+    <li>home address,</li>
+    <li>your Google Maps key (and whether a backup included it).</li>
+  </ul>
+  <p>Your tax number and reference number are stored in your account, not on the device only; see <a href="#tax-ref">Tax number and reference number</a> in section 3.</p>
+  <p><strong>Paid-detail screenshots</strong> you upload into the paid-detail form are read on the device to help fill vendor, time, and address fields. The screenshot itself is not uploaded to our servers. The first time you use this reader, the app downloads an on-device text-recognition library and language data from a public CDN (jsDelivr). You can always type the details instead.</p>
+  <p>A copy of your schedule and these private fields also lives in the browser’s local storage (and slip files in on-device storage) so the app can work on that device. Signing out and choosing to remove data from the device erases the local copy; it does not delete your cloud account. See <a href="#choices">Your choices</a>.</p>
+  <p><strong>Location</strong> is not stored or synced by the app. See the next section.</p>
+
+  <h2 id="location">5. Location</h2>
+  <p>The app does not store your location, does not sync it, and does not put it in your account.</p>
+  <p>It may use location only when you use a feature that needs it, and only after the device permission prompt:</p>
+  <ul>
+    <li><strong>Nearest fuel</strong> (Map/Directory fuel list, in the TEST build and when that feature is released). If you choose “Use my location,” the device location is used on the device only to sort fuel sites by straight-line distance. It is not saved. If you instead pick a precinct, the app uses that precinct’s map point. If you type an address, that address is sent to NYC GeoSearch (NYC Department of City Planning) to get a point, and that point is also kept only in memory to sort the list.</li>
+    <li><strong>Travel time estimates</strong> (already in the live app). If you have added your own Google Maps key, the app may use your current location — or, if location is unavailable, the home address stored only on the device — as a starting point and send it to Google’s Distance Matrix service to estimate arrival time. The app does not store those coordinates.</li>
+  </ul>
+  <p>When you view the map, the map tile provider (CARTO, using OpenStreetMap data) receives requests for the map tiles of the area you look at. If you tap Google Maps, Apple Maps, or Waze, you leave the app, and that service receives the destination you chose under its own policy.</p>
+  <p>You can refuse location permission. Nearest fuel still works with a precinct or a typed address. Travel estimates that need a current position will not run without permission (they may fall back to a home address you stored on the device, if you entered one).</p>
+
+  <h2 id="services">6. Other services the app talks to</h2>
+  <p>We do not sell your information, we do not show ads, and the app does not include advertising or analytics tracking SDKs (for example Google Analytics, Facebook, or similar).</p>
+  <p>The app does rely on these service providers and public services to operate. They process information only as needed for the feature you use, under their own policies:</p>
+  <table>
+    <thead><tr><th>Service</th><th>Role</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Supabase</strong></td><td>Account authentication, database, file storage, and server functions (our processor).</td></tr>
+      <tr><td><strong>GitHub Pages</strong></td><td>Hosts the website. Like most hosts, it may process standard technical data such as IP address and browser type.</td></tr>
+      <tr><td><strong>NYC GeoSearch</strong> (planninglabs.nyc)</td><td>Looks up a typed address or helps resolve a New York City location.</td></tr>
+      <tr><td><strong>Photon</strong> (photon.komoot.io, OpenStreetMap data)</td><td>Helps with address suggestions outside New York City.</td></tr>
+      <tr><td><strong>Google Maps Platform</strong></td><td>Only if you paste your own Maps key: travel-time estimates and some address suggestions.</td></tr>
+      <tr><td><strong>CARTO / OpenStreetMap</strong></td><td>Map tiles when you open the map.</td></tr>
+      <tr><td><strong>jsDelivr</strong></td><td>Delivers the on-device screenshot-reader and (if you capture a suggestion) the screen-capture library.</td></tr>
+      <tr><td><strong>Google Calendar, Apple Calendar, or another calendar app</strong></td><td>Only if you subscribe your private feed or download an event.</td></tr>
+      <tr><td><strong>Google Maps, Apple Maps, or Waze</strong></td><td>Only if you open one of those apps for directions.</td></tr>
+      <tr><td><strong>The device’s push service</strong>, and later <strong>APNs</strong> or <strong>FCM</strong> if used in a store app</td><td>Delivers notifications you enabled.</td></tr>
+    </tbody>
+  </table>
+  <p>Public reference data in the app (department directory entries, precinct boundaries, and the department fuel list) comes from official or publisher-supplied sources. That data is not collected from your account.</p>
+
+  <h2 id="use">7. Why we use this information</h2>
+  <p>We use the information above to create and approve accounts; provide your schedule, pay, overtime, directory, slips, and related features, including sync across your devices; send optional notifications and calendar feeds you turn on; receive and review suggestions; keep the service secure and in working order; and comply with law if required.</p>
+  <p>We do not use this information for advertising, and we do not sell it.</p>
+
+  <h2 id="retention">8. Retention</h2>
+  <p>Cloud data is kept while your account exists, or until you delete it as described below.</p>
+  <p>If you only use the app on a device without an approved cloud account, your information stays on that device until you remove it or clear the browser’s data.</p>
+  <p>We delete your account and cloud data from the live database and storage when account deletion succeeds. If the hosting provider keeps operational backups, a copy may remain until those backups expire. We do not publish a fixed backup window.</p>
+
+  <h2 id="choices">9. Your choices and how to delete your account</h2>
+  <p>In the app you can edit or delete individual schedule entries, personal contacts, and slips; turn notifications off; rotate your calendar feed token, which invalidates the old URL; sign out; and remove all On The Job data from the device (this erases the local copy and signs you out; your cloud account and synced copy remain until you delete the account).</p>
+  <p><strong>To delete your account and cloud data:</strong> sign in, open <strong>Settings</strong>, and tap <strong>Delete my account and cloud data</strong>. You will be asked to confirm. This is meant to remove your Auth account, profile, tax and reference numbers stored in your account, synced records, slip and suggestion files, push subscriptions, calendar token, and suggestions from the live database. Afterward, the app also clears the copy on that device.</p>
+  <p>The last remaining approved administrator cannot delete that administrator account through this button (the server refuses the request so the project is not left with no admin).</p>
+  <p>If you cannot reach the in-app control, use the contact email in <a href="#contact">section 1</a>.</p>
+
+  <h2 id="children">10. Children</h2>
+  <p>On The Job is a work tool for invited adult department users. It is not directed at children, and we do not knowingly collect personal information from children under 13. If you believe a child has created an account or provided personal information, contact us using the address in section 1 and we will delete that information.</p>
+
+  <h2 id="security">11. Security</h2>
+  <p>We take reasonable steps to protect information, including serving the app and talking to the database over HTTPS; requiring an approved sign-in for cloud data; row-level security so other users cannot read your <code>user_records</code>, slip files, or the tax and reference numbers stored in your account, and so administrators cannot read those records in the app; stripping the device-only fields listed in section 4 on the device before sync, and again on the server if they appear; storing calendar tokens where administrators cannot list them; and keeping the VAPID private key used for web push in the server vault, not in the client.</p>
+  <p><strong>We do not use end-to-end encryption.</strong> Information in the cloud is readable by the services that store it. People who operate the On The Job project with privileged access to the Supabase project (for example through the dashboard or a secret server key) could access cloud data. App administrators can read suggestions, suggestion screenshots, and account roster fields, as described above. You should not treat the app as a place to store secrets beyond what it already keeps on the device.</p>
+  <p>No method of transmission or storage is completely secure.</p>
+
+  <h2 id="changes">12. Changes</h2>
+  <p>We may update this policy. The effective date at the top will change when we do. The current version is the one posted at the publisher’s public URL on the On The Job site.</p>
+
+  <h2 id="stores">13. Apple App Store and Google Play</h2>
+  <p>When a store listing is submitted, this policy should be linked in the store metadata and from an easily reached place in the app.</p>
+
+  <footer>On The Job · Privacy Policy · Effective December 1, 2026</footer>
+</main>
+</body>
+</html>
