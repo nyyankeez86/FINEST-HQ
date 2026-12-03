@@ -1,8 +1,8 @@
 # On The Job Privacy Policy
 
-**Effective date: December 1, 2026**
+**Effective date: December 3, 2026**
 
-This Privacy Policy describes how On The Job (“the app,” “we”) handles information when you use the On The Job web app and any future official store builds that use the same services. It is based on the current product, including its cloud database rules, and on features in the TEST Map/Directory build that use location to sort nearby fuel sites.
+This Privacy Policy describes how On The Job (“the app,” “we”) handles information when you use the On The Job web app and any future official store builds that use the same services. It is based on the current product, including its cloud database rules, and on Map and Directory features that may use location (for example to sort nearby fuel sites or to show your current sector).
 
 On The Job is a scheduling and reference tool for invited New York City Police Department users. It is currently invite-only (beta). A request to use the app is reviewed by an app administrator before an account is approved.
 
@@ -109,10 +109,11 @@ The app does not store your location, does not sync it, and does not put it in y
 
 It may use location only when you use a feature that needs it, and only after the device permission prompt:
 
-- **Nearest fuel** (Map/Directory fuel list, in the TEST build and when that feature is released). If you choose “Use my location,” the device location is used on the device only to sort fuel sites by straight-line distance. It is not saved. If you instead pick a precinct, the app uses that precinct’s map point. If you type an address, that address is sent to NYC GeoSearch (NYC Department of City Planning) to get a point, and that point is also kept only in memory to sort the list.
-- **Travel time estimates** (already in the live app). If you have added your own Google Maps key, the app may use your current location — or, if location is unavailable, the home address stored only on the device — as a starting point and send it to Google’s Distance Matrix service to estimate arrival time. The app does not store those coordinates.
+- **Nearest fuel** (Map fuel list). If you choose “Use my location,” the device location is used on the device only to sort fuel sites by straight-line distance. It is not saved. If you instead pick a precinct, the app uses that precinct’s map point. If you type an address, that address is sent to NYC GeoSearch (NYC Department of City Planning) to get a point, and that point is also kept only in memory to sort the list.
+- **My sector** (Map). If you tap “My sector,” the device location is used once, in memory only, to identify which official NYPD sector you are in. Those coordinates are not stored, not synced, and not written to your account.
+- **Travel time estimates**. If you have added your own Google Maps key, the app may use your current location — or, if location is unavailable, the home address stored only on the device — as a starting point and send it to Google’s Distance Matrix service to estimate arrival time. The app does not store those coordinates.
 
-When you view the map, the map tile provider (CARTO, using OpenStreetMap data) receives requests for the map tiles of the area you look at. If you tap Google Maps, Apple Maps, or Waze, you leave the app, and that service receives the destination you chose under its own policy.
+When you view the map, OpenStreetMap’s tile service receives requests for the map tiles of the area you look at. If you tap Google Maps, Apple Maps, or Waze, you leave the app, and that service receives the destination you chose under its own policy.
 
 You can refuse location permission. Nearest fuel still works with a precinct or a typed address. Travel estimates that need a current position will not run without permission (they may fall back to a home address you stored on the device, if you entered one).
 
@@ -131,13 +132,18 @@ The app does rely on these service providers and public services to operate. The
 | **NYC GeoSearch** (planninglabs.nyc) | Looks up a typed address or helps resolve a New York City location. |
 | **Photon** (photon.komoot.io, OpenStreetMap data) | Helps with address suggestions outside New York City. |
 | **Google Maps Platform** | Only if you paste your own Maps key: travel-time estimates and some address suggestions. |
-| **CARTO / OpenStreetMap** | Map tiles when you open the map. |
+| **OpenStreetMap** | Map tiles when you open the map. |
+| **NYC Open Data** | Public map reference data: Police Precincts (y76i-bdw7) and NYPD Sectors (5rqd-h5ci), published by the NYPD. The app downloads sector boundaries only after you turn Sector boundaries on, and it may cache that public file on the device like other map data. |
 | **jsDelivr** | Delivers the on-device screenshot-reader and (if you capture a suggestion) the screen-capture library. |
 | **Google Calendar, Apple Calendar, or another calendar app** | Only if you subscribe your private feed or download an event. |
 | **Google Maps, Apple Maps, or Waze** | Only if you open one of those apps for directions. |
 | **The device’s push service**, and later **APNs** or **FCM** if used in a store app | Delivers notifications you enabled. |
 
-Public reference data in the app (department directory entries, precinct boundaries, and the department fuel list) comes from official or publisher-supplied sources. That data is not collected from your account.
+Public reference data in the app (department directory entries, official precinct boundaries, official NYPD sector boundaries, and the department fuel list) comes from official or publisher-supplied sources. That data is not collected from your account.
+
+### Verified contact list
+
+If an app administrator has verified your account for the restricted department contact list, the app can load that list from our database after you sign in. The list is not bundled into the app files, is not cached by the service worker, and is not kept as a file on the device. It is fetched when you open it and is shown only to members the administrator has approved. Other signed-in users see a locked “request verified access” screen. The list is official unit contact information (no individual officer names). The related PDF, if provided, is stored in a private bucket and is opened through a short-lived link; it is also not cached by the service worker.
 
 ---
 
