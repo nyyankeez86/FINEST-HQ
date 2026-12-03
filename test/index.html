@@ -915,12 +915,13 @@ html[data-theme="dark"] #vlistClose{background:#e8eef6;color:#0b1f3a}
 #dirMapWrap{position:relative;z-index:0;margin:0 0 12px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#dbe3ee}
 #dirMap{height:min(62vh,520px);min-height:320px;z-index:0}
 #dirMap .leaflet-container{font:inherit;background:#dbe3ee}
+#dirMap.sectors-on .pct-wm{pointer-events:none}
 .dir-map-card{position:relative;z-index:5;padding:6px 6px 4px;margin-bottom:8px;overflow:visible}
 .dir-map-chrome{display:flex;gap:6px;align-items:stretch}
 .dir-map-search{flex:1;position:relative;min-width:0}
 .dir-map-chrome .dirq{min-height:36px;font-size:15px;padding:6px 10px}
 .dir-map-chrome .btn{flex:0 0 auto;align-self:center}
-.dir-map-opts{position:absolute;left:0;right:0;top:calc(100% - 2px);margin:0;padding:8px 8px 6px;border:1px solid var(--line);border-radius:12px;background:#fff;box-shadow:0 10px 28px rgba(15,23,42,.22);z-index:6;max-height:min(52vh,420px);overflow:auto;-webkit-overflow-scrolling:touch}
+.dir-map-opts{position:absolute;left:0;right:0;top:calc(100% - 2px);margin:0;padding:8px 8px 6px;border:1px solid var(--line);border-radius:12px;background:#fff;box-shadow:0 10px 28px rgba(15,23,42,.22);z-index:6;max-height:min(42vh,340px);overflow:auto;-webkit-overflow-scrolling:touch;min-width:0}
 .dir-map-opts[hidden]{display:none!important}
 .dir-map-opts .map-opts-head{display:flex;align-items:center;gap:8px;margin:0 0 6px}
 .dir-map-opts .map-opts-title{margin:0;flex:1;font-size:12px;font-weight:800;letter-spacing:.02em}
@@ -962,12 +963,37 @@ body:has(#testBuildBanner) #app.tab-map main#view{padding-bottom:calc(var(--tabh
 .map-cover .cov-close{float:right;border:0;background:transparent;font-size:18px;line-height:1;padding:0 2px;cursor:pointer}
 .pct-lab{background:rgba(255,255,255,.88);border:1px solid #16345f;border-radius:4px;color:#16345f;font-size:10px;font-weight:800;line-height:16px;text-align:center;box-shadow:0 1px 2px rgba(0,0,0,.18)}
 .cmd-shield-icon{background:transparent;border:0}
+.sector-switch-row{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:2px 2px 2px 4px}
+.sector-switch-row .switch-lbl{font-size:13px;font-weight:700;color:var(--ink,#0f172a);line-height:1.2}
+.sector-here-wrap{grid-column:1/-1}
+.sector-here-wrap[hidden]{display:none!important}
+.sector-here-wrap #sectorHereBtn{width:auto;min-width:96px;height:36px;min-height:36px;max-height:none}
+button.switch, .switch{flex:0 0 auto;width:52px;height:32px;min-width:52px;min-height:32px;max-height:32px;margin:0;padding:0;border:0;border-radius:999px;background:#64748b;position:relative;cursor:pointer;-webkit-appearance:none;appearance:none;display:inline-block;vertical-align:middle}
+button.switch .switch-knob, .switch-knob{position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .16s ease;pointer-events:none}
+button.switch.on, button.switch[aria-checked="true"], .switch.on, .switch[aria-checked="true"]{background:#0b1f3a}
+button.switch.on .switch-knob, button.switch[aria-checked="true"] .switch-knob{transform:translateX(20px)}
+html[data-theme="dark"] .sector-switch-row .switch-lbl{color:var(--ink)}
+html[data-theme="dark"] button.switch, html[data-theme="dark"] .switch{background:#64748b}
+html[data-theme="dark"] button.switch.on, html[data-theme="dark"] button.switch[aria-checked="true"]{background:#93c5fd}
+html[data-theme="dark"] button.switch.on .switch-knob, html[data-theme="dark"] button.switch[aria-checked="true"] .switch-knob{background:#0b1220;box-shadow:none}
 .sector-opts{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;align-items:center;margin:2px 0 0}
 .sector-opts[hidden],.sector-chips[hidden],.sector-card[hidden]{display:none!important}
 .sector-opts .sector-lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .sector-opts .sector-sel{grid-column:1/-1;width:100%;min-height:36px;font:inherit;font-size:13px;padding:4px 8px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
-.sector-opts .sector-chips{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
-.sector-opts .sector-chips .chip{min-height:32px;padding:3px 10px;font-size:12px;font-weight:700}
+.sector-opts .sector-chips-wrap{grid-column:1/-1;position:relative;min-width:0}
+.sector-opts .sector-chips{display:flex;flex-wrap:nowrap;gap:4px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:thin;min-width:0;padding:0 2px 2px}
+.sector-opts .sector-chips .chip{flex:0 0 auto;width:auto;min-width:52px;min-height:32px;padding:3px 10px;font-size:12px;font-weight:700}
+.sector-chip-fade{position:absolute;top:0;bottom:2px;width:28px;pointer-events:none;opacity:0;transition:opacity .15s}
+.sector-chip-fade.right{right:0;background:linear-gradient(to right,transparent,var(--sheet-bg,#fff))}
+.sector-chip-fade.left{left:0;background:linear-gradient(to left,transparent,var(--sheet-bg,#fff))}
+.sector-chips-wrap.more-right .sector-chip-fade.right,.sector-chips-wrap.more-left .sector-chip-fade.left{opacity:1}
+.map-opts-mini{margin:4px 0 0}
+.map-opts-mini[hidden]{display:none!important}
+.map-opts-mini-main{display:flex;align-items:center;gap:8px;width:100%;min-height:36px;margin:0;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink,#0f172a);font:inherit;text-align:left;cursor:pointer;-webkit-appearance:none;appearance:none}
+.map-opts-mini-label{flex:1;min-width:0;font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.map-opts-mini-edit{flex:0 0 auto;font-size:12px;font-weight:800;color:var(--accent,#1d4ed8)}
+.sector-card{z-index:500}
+
 .sector-opts #sectorHereBtn{grid-column:1/-1}
 .sector-opts .sector-src{grid-column:1/-1;margin:0;font-size:10px;line-height:1.3}
 .sec-lbl-icon{background:transparent;border:0;pointer-events:none}
@@ -1026,7 +1052,9 @@ body:has(#testBuildBanner) #app.tab-map main#view{padding-bottom:calc(var(--tabh
 .dir-map-opts #hospFilterWrap .chip.on,
 .dir-map-opts #evFilterWrap .btn.on,
 .dir-map-opts #evFilterWrap .chip.on,
-.dir-map-opts #nearestFilterWrap .btn.on{background:var(--navy,#0b1f3a);color:#fff;border-color:var(--navy,#0b1f3a)}
+.dir-map-opts #nearestFilterWrap .btn.on,
+.dir-map-opts #sectorFilterWrap .btn.on,
+.dir-map-opts #sectorFilterWrap .chip.on{background:#0b1f3a;color:#fff;border-color:#0b1f3a;-webkit-text-fill-color:#fff;-webkit-appearance:none;appearance:none}
 .dir-map-opts #fuelFilterWrap .fuelchips{margin:0;gap:4px}
 .ev-pin{display:block;width:28px;height:36px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45));pointer-events:auto}
 .ev-pin svg{display:block;width:28px;height:36px;pointer-events:none}
@@ -1099,7 +1127,7 @@ html[data-theme="dark"] html,html[data-theme="dark"] body{background:var(--navy)
 html[data-theme="dark"] button,html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea{color:inherit;background:var(--input-bg);border-color:var(--line)}
 html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea{color:var(--ink);background:var(--input-bg);caret-color:var(--ink)}
 html[data-theme="dark"] nav.tabs button.on,html[data-theme="dark"] nav.tabs button.on .tablbl,html[data-theme="dark"] nav.tabs button.on svg{color:var(--accent);stroke:currentColor}
-html[data-theme="dark"] .pick.on,html[data-theme="dark"] .navdefchips .chip.on,html[data-theme="dark"] .appearchips .chip.on,html[data-theme="dark"] .dirchips .chip.on,html[data-theme="dark"] .navdefchips .chip.on,html[data-theme="dark"] .map-toolbar .btn.on,html[data-theme="dark"] .otviewseg .btn.on{background:var(--chip-on,#6D28D9);border-color:var(--chip-on,#6D28D9);color:var(--chip-on-fg,#fff)}
+html[data-theme="dark"] .pick.on,html[data-theme="dark"] .navdefchips .chip.on,html[data-theme="dark"] .appearchips .chip.on,html[data-theme="dark"] .dirchips .chip.on,html[data-theme="dark"] .navdefchips .chip.on,html[data-theme="dark"] .otviewseg .btn.on{background:var(--chip-on,#6D28D9);border-color:var(--chip-on,#6D28D9);color:var(--chip-on-fg,#fff);-webkit-text-fill-color:var(--chip-on-fg,#fff)}
 html[data-theme="dark"] .btn.primary{background:var(--btn-primary,#2563eb);border-color:var(--btn-primary,#2563eb);color:#fff}
 html[data-theme="dark"] .btn.danger{background:#dc2626;border-color:#dc2626;color:#fff}
 html[data-theme="dark"] .seg{background:var(--soft)}
@@ -1285,9 +1313,17 @@ html[data-theme="dark"] .dir-map-opts #hospFilterWrap .btn.on,
 html[data-theme="dark"] .dir-map-opts #hospFilterWrap .chip.on,
 html[data-theme="dark"] .dir-map-opts #evFilterWrap .btn.on,
 html[data-theme="dark"] .dir-map-opts #evFilterWrap .chip.on,
-html[data-theme="dark"] .dir-map-opts #nearestFilterWrap .btn.on{
-  background:var(--navy);color:#fff;border-color:var(--navy)
+html[data-theme="dark"] .dir-map-opts #nearestFilterWrap .btn.on,
+html[data-theme="dark"] .dir-map-opts #sectorFilterWrap .btn.on,
+html[data-theme="dark"] .dir-map-opts #sectorFilterWrap .chip.on,
+html[data-theme="dark"] .dir-map-opts .map-toolbar .btn:active,
+html[data-theme="dark"] .dir-map-opts #sectorFilterWrap .btn:active{
+  background:#93c5fd;color:#0b1220;border-color:#93c5fd;-webkit-text-fill-color:#0b1220;-webkit-appearance:none;appearance:none
 }
+html[data-theme="dark"] .map-opts-mini-main{background:var(--btn-bg);color:var(--ink);border-color:var(--line);-webkit-text-fill-color:var(--ink)}
+html[data-theme="dark"] .map-opts-mini-edit{color:#93c5fd}
+html[data-theme="dark"] .sector-chip-fade.right{background:linear-gradient(to right,transparent,var(--sheet-bg,#1a2230))}
+html[data-theme="dark"] .sector-chip-fade.left{background:linear-gradient(to left,transparent,var(--sheet-bg,#1a2230))}
 html[data-theme="dark"] .histcard{background:var(--card);color:var(--ink);border-color:var(--line)}
 html[data-theme="dark"] .histcard.justsaved{background:var(--ok-bg);color:var(--ok-fg)}
 html[data-theme="dark"] .htag{background:var(--soft);color:var(--ink)}
@@ -10322,6 +10358,15 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (p) p.hidden = !on;
     if (b) b.setAttribute('aria-expanded', on ? 'true' : 'false');
   }
+  function fitSectorLayer(layer) {
+    if (!dirMap || !layer || !layer.getBounds) return;
+    try {
+      dirMap.invalidateSize();
+      var card = document.getElementById('sectorCard');
+      var bottom = (card && !card.hidden) ? Math.max(88, (card.offsetHeight || 0) + 24) : 36;
+      dirMap.fitBounds(layer.getBounds(), { paddingTopLeft: [20, 16], paddingBottomRight: [20, bottom], maxZoom: 16, animate: false });
+    } catch (e) {}
+  }
   function closeMapOpts() {
     setMapOptsOpen(false);
   }
@@ -11498,72 +11543,52 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
   function sectorFilterHtml() {
     var on = !!ui.dirSectorsOn;
-    var opts = '<option value="">Choose a precinct</option>';
-    if (sectorData) {
-      Object.keys(sectorData.pcts).map(Number).sort(function (a, b) { return a - b; }).forEach(function (n) {
-        opts += '<option value="' + n + '"' + (ui.sectorPct === n ? ' selected' : '') + '>' + esc(sectorPctName(n)) + '</option>';
-      });
-    }
-    return '<div id="sectorFilterWrap" class="sector-opts"' + (on ? '' : ' hidden') + ' data-sec="4t" role="group" aria-label="Precinct sector filter">' +
-      '<label class="sector-lbl" for="sectorPctSel">Precinct</label>' +
-      '<select id="sectorPctSel" class="sector-sel" aria-label="Precinct sector: choose a precinct">' + opts + '</select>' +
-      '<div id="sectorChips" class="sector-chips" data-sec="4u" role="group" aria-label="Sectors in this precinct"></div>' +
-      '<button type="button" class="btn sm" id="sectorHereBtn" data-act="sectorHere" data-sec="4u">My sector</button>' +
-      '<p class="sector-src muted" id="sectorMsg" aria-live="polite">Tap the map to see which sector a spot is in.</p>' +
+    return '<div id="sectorFilterWrap" class="sector-switch-row" data-sec="4s">' +
+      '<span id="sectorSwitchLbl" class="switch-lbl">Sector boundaries</span>' +
+      '<button type="button" id="sectorSwitch" class="switch' + (on ? ' on' : '') + '" data-act="dirSectors" data-sec="4s" role="switch" aria-checked="' + (on ? 'true' : 'false') + '" aria-labelledby="sectorSwitchLbl"><span class="switch-knob" aria-hidden="true"></span></button>' +
+      '</div>' +
+      '<div id="sectorHereWrap" class="sector-here-wrap"' + (on ? '' : ' hidden') + ' data-sec="4t">' +
+        '<button type="button" class="btn sm" id="sectorHereBtn" data-act="sectorHere" data-sec="4u">My sector</button>' +
       '</div>';
   }
   function syncSectorUi() {
     var on = !!ui.dirSectorsOn;
-    var wrap = document.getElementById('sectorFilterWrap'); if (wrap) wrap.hidden = !on;
-    var btn = document.querySelector('#dirMapOpts [data-act="dirSectors"]');
-    if (btn) { btn.classList.toggle('on', on); btn.setAttribute('aria-pressed', on ? 'true' : 'false'); }
-    var sel = document.getElementById('sectorPctSel');
-    if (sel) {
-      if (sel.options.length <= 1 && sectorData) {
-        Object.keys(sectorData.pcts).map(Number).sort(function (a, b) { return a - b; }).forEach(function (n) {
-          var o = document.createElement('option'); o.value = String(n); o.textContent = sectorPctName(n); sel.appendChild(o);
-        });
-      }
-      sel.value = ui.sectorPct ? String(ui.sectorPct) : '';
+    var sw = document.getElementById('sectorSwitch');
+    if (sw) {
+      sw.classList.toggle('on', on);
+      sw.setAttribute('aria-checked', on ? 'true' : 'false');
     }
-    var chips = document.getElementById('sectorChips');
-    if (chips) {
-      var list = (sectorData && ui.sectorPct && sectorData.pcts[ui.sectorPct]) || [];
-      chips.hidden = !list.length;
-      chips.innerHTML = list.length ? ('<button type="button" class="btn sm chip' + (ui.sectorSel ? '' : ' on') + '" data-act="sectorChip" data-sector="" aria-pressed="' + (ui.sectorSel ? 'false' : 'true') + '">All</button>' + list.map(function (s) {
-        var o = ui.sectorSel === s.id;
-        return '<button type="button" class="btn sm chip' + (o ? ' on' : '') + '" data-act="sectorChip" data-sector="' + esc(s.id) + '" aria-pressed="' + (o ? 'true' : 'false') + '">' + esc(s.id) + '</button>';
-      }).join('')) : '';
-    }
+    var here = document.getElementById('sectorHereWrap');
+    if (here) here.hidden = !on;
+    var mapEl = document.getElementById('dirMap');
+    if (mapEl) mapEl.classList.toggle('sectors-on', on);
   }
   function sectorStyle(s) {
-    var inP = ui.sectorPct && s.p === ui.sectorPct, sel = ui.sectorSel === s.id;
-    if (sel) return { color: '#5b21b6', weight: 3.5, dashArray: null, fillColor: '#a78bfa', fillOpacity: 0.5 };
-    if (inP) return { color: '#6d28d9', weight: 2.2, dashArray: null, fillColor: '#c4b5fd', fillOpacity: ui.sectorSel ? 0.08 : 0.22 };
-    return { color: '#475569', weight: ui.sectorPct ? 0.8 : 1.1, dashArray: '4 3', fillColor: '#cbd5e1', fillOpacity: ui.sectorPct ? 0 : 0.05 };
+    var sel = ui.sectorSel === s.id;
+    if (sel) return { color: '#5b21b6', weight: 3.2, fillColor: '#a78bfa', fillOpacity: 0.45 };
+    return { color: '#6d28d9', weight: 1.25, fillColor: '#c4b5fd', fillOpacity: 0.10 };
   }
   function refreshSectorStyles() {
     if (!dirSectorLayer) return;
-    dirSectorLayer.eachLayer(function (l) { if (l._sec) l.setStyle(sectorStyle(l._sec)); if (l._sec && ui.sectorPct && l._sec.p === ui.sectorPct && l.bringToFront) l.bringToFront(); });
+    dirSectorLayer.eachLayer(function (l) { if (l._sec) l.setStyle(sectorStyle(l._sec)); });
     if (ui.sectorSel && dirSectorPolys[ui.sectorSel] && dirSectorPolys[ui.sectorSel].bringToFront) dirSectorPolys[ui.sectorSel].bringToFront();
     updateSectorLabels();
   }
   function sectorLabelIcon(s) {
     return L.divIcon({ className: 'sec-lbl-icon', html: '<span class="sec-lbl' + (ui.sectorSel === s.id ? ' sel' : '') + '" data-sector="' + esc(s.id) + '">' + esc(s.id) + '</span>', iconSize: [0, 0], iconAnchor: [0, 0] });
   }
-  // Labels: every sector of the chosen precinct; otherwise only when zoomed in, for sectors in view.
+  // Citywide labels: the highlighted sector always; others only in view once you zoom in, so the city view stays uncluttered.
   function updateSectorLabels() {
     if (!dirMap || typeof L === 'undefined') return;
     if (dirSectorLabels) { try { dirMap.removeLayer(dirSectorLabels); } catch (e) {} dirSectorLabels = null; }
     if (!ui.dirSectorsOn || !sectorData) return;
     var z = dirMap.getZoom(), bounds = dirMap.getBounds(), g = L.layerGroup(), n = 0;
     sectorData.list.forEach(function (s) {
-      var mineP = ui.sectorPct && s.p === ui.sectorPct;
-      if (!mineP && (ui.sectorPct ? z < 15 : z < 14)) return;
+      var sel = ui.sectorSel === s.id;
+      if (!sel && z < 14) return;
       if (!bounds.contains([s.l[1], s.l[0]])) return;
-      if (n++ > 120) return;
-      var m = L.marker([s.l[1], s.l[0]], { icon: sectorLabelIcon(s), interactive: false, keyboard: false, zIndexOffset: -50 });
-      g.addLayer(m);
+      if (!sel && n++ > 100) return;
+      g.addLayer(L.marker([s.l[1], s.l[0]], { icon: sectorLabelIcon(s), interactive: false, keyboard: false, zIndexOffset: sel ? 80 : -50 }));
     });
     dirSectorLabels = g.addTo(dirMap);
   }
@@ -11586,21 +11611,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function sectorFocus(s, opts) {
     opts = opts || {};
     if (!s) return;
-    ui.sectorPct = s.p; ui.sectorSel = s.id;
+    ui.sectorSel = s.id;
+    closeMapOpts();
     syncSectorUi(); refreshSectorStyles();
-    if (opts.fit && dirMap && dirSectorPolys[s.id]) { try { dirMap.fitBounds(dirSectorPolys[s.id].getBounds(), { padding: [30, 30], maxZoom: 16, animate: false }); } catch (e) {} }
     showSectorCard(s, opts.note);
-    sectorMsg('Sector ' + s.id + ' highlighted.');
-  }
-  function sectorPickPct(n) {
-    n = n ? +n : null;
-    ui.sectorPct = n; ui.sectorSel = null;
-    syncSectorUi(); refreshSectorStyles(); showSectorCard(null);
-    if (n && sectorData && dirMap) {
-      var list = sectorData.pcts[n] || [], grp = L.featureGroup(list.map(function (s) { return dirSectorPolys[s.id]; }).filter(Boolean));
-      try { if (list.length) dirMap.fitBounds(grp.getBounds(), { padding: [24, 24], maxZoom: 16, animate: false }); } catch (e) {}
-      sectorMsg(sectorPctName(n) + ': ' + list.length + ' sector' + (list.length === 1 ? '' : 's') + '. Pick one to highlight it.');
-    } else sectorMsg('Tap the map to see which sector a spot is in.');
+    if (opts.fit !== false && dirSectorPolys[s.id]) fitSectorLayer(dirSectorPolys[s.id]);
   }
   function refreshSectorLayer() {
     if (!dirMap || typeof L === 'undefined') return;
@@ -11608,40 +11623,44 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (dirSectorLabels) { try { dirMap.removeLayer(dirSectorLabels); } catch (e) {} dirSectorLabels = null; }
     syncSectorAttribution();
     if (!ui.dirSectorsOn) { showSectorCard(null); return; }
-    sectorMsg('Loading sectors…');
     loadSectorData().then(function (d) {
-      if (!d) { sectorMsg('Sector data could not load. Check your connection and try again.'); return; }
+      if (!d) return;
       if (!dirMap || !ui.dirSectorsOn || dirSectorLayer) return;
+      if (!dirMap.getPane('sectorPane')) {
+        dirMap.createPane('sectorPane');
+        dirMap.getPane('sectorPane').style.zIndex = 450;
+        dirMap.getPane('sectorPane').style.pointerEvents = 'auto';
+      }
+      var renderer = L.canvas({ padding: 0.5, pane: 'sectorPane' });
       var g = L.layerGroup();
       d.list.forEach(function (s) {
         var ll = s.g.map(function (poly) { return poly.map(function (ring) { return ring.map(function (c) { return [c[1], c[0]]; }); }); });
-        var p = L.polygon(ll, sectorStyle(s)); p._sec = s;
+        var p = L.polygon(ll, Object.assign({ renderer: renderer, interactive: true }, sectorStyle(s)));
+        p._sec = s;
         p.on('click', function (ev) { if (ev.originalEvent && L.DomEvent) L.DomEvent.stopPropagation(ev); sectorFocus(s, {}); });
         dirSectorPolys[s.id] = p; g.addLayer(p);
       });
       dirSectorLayer = g.addTo(dirMap);
       syncSectorUi(); refreshSectorStyles();
-      if (ui.sectorPct) sectorPickPct(ui.sectorPct); else sectorMsg('Tap the map to see which sector a spot is in.');
     });
   }
   function sectorHere() {
     var go = function (lat, lon) {
       loadSectorData().then(function (d) {
-        if (!d) { sectorMsg('Sector data could not load.'); return; }
+        if (!d) return;
         var s = sectorAt(lat, lon);
-        if (!s) { sectorMsg('Your location is not inside an NYPD sector.'); showSectorCard(null); return; }
+        if (!s) { showSectorCard(null); return; }
         if (!ui.dirSectorsOn) { ui.dirSectorsOn = true; syncSectorUi(); }
-        var run = function () { sectorFocus(s, { fit: true, note: 'This is the sector at your current location.' }); };
+        var run = function () { sectorFocus(s, { fit: true, note: 'This is the sector at your current location. Location is not stored.' }); };
         if (dirSectorLayer) run(); else { refreshSectorLayer(); setTimeout(run, 400); }
       });
     };
     if (dirLocateLast) { go(dirLocateLast.lat, dirLocateLast.lon); return; }
     if (dirLocateMarker) { var ll = dirLocateMarker.getLatLng(); go(ll.lat, ll.lng); return; }
-    if (!navigator.geolocation) { sectorMsg('Location is not available on this device.'); return; }
-    sectorMsg('Finding your sector…');
+    if (!navigator.geolocation) return;
     // One-shot, in memory only: the coordinates are used for this lookup and then dropped.
     navigator.geolocation.getCurrentPosition(function (pos) { go(+pos.coords.latitude, +pos.coords.longitude); },
-      function () { sectorMsg('Location permission is off. You can still pick a precinct or tap the map.'); },
+      function () {},
       { enableHighAccuracy: false, timeout: 12000, maximumAge: 60000 });
   }
   function setupDirMap() {
@@ -12191,7 +12210,6 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '<button type="button" class="btn sm' + (ui.dirEvOn ? ' on' : '') + '" data-act="dirEvLayer" data-sec="4r" aria-pressed="' + (ui.dirEvOn ? 'true' : 'false') + '">EV charger locations</button>' +
       '<button type="button" class="btn sm' + (ui.dirHospOn ? ' on' : '') + '" data-act="dirHospLayer" aria-pressed="' + (ui.dirHospOn ? 'true' : 'false') + '">Hospitals</button>' +
       '<button type="button" class="btn sm' + (ui.dirFacilitiesOn ? ' on' : '') + '" data-act="dirFacilities" aria-pressed="' + (ui.dirFacilitiesOn ? 'true' : 'false') + '">Police facilities</button>' +
-      '<button type="button" class="btn sm' + (ui.dirSectorsOn ? ' on' : '') + '" data-act="dirSectors" data-sec="4s" aria-pressed="' + (ui.dirSectorsOn ? 'true' : 'false') + '">Precinct sectors</button>' +
       '<div id="fuelFilterWrap" class="fuel-opts"' + (ui.dirFuelOn ? '' : ' hidden') + ' data-sec="4k" role="group" aria-label="Fuel filters">' +
         fuelChipBar() +
       '</div>' +
@@ -12206,7 +12224,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '</div>' +
       sectorFilterHtml() +
       '</div>' +
-      '<div class="map-legend" data-sec="4m"><p>Reference map only — it does not give turn-by-turn directions. Use Google, Apple, or Waze for that.</p><p class="build-tag muted" id="mapBuildTag">Build r145 · patrol-test-f715f8378261</p></div>' +
+      '<div class="map-legend" data-sec="4m"><p>Reference map only — it does not give turn-by-turn directions. Use Google, Apple, or Waze for that.</p><p class="build-tag muted" id="mapBuildTag">Build r146 · patrol-test-298bd440f2d3</p></div>' +
       '</div>';
     var mapTools = '<div class="dir-map-chrome">' +
       '<div class="dir-map-search"><input id="dirQ" class="dirq acIn" data-ac="map" type="text" value="' + esc(q) + '" placeholder="Search an address or precinct" aria-label="Search an address or precinct" autocomplete="off"></div>' +
@@ -17707,7 +17725,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         '<button type="button" class="' + ((s.defaultCalendar || 'google') === 'apple' ? 'on' : '') + '" data-act="calDefault" data-v="apple">Apple</button></div>' +
       '<h3 style="margin-top:20px" data-sec="9m">Subscribe to calendar</h3>' + calendarSubscribeHtml() +
       '<button class="btn danger block" data-act="reset" data-sec="9k" style="margin-top:20px">Erase all data</button>' +
-      '<p class="build-tag muted" id="appBuildTag">Build r145 · patrol-test-f715f8378261</p>');
+      '<p class="build-tag muted" id="appBuildTag">Build r146 · patrol-test-298bd440f2d3</p>');
     loadRecoveryEmail();
   }
 
@@ -19730,12 +19748,6 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       if (!ui.dirSectorsOn) { ui.sectorSel = null; showSectorCard(null); }
       syncSectorUi();
       refreshSectorLayer();
-      if (ui.dirSectorsOn && !ui.sectorPct && dirMap && dirMap.getZoom() < 12) { try { dirMap.setView(dirMap.getCenter(), 12, { animate: false }); } catch (e) {} }
-    },
-    sectorChip: function (t) {
-      var id = t.dataset.sector;
-      if (!id) { ui.sectorSel = null; syncSectorUi(); refreshSectorStyles(); showSectorCard(null); sectorMsg('Showing all sectors in ' + sectorPctName(ui.sectorPct) + '.'); return; }
-      var s = sectorData && sectorData.by[id]; if (s) sectorFocus(s, { fit: true });
     },
     sectorHere: function () { sectorHere(); },
     sectorCardClose: function () { showSectorCard(null); },
@@ -20242,7 +20254,6 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (/^(onbStart|stStart|heStart|dayStart)$/.test(ev.target.id)) { var ti = document.querySelector('.tourIn[data-start="' + ev.target.id + '"]'); if (ti) tourPrev(ti.id); }
   });
   document.addEventListener('change', function (ev) {
-    if (ev.target && ev.target.id === 'sectorPctSel') { sectorPickPct(ev.target.value); return; }
     if (ev.target.classList && ev.target.classList.contains('otSplitIn')) {
       otNormSplitInput(ev.target);
       var form = document.getElementById('otForm'); if (form) form.dataset.splitSrc = ev.target.id === 'otTimeDur' ? 'time-h' : 'cash-h';
