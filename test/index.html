@@ -962,6 +962,19 @@ body:has(#testBuildBanner) #app.tab-map main#view{padding-bottom:calc(var(--tabh
 .map-cover .cov-close{float:right;border:0;background:transparent;font-size:18px;line-height:1;padding:0 2px;cursor:pointer}
 .pct-lab{background:rgba(255,255,255,.88);border:1px solid #16345f;border-radius:4px;color:#16345f;font-size:10px;font-weight:800;line-height:16px;text-align:center;box-shadow:0 1px 2px rgba(0,0,0,.18)}
 .cmd-shield-icon{background:transparent;border:0}
+.sector-opts{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;align-items:center;margin:2px 0 0}
+.sector-opts[hidden],.sector-chips[hidden],.sector-card[hidden]{display:none!important}
+.sector-opts .sector-lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.sector-opts .sector-sel{grid-column:1/-1;width:100%;min-height:36px;font:inherit;font-size:13px;padding:4px 8px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+.sector-opts .sector-chips{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.sector-opts .sector-chips .chip{min-height:32px;padding:3px 10px;font-size:12px;font-weight:700}
+.sector-opts #sectorHereBtn{grid-column:1/-1}
+.sector-opts .sector-src{grid-column:1/-1;margin:0;font-size:10px;line-height:1.3}
+.sec-lbl-icon{background:transparent;border:0;pointer-events:none}
+.sec-lbl{display:inline-block;transform:translate(-50%,-50%);background:rgba(255,255,255,.94);color:#3b0764;border:1px solid #6d28d9;border-radius:8px;padding:1px 5px;font-size:11px;font-weight:800;line-height:1.25;white-space:nowrap}
+.sec-lbl.sel{background:#5b21b6;color:#fff;border-color:#4c1d95}
+.sector-card{bottom:30px}
+.sector-card .dir-actions{margin-top:6px}
 .pct-wm-icon{background:transparent;border:0;pointer-events:none}
 .pct-wm{display:block;color:rgba(11,31,58,.48);font-weight:800;line-height:1;letter-spacing:.02em;text-align:center;white-space:nowrap;user-select:none;pointer-events:auto;cursor:pointer;text-shadow:0 0 3px rgba(255,255,255,.9),0 1px 0 rgba(255,255,255,.55)}
 .pct-wm.mine{color:rgba(120,53,15,.7)}
@@ -1249,6 +1262,10 @@ html[data-theme="dark"] .m-ot{background:var(--ot-time,#5B21B6);color:#fff}html[
 html[data-theme="dark"] .m-pay,html[data-theme="dark"] .cell .marks i.m-pay{background:#047857;color:#fff}
 html[data-theme="dark"] .dir-map-opts{background:var(--sheet-bg);color:var(--ink);border-color:var(--line)}
 html[data-theme="dark"] .dir-map-opts .map-opts-x{color:var(--ink)}
+html[data-theme="dark"] .sector-card{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+html[data-theme="dark"] .sector-card .cov-sub{color:var(--muted)}
+html[data-theme="dark"] .sector-card .cov-close{color:var(--ink)}
+html[data-theme="dark"] .sector-opts .sector-sel{background:var(--input-bg);color:var(--ink);border-color:var(--line)}
 html[data-theme="dark"] .dir-map-opts .map-toolbar .btn,
 html[data-theme="dark"] .dir-map-opts .map-toolbar .chip,
 html[data-theme="dark"] .dir-map-opts #fuelFilterWrap .btn,
@@ -10206,6 +10223,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var el = document.getElementById('dirList');
     if (el) el.innerHTML = dirResultsHtml();
   }
+  var sectorData = null, sectorLoad = null, dirSectorLayer = null, dirSectorLabels = null, dirSectorPolys = {};
   var dirMap = null, dirFuelLayer = null, dirHospLayer = null, hospitalData = null, dirPctLayer = null, dirWmLayer = null, dirWmMarkers = [], fuelOrigin = null, dirSearchMarker = null, dirCoverLayer = null, nychaData = null, mtaStationData = null, mapDataLoad = null, dirShieldLayer = null, dirShieldMarkers = [], dirLocateWatch = null, dirLocateMarker = null, dirLocateCircle = null, dirLocateFollowing = false, dirLocateLast = null, dirNearestLayer = null, nearestMode = false, nearestView = "map", nearestFocusId = null, nearestRows = [];
   var FUEL_CHIPS = [
     { id: 'unleaded', label: 'Unleaded' },
@@ -10252,6 +10270,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     clearNearestMarkers();
     if (ui.tab !== 'map') clearNearestMode();
     if (dirMap) { try { dirMap.remove(); } catch (e) {} }
+    dirSectorLayer = null; dirSectorLabels = null; dirSectorPolys = {};
     dirMap = null; dirFuelLayer = null; dirPctLayer = null; dirWmLayer = null; dirWmMarkers = []; dirSearchMarker = null; dirCoverLayer = null; dirShieldLayer = null; dirShieldMarkers = []; dirEvLayer = null; dirEvAttrOn = false; dirNearestLayer = null;
   }
   function applyFuelFilter(next) {
@@ -11424,6 +11443,207 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     bindLocateLifecycle();
     maybeResumeLocateWatch();
   }
+  // 4s / 4t / 4u: Precinct sector filter. Public data: NYC Open Data "NYPD Sectors" (5rqd-h5ci), simplified and served as
+  // vendor/data/nypd-sectors.json (lazy-loaded when the filter is first turned on, cached by the service worker like other map data).
+  // Device location is used in memory only for "My sector" and is never stored or synced.
+  var SECTOR_ATTR = 'Sectors: <a href="https://data.cityofnewyork.us/d/5rqd-h5ci" target="_blank" rel="noopener">NYC Open Data / NYPD</a>';
+  function loadSectorData() {
+    if (sectorData) return Promise.resolve(sectorData);
+    if (sectorLoad) return sectorLoad;
+    sectorLoad = fetch('vendor/data/nypd-sectors.json').then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function (j) {
+      var by = {}, pcts = {};
+      (j.sectors || []).forEach(function (s) {
+        var minx = 999, maxx = -999, miny = 999, maxy = -999;
+        s.g.forEach(function (poly) { poly[0].forEach(function (c) { if (c[0] < minx) minx = c[0]; if (c[0] > maxx) maxx = c[0]; if (c[1] < miny) miny = c[1]; if (c[1] > maxy) maxy = c[1]; }); });
+        s.bb = [minx, miny, maxx, maxy]; by[s.id] = s; (pcts[s.p] = pcts[s.p] || []).push(s);
+      });
+      Object.keys(pcts).forEach(function (k) { pcts[k].sort(function (a, b) { return a.id < b.id ? -1 : a.id > b.id ? 1 : 0; }); });
+      sectorData = { raw: j, by: by, pcts: pcts, list: j.sectors || [] };
+      return sectorData;
+    }).catch(function () { sectorLoad = null; return null; });
+    return sectorLoad;
+  }
+  function sectorRingHas(ring, x, y) {
+    var inside = false, i, j;
+    for (i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      var xi = ring[i][0], yi = ring[i][1], xj = ring[j][0], yj = ring[j][1];
+      if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside;
+    }
+    return inside;
+  }
+  function sectorAt(lat, lon) {
+    if (!sectorData) return null;
+    var list = sectorData.list, i, k, r;
+    for (i = 0; i < list.length; i++) {
+      var s = list[i], b = s.bb;
+      if (lon < b[0] || lon > b[2] || lat < b[1] || lat > b[3]) continue;
+      for (k = 0; k < s.g.length; k++) {
+        var poly = s.g[k];
+        if (!sectorRingHas(poly[0], lon, lat)) continue;
+        var hole = false;
+        for (r = 1; r < poly.length; r++) if (sectorRingHas(poly[r], lon, lat)) { hole = true; break; }
+        if (!hole) return s;
+      }
+    }
+    return null;
+  }
+  function sectorPctName(n) {
+    var c = E.commandById(commandIdFromPct(n));
+    return (c && c.name) || (n + ' Precinct');
+  }
+  function sectorBoroName(code) {
+    var m = { PBMS: 'Manhattan South', PBMN: 'Manhattan North', PBBS: 'Brooklyn South', PBBN: 'Brooklyn North', PBBX: 'Bronx', PBQS: 'Queens South', PBQN: 'Queens North', PBSI: 'Staten Island' };
+    var k = String(code || '').toUpperCase().replace(/^PBBX.*/, 'PBBX');
+    return m[k] ? 'Patrol Borough ' + m[k] : '';
+  }
+  function sectorFilterHtml() {
+    var on = !!ui.dirSectorsOn;
+    var opts = '<option value="">Choose a precinct</option>';
+    if (sectorData) {
+      Object.keys(sectorData.pcts).map(Number).sort(function (a, b) { return a - b; }).forEach(function (n) {
+        opts += '<option value="' + n + '"' + (ui.sectorPct === n ? ' selected' : '') + '>' + esc(sectorPctName(n)) + '</option>';
+      });
+    }
+    return '<div id="sectorFilterWrap" class="sector-opts"' + (on ? '' : ' hidden') + ' data-sec="4t" role="group" aria-label="Precinct sector filter">' +
+      '<label class="sector-lbl" for="sectorPctSel">Precinct</label>' +
+      '<select id="sectorPctSel" class="sector-sel" aria-label="Precinct sector: choose a precinct">' + opts + '</select>' +
+      '<div id="sectorChips" class="sector-chips" data-sec="4u" role="group" aria-label="Sectors in this precinct"></div>' +
+      '<button type="button" class="btn sm" id="sectorHereBtn" data-act="sectorHere" data-sec="4u">My sector</button>' +
+      '<p class="sector-src muted" id="sectorMsg" aria-live="polite">Tap the map to see which sector a spot is in.</p>' +
+      '</div>';
+  }
+  function syncSectorUi() {
+    var on = !!ui.dirSectorsOn;
+    var wrap = document.getElementById('sectorFilterWrap'); if (wrap) wrap.hidden = !on;
+    var btn = document.querySelector('#dirMapOpts [data-act="dirSectors"]');
+    if (btn) { btn.classList.toggle('on', on); btn.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+    var sel = document.getElementById('sectorPctSel');
+    if (sel) {
+      if (sel.options.length <= 1 && sectorData) {
+        Object.keys(sectorData.pcts).map(Number).sort(function (a, b) { return a - b; }).forEach(function (n) {
+          var o = document.createElement('option'); o.value = String(n); o.textContent = sectorPctName(n); sel.appendChild(o);
+        });
+      }
+      sel.value = ui.sectorPct ? String(ui.sectorPct) : '';
+    }
+    var chips = document.getElementById('sectorChips');
+    if (chips) {
+      var list = (sectorData && ui.sectorPct && sectorData.pcts[ui.sectorPct]) || [];
+      chips.hidden = !list.length;
+      chips.innerHTML = list.length ? ('<button type="button" class="btn sm chip' + (ui.sectorSel ? '' : ' on') + '" data-act="sectorChip" data-sector="" aria-pressed="' + (ui.sectorSel ? 'false' : 'true') + '">All</button>' + list.map(function (s) {
+        var o = ui.sectorSel === s.id;
+        return '<button type="button" class="btn sm chip' + (o ? ' on' : '') + '" data-act="sectorChip" data-sector="' + esc(s.id) + '" aria-pressed="' + (o ? 'true' : 'false') + '">' + esc(s.id) + '</button>';
+      }).join('')) : '';
+    }
+  }
+  function sectorStyle(s) {
+    var inP = ui.sectorPct && s.p === ui.sectorPct, sel = ui.sectorSel === s.id;
+    if (sel) return { color: '#5b21b6', weight: 3.5, dashArray: null, fillColor: '#a78bfa', fillOpacity: 0.5 };
+    if (inP) return { color: '#6d28d9', weight: 2.2, dashArray: null, fillColor: '#c4b5fd', fillOpacity: ui.sectorSel ? 0.08 : 0.22 };
+    return { color: '#475569', weight: ui.sectorPct ? 0.8 : 1.1, dashArray: '4 3', fillColor: '#cbd5e1', fillOpacity: ui.sectorPct ? 0 : 0.05 };
+  }
+  function refreshSectorStyles() {
+    if (!dirSectorLayer) return;
+    dirSectorLayer.eachLayer(function (l) { if (l._sec) l.setStyle(sectorStyle(l._sec)); if (l._sec && ui.sectorPct && l._sec.p === ui.sectorPct && l.bringToFront) l.bringToFront(); });
+    if (ui.sectorSel && dirSectorPolys[ui.sectorSel] && dirSectorPolys[ui.sectorSel].bringToFront) dirSectorPolys[ui.sectorSel].bringToFront();
+    updateSectorLabels();
+  }
+  function sectorLabelIcon(s) {
+    return L.divIcon({ className: 'sec-lbl-icon', html: '<span class="sec-lbl' + (ui.sectorSel === s.id ? ' sel' : '') + '" data-sector="' + esc(s.id) + '">' + esc(s.id) + '</span>', iconSize: [0, 0], iconAnchor: [0, 0] });
+  }
+  // Labels: every sector of the chosen precinct; otherwise only when zoomed in, for sectors in view.
+  function updateSectorLabels() {
+    if (!dirMap || typeof L === 'undefined') return;
+    if (dirSectorLabels) { try { dirMap.removeLayer(dirSectorLabels); } catch (e) {} dirSectorLabels = null; }
+    if (!ui.dirSectorsOn || !sectorData) return;
+    var z = dirMap.getZoom(), bounds = dirMap.getBounds(), g = L.layerGroup(), n = 0;
+    sectorData.list.forEach(function (s) {
+      var mineP = ui.sectorPct && s.p === ui.sectorPct;
+      if (!mineP && (ui.sectorPct ? z < 15 : z < 14)) return;
+      if (!bounds.contains([s.l[1], s.l[0]])) return;
+      if (n++ > 120) return;
+      var m = L.marker([s.l[1], s.l[0]], { icon: sectorLabelIcon(s), interactive: false, keyboard: false, zIndexOffset: -50 });
+      g.addLayer(m);
+    });
+    dirSectorLabels = g.addTo(dirMap);
+  }
+  function syncSectorAttribution() {
+    if (!dirMap || !dirMap.attributionControl) return;
+    try { dirMap.attributionControl.removeAttribution(SECTOR_ATTR); } catch (e) {}
+    if (ui.dirSectorsOn) dirMap.attributionControl.addAttribution(SECTOR_ATTR);
+  }
+  function sectorMsg(t) { var m = document.getElementById('sectorMsg'); if (m) m.textContent = t; }
+  function showSectorCard(s, note) {
+    var card = document.getElementById('sectorCard'); if (!card) return;
+    if (!s) { card.hidden = true; card.innerHTML = ''; return; }
+    var boro = sectorBoroName(s.b);
+    card.innerHTML = '<button type="button" class="cov-close" data-act="sectorCardClose" aria-label="Close sector info">&times;</button>' +
+      '<h4>Sector ' + esc(s.id) + '</h4><p class="cov-sub">' + esc(sectorPctName(s.p)) + (boro ? ' &middot; ' + esc(boro) : '') + '</p>' +
+      (note ? '<div class="cov-row">' + esc(note) + '</div>' : '') +
+      '<div class="dir-actions"><button type="button" class="btn sm" data-act="sectorPrecinct" data-pct="' + s.p + '">Precinct ' + s.p + ' info</button></div>';
+    card.hidden = false;
+  }
+  function sectorFocus(s, opts) {
+    opts = opts || {};
+    if (!s) return;
+    ui.sectorPct = s.p; ui.sectorSel = s.id;
+    syncSectorUi(); refreshSectorStyles();
+    if (opts.fit && dirMap && dirSectorPolys[s.id]) { try { dirMap.fitBounds(dirSectorPolys[s.id].getBounds(), { padding: [30, 30], maxZoom: 16, animate: false }); } catch (e) {} }
+    showSectorCard(s, opts.note);
+    sectorMsg('Sector ' + s.id + ' highlighted.');
+  }
+  function sectorPickPct(n) {
+    n = n ? +n : null;
+    ui.sectorPct = n; ui.sectorSel = null;
+    syncSectorUi(); refreshSectorStyles(); showSectorCard(null);
+    if (n && sectorData && dirMap) {
+      var list = sectorData.pcts[n] || [], grp = L.featureGroup(list.map(function (s) { return dirSectorPolys[s.id]; }).filter(Boolean));
+      try { if (list.length) dirMap.fitBounds(grp.getBounds(), { padding: [24, 24], maxZoom: 16, animate: false }); } catch (e) {}
+      sectorMsg(sectorPctName(n) + ': ' + list.length + ' sector' + (list.length === 1 ? '' : 's') + '. Pick one to highlight it.');
+    } else sectorMsg('Tap the map to see which sector a spot is in.');
+  }
+  function refreshSectorLayer() {
+    if (!dirMap || typeof L === 'undefined') return;
+    if (dirSectorLayer) { try { dirMap.removeLayer(dirSectorLayer); } catch (e) {} dirSectorLayer = null; dirSectorPolys = {}; }
+    if (dirSectorLabels) { try { dirMap.removeLayer(dirSectorLabels); } catch (e) {} dirSectorLabels = null; }
+    syncSectorAttribution();
+    if (!ui.dirSectorsOn) { showSectorCard(null); return; }
+    sectorMsg('Loading sectors…');
+    loadSectorData().then(function (d) {
+      if (!d) { sectorMsg('Sector data could not load. Check your connection and try again.'); return; }
+      if (!dirMap || !ui.dirSectorsOn || dirSectorLayer) return;
+      var g = L.layerGroup();
+      d.list.forEach(function (s) {
+        var ll = s.g.map(function (poly) { return poly.map(function (ring) { return ring.map(function (c) { return [c[1], c[0]]; }); }); });
+        var p = L.polygon(ll, sectorStyle(s)); p._sec = s;
+        p.on('click', function (ev) { if (ev.originalEvent && L.DomEvent) L.DomEvent.stopPropagation(ev); sectorFocus(s, {}); });
+        dirSectorPolys[s.id] = p; g.addLayer(p);
+      });
+      dirSectorLayer = g.addTo(dirMap);
+      syncSectorUi(); refreshSectorStyles();
+      if (ui.sectorPct) sectorPickPct(ui.sectorPct); else sectorMsg('Tap the map to see which sector a spot is in.');
+    });
+  }
+  function sectorHere() {
+    var go = function (lat, lon) {
+      loadSectorData().then(function (d) {
+        if (!d) { sectorMsg('Sector data could not load.'); return; }
+        var s = sectorAt(lat, lon);
+        if (!s) { sectorMsg('Your location is not inside an NYPD sector.'); showSectorCard(null); return; }
+        if (!ui.dirSectorsOn) { ui.dirSectorsOn = true; syncSectorUi(); }
+        var run = function () { sectorFocus(s, { fit: true, note: 'This is the sector at your current location.' }); };
+        if (dirSectorLayer) run(); else { refreshSectorLayer(); setTimeout(run, 400); }
+      });
+    };
+    if (dirLocateLast) { go(dirLocateLast.lat, dirLocateLast.lon); return; }
+    if (dirLocateMarker) { var ll = dirLocateMarker.getLatLng(); go(ll.lat, ll.lng); return; }
+    if (!navigator.geolocation) { sectorMsg('Location is not available on this device.'); return; }
+    sectorMsg('Finding your sector…');
+    // One-shot, in memory only: the coordinates are used for this lookup and then dropped.
+    navigator.geolocation.getCurrentPosition(function (pos) { go(+pos.coords.latitude, +pos.coords.longitude); },
+      function () { sectorMsg('Location permission is off. You can still pick a precinct or tap the map.'); },
+      { enableHighAccuracy: false, timeout: 12000, maximumAge: 60000 });
+  }
   function setupDirMap() {
     var el = document.getElementById('dirMap');
     if (!el) return;
@@ -11463,6 +11683,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       }
       if (mineLL) dirMap.setView(mineLL, 13, { animate: false });
     }
+    refreshSectorLayer();
+    dirMap.on('zoomend moveend', updateSectorLabels);
     refreshFuelMarkers(); refreshHospitalMarkers();
     refreshEvMarkers();
     addLocateControl();
@@ -11969,6 +12191,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '<button type="button" class="btn sm' + (ui.dirEvOn ? ' on' : '') + '" data-act="dirEvLayer" data-sec="4r" aria-pressed="' + (ui.dirEvOn ? 'true' : 'false') + '">EV charger locations</button>' +
       '<button type="button" class="btn sm' + (ui.dirHospOn ? ' on' : '') + '" data-act="dirHospLayer" aria-pressed="' + (ui.dirHospOn ? 'true' : 'false') + '">Hospitals</button>' +
       '<button type="button" class="btn sm' + (ui.dirFacilitiesOn ? ' on' : '') + '" data-act="dirFacilities" aria-pressed="' + (ui.dirFacilitiesOn ? 'true' : 'false') + '">Police facilities</button>' +
+      '<button type="button" class="btn sm' + (ui.dirSectorsOn ? ' on' : '') + '" data-act="dirSectors" data-sec="4s" aria-pressed="' + (ui.dirSectorsOn ? 'true' : 'false') + '">Precinct sectors</button>' +
       '<div id="fuelFilterWrap" class="fuel-opts"' + (ui.dirFuelOn ? '' : ' hidden') + ' data-sec="4k" role="group" aria-label="Fuel filters">' +
         fuelChipBar() +
       '</div>' +
@@ -11981,14 +12204,16 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '<div id="hospFilterWrap" class="hospchips"' + (ui.dirHospOn ? '' : ' hidden') + ' data-sec="4n" role="group" aria-label="Hospital filter">' +
         '<button type="button" class="btn sm chip' + (ui.dirHospLevel1 ? ' on' : '') + '" data-act="hospChip" data-filter="level1" aria-pressed="' + (ui.dirHospLevel1 ? 'true' : 'false') + '">Level 1 Trauma</button>' +
       '</div>' +
+      sectorFilterHtml() +
       '</div>' +
-      '<div class="map-legend" data-sec="4m"><p>Reference map only — it does not give turn-by-turn directions. Use Google, Apple, or Waze for that.</p><p class="build-tag muted" id="mapBuildTag">Build r144 · patrol-test-61c15062aaed</p></div>' +
+      '<div class="map-legend" data-sec="4m"><p>Reference map only — it does not give turn-by-turn directions. Use Google, Apple, or Waze for that.</p><p class="build-tag muted" id="mapBuildTag">Build r145 · patrol-test-f715f8378261</p></div>' +
       '</div>';
     var mapTools = '<div class="dir-map-chrome">' +
       '<div class="dir-map-search"><input id="dirQ" class="dirq acIn" data-ac="map" type="text" value="' + esc(q) + '" placeholder="Search an address or precinct" aria-label="Search an address or precinct" autocomplete="off"></div>' +
       '<button type="button" class="btn sm" id="dirMapOptsBtn" data-act="dirMapOpts" aria-expanded="false" aria-controls="dirMapOpts" aria-label="Filter">Filter</button></div>' + mapOpts;
     var mapPane = '<div id="dirMapWrap" class="dir-map-fill" data-sec="4j"><div id="dirMap" role="application" aria-label="NYPD precincts, NYCHA developments, fuel sites, hospitals, and fleet EV chargers"></div>' +
       '<div id="mapCoverCard" class="map-cover" hidden></div>' +
+      '<div id="sectorCard" class="map-cover sector-card" hidden data-sec="4u" aria-live="polite"></div>' +
       '<div id="nearestPanel" class="nearest-panel" hidden data-sec="4l"></div></div>';
     return suggestBar('Map') + '<div class="card dir-map-card" data-sec="4e">' + mapTools + '</div>' + mapPane;
   }
@@ -17482,7 +17707,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         '<button type="button" class="' + ((s.defaultCalendar || 'google') === 'apple' ? 'on' : '') + '" data-act="calDefault" data-v="apple">Apple</button></div>' +
       '<h3 style="margin-top:20px" data-sec="9m">Subscribe to calendar</h3>' + calendarSubscribeHtml() +
       '<button class="btn danger block" data-act="reset" data-sec="9k" style="margin-top:20px">Erase all data</button>' +
-      '<p class="build-tag muted" id="appBuildTag">Build r144 · patrol-test-61c15062aaed</p>');
+      '<p class="build-tag muted" id="appBuildTag">Build r145 · patrol-test-f715f8378261</p>');
     loadRecoveryEmail();
   }
 
@@ -19500,7 +19725,22 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       refreshHospitalMarkers();
       if (ui.dirHospOn) fitHospitalView();
     },
-    dirFacilities: function () {
+    dirSectors: function () {
+      ui.dirSectorsOn = !ui.dirSectorsOn;
+      if (!ui.dirSectorsOn) { ui.sectorSel = null; showSectorCard(null); }
+      syncSectorUi();
+      refreshSectorLayer();
+      if (ui.dirSectorsOn && !ui.sectorPct && dirMap && dirMap.getZoom() < 12) { try { dirMap.setView(dirMap.getCenter(), 12, { animate: false }); } catch (e) {} }
+    },
+    sectorChip: function (t) {
+      var id = t.dataset.sector;
+      if (!id) { ui.sectorSel = null; syncSectorUi(); refreshSectorStyles(); showSectorCard(null); sectorMsg('Showing all sectors in ' + sectorPctName(ui.sectorPct) + '.'); return; }
+      var s = sectorData && sectorData.by[id]; if (s) sectorFocus(s, { fit: true });
+    },
+    sectorHere: function () { sectorHere(); },
+    sectorCardClose: function () { showSectorCard(null); },
+    sectorPrecinct: function (t) { precinctSheet(+t.dataset.pct); },
+        dirFacilities: function () {
       ui.dirFacilitiesOn = !ui.dirFacilitiesOn;
       syncFacilitiesUi();
       addCommandShields();
@@ -20002,6 +20242,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (/^(onbStart|stStart|heStart|dayStart)$/.test(ev.target.id)) { var ti = document.querySelector('.tourIn[data-start="' + ev.target.id + '"]'); if (ti) tourPrev(ti.id); }
   });
   document.addEventListener('change', function (ev) {
+    if (ev.target && ev.target.id === 'sectorPctSel') { sectorPickPct(ev.target.value); return; }
     if (ev.target.classList && ev.target.classList.contains('otSplitIn')) {
       otNormSplitInput(ev.target);
       var form = document.getElementById('otForm'); if (form) form.dataset.splitSrc = ev.target.id === 'otTimeDur' ? 'time-h' : 'cash-h';
