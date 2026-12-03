@@ -867,6 +867,16 @@ a.vdir-pdf-link{position:absolute;display:block;z-index:2;background:rgba(37,99,
 .vlist-addr{font-size:13.5px;margin-top:6px;color:var(--ink)}
 .vlist-card .navbtns{margin-top:6px}
 .vlist-src{font-size:11.5px;color:var(--muted);margin-top:6px}
+.vlist-card{padding:8px 10px;margin:0 0 6px}
+.vlist-card .t1{font-size:15px;line-height:1.25}
+.vlist-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.vlist-card a.vl-chip,.vlist-card span.vl-chip{flex:1 1 104px;min-width:104px;min-height:44px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;gap:1px;padding:4px 8px;border:1px solid var(--line);border-radius:10px;background:var(--soft);text-decoration:none;color:var(--accent);overflow:hidden}
+.vlist-card .vl-chip .ty{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.02em;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vlist-card .vl-chip .num{font-size:15px;font-weight:800;line-height:1.2;white-space:nowrap}
+.vlist-head{margin:10px 2px 6px;font-size:12.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.vl-flag{margin-top:6px;font-size:12.5px;font-weight:700;color:#b45309}
+html[data-theme="dark"] .vlist-card a.vl-chip{color:#93c5fd}
+html[data-theme="dark"] .vl-flag{color:#fbbf24}
 .vlist-more{display:block;width:100%;margin:4px 0 8px}
 .vlist-empty{color:var(--muted);text-align:center;padding:24px 8px}
 .vlist-lock{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:12px;text-align:center}
@@ -11902,7 +11912,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         '<button type="button" class="btn sm chip' + (ui.dirHospLevel1 ? ' on' : '') + '" data-act="hospChip" data-filter="level1" aria-pressed="' + (ui.dirHospLevel1 ? 'true' : 'false') + '">Level 1 Trauma</button>' +
       '</div>' +
       '</div>' +
-      '<div class="map-legend" data-sec="4m"><p>Reference map only — it does not give turn-by-turn directions. Use Google, Apple, or Waze for that.</p><p class="build-tag muted" id="mapBuildTag">Build r140 · patrol-test-93bea35427d8</p></div>' +
+      '<div class="map-legend" data-sec="4m"><p>Reference map only — it does not give turn-by-turn directions. Use Google, Apple, or Waze for that.</p><p class="build-tag muted" id="mapBuildTag">Build r141 · patrol-test-e0c4518081bf</p></div>' +
       '</div>';
     var mapTools = '<div class="dir-map-chrome">' +
       '<div class="dir-map-search"><input id="dirQ" class="dirq acIn" data-ac="map" type="text" value="' + esc(q) + '" placeholder="Search an address or precinct" aria-label="Search an address or precinct" autocomplete="off"></div>' +
@@ -12040,29 +12050,20 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     rec.row = r;
     return rec;
   }
-  function vlistFilter() {
-    var rows = CL.vlistRows || [], st = CL.vlist || {}, qs, qd, raw, index, hits, out, seen, phoneLike;
-    rows = rows.filter(function (r) {
-      if (st.kind && r.kind !== st.kind) return false;
-      if (st.bureau && (r.bureau || '') !== st.bureau) return false;
-      return true;
-    });
-    raw = String(st.q || '');
-    qs = raw.replace(/\s+/g, ' ').trim();
+  function vlistIsDesk(r) { return String((r && r.id) || '').indexOf('desk-') === 0; }
+  // r141: search over a base list of rows with the same rules as the 5l roster search.
+  function vlistSearchRows(rows, raw) {
+    var qs = String(raw || '').replace(/\s+/g, ' ').trim(), index, hits, out = [], seen = {}, qd, phoneLike;
     if (!qs) return rows;
-    // Same matcher and ranking as the verified roster PDF search (searchVerifiedDirectory).
     index = rows.map(vlistSearchRecord);
     hits = E.searchVerifiedDirectory(index, qs);
-    out = [];
-    seen = {};
     hits.forEach(function (h) {
       var rec = index[h.index], r = rec && rec.row;
       if (!r || seen[r.id]) return;
       seen[r.id] = 1;
       out.push(r);
     });
-    // Keep phone-digit matches (searchVerifiedDirectory ranks unit names; a number-only
-    // query may still need the digit hay used by the public directory).
+    // Keep phone-digit matches (a number-only query may still need the digit hay).
     qd = E.phoneDigits(qs);
     phoneLike = (qd.length >= 3 && qd.length === qs.replace(/[\s().\-+]/g, '').length)
       || (qd.length >= 4)
@@ -12076,25 +12077,119 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }
     return out;
   }
+  // r141: rows of one unit (same bureau + unit) become one condensed card.
+  function vlistGroupKey(r) { return (r.bureau || '') + '|' + (r.unit || r.label || r.id); }
+  function vlistGroupRows(base) {
+    var map = {}, order = [];
+    base.forEach(function (r) {
+      var k = vlistGroupKey(r);
+      if (!map[k]) { map[k] = { key: k, rows: [] }; order.push(k); }
+      map[k].rows.push(r);
+    });
+    order.forEach(function (k) {
+      var g = map[k];
+      g.rows = g.rows.map(function (r, i) { return { r: r, i: i }; }).sort(function (x, y) {
+        var xd = vlistIsDesk(x.r) ? 0 : (x.r.kind === 'unit' ? 1 : 2), yd = vlistIsDesk(y.r) ? 0 : (y.r.kind === 'unit' ? 1 : 2);
+        return xd - yd || x.i - y.i;
+      }).map(function (x) { return x.r; });
+    });
+    return { map: map, order: order };
+  }
+  function vlistBaseRows() {
+    var rows = CL.vlistRows || [], st = CL.vlist || {};
+    return rows.filter(function (r) {
+      if (st.kind === 'desk') { if (!vlistIsDesk(r)) return false; }
+      else if (st.kind && r.kind !== st.kind) return false;
+      if (st.bureau && (r.bureau || '') !== st.bureau) return false;
+      return true;
+    });
+  }
+  function vlistDeskSortKey(r) {
+    var l = String(r.label || ''), m;
+    if ((m = /^(\d+)\s*Pct\./i.exec(l))) return [0, +m[1]];
+    if (/^M\.T\. South/i.test(l)) return [1, 0];
+    if (/^M\.T\. North/i.test(l)) return [1, 1];
+    if (/^Central Park/i.test(l)) return [1, 2];
+    if ((m = /^District #(\d+)/i.exec(l))) return [2, +m[1]];
+    if ((m = /^P\.S\.A\. #(\d+)/i.exec(l))) return [3, +m[1]];
+    return [4, 0];
+  }
+  var VLIST_DESK_HEADS = ['Precincts', 'Transit districts', 'Housing PSAs', 'Other'];
+  function vlistDeskCards() {
+    var st = CL.vlist || {}, base = vlistBaseRows(), q = String(st.q || '').trim();
+    if (q) return vlistSearchRows(base, q);
+    return base.slice().sort(function (a, b) {
+      var x = vlistDeskSortKey(a), y = vlistDeskSortKey(b);
+      return (x[0] - y[0]) || (x[1] - y[1]);
+    });
+  }
+  // Returns the cards to show: [{ key, rows: [...] }, ...]
+  function vlistFilter() {
+    var st = CL.vlist || {}, base = vlistBaseRows(), grouped, hits, out = [], seen = {};
+    if (st.kind === 'desk') return vlistDeskCards().map(function (r) { return { key: r.id, rows: [r] }; });
+    grouped = vlistGroupRows(base);
+    hits = vlistSearchRows(base, st.q);
+    hits.forEach(function (r) {
+      var k = vlistGroupKey(r);
+      if (seen[k]) return;
+      seen[k] = 1;
+      out.push(grouped.map[k]);
+    });
+    return out;
+  }
   function vlistAddrNavigable(a) {
     return /\b\d{5}\b/.test(a) || (/^\s*\d+[\w-]*\s+\S/.test(a) && /\b(street|st|avenue|ave|road|rd|place|pl|boulevard|blvd|plaza|parkway|pkwy|drive|dr|lane|ln|way|broadway|expressway|expwy|terrace|court|ct|highway|hwy)\b\.?/i.test(a));
   }
-  function vlistCardHtml(r) {
-    var trail = [r.bureau, r.unit, r.sub_unit].filter(function (x, i, a) { return x && x !== r.label && a.indexOf(x) === i; });
-    var phones = vlistPhones(r).map(function (p) {
-      var t = String(p.type || '').trim(), lab = VLIST_PHONE_LABELS[t.toLowerCase()] || t || 'Phone';
-      var href = E.telHref(p.number);
-      return '<div class="vlist-phone"><span class="ty">' + esc(lab) + '</span>' + (href ? '<a class="vl-tel" href="' + esc(href) + '">' + esc(p.number) + '</a>' : '<span>' + esc(p.number) + '</span>') + '</div>';
-    }).join('');
-    var addr = String(r.address || '').trim();
-    var nav = addr && vlistAddrNavigable(addr) ? navLinksHtml(E.navUrls({ address: addr }), 'vlist-nav') : '';
-    return '<div class="vlist-card" data-id="' + esc(r.id) + '"><div class="t1">' + esc(r.label) + (r.kind === 'role' ? '<span class="vl-tag">Title</span>' : '') + '</div>' +
-      (trail.length ? '<div class="t2">' + esc(trail.join(' \u203a ')) + '</div>' : '') +
-      (phones ? '<div class="vlist-phones">' + phones + '</div>' : '') +
-      (addr ? '<div class="vlist-addr">' + esc(addr) + '</div>' + nav : '') +
-      (r.email ? '<div><a class="vl-mail" href="mailto:' + esc(r.email) + '">' + esc(r.email) + '</a></div>' : '') +
-      (r.page ? '<div class="vlist-src">Roster p. ' + esc(r.page) + '</div>' : '') + '</div>';
+  function vlistTypeLabel(t) {
+    t = String(t || '').trim();
+    if (!t) return 'Phone';
+    return VLIST_PHONE_LABELS[t.toLowerCase()] || (t.charAt(0).toUpperCase() + t.slice(1));
   }
+  // One chip per distinct number: label by type (Main / Desk / Fax / ...), or the title for a title row's main line.
+  function vlistChips(rows) {
+    var seen = {}, chips = [];
+    rows.forEach(function (r) {
+      var unit = String(r.unit || ''), lab = String(r.label || '');
+      vlistPhones(r).forEach(function (p) {
+        var d = E.phoneDigits(p.number), t = String(p.type || '').trim().toLowerCase(), name;
+        if (!d || seen[d]) return;
+        seen[d] = 1;
+        name = vlistTypeLabel(p.type);
+        if (r.kind === 'role' && !vlistIsDesk(r) && (!t || t === 'main' || /^main alt/.test(t))) {
+          var rest = unit && lab.indexOf(unit) === 0 ? lab.slice(unit.length).replace(/^[\s\u2014\-]+/, '') : lab;
+          if (rest) name = rest;
+        }
+        chips.push({ name: name, number: p.number });
+      });
+    });
+    // Main first, then Desk, then the rest in file order
+    var rank = function (c) { var n = c.name.toLowerCase(); return n === 'main' ? 0 : (n === 'desk' ? 1 : 2); };
+    return chips.map(function (c, i) { return { c: c, i: i }; }).sort(function (a, b) { return rank(a.c) - rank(b.c) || a.i - b.i; }).map(function (x) { return x.c; });
+  }
+  function vlistChipsHtml(chips) {
+    if (!chips.length) return '';
+    return '<div class="vlist-chips">' + chips.map(function (c) {
+      var href = E.telHref(c.number);
+      return (href ? '<a class="vl-chip vl-tel" href="' + esc(href) + '">' : '<span class="vl-chip">') +
+        '<span class="ty">' + esc(c.name) + '</span><span class="num">' + esc(c.number) + '</span>' + (href ? '</a>' : '</span>');
+    }).join('') + '</div>';
+  }
+  function vlistCardHtml(g) {
+    var rows = g.rows || [g], first = rows[0], isDesk = rows.some(vlistIsDesk);
+    var unitRow = rows.filter(function (r) { return r.kind === 'unit'; })[0] || first;
+    var title = isDesk ? first.label : (first.unit || unitRow.label || first.label);
+    var sub = (!isDesk && first.bureau && first.bureau !== title) ? first.bureau : '';
+    var chips = vlistChips(rows), flag = '';
+    if (isDesk && !chips.some(function (c) { return c.name.toLowerCase() === 'desk'; })) flag = '<div class="vl-flag">No desk number found in the directory</div>';
+    var addr = '', email = '';
+    rows.forEach(function (r) { if (!addr && String(r.address || '').trim()) addr = String(r.address).trim(); if (!email && r.email) email = r.email; });
+    var nav = addr && vlistAddrNavigable(addr) ? navLinksHtml(E.navUrls({ address: addr }), 'vlist-nav') : '';
+    return '<div class="vlist-card" data-id="' + esc(first.id) + '"><div class="t1">' + esc(title) + '</div>' +
+      (sub ? '<div class="t2">' + esc(sub) + '</div>' : '') + vlistChipsHtml(chips) + flag +
+      (addr ? '<div class="vlist-addr">' + esc(addr) + '</div>' + nav : '') +
+      (email ? '<div><a class="vl-mail" href="mailto:' + esc(email) + '">' + esc(email) + '</a></div>' : '') + '</div>';
+  }
+  function vlistDeskGroupIndex(g) { var k = vlistDeskSortKey(g.rows[0])[0]; return k <= 1 ? 0 : k - 1; }
   function renderVerifiedContacts() {
     var list = document.getElementById('vlistList'), meta = document.getElementById('vlistMeta');
     if (!list) return;
@@ -12102,10 +12197,27 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (st.state === 'loading') { list.innerHTML = '<p class="vlist-empty">Loading the verified contact list\u2026</p>'; if (meta) meta.textContent = ''; return; }
     if (st.state === 'error') { list.innerHTML = '<p class="vlist-empty" id="vlistErr">Could not load the contact list. Check your connection and try again.</p><button type="button" class="btn block" data-act="vlistRetry">Try again</button>'; if (meta) meta.textContent = ''; return; }
     if (st.state === 'locked') { list.innerHTML = '<div class="vlist-lock" id="vlistLocked"><p><b>Verified members only.</b></p><p class="vdir-status">Request verified access from the Directory tab.</p></div>'; if (meta) meta.textContent = ''; return; }
-    var rows = vlistFilter(), shown = rows.slice(0, st.show || VLIST_SHOW);
-    if (meta) meta.textContent = rows.length === (CL.vlistRows || []).length ? (rows.length + ' entries') : (rows.length + ' of ' + (CL.vlistRows || []).length + ' entries');
-    list.innerHTML = shown.length ? shown.map(vlistCardHtml).join('') + (rows.length > shown.length ? '<button type="button" class="btn vlist-more" data-act="vlistMore">Show more (' + (rows.length - shown.length) + ' left)</button>' : '')
-      : '<p class="vlist-empty">No matches.</p>';
+    var cards = vlistFilter(), shown = st.kind === 'desk' ? cards : cards.slice(0, st.show || VLIST_SHOW), html;
+    var isDeskView = st.kind === 'desk';
+    var total = isDeskView ? (CL.vlistRows || []).filter(vlistIsDesk).length : vlistGroupRows(vlistBaseRows()).order.length;
+    var noDesk = isDeskView ? cards.filter(function (g) { return !vlistChips(g.rows).some(function (c) { return c.name.toLowerCase() === 'desk'; }); }).length : 0;
+    if (meta) {
+      meta.textContent = (cards.length === total ? (cards.length + (isDeskView ? ' desk lines' : ' entries')) : (cards.length + ' of ' + total + (isDeskView ? ' desk lines' : ' entries'))) +
+        (isDeskView ? ' \u00b7 ' + noDesk + ' without a desk number' : '');
+    }
+    if (!shown.length) { list.innerHTML = '<p class="vlist-empty">No matches.</p>'; return; }
+    if (isDeskView && !String(st.q || '').trim()) {
+      var last = -1;
+      html = shown.map(function (g) {
+        var h = vlistDeskGroupIndex(g), head = '';
+        if (h !== last) { last = h; head = '<h3 class="vlist-head">' + esc(VLIST_DESK_HEADS[Math.min(h, 3)]) + '</h3>'; }
+        return head + vlistCardHtml(g);
+      }).join('');
+    } else {
+      html = shown.map(vlistCardHtml).join('');
+    }
+    list.innerHTML = (isDeskView ? '<div class="vlist-desk" data-sec="5p">' + html + '</div>' : html) +
+      (cards.length > shown.length ? '<button type="button" class="btn vlist-more" data-act="vlistMore">Show more (' + (cards.length - shown.length) + ' left)</button>' : '');
   }
   function vlistBureauOptions() {
     var seen = {}, list = [];
@@ -12129,7 +12241,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var gen = CL.vlistGen = (CL.vlistGen || 0) + 1;
     return vlistFetchAll().then(function (rows) {
       if (gen !== CL.vlistGen || !document.getElementById('vlistWrap')) return;
-      CL.vlistRows = rows;
+      CL.vlistRows = rows.map(function (r, i) { return { r: r, i: i }; }).sort(function (a, b) { return ((a.r.page || 0) - (b.r.page || 0)) || ((a.r.sort_order || 0) - (b.r.sort_order || 0)) || (a.i - b.i); }).map(function (x) { return x.r; });
       st.state = 'ready';
       vlistSyncTools();
       renderVerifiedContacts();
@@ -12155,7 +12267,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '<div class="vlist-kinds" id="vlistKinds" role="group" aria-label="Entry type">' +
         '<button type="button" class="btn sm chip on" data-act="vlistKind" data-kind="" aria-pressed="true">All</button>' +
         '<button type="button" class="btn sm chip" data-act="vlistKind" data-kind="unit" aria-pressed="false">Units</button>' +
-        '<button type="button" class="btn sm chip" data-act="vlistKind" data-kind="role" aria-pressed="false">Titles</button></div>' +
+        '<button type="button" class="btn sm chip" data-act="vlistKind" data-kind="role" aria-pressed="false">Titles</button>' +
+        '<button type="button" class="btn sm chip" data-act="vlistKind" data-kind="desk" aria-pressed="false" id="vlistDeskChip">Precinct desk numbers</button></div>' +
       '<div class="vlist-meta" id="vlistMeta"></div></div>' +
       '<div id="vlistList" data-sec="5o" aria-live="polite"></div>';
     document.body.appendChild(wrap);
@@ -17224,7 +17337,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         '<button type="button" class="' + ((s.defaultCalendar || 'google') === 'apple' ? 'on' : '') + '" data-act="calDefault" data-v="apple">Apple</button></div>' +
       '<h3 style="margin-top:20px" data-sec="9m">Subscribe to calendar</h3>' + calendarSubscribeHtml() +
       '<button class="btn danger block" data-act="reset" data-sec="9k" style="margin-top:20px">Erase all data</button>' +
-      '<p class="build-tag muted" id="appBuildTag">Build r140 · patrol-test-93bea35427d8</p>');
+      '<p class="build-tag muted" id="appBuildTag">Build r141 · patrol-test-e0c4518081bf</p>');
     loadRecoveryEmail();
   }
 
