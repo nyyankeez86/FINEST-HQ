@@ -1036,6 +1036,7 @@ html[data-theme="dark"] button.switch.on .switch-knob, html[data-theme="dark"] b
 .cmd-shield-pump svg{display:block;width:100%;height:auto}
 .map-cover .cov-sub{font-size:11px;color:#64748b;margin:0 0 2px 0;font-weight:400}
 .fuelchips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 10px}
+.fuelchips [data-fuel="electric"],#fuelFilterWrap [data-fuel="electric"],.nearest-panel [data-fuel="electric"]{display:none!important}
 .fuelchips .chip{font-weight:800;padding:8px 14px;min-height:40px;font-size:14px;border-width:2px}
 .fuelchips .chip.on{background:#0b1f3a;color:#fff;border-color:#0b1f3a}
 .map-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 8px}.map-toolbar .btn.on,.map-toolbar .btn:active{background:var(--navy);color:#fff;border-color:var(--navy)}
@@ -8092,6 +8093,18 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (!out.length && !allowEmpty) return ['unleaded'];
     return out;
   }
+  // r149 (t506u): Electric chip is hidden. Saved electric on/off is ignored.
+  // Visible chips are unleaded/premium/diesel. Matching always includes electric
+  // so department sites with chargers stay listed, and this never gates the EV layer.
+  function visibleFuelFilter(arr, allowEmpty) {
+    var out = cleanFuelFilter(arr, true).filter(function (t) { return t !== 'electric'; });
+    if (!out.length && !allowEmpty) return ['unleaded'];
+    return out;
+  }
+  function effectiveFuelFilter(arr) {
+    var vis = visibleFuelFilter(arr, true);
+    return vis.concat(['electric']);
+  }
   function fuelMatches(site, types) {
     if (!site || !types || !types.length) return false;
     var f = site.fuels || [];
@@ -8199,7 +8212,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     patrolBoroughOf: patrolBoroughOf, pctNumFromId: pctNumFromId, isPrecinctNum: isPrecinctNum, commandPrecinct: commandPrecinct, commandAddress: commandAddress, commandNeedsPrecinct: commandNeedsPrecinct,
     travelEligible: travelEligible, travelSuggest: travelSuggest, travelMinutes: travelMinutes, cleanTravel: cleanTravel, travelPay: travelPay, precinctAt: precinctAt, precinctForAddress: precinctForAddress, inNycBox: inNycBox,
     finishTimeInput: finishTimeInput, otEntryPayBase: otEntryPayBase,
-    cleanFuelFilter: cleanFuelFilter, fuelMatches: fuelMatches, fuelRmpIncompatible: fuelRmpIncompatible, haversineMiles: haversineMiles, nearestFuel: nearestFuel, FUEL_RMP_NOTE: FUEL_RMP_NOTE, FUEL_SOURCE_NOTE: FUEL_SOURCE_NOTE, FUEL_TYPES: FUEL_TYPES, pointInGeom: pointInGeom, firstContaining: firstContaining, nearestStation: nearestStation, coverAt: coverAt,
+    cleanFuelFilter: cleanFuelFilter, visibleFuelFilter: visibleFuelFilter, effectiveFuelFilter: effectiveFuelFilter, fuelMatches: fuelMatches, fuelRmpIncompatible: fuelRmpIncompatible, haversineMiles: haversineMiles, nearestFuel: nearestFuel, FUEL_RMP_NOTE: FUEL_RMP_NOTE, FUEL_SOURCE_NOTE: FUEL_SOURCE_NOTE, FUEL_TYPES: FUEL_TYPES, pointInGeom: pointInGeom, firstContaining: firstContaining, nearestStation: nearestStation, coverAt: coverAt,
     otTypeOf: otTypeOf, builtinOtTypes: builtinOtTypes, otCustomId: otCustomId, isBuiltinOtId: isBuiltinOtId, cleanOtCode: cleanOtCode, otCodeList: otCodeList, otTypes: otTypes, rememberOtCode: rememberOtCode, renameOtCode: renameOtCode, deleteOtCode: deleteOtCode, resolveOtType: resolveOtType, monthKeyOfOt: monthKeyOfOt, otEntryCashTime: otEntryCashTime, otGlanceMonthSummary: otGlanceMonthSummary, otTotalsByType: otTotalsByType, parseCapHours: parseCapHours, cleanOtCapLine: cleanOtCapLine, cleanOtCapMonth: cleanOtCapMonth, otCapMonthHasCaps: otCapMonthHasCaps, otCapsMap: otCapsMap, otCapsLegacyDefault: otCapsLegacyDefault, otCapsForMonth: otCapsForMonth, previousOtCapMonth: previousOtCapMonth, copyOtCaps: copyOtCaps, otCapPresets: otCapPresets, applyOtCapPreset: applyOtCapPreset, otHoursForCaps: otHoursForCaps, otCapUsage: otCapUsage, otCapCheck: otCapCheck, otCapRoundHours: otCapRoundHours, otCapFmtHours: otCapFmtHours, otCapSplitMessage: otCapSplitMessage, otCapSplitSuggest: otCapSplitSuggest
   };
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -8273,7 +8286,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var setIn = Object.assign({}, d.settings || {}); delete setIn.paydayAnchor; delete setIn.regularTargetMin; delete setIn.regularHours;
     var toursIn = d.tours && typeof d.tours === 'object' && !Array.isArray(d.tours) ? d.tours : {};
     var asgIn = d.assignments && typeof d.assignments === 'object' && !Array.isArray(d.assignments) ? E.migrateAssignments(d.assignments).map : {};
-    var stIn = (function () { var st = Object.assign({}, b.settings, setIn); st.fuelFilter = E.cleanFuelFilter(st.fuelFilter, true); ['mapEvOn','dirEvOn','evLayer','evChargers','evOn','showEv','evDefault'].forEach(function (k) { if (Object.prototype.hasOwnProperty.call(st, k)) delete st[k]; }); return st; })();
+    var stIn = (function () { var st = Object.assign({}, b.settings, setIn); st.fuelFilter = E.visibleFuelFilter(st.fuelFilter, true); ['mapEvOn','dirEvOn','evLayer','evChargers','evOn','showEv','evDefault'].forEach(function (k) { if (Object.prototype.hasOwnProperty.call(st, k)) delete st[k]; }); return st; })();
     var unified = E.unifyDuplicateLabels(asgIn, toursIn, stIn);
     return { app: b.app, version: b.version, profile: prof, sync: d.sync && typeof d.sync === 'object' ? d.sync : {}, updatedAt: d.updatedAt || null, tours: unified.tours,
       settings: unified.settings,
@@ -10366,12 +10379,15 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   ];
   var PCT_ID_BY_NUM = { 14: 'pct-midtown-south', 18: 'pct-midtown-north', 22: 'pct-central-park' };
   function commandIdFromPct(n) { n = +n; return PCT_ID_BY_NUM[n] || ('pct-' + n); }
-  function fuelFilter() { return E.cleanFuelFilter(S.settings && S.settings.fuelFilter, true); }
+  function fuelFilter() { return E.visibleFuelFilter(S.settings && S.settings.fuelFilter, true); }
+  function fuelTypesForMatch() { return E.effectiveFuelFilter(S.settings && S.settings.fuelFilter); }
   function fuelChipBar() {
     var sel = fuelFilter();
     return '<div class="fuelchips" data-sec="4k" role="group" aria-label="Fuel type">' + FUEL_CHIPS.map(function (x) {
-      var on = sel.indexOf(x.id) >= 0;
-      return '<button type="button" class="chip fuelchip' + (on ? ' on' : '') + '" data-act="fuelChip" data-fuel="' + x.id + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(x.label) + '</button>';
+      var hide = x.id === 'electric';
+      var on = !hide && sel.indexOf(x.id) >= 0;
+      return '<button type="button" class="chip fuelchip' + (on ? ' on' : '') + '" data-act="fuelChip" data-fuel="' + x.id + '"' +
+        (hide ? ' hidden aria-hidden="true" tabindex="-1"' : ' aria-pressed="' + (on ? 'true' : 'false') + '"') + '>' + esc(x.label) + '</button>';
     }).join('') + '</div>';
   }
   function fuelTypeLabels(site) {
@@ -10407,16 +10423,24 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     dirMap = null; dirFuelLayer = null; dirPctLayer = null; dirWmLayer = null; dirWmMarkers = []; dirSearchMarker = null; dirCoverLayer = null; dirShieldLayer = null; dirShieldMarkers = []; dirEvLayer = null; dirEvAttrOn = false; dirNearestLayer = null;
   }
   function applyFuelFilter(next) {
-    S.settings.fuelFilter = E.cleanFuelFilter(next, true);
+    S.settings.fuelFilter = E.visibleFuelFilter(next, true);
     save();
     document.querySelectorAll('.fuelchip').forEach(function (b) {
+      if (b.dataset.fuel === 'electric') {
+        b.classList.remove('on');
+        b.hidden = true;
+        b.setAttribute('aria-hidden', 'true');
+        b.setAttribute('tabindex', '-1');
+        b.removeAttribute('aria-pressed');
+        return;
+      }
       var on = (S.settings.fuelFilter || []).indexOf(b.dataset.fuel) >= 0;
       b.classList.toggle('on', on);
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
     if (dirMap) { refreshFuelMarkers(); refreshHospitalMarkers(); addCommandShields(); }
     var empty = document.getElementById('fuelFilterEmpty');
-    if (empty) empty.hidden = (S.settings.fuelFilter || []).length > 0;
+    if (empty) empty.hidden = true; // electric is always included, so fuel sites are never empty for lack of a type
     if (nearestMode) refreshNearestResults();
     else fillNearestList(document.getElementById('nearestFuelList'));
   }
@@ -10800,7 +10824,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (ui.dirFuelOn === false) return null;
     var s = fuelSiteMergedTo(cmd);
     if (!s) return null;
-    return E.fuelMatches(s, fuelFilter()) ? s : null;
+    return E.fuelMatches(s, fuelTypesForMatch()) ? s : null;
   }
   function commandEvHtml(cmd) {
     var locs = evLocsForCommand(cmd);
@@ -10833,7 +10857,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (!dirMap || typeof L === 'undefined') return;
     if (dirFuelLayer) { dirMap.removeLayer(dirFuelLayer); dirFuelLayer = null; }
     if (ui.dirFuelOn === false) return;
-    var types = fuelFilter();
+    var types = fuelTypesForMatch();
     dirFuelLayer = L.layerGroup();
     (C.fuelLocations || []).forEach(function (site) {
       if (site.lat == null || site.lon == null) return;
@@ -11979,7 +12003,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
   function computeNearestRows() {
     if (!fuelOrigin || fuelOrigin.lat == null || fuelOrigin.lon == null) return [];
-    var types = fuelFilter();
+    var types = fuelTypesForMatch();
     var fuelRows = (ui.dirFuelOn && types.length) ? E.nearestFuel(fuelOrigin, { types: types, car: true }) : [];
     var evRows = [];
     if (evLayerOn()) evChargerList().forEach(function (loc) {
@@ -12038,7 +12062,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       el.innerHTML = '<p class="muted" id="nearestListStatus">' + esc(fuelOriginError || 'Choose a starting point to list the closest sites.') + '</p>';
       return;
     }
-    var types = fuelFilter();
+    var types = fuelTypesForMatch();
     var rows = nearestRows && nearestRows.length ? nearestRows : computeNearestRows();
     if (!rows.length) {
       el.innerHTML = types.length
@@ -12129,7 +12153,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (!p || !nearestMode) return;
     var hasOrigin = !!(fuelOrigin && fuelOrigin.lat != null);
     var showPick = !hasOrigin || p.dataset.pick === '1';
-    var typesOn = (fuelFilter() || []).length > 0;
+    var typesOn = (fuelTypesForMatch() || []).length > 0;
     var originText = fuelOriginPending
       ? 'Finding your location…'
       : (hasOrigin
@@ -12321,7 +12345,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '</div>' +
       sectorFilterHtml() +
       '</div>' +
-      '<div class="map-legend" data-sec="4m"><p>Reference map only — it does not give turn-by-turn directions. Use Google, Apple, or Waze for that.</p><p class="build-tag muted" id="mapBuildTag">Build r148 · patrol-test-3f03c63ef939</p></div>' +
+      '<div class="map-legend" data-sec="4m"><p>Reference map only — it does not give turn-by-turn directions. Use Google, Apple, or Waze for that.</p><p class="build-tag muted" id="mapBuildTag">Build r149 · patrol-test-542caf892d95</p></div>' +
       '</div>';
     var mapTools = '<div class="dir-map-chrome">' +
       '<div class="dir-map-search"><input id="dirQ" class="dirq acIn" data-ac="map" type="text" value="' + esc(q) + '" placeholder="Search an address or precinct" aria-label="Search an address or precinct" autocomplete="off"></div>' +
@@ -17822,7 +17846,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         '<button type="button" class="' + ((s.defaultCalendar || 'google') === 'apple' ? 'on' : '') + '" data-act="calDefault" data-v="apple">Apple</button></div>' +
       '<h3 style="margin-top:20px" data-sec="9m">Subscribe to calendar</h3>' + calendarSubscribeHtml() +
       '<button class="btn danger block" data-act="reset" data-sec="9k" style="margin-top:20px">Erase all data</button>' +
-      '<p class="build-tag muted" id="appBuildTag">Build r148 · patrol-test-3f03c63ef939</p>');
+      '<p class="build-tag muted" id="appBuildTag">Build r149 · patrol-test-542caf892d95</p>');
     loadRecoveryEmail();
   }
 
@@ -19899,7 +19923,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     },
     mapCoverClose: function () { clearMapCover(); setPctFocus(null); },
     fuelChip: function (t) {
-      var typ = t.dataset.fuel, cur = fuelFilter().slice(), i = cur.indexOf(typ);
+      var typ = t.dataset.fuel;
+      if (!typ || typ === 'electric') return; // r149: Electric is hidden and is not a user toggle
+      var cur = fuelFilter().slice(), i = cur.indexOf(typ);
       if (i >= 0) cur.splice(i, 1); else cur.push(typ);
       applyFuelFilter(cur);
     },
