@@ -300,6 +300,30 @@ h3{font-size:17px;margin:0 0 6px}
 .legend{display:flex;flex-wrap:wrap;gap:8px 12px;font-size:12.5px;margin-top:10px;color:#2b3546}
 .legend span{display:inline-flex;align-items:center;gap:5px}.legend[hidden]{display:none}.legend{background:#f8fafc;border:1px solid #e5e7eb;border-radius:12px;padding:10px 12px;margin-top:8px}
 .calfoot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;flex-wrap:wrap}.cfchanges{font-size:12px;font-weight:700;color:var(--muted,#5b6575);margin:4px 0 0}.cfcount{font-size:13.5px;font-weight:700;color:#2b3546;min-width:0}.cfbtns{display:flex;gap:6px;margin-left:auto}.legbtn .chev{display:inline-block;transition:transform .15s;font-size:11px}.legbtn.on .chev{transform:rotate(180deg)}.legbtn.on{background:#e8eefc;border-color:#9db4f0}.cfhint{color:var(--muted);font-size:12.5px;margin-top:6px}
+/* r151: Tour changes card (1j) and PDF calendars dropdown (1d) */
+.tcchcard{padding:10px 14px}.tcchcard .tcrow{display:flex;align-items:center;min-height:44px}.tcchcard .cfchanges{margin:0;font-size:13.5px;color:var(--ink,#0f172a)}
+.pdfwrap{margin-top:10px}.btn.sm.pdfbtn{min-height:44px;padding:0 14px}.pdfbtn .chev{display:inline-block;transition:transform .15s}.pdfbtn[aria-expanded="true"] .chev{transform:rotate(180deg)}
+.pdfmenu{margin-top:8px;border:1.5px solid var(--line,#cfd6e2);border-radius:12px;background:var(--card,#fff);box-shadow:0 8px 24px rgba(15,23,42,.18);max-height:min(62vh,460px);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:8px}
+.pdfmenu[hidden]{display:none !important}
+.pdfscope{display:flex;gap:6px;margin-bottom:6px}
+.pdfscope button{flex:1;min-height:44px;border:1.5px solid var(--line,#cfd6e2);border-radius:10px;background:var(--btn-bg,#fff);color:var(--ink,#0f172a);font-weight:700;font-size:13px;cursor:pointer}
+.pdfscope button.on{background:var(--chip-on,var(--navy));color:var(--chip-on-fg,#fff);border-color:var(--chip-on,var(--navy))}
+.pdfscope button.on::before{content:"\2713\00a0";font-weight:900}
+.pdfnote{font-size:12px;color:var(--muted,#4b5a70);margin:2px 2px 6px;line-height:1.35}
+.pdfgrp{font-size:11.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted,#4b5a70);margin:10px 4px 4px}
+.pdfitem{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:44px;padding:6px 12px;margin:0 0 4px;border:1px solid var(--line,#cfd6e2);border-radius:10px;background:var(--btn-bg,#fff);color:var(--ink,#0f172a);font-size:14px;font-weight:700;text-align:left;cursor:pointer}
+.pdfitem .pdfname{display:flex;flex-direction:column}.pdfitem small{font-size:12px;font-weight:600;color:var(--muted,#4b5a70)}
+.pdfitem .pdfgo{flex:none;min-width:40px;text-align:center;font-size:12px;font-weight:800;padding:3px 8px;border-radius:7px;border:1.5px solid var(--navy,#0b1f3a);color:var(--navy,#0b1f3a)}
+.pdfitem:active{background:var(--soft,#eef1f6)}
+.pdfstat{min-height:18px;font-size:12.5px;font-weight:700;color:var(--ok-fg,#065f46);margin:6px 4px 0}
+html[data-theme="dark"] .pdfmenu{background:var(--card);border-color:var(--line);box-shadow:0 8px 24px rgba(0,0,0,.55)}
+html[data-theme="dark"] .pdfitem,html[data-theme="dark"] .pdfscope button{background:var(--soft);color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] .pdfscope button.on{background:var(--chip-on,#6D28D9);color:var(--chip-on-fg,#fff);border-color:var(--chip-on,#6D28D9)}
+html[data-theme="dark"] .pdfitem .pdfgo{border-color:#93c5fd;color:#93c5fd}
+html[data-theme="dark"] .pdfitem small,html[data-theme="dark"] .pdfnote,html[data-theme="dark"] .pdfgrp{color:#cbd5e1}
+html[data-theme="dark"] .pdfstat{color:#86efac}
+html[data-theme="dark"] .pdfbtn .chev{color:#cbd5e1}
+html[data-theme="dark"] .tcchcard .cfchanges{color:var(--ink)}
 .sw{width:16px;height:16px;border-radius:4px;border:1px solid rgba(0,0,0,.25);display:inline-block}
 .list{display:flex;flex-direction:column}
 .item{display:flex;gap:10px;align-items:center;padding:12px 2px;border-top:1px solid #e6eaf1;min-height:56px;cursor:pointer;background:none;border-left:0;border-right:0;border-bottom:0;width:100%;text-align:left}
@@ -763,6 +787,18 @@ html[data-theme="dark"] .helppop-x{color:var(--ink,#e8eef7)}
 .otdur input,.otTotalIn{text-align:center;font-weight:800;letter-spacing:.02em}
 .otnxnote{margin-top:6px;font-size:11px;line-height:1.35;font-weight:400;color:var(--muted,#64748b)}
 .otnxnote[hidden]{display:none !important}
+/* r152: next-day rule advisory + per-entry override */
+.otnxnote:not([hidden]),.endpop .nxadv{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.nxtext{font-size:12px;line-height:1.35;color:var(--muted,#4b5a70)}.nxtext.nxon{font-weight:700;color:#6d28d9}
+.nxbtn{min-height:44px;padding:0 12px;border-radius:10px;border:1.5px solid #6d28d9;background:var(--btn-bg,#fff);color:#6d28d9;font-size:13px;font-weight:800;cursor:pointer}
+.nxbtn:active{background:var(--soft,#eef1f6)}
+.m-nxs{background:#475569}
+html[data-theme="dark"] .nxtext{color:#cbd5e1}html[data-theme="dark"] .nxtext.nxon{color:#c4b5fd}
+html[data-theme="dark"] .nxbtn{background:var(--soft);border-color:#c4b5fd;color:#c4b5fd}
+html[data-theme="dark"] .m-nxs{background:#64748b}
+html[data-theme="dark"] .travbox{background:var(--soft)} /* was a fixed near-white box in dark mode (Travel time? label unreadable) */
+.endpop .nxtext,.endpop .nxtext.nxon{color:#fff;font-size:13px}.endpop .nxbtn{background:#fff;border-color:#fff;color:#5b21b6}
+html[data-theme="dark"] .endpop .nxtext,html[data-theme="dark"] .endpop .nxtext.nxon{color:#fff}html[data-theme="dark"] .endpop .nxbtn{background:#fff;border-color:#fff;color:#5b21b6}
 .durOut,input[readonly].durOut{background:#f8fafc;color:#0f172a;cursor:default}
 .ottotal{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;padding:12px;border:1.5px solid #0f172a;border-radius:14px;background:#0b1f3a;color:#fff}
 .ottotal b{display:block;font-size:13.5px;letter-spacing:.03em;text-transform:uppercase}
@@ -4381,7 +4417,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var len = (ov && ov.len) || (span && span.len) || sc.len || 0;
     var lv = opts.leave && opts.leave[iso], e = start ? tourEnd(start, len) : null, pc = parseChart(chartAt(day, squadId)).type === 'pdu';
     return { iso: iso, rdo: rdo, status: st, working: working, regular: regular, onLeave: !!(lv && lv.type) && regular, len: len, start: start,
-      countsNext: working && !!start && countsNextDay(start), pdu: pc, shift: sc.shift, pduColor: pc ? pduColor(day) : '', schedLen: sc.len, schedStart: sc.start, schedFrom: sc.from || '',
+      ruleNext: working && !!start && countsNextDay(start), sameDay: working && !!start && countsNextDay(start) && !!(ov && ov.countSameDay),
+      countsNext: working && !!start && countsNextDay(start) && !(ov && ov.countSameDay), pdu: pc, shift: sc.shift, pduColor: pc ? pduColor(day) : '', schedLen: sc.len, schedStart: sc.start, schedFrom: sc.from || '',
       startChanged: !!(ov && ov.start && ov.start !== sc.start), lenKept: !!(ov && ov.start && !ov.len), plus15: !!sc.plus15 && regular && !(ov && ov.len),
       end: e ? e.end : '', nextDay: e ? e.nextDay : false, extra: extra, dropped: !rdo && st === 'off',
       dd: st === 'dd' || st === 'ddoff', ddWork: st === 'dd', ddOff: st === 'ddoff', swap: (ov && ov.swap) || '',
@@ -4429,7 +4466,24 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   // Regular hours in a range: sum of tour lengths on working days (overrides applied), leave days excluded.
   // A tour starting 20:00 or later counts for the NEXT calendar date (hours, pay periods); it is still shown on its start date.
   function attrDay(d, t) { return t && t.countsNext ? d + 1 : d; }
-  function otDay(e) { if (e && e.countsFor) return toDay(e.countsFor); var d = toDay(e.date); return e && e.mode === 'times' && countsNextDay(e.start) ? d + 1 : d; } // late-end OT counts with its tour
+  // The day an OT entry counts for under the next-day rule alone (ignores the per-entry override).
+  // r152 (t517u): an OT row linked to a tour (late end / holdover / worked-past-end / extra entry) is a continuation of that tour. It is listed on
+  // the tour's day and counts for the tour's counted day (countsFor), never re-moved by its own start time.
+  function otAnchorISO(e) {
+    if (!e) return '';
+    if (e.linkedEnd && isISODate(e.linkedEnd)) return e.linkedEnd;
+    if (e.linkedTour && isISODate(e.linkedTour)) return e.linkedTour;
+    if (e.linkedEntry) { if (isISODate(e.linkedDate)) return e.linkedDate; if (isISODate(e.countsFor)) return e.countsFor; }
+    return e.date;
+  }
+  function otIsLinkedCont(e) { return !!e && !!(e.linkedEnd || e.linkedEntry); } // continuation of a tour (not the RDO tour itself)
+  function otOnDay(e, iso) { return !!e && otAnchorISO(e) === iso; }
+  function otRuleDay(e) { if (e && e.countsFor) return toDay(e.countsFor); if (otIsLinkedCont(e)) return toDay(otAnchorISO(e)); var d = toDay(e.date); return e && e.mode === 'times' && countsNextDay(e.start) ? d + 1 : d; } // linked OT counts with its tour
+  // r152: per-entry manual override (countSameDay). The entry counts for the day it was entered on instead of the next day.
+  function otSameDay(e) { if (e.linkedEnd && isISODate(e.linkedEnd)) return toDay(e.linkedEnd); if (e.countsFor) return toDay(e.countsFor); return toDay(e.date); }
+  // True when the entry's own start triggers the 20:00+ next-day rule (so the override applies); linked rows keep the day of their tour.
+  function otRuleApplies(e) { return !!e && !e.countsFor && !otIsLinkedCont(e) && e.mode === 'times' && countsNextDay(e.start); }
+  function otDay(e) { if (otIsLinkedCont(e)) return otRuleDay(e); return e && e.countSameDay ? otSameDay(e) : otRuleDay(e); }
   function periodHours(start, end, squadId, opts) {
     var r = { minutes: 0, worked: 0, leave: 0, scheduled: 0, extraDays: 0, droppedDays: 0, ddWorkDays: 0, ddOffDays: 0, fromPrev: 0, toNext: 0 };
     for (var d = start - 1; d <= end; d++) {
@@ -4577,14 +4631,15 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
   // Keep the overtime log in step with a late tour end: one entry linked to the day (linkedEnd), counting for the same day
   // the tour counts for (a tour starting 20:00+ counts for the next day, and so does its tail).
-  function syncEndOT(overtime, iso, start, lenMin, end, newId) {
+  function syncEndOT(overtime, iso, start, lenMin, end, newId, sameDay) {
     var list = (overtime || []).slice(), idx = -1;
     for (var i = 0; i < list.length; i++) if (list[i].linkedEnd === iso) { if (idx < 0) idx = i; else { list.splice(i, 1); i--; } }
     var c = end ? endCompare(start, lenMin, end) : null;
     if (c && c.kind === 'ot') {
       var d = toDay(iso), base = idx >= 0 ? list[idx] : { id: newId || ('e' + iso), type: '', notes: 'Tour ended late' }, e = copy(base);
       e.date = toISO(d + c.schedDayOffset); e.linkedEnd = iso; e.mode = 'times'; e.start = c.sched; e.end = c.end; e.hours = Math.round(c.otMin / 60 * 10000) / 10000;
-      e.countsFor = toISO(countsNextDay(start) ? d + 1 : d);
+      if (sameDay === true) e.countSameDay = true; else if (sameDay === false) delete e.countSameDay;
+      e.countsFor = toISO(countsNextDay(start) && !e.countSameDay ? d + 1 : d);
       if (idx >= 0) list[idx] = e; else list.push(e);
     } else if (idx >= 0) list.splice(idx, 1);
     return list;
@@ -4596,7 +4651,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (vs.schedStart) { e.schedStart = vs.schedStart; e.schedEnd = vs.schedEnd || ''; e.schedStartDate = vs.schedStartDate || ''; e.schedEndDate = vs.schedEndDate || ''; }
     return e;
   }
-  function syncWorkedOT(overtime, iso, vs, newId) {
+  // The day a tour starting at `start` counts for, given its override: iso+1 at 20:00 or later unless counted same-day.
+  function tourCountsISO(iso, start, sameDay) { return toISO(toDay(iso) + (countsNextDay(start) && !sameDay ? 1 : 0)); }
+  function syncWorkedOT(overtime, iso, vs, newId, sameDay) {
     var list = (overtime || []).slice(), idx = -1;
     for (var i = 0; i < list.length; i++) if (list[i].linkedEnd === iso) { if (idx < 0) idx = i; else { list.splice(i, 1); i--; } }
     if (vs && vs.kind === 'ot' && vs.otMin >= (CONFIG.otThresholdMin || 15)) {
@@ -4604,7 +4661,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       e.date = vs.otStartDate || vs.startDate || iso; e.linkedEnd = iso; e.mode = 'times';
       e.start = vs.otStart || vs.start; e.end = vs.otEnd || vs.end;
       e.hours = Math.round(vs.otMin / 60 * 10000) / 10000;
-      e.countsFor = iso;
+      if (sameDay === true && countsNextDay(vs.start || vs.schedStart)) e.countSameDay = true; else if (sameDay === false || !countsNextDay(vs.start || vs.schedStart)) delete e.countSameDay;
+      e.countsFor = tourCountsISO(iso, vs.start || vs.schedStart, e.countSameDay); // follows the PARENT tour's counted day
       stampOtWindows(e, vs);
       if (idx >= 0) list[idx] = e; else list.push(e);
     } else if (idx >= 0) list.splice(idx, 1);
@@ -4617,10 +4675,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     for (var i = 0; i < list.length; i++) if (list[i].linkedEntry === id) { if (idx < 0) idx = i; else { list.splice(i, 1); i--; } }
     if (vs && vs.kind === 'ot' && vs.otMin >= (CONFIG.otThresholdMin || 15)) {
       var base = idx >= 0 ? list[idx] : { id: newId || ('x' + id), type: '', notes: 'Additional tour' }, e = copy(base);
-      e.date = vs.otStartDate || vs.startDate || iso; e.linkedEntry = id; e.mode = 'times';
+      e.date = vs.otStartDate || vs.startDate || iso; e.linkedEntry = id; e.linkedDate = iso; e.mode = 'times';
       e.start = vs.otStart || vs.start; e.end = vs.otEnd || vs.end;
       e.hours = Math.round(vs.otMin / 60 * 10000) / 10000;
-      e.countsFor = iso;
+      if (!countsNextDay(vs.start || vs.schedStart)) delete e.countSameDay;
+      e.countsFor = tourCountsISO(iso, vs.start || vs.schedStart, e.countSameDay);
       stampOtWindows(e, vs);
       if (idx >= 0) list[idx] = e; else list.push(e);
     } else if (idx >= 0) list.splice(idx, 1);
@@ -4795,7 +4854,29 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
   // ---- Delete everything the user entered for one date (never the base rotation / RDO chart) ----
   // OT: entries dated that day (unless linked to another day's tour), its extra-RDO-tour entry and its late-end entry.
-  function dayOT(e, iso) { return !!e && (e.linkedEnd ? e.linkedEnd === iso : e.linkedTour ? e.linkedTour === iso : e.date === iso); }
+  function dayOT(e, iso) { return otOnDay(e, iso); }
+  // Re-sync linked OT rows from their parent tour (t517u). dayInfo(iso) -> { ruleNext, sameDay } for the parent tour, or null when the parent is unknown.
+  // Only linkedEnd / linkedEntry rows are touched (never standalone entries). Returns { overtime, fixed }.
+  function repairLinkedOT(overtime, dayInfo) {
+    var fixed = 0, out = (overtime || []).map(function (e) {
+      if (!otIsLinkedCont(e)) return e;
+      var anchor = otAnchorISO(e), cf, x = e;
+      if (!isISODate(anchor)) return e;
+      if (e.linkedEntry) {
+        cf = tourCountsISO(anchor, e.workStart || e.start, !!e.countSameDay);
+        if (!isISODate(e.linkedDate) || e.linkedDate !== anchor) { x = copy(e); x.linkedDate = anchor; }
+      } else {
+        var info = dayInfo ? dayInfo(anchor, e) : null;
+        if (!info) return e;
+        cf = toISO(toDay(anchor) + (info.ruleNext && !info.sameDay ? 1 : 0));
+        if (!!e.countSameDay !== !!(info.ruleNext && info.sameDay)) { x = x === e ? copy(e) : x; if (info.ruleNext && info.sameDay) x.countSameDay = true; else delete x.countSameDay; }
+      }
+      if (e.countsFor !== cf) { x = x === e ? copy(e) : x; x.countsFor = cf; }
+      if (x !== e) fixed++;
+      return x;
+    });
+    return { overtime: out, fixed: fixed };
+  }
   function dayHasEntries(state, iso) {
     var s = state || {};
     return !!((s.leave || {})[iso] || (s.assignments || {})[iso] || (s.tours || {})[iso] || (s.slips || {})[iso] || (s.overtime || []).some(function (e) { return dayOT(e, iso); }));
@@ -8193,13 +8274,208 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return { precinct: pct || null, development: devName, psa: psa, psaHow: psaHow, precinctFeat: pctFeat, developmentFeat: devFeat };
   }
 
+  // ---- r151: PDF calendars (1d). A clean schedule grid ONLY: title, weekday headers, day numbers, RDO shading and PAY markers.
+  // Built from the chart rules and the fixed payday cycle, never from the user's entries: no overtime, details, tour times, leave, notes
+  // or any other personal data can reach these files. Pure vector PDF 1.4 with the base-14 Helvetica fonts (no embedded fonts, no scripts,
+  // no external requests), so it is generated on the device and works offline.
+  var PDF_MON3 = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var PDF_DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  // Helvetica / Helvetica-Bold advance widths (1/1000 em) for ASCII 32..126, used only to centre and right-align text.
+  var PDF_W = [278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
+  var PDF_WB = [278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584];
+  function pdfSlug(s) {
+    return String(s == null ? '' : s).replace(/[^A-Za-z0-9]+/g, ' ').trim().split(' ').map(function (w) { return w ? w.charAt(0).toUpperCase() + w.slice(1) : ''; }).join('');
+  }
+  function pdfStr(s) {
+    var o = '', i, ch, c;
+    s = String(s == null ? '' : s);
+    for (i = 0; i < s.length; i++) {
+      ch = s.charAt(i); c = s.charCodeAt(i);
+      if (ch === '\\' || ch === '(' || ch === ')') o += '\\' + ch;
+      else if (c >= 32 && c < 127) o += ch;
+      else if (c === 169) o += '\\251';
+      else if (c === 183) o += '\\267';
+      else if (c === 8211 || c === 8212) o += '-';
+      else o += '?';
+    }
+    return o;
+  }
+  function pdfTextWidth(s, size, bold) {
+    var t = bold ? PDF_WB : PDF_W, w = 0, i, c;
+    s = String(s == null ? '' : s);
+    for (i = 0; i < s.length; i++) { c = s.charCodeAt(i); w += (c >= 32 && c <= 126) ? t[c - 32] : (c === 169 ? 737 : 556); }
+    return w * size / 1000;
+  }
+  function pdfRGB(hex) {
+    var m = String(hex || '').match(/^#?([0-9a-f]{6})$/i), n = m ? parseInt(m[1], 16) : 0x64748b;
+    return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+  }
+  function pdfNum(v) { return String(Math.round(v * 100) / 100); }
+  function pdfCol(hex, op) { var c = pdfRGB(hex); return pdfNum(c[0]) + ' ' + pdfNum(c[1]) + ' ' + pdfNum(c[2]) + ' ' + op + '\n'; }
+  function pdfRRect(x, y, w, h, r) {
+    var k = 0.5523 * r;
+    return pdfNum(x + r) + ' ' + pdfNum(y) + ' m ' + pdfNum(x + w - r) + ' ' + pdfNum(y) + ' l ' +
+      pdfNum(x + w - r + k) + ' ' + pdfNum(y) + ' ' + pdfNum(x + w) + ' ' + pdfNum(y + r - k) + ' ' + pdfNum(x + w) + ' ' + pdfNum(y + r) + ' c ' +
+      pdfNum(x + w) + ' ' + pdfNum(y + h - r) + ' l ' +
+      pdfNum(x + w) + ' ' + pdfNum(y + h - r + k) + ' ' + pdfNum(x + w - r + k) + ' ' + pdfNum(y + h) + ' ' + pdfNum(x + w - r) + ' ' + pdfNum(y + h) + ' c ' +
+      pdfNum(x + r) + ' ' + pdfNum(y + h) + ' l ' +
+      pdfNum(x + r - k) + ' ' + pdfNum(y + h) + ' ' + pdfNum(x) + ' ' + pdfNum(y + h - r + k) + ' ' + pdfNum(x) + ' ' + pdfNum(y + h - r) + ' c ' +
+      pdfNum(x) + ' ' + pdfNum(y + r) + ' l ' +
+      pdfNum(x) + ' ' + pdfNum(y + r - k) + ' ' + pdfNum(x + r - k) + ' ' + pdfNum(y) + ' ' + pdfNum(x + r) + ' ' + pdfNum(y) + ' c h\n';
+  }
+  // x = left edge, or the centre / right edge with align 'c' / 'r'.
+  function pdfText(s, x, y, size, bold, hex, align) {
+    var w = pdfTextWidth(s, size, bold), px = align === 'c' ? x - w / 2 : align === 'r' ? x - w : x;
+    return pdfCol(hex, 'rg') + 'BT /' + (bold ? 'F2' : 'F1') + ' ' + pdfNum(size) + ' Tf ' + pdfNum(px) + ' ' + pdfNum(y) + ' Td (' + pdfStr(s) + ') Tj ET\n';
+  }
+  function pdfDaysIn(y, m) { return fromYMD(m === 12 ? y + 1 : y, m === 12 ? 1 : m + 1, 1) - fromYMD(y, m, 1); }
+  // The calendars a user can export: My schedule plus every calendar under Other Calendars (same groups as the picker).
+  function pdfCalendarList(unitId) {
+    var out = [{ id: 'mine', group: 'My schedule', label: 'My schedule', kind: 'mine' }];
+    [['patrol', 'All patrol squads'], ['12hr', 'All 12 hour tour squads'], ['17hr', 'All 17-Hour Tours'], ['pdu', 'All PDU teams']].forEach(function (a) {
+      out.push({ id: 'all:' + a[0], group: 'Overviews', label: a[1], kind: 'all', chart: a[0] });
+    });
+    function addChart(group, key) {
+      var info = chartInfo(key, unitId); if (!info) return;
+      out.push({ id: 'chart:' + key, group: group, label: info.name.replace(' \u00b7 ', ' - '), kind: 'chart', key: key });
+    }
+    unit(unitId).squads.forEach(function (sq) { addChart('Patrol', sq.id); });
+    CONFIG.tour12.squads.forEach(function (sq) { addChart('12 hour tour RDO', tour12Key(sq.id)); });
+    CONFIG.tour17.squads.forEach(function (sq) { addChart('17-Hour Tours', tour17Key(sq.id)); });
+    CONFIG.steady.quickPairs.concat(CONFIG.steady.customPairs || []).forEach(function (a) { addChart('Steady RDO', steadyKey(a)); });
+    CONFIG.pdu.teams.forEach(function (t) { addChart('PDU', pduKey(t.id)); });
+    out.forEach(function (it) { it.slug = pdfSlug(it.label); });
+    return out;
+  }
+  function pdfCalendarFileName(item, scope, y, m) {
+    return 'OnTheJob-' + (item && item.slug ? item.slug : 'Calendar') + '-' + (scope === 'year' ? String(y) : PDF_MON3[m - 1] + y) + '.pdf';
+  }
+  // One month as plain data: { title, month, year, startDow, cells:[{ n, dow, rdo, color, ink, tag, pay }], legend:[{ color, ink, label }] }.
+  // ctx: { who: the user's chart list, unitId, pay: { anchor, intervalDays }, mineName: optional chart name for the My schedule title }.
+  function pdfCalendarMonth(item, y, m, ctx) {
+    ctx = ctx || {};
+    var u = ctx.unitId, po = ctx.pay || { anchor: CONFIG.payday.anchor, intervalDays: CONFIG.payday.intervalDays };
+    var first = fromYMD(y, m, 1), dim = pdfDaysIn(y, m), cells = [], legend = [], seen = {}, i, d, dow = parts(first).dow;
+    function leg(color, ink, label) { if (!seen[label]) { seen[label] = 1; legend.push({ color: color, ink: ink, label: label }); } }
+    var who = item.kind === 'mine' ? ctx.who : item.key;
+    for (i = 0; i < dim; i++) {
+      d = first + i;
+      var cell = { n: i + 1, dow: parts(d).dow, rdo: false, color: '', ink: '', tag: '', pay: isPayday(d, po) };
+      if (item.kind === 'all') {
+        if (item.chart === 'pdu') {
+          var on = pduTeamsOn(d), pc = CONFIG.pdu.colors[pduColor(d)];
+          cell.rdo = true; cell.color = pc.color; cell.ink = pc.ink; cell.tag = on.rdo.short + ' RDO';
+        } else if (item.chart === '17hr') {
+          var wk = tour17WorkSquad(d), offs = tour17SquadsOff(d);
+          cell.rdo = true; cell.color = wk.color; cell.ink = wk.ink; cell.tag = offs.map(function (s) { return s.short; }).join('') + ' RDO';
+        } else if (item.chart === '12hr') {
+          var o12 = tour12OffSquad(d);
+          cell.rdo = true; cell.color = o12.color; cell.ink = o12.ink; cell.tag = o12.short + ' RDO';
+        } else {
+          var o = squadsOff(d, u)[0];
+          if (o) { cell.rdo = true; cell.color = o.color; cell.ink = o.ink; cell.tag = 'S' + o.short + ' RDO'; }
+        }
+      } else if (isRDO(d, who, u)) {
+        var key = chartAt(d, who), pk = parseChart(key), info = chartInfo(key, u) || { color: '#64748b', ink: '#ffffff' };
+        cell.rdo = true; cell.tag = 'RDO';
+        if (pk.type === 'pdu') { var pcol = CONFIG.pdu.colors[pduColor(d)]; cell.color = pcol.color; cell.ink = pcol.ink; leg(pcol.color, pcol.ink, pcol.name + ' RDO'); }
+        else { cell.color = info.color; cell.ink = info.ink; leg(info.color, info.ink, 'RDO'); }
+      }
+      cells.push(cell);
+    }
+    if (item.kind === 'all') {
+      if (item.chart === 'pdu') ['blue', 'yellow', 'green'].forEach(function (x) { var t = CONFIG.pdu.teams.filter(function (tm) { return tm.map[x] === 'rdo'; })[0]; if (t) leg(CONFIG.pdu.colors[x].color, CONFIG.pdu.colors[x].ink, CONFIG.pdu.colors[x].name + ': ' + t.name + ' RDO'); });
+      else if (item.chart === '17hr') CONFIG.tour17.squads.forEach(function (s) { leg(s.color, s.ink, s.name + ' working'); });
+      else if (item.chart === '12hr') CONFIG.tour12.squads.forEach(function (s) { leg(s.color, s.ink, s.name + ' RDO'); });
+      else unit(u).squads.forEach(function (s) { leg(s.color, s.ink, s.name + ' RDO'); });
+    }
+    var title = item.kind === 'mine' ? ('My schedule' + (ctx.mineName ? ' - ' + String(ctx.mineName).replace(' \u00b7 ', ' - ') : '')) : item.label;
+    return { title: title, month: m, year: y, startDow: dow, cells: cells, legend: legend };
+  }
+  // Letter landscape page for one month.
+  function pdfMonthContent(mdl) {
+    var W = 792, H = 612, M = 36, NAVY = '#0b1f3a', GRID = '#94a3b8', INK = '#0f172a', MUTED = '#475569', PAYC = '#047857';
+    var out = '', i, c, col, row;
+    // Header: calendar name + month, ZM (c) On The Job mark top right.
+    out += pdfText(mdl.title, M, H - M - 16, 20, true, NAVY, 'l');
+    out += pdfText(OT_GLANCE_MONTHS[mdl.month - 1] + ' ' + mdl.year, M, H - M - 38, 14, false, INK, 'l');
+    var cx = W - M - 20, cy = H - M - 20;
+    out += pdfCol(NAVY, 'rg') + pdfRRect(cx - 20, cy - 20, 40, 40, 20) + 'f\n';
+    out += pdfCol('#ffffff', 'RG') + '1.2 w ' + pdfRRect(cx - 17, cy - 17, 34, 34, 17) + 'S\n';
+    out += pdfText('ZM', cx, cy + 1, 13, true, '#ffffff', 'c');
+    out += pdfText('\u00a9', cx, cy - 11, 8, true, '#ffffff', 'c');
+    out += pdfText('On The Job', cx - 28, cy + 4, 11, true, NAVY, 'r');
+    out += pdfText('\u00a9 ZM', cx - 28, cy - 8, 8, false, MUTED, 'r');
+    // Grid.
+    var gx = M, gw = W - 2 * M, cw = gw / 7, top = H - 86, hh = 18;
+    var rows = Math.ceil((mdl.startDow + mdl.cells.length) / 7), bottom = 78, ch = Math.min(84, (top - hh - bottom) / rows);
+    for (i = 0; i < 7; i++) {
+      out += pdfCol(NAVY, 'rg') + pdfNum(gx + i * cw) + ' ' + pdfNum(top - hh) + ' ' + pdfNum(cw) + ' ' + pdfNum(hh) + ' re f\n';
+      out += pdfText(PDF_DOW[i], gx + i * cw + cw / 2, top - hh + 5, 10, true, '#ffffff', 'c');
+    }
+    for (i = 0; i < mdl.cells.length; i++) {
+      c = mdl.cells[i]; col = (mdl.startDow + i) % 7; row = Math.floor((mdl.startDow + i) / 7);
+      var x = gx + col * cw, y = top - hh - (row + 1) * ch;
+      out += pdfCol(c.rdo ? c.color : '#ffffff', 'rg') + pdfNum(x) + ' ' + pdfNum(y) + ' ' + pdfNum(cw) + ' ' + pdfNum(ch) + ' re f\n';
+      out += pdfCol(GRID, 'RG') + '0.6 w ' + pdfNum(x) + ' ' + pdfNum(y) + ' ' + pdfNum(cw) + ' ' + pdfNum(ch) + ' re S\n';
+      out += pdfText(String(c.n), x + 6, y + ch - 15, 13, true, c.rdo ? c.ink : INK, 'l');
+      if (c.rdo && c.tag) out += pdfText(c.tag, x + cw / 2, y + ch / 2 - 4, 10, true, c.ink, 'c');
+      if (c.pay) {
+        out += pdfCol(PAYC, 'rg') + pdfRRect(x + cw - 34, y + 5, 28, 13, 3) + 'f\n';
+        out += pdfText('PAY', x + cw - 20, y + 8.5, 8, true, '#ffffff', 'c');
+      }
+    }
+    // Legend.
+    var lx = M, ly = 46;
+    mdl.legend.forEach(function (l) {
+      var wtxt = pdfTextWidth(l.label, 9, false);
+      if (lx + 22 + wtxt > W - M) { lx = M; ly -= 16; }
+      out += pdfCol(l.color, 'rg') + pdfNum(lx) + ' ' + pdfNum(ly - 2) + ' 14 11 re f\n' + pdfCol(GRID, 'RG') + '0.6 w ' + pdfNum(lx) + ' ' + pdfNum(ly - 2) + ' 14 11 re S\n';
+      out += pdfText(l.label, lx + 19, ly, 9, false, INK, 'l');
+      lx += 19 + wtxt + 16;
+    });
+    out += pdfCol(PAYC, 'rg') + pdfRRect(lx, ly - 2, 24, 11, 3) + 'f\n' + pdfText('PAY', lx + 12, ly + 0.5, 7, true, '#ffffff', 'c');
+    out += pdfText('Pay day', lx + 29, ly, 9, false, INK, 'l');
+    out += pdfText('Made on this device with On The Job. RDOs and pay days only.', M, 22, 7.5, false, MUTED, 'l');
+    return out;
+  }
+  function pdfBuildDocument(contents, title) {
+    var objs = {}, n = contents.length, kids = [], i, pageNo, contentNo;
+    objs[1] = '<< /Type /Catalog /Pages 2 0 R >>';
+    objs[3] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
+    objs[4] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>';
+    objs[5] = '<< /Title (' + pdfStr(title) + ') /Creator (On The Job) /Producer (On The Job) >>';
+    for (i = 0; i < n; i++) {
+      pageNo = 6 + 2 * i; contentNo = 7 + 2 * i; kids.push(pageNo + ' 0 R');
+      objs[pageNo] = '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 792 612] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ' + contentNo + ' 0 R >>';
+      objs[contentNo] = '<< /Length ' + contents[i].length + ' >>\nstream\n' + contents[i] + 'endstream';
+    }
+    objs[2] = '<< /Type /Pages /Kids [' + kids.join(' ') + '] /Count ' + n + ' >>';
+    var total = 5 + 2 * n, body = '%PDF-1.4\n%\u00e2\u00e3\u00cf\u00d3\n', offs = [], k;
+    for (k = 1; k <= total; k++) { offs[k] = body.length; body += k + ' 0 obj\n' + objs[k] + '\nendobj\n'; }
+    var xref = body.length;
+    body += 'xref\n0 ' + (total + 1) + '\n0000000000 65535 f \n';
+    for (k = 1; k <= total; k++) body += ('0000000000' + offs[k]).slice(-10) + ' 00000 n \n';
+    body += 'trailer\n<< /Size ' + (total + 1) + ' /Root 1 0 R /Info 5 0 R >>\nstartxref\n' + xref + '\n%%EOF\n';
+    var bytes = new Uint8Array(body.length);
+    for (k = 0; k < body.length; k++) bytes[k] = body.charCodeAt(k) & 255;
+    return bytes;
+  }
+  // scope 'month' = the one month y/m; 'year' = Jan..Dec of y (one page each).
+  function pdfCalendarBytes(item, scope, y, m, ctx) {
+    var pages = [], mm, from = scope === 'year' ? 1 : m, to = scope === 'year' ? 12 : m;
+    for (mm = from; mm <= to; mm++) pages.push(pdfMonthContent(pdfCalendarMonth(item, y, mm, ctx)));
+    var t = pdfCalendarMonth(item, y, from, ctx).title + ' - ' + (scope === 'year' ? y : OT_GLANCE_MONTHS[m - 1] + ' ' + y);
+    return pdfBuildDocument(pages, t);
+  }
+
   root.PatrolEngine = { timeToMin: timeToMin, pad2: pad2,
     CONFIG: CONFIG, DAY: DAY, mod: mod, toDay: toDay, fromYMD: fromYMD, toISO: toISO, parts: parts, today: today,
     unit: unit, squad: squad, cycleOffset: cycleOffset, squadsOff: squadsOff, squadsWorking: squadsWorking, isRDO: isRDO,
     tour12Key: tour12Key, tour12Squad: tour12Squad, tour12Offset: tour12Offset, tour12OffPhase: tour12OffPhase, tour12OffSquad: tour12OffSquad, tour12IsOff: tour12IsOff, tour12SquadsOff: tour12SquadsOff, tour12SquadsWorking: tour12SquadsWorking, tour12OvertimeMin: tour12OvertimeMin,
     tour17Key: tour17Key, tour17Squad: tour17Squad, tour17Offset: tour17Offset, tour17WorkPhase: tour17WorkPhase, tour17WorkSquad: tour17WorkSquad, tour17IsOff: tour17IsOff, tour17SquadsOff: tour17SquadsOff, tour17SquadsWorking: tour17SquadsWorking, tour17OvertimeMin: tour17OvertimeMin,
     flipKey: flipKey, validFlip: validFlip, isPayWeek: isPayWeek, flipTourIsDays: flipTourIsDays, flipStart: flipStart,
-    nextDayOff: nextDayOff, chartDayBlock: chartDayBlock, nextWorkday: nextWorkday, countRDOs: countRDOs, isTourChange: isTourChange, countTourChanges: countTourChanges, isPayday: isPayday, nextPayday: nextPayday,
+    nextDayOff: nextDayOff, chartDayBlock: chartDayBlock, nextWorkday: nextWorkday, countRDOs: countRDOs, isTourChange: isTourChange, countTourChanges: countTourChanges, isPayday: isPayday, otRuleDay: otRuleDay, otSameDay: otSameDay, otRuleApplies: otRuleApplies, otAnchorISO: otAnchorISO, otOnDay: otOnDay, tourCountsISO: tourCountsISO, repairLinkedOT: repairLinkedOT, nextPayday: nextPayday,
     periodsForPayday: periodsForPayday, regularPaydayFor: regularPaydayFor, overtimePaydayFor: overtimePaydayFor, regularPeriodFor: regularPeriodFor, overtimePeriodFor: overtimePeriodFor, payPeriodsInYear: payPeriodsInYear, otExpectedPayday: otExpectedPayday, hoursBetween: hoursBetween, entryHours: entryHours,
     otPay: otPay, regularDaysWorked: regularDaysWorked, parseHM: parseHM, fmtHM: fmtHM, formatTourInput: formatTourInput, tourLenError: tourLenError, tourEnd: tourEnd, formatTimeInput: formatTimeInput, normTime: normTime, countsNextDay: countsNextDay, otDay: otDay, attrDay: attrDay, tourEndInfo: tourEndInfo, fmtMDY: fmtMDY, defaultTourWindow: defaultTourWindow, tourSpanMinutes: tourSpanMinutes, suggestEndDate: suggestEndDate, workedVsScheduled: workedVsScheduled, cleanTourEntry: cleanTourEntry, tourEntries: tourEntries, isAssignmentEntry: isAssignmentEntry, cleanAssignmentEntry: cleanAssignmentEntry, assignmentEntries: assignmentEntries, mergeTourEntries: mergeTourEntries, writeAssignmentEntries: writeAssignmentEntries, assignmentTimeText: assignmentTimeText, assignmentReminderText: assignmentReminderText, paidDetailBrief: paidDetailBrief, dayAssignments: dayAssignments, assignmentEventWindow: assignmentEventWindow, dayTour: dayTour, tourDisplay: tourDisplay, schedTour: schedTour, assignmentType: assignmentType, cleanAssignment: cleanAssignment, validateAssignment: validateAssignment, assignmentLabel: assignmentLabel, assignmentSuggestions: assignmentSuggestions, applySite: applySite, CLOUD_PRIVATE: CLOUD_PRIVATE, normUsername: normUsername, usernameIsReserved: usernameIsReserved, usernameError: usernameError, passwordError: passwordError, usernameEmail: usernameEmail, stableStr: stableStr, hashStr: hashStr, stripPrivate: stripPrivate, planPrivateProfile: planPrivateProfile, syncRecords: syncRecords, applyRecord: applyRecord, syncPlan: syncPlan, markPushed: markPushed, mergeRemote: mergeRemote, seedMeta: seedMeta, restampDirty: restampDirty, hasLocalData: hasLocalData, recId: recId, SLIP: SLIP, detectPaper: detectPaper, homography: homography, applyH: applyH, warpPerspective: warpPerspective, warpSize: warpSize, paperAspect: paperAspect, enhanceScan: enhanceScan, slipPdf: slipPdf, jpegSize: jpegSize, bytesToB64: bytesToB64, b64ToBytes: b64ToBytes, slipKind: slipKind, cleanSlipMeta: cleanSlipMeta, fmtBytes: fmtBytes, fullCorners: fullCorners, orderCorners: orderCorners, convexHull: convexHull, sameAddr: sameAddr, normAddr: normAddr, selectedCourts: selectedCourts, siteByName: siteByName, migrateAssignments: migrateAssignments, trainingLocations: trainingLocations, courtList: courtList, applyCourt: applyCourt, previousCourts: previousCourts, assignmentLocation: assignmentLocation, assignmentNavAddress: assignmentNavAddress, upcomingItems: upcomingItems, commandById: commandById, isPduCommand: isPduCommand, isFtuCommand: isFtuCommand, searchCommands: searchCommands, phoneDigits: phoneDigits, fmtPhone: fmtPhone, telHref: telHref, cleanDirMine: cleanDirMine, cleanDirPhone: cleanDirPhone, cleanDirCustom: cleanDirCustom, emptyDirMine: emptyDirMine, dirKindMatch: dirKindMatch, searchDirectory: searchDirectory, dirUnitCanon: dirUnitCanon, dirUnitCompact: dirUnitCompact, dirUnitAbbrevTable: dirUnitAbbrevTable, dirUnitInitialism: dirUnitInitialism, dirUnitExpandAbbrev: dirUnitExpandAbbrev, dirUnitAliases: dirUnitAliases, dirUnitExtraAliases: dirUnitExtraAliases, dirUnitSearchRecord: dirUnitSearchRecord, isDirPersonLine: isDirPersonLine, extractDirUnitLabel: extractDirUnitLabel, groupDirTextLines: groupDirTextLines, buildVerifiedDirectoryIndex: buildVerifiedDirectoryIndex, searchVerifiedDirectory: searchVerifiedDirectory, cleanCommand: cleanCommand, commandNeedsAddress: commandNeedsAddress, commandShort: commandShort, geoSuggest: geoSuggest, fmtGeoSearch: fmtGeoSearch, fmtPhoton: fmtPhoton, fmtGoogle: fmtGoogle, localAddrMatches: localAddrMatches, mergeSuggestions: mergeSuggestions, geoUrl: geoUrl, titleCase: titleCase, commandError: commandError, routeUrl: routeUrl, routeUrls: routeUrls, navPoint: navPoint, computeEta2: computeEta2, siteForAddress: siteForAddress, addressSuggestions: addressSuggestions, navUrls: navUrls, buildBackup: buildBackup, computeEta: computeEta, fmtClock: fmtClock, fmtDur: fmtDur, ETA_MSG: ETA_MSG, upcomingAssignments: upcomingAssignments, extra15Rule: extra15Rule, extra15On: extra15On, extra15Key: extra15Key, extra15Range: extra15Range, extra15RuleRange: extra15RuleRange, validateExtra15: validateExtra15, pduKey: pduKey, pduTeam: pduTeam, pduColor: pduColor, pduShift: pduShift, pduTeamsOn: pduTeamsOn, pduCycleDay: pduCycleDay, periodHours: periodHours, leaveLineLabel: leaveLineLabel, regularPeriodExcusals: regularPeriodExcusals, formatRegularPeriodExcusalLine: formatRegularPeriodExcusalLine, calendarQuarter: calendarQuarter, quarterRange: quarterRange, shiftQuarter: shiftQuarter, otHoursSplitFromResult: otHoursSplitFromResult, otHoursSplit: otHoursSplit, setDayForDay: setDayForDay, clearDayForDay: clearDayForDay, syncExtraOT: syncExtraOT, rdoOtSpan: rdoOtSpan, dayEntryOption: dayEntryOption, dayEntryOptions: dayEntryOptions, defaultDayEntry: defaultDayEntry, dayEntryOf: dayEntryOf, hasPaidDetail: hasPaidDetail, isISODate: isISODate, serviceLength: serviceLength, serviceInfo: serviceInfo, longevityBracket: longevityBracket, payRow: payRow, payPlacement: payPlacement, payNextChange: payNextChange, payInfo: payInfo, payStepLabel: payStepLabel, tourIsNight: tourIsNight, otEntryPay: otEntryPay, otPayList: otPayList, otCompOptions: otCompOptions, parsePaidDetail: parsePaidDetail, stripBoroSuffix: stripBoroSuffix, splitPaidAddress: splitPaidAddress, joinPaidAddress: joinPaidAddress, mergePaidVendors: mergePaidVendors, rememberPaidVendor: rememberPaidVendor, paidVendorKey: paidVendorKey, textMatchKey: textMatchKey, titleCaseName: titleCaseName, canonicalLabel: canonicalLabel, previousDetailNames: previousDetailNames, previousDetailLocations: previousDetailLocations, vendorNameList: vendorNameList, unifyDuplicateLabels: unifyDuplicateLabels, parseIntersection: parseIntersection, isIntersectionQuery: isIntersectionQuery, normalizeIntersectionQuery: normalizeIntersectionQuery, parsePaidAmount: parsePaidAmount, paidDetailAmount: paidDetailAmount, paidDetailTaxDate: paidDetailTaxDate, daysBetweenISO: daysBetweenISO, paidDetailTiming: paidDetailTiming, paidDetailTimingCaptions: paidDetailTimingCaptions, paidVendorNames: paidVendorNames, cleanVendorGroups: cleanVendorGroups, vendorReportName: vendorReportName, addVendorToGroup: addVendorToGroup, removeVendorFromGroup: removeVendorFromGroup, renameVendorGroup: renameVendorGroup, ungroupVendor: ungroupVendor, suggestVendorGroups: suggestVendorGroups, paidDetailTaxReport: paidDetailTaxReport, buildPaidDetailXlsx: buildPaidDetailXlsx, buildPaidDetailCsv: buildPaidDetailCsv, parseXlsx: parseXlsx, paidDetailRate: paidDetailRate, paidDetailMinutes: paidDetailMinutes, paidDetailPay: paidDetailPay, paidDetailTotals: paidDetailTotals, paidDetailWindow: paidDetailWindow, paidDetailConflict: paidDetailConflict, paidDetailNotes: paidDetailNotes, paidDetailDay: paidDetailDay, paidDetailDuration: paidDetailDuration, roundPaidMin: roundPaidMin, cleanPaidDetail: cleanPaidDetail, addMonthsISO: addMonthsISO, addYearsISO: addYearsISO, retirementDateOf: retirementDateOf, retirementRemain: retirementRemain, retirementCountdown: retirementCountdown, endCompare: endCompare, parseTourCross: parseTourCross, inferTourOT: inferTourOT, syncEndOT: syncEndOT, syncWorkedOT: syncWorkedOT, syncEntryOT: syncEntryOT, leaveBalances: leaveBalances, fmtBankMin: fmtBankMin, fmtBankFull: fmtBankFull, leaveBankNegatives: leaveBankNegatives, parseBalanceHM: parseBalanceHM, bankDayMinutes: bankDayMinutes, fmtDayEquiv: fmtDayEquiv, fmtChart: fmtChart, chartTimeFromTour: chartTimeFromTour, isDetectiveRank: isDetectiveRank, isSergeantRank: isSergeantRank, isLieutenantRank: isLieutenantRank, isPoliceOfficerRank: isPoliceOfficerRank, chartKind: chartKind, rankStartDate: rankStartDate, yearsInRankAtLeast: yearsInRankAtLeast, chartTimeEligibility: chartTimeEligibility, chartTimeForDay: chartTimeForDay, chartTimeRange: chartTimeRange, shortLeaveEntries: shortLeaveEntries, dayHasEntries: dayHasEntries, isFullDayExcusal: isFullDayExcusal, leaveRangeIsos: leaveRangeIsos, leaveRangeConflicts: leaveRangeConflicts, applyLeaveRange: applyLeaveRange, vacationRangeIsos: vacationRangeIsos, vacationRangeConflicts: vacationRangeConflicts, applyVacationRange: applyVacationRange, deleteDay: deleteDay,
     steadyKey: steadyKey, parseChart: parseChart, validChartKey: validChartKey, chartInfo: chartInfo, sortCharts: sortCharts, chartAt: chartAt, chartChanges: chartChanges, nextOff: nextOff, nextOn: nextOn, reviewOverrides: reviewOverrides, DOW3: DOW3,
@@ -8211,7 +8487,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     travelEligible: travelEligible, travelSuggest: travelSuggest, travelMinutes: travelMinutes, cleanTravel: cleanTravel, travelPay: travelPay, precinctAt: precinctAt, precinctForAddress: precinctForAddress, inNycBox: inNycBox,
     finishTimeInput: finishTimeInput, otEntryPayBase: otEntryPayBase,
     cleanFuelFilter: cleanFuelFilter, visibleFuelFilter: visibleFuelFilter, effectiveFuelFilter: effectiveFuelFilter, fuelMatches: fuelMatches, fuelRmpIncompatible: fuelRmpIncompatible, haversineMiles: haversineMiles, nearestFuel: nearestFuel, FUEL_RMP_NOTE: FUEL_RMP_NOTE, FUEL_SOURCE_NOTE: FUEL_SOURCE_NOTE, FUEL_TYPES: FUEL_TYPES, pointInGeom: pointInGeom, firstContaining: firstContaining, nearestStation: nearestStation, coverAt: coverAt,
-    otTypeOf: otTypeOf, builtinOtTypes: builtinOtTypes, otCustomId: otCustomId, isBuiltinOtId: isBuiltinOtId, cleanOtCode: cleanOtCode, otCodeList: otCodeList, otTypes: otTypes, rememberOtCode: rememberOtCode, renameOtCode: renameOtCode, deleteOtCode: deleteOtCode, resolveOtType: resolveOtType, monthKeyOfOt: monthKeyOfOt, otEntryCashTime: otEntryCashTime, otGlanceMonthSummary: otGlanceMonthSummary, otTotalsByType: otTotalsByType, parseCapHours: parseCapHours, cleanOtCapLine: cleanOtCapLine, cleanOtCapMonth: cleanOtCapMonth, otCapMonthHasCaps: otCapMonthHasCaps, otCapsMap: otCapsMap, otCapsLegacyDefault: otCapsLegacyDefault, otCapsForMonth: otCapsForMonth, previousOtCapMonth: previousOtCapMonth, copyOtCaps: copyOtCaps, otCapPresets: otCapPresets, applyOtCapPreset: applyOtCapPreset, otHoursForCaps: otHoursForCaps, otCapUsage: otCapUsage, otCapCheck: otCapCheck, otCapRoundHours: otCapRoundHours, otCapFmtHours: otCapFmtHours, otCapSplitMessage: otCapSplitMessage, otCapSplitSuggest: otCapSplitSuggest
+    otTypeOf: otTypeOf, builtinOtTypes: builtinOtTypes, otCustomId: otCustomId, isBuiltinOtId: isBuiltinOtId, cleanOtCode: cleanOtCode, otCodeList: otCodeList, otTypes: otTypes, rememberOtCode: rememberOtCode, renameOtCode: renameOtCode, deleteOtCode: deleteOtCode, resolveOtType: resolveOtType, monthKeyOfOt: monthKeyOfOt, otEntryCashTime: otEntryCashTime, otGlanceMonthSummary: otGlanceMonthSummary, otTotalsByType: otTotalsByType, parseCapHours: parseCapHours, cleanOtCapLine: cleanOtCapLine, cleanOtCapMonth: cleanOtCapMonth, otCapMonthHasCaps: otCapMonthHasCaps, otCapsMap: otCapsMap, otCapsLegacyDefault: otCapsLegacyDefault, otCapsForMonth: otCapsForMonth, previousOtCapMonth: previousOtCapMonth, copyOtCaps: copyOtCaps, otCapPresets: otCapPresets, applyOtCapPreset: applyOtCapPreset, otHoursForCaps: otHoursForCaps, otCapUsage: otCapUsage, otCapCheck: otCapCheck, otCapRoundHours: otCapRoundHours, otCapFmtHours: otCapFmtHours, otCapSplitMessage: otCapSplitMessage, otCapSplitSuggest: otCapSplitSuggest,
+    pdfCalendarList: pdfCalendarList, pdfCalendarMonth: pdfCalendarMonth, pdfCalendarBytes: pdfCalendarBytes, pdfCalendarFileName: pdfCalendarFileName, pdfBuildDocument: pdfBuildDocument, pdfMonthContent: pdfMonthContent, pdfSlug: pdfSlug
   };
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
@@ -8288,12 +8565,26 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var unified = E.unifyDuplicateLabels(asgIn, toursIn, stIn);
     return { app: b.app, version: b.version, profile: prof, sync: d.sync && typeof d.sync === 'object' ? d.sync : {}, updatedAt: d.updatedAt || null, tours: unified.tours,
       settings: unified.settings,
-      overtime: Array.isArray(d.overtime) ? d.overtime : [],
+      overtime: repairOT(d, unified.tours, prof),
       leave: d.leave && typeof d.leave === 'object' && !Array.isArray(d.leave) ? d.leave : {},
       extra15: d.extra15 && typeof d.extra15 === 'object' && !Array.isArray(d.extra15) ? d.extra15 : {}, // per-month +15 range overrides
       assignments: unified.assignments,
       slips: (function (m) { var o = {}; if (m && typeof m === 'object') Object.keys(m).forEach(function (k) { var c = /^\d{4}-\d{2}-\d{2}$/.test(k) && E.cleanSlipMeta(m[k]); if (c) o[k] = c; }); return o; })(d.slips), // slip metadata (files live in IndexedDB) // daily assignments by date (preset name in training text -> location)
       dirMine: E.cleanDirMine(d.dirMine) };
+  }
+  // t517u: linked overtime (late end / holdover / extra entry) must follow its parent tour's counted day. Re-derive countsFor from the parent
+  // on load (standalone rows are never touched); rows whose parent can't be found are left alone.
+  function repairOT(d, tours, prof) {
+    var ot = Array.isArray(d.overtime) ? d.overtime : [];
+    if (!ot.some(function (e) { return e && (e.linkedEnd || e.linkedEntry); })) return ot;
+    try {
+      var r = E.repairLinkedOT(ot, function (iso, e) {
+        var tr = tours && tours[iso]; if (!tr || !E.isISODate(iso)) return null;
+        var st = tr.start || e.workStart || e.schedStart || (prof && prof.tourStart) || '';
+        return st ? { ruleNext: E.countsNextDay(st), sameDay: !!tr.countSameDay } : null;
+      });
+      return r.overtime;
+    } catch (x) { return ot; }
   }
   // Earliest date with anything saved (first history record for profiles without a hire date).
   function earliestEntry(d) {
@@ -8796,7 +9087,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (pi.source === 'none') return 'Add your hire date (or your own hourly rate) in Settings to estimate OT pay.';
     return 'OT pay estimated at ' + mult() + '&times; ' + money(pi.manualRate) + '/h.';
   }
-  function otByDate() { var m = {}; S.overtime.forEach(function (e) { (m[e.date] = m[e.date] || []).push(e); }); return m; }
+  function otByDate() { var m = {}; S.overtime.forEach(function (e) { var k = E.otAnchorISO(e); (m[k] = m[k] || []).push(e); }); return m; } // linked OT is listed on its tour's day
 
   // ---------- render ----------
   // Beta testers (profiles.beta, set by the admin) see section numbers (1a, 2b...) on every page; everyone else never does.
@@ -9366,6 +9657,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       if (tr.dd) marks += '<i class="m-dd">D/D</i>';
       if (tr.plus15) marks += '<i class="m-p15">+15</i>';
       if (tr.countsNext) marks += '<i class="m-nx" title="Starts ' + tr.start + ': counts for the next day">' + tr.start.slice(0, 2) + '&rarr;+1</i>';
+      else if (tr.sameDay) marks += '<i class="m-nx m-nxs" title="Starts ' + tr.start + ': counting for this day (override)">' + tr.start.slice(0, 2) + '&rarr;0</i>';
       var asg = S.assignments[iso], asgT = asg && E.assignmentType(asg.type);
       var asgMarks = E.dayAssignments(S, iso), am = 0;
       asgMarks.forEach(function (ax) {
@@ -9394,7 +9686,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '<span><i class="m-ot m-ot-split">OT</i> Split</span></div>' +
       '<div class="calfoot"><span class="cfbtns">' + ((y !== tp.y || m !== tp.m) ? '<button class="btn sm" data-act="calToday">Today</button>' : '') +
       '<button class="btn sm legbtn' + (S.settings.legendOpen ? ' on' : '') + '" data-act="legendToggle" aria-expanded="' + (S.settings.legendOpen ? 'true' : 'false') + '" aria-controls="calLegend">Legend <span class="chev" aria-hidden="true">&#9662;</span></button></span></div>' +
-      (peeking ? '' : '<div class="cfchanges" id="tourChangesLine">Tour changes: ' + tcMonth + ' this month · ' + tcYear + ' this year</div>') +
+      pdfCalendarsHtml(y, m) +
       '<div class="legend" id="calLegend"' + (S.settings.legendOpen ? '' : ' hidden') + '>' +
       (all && pdView ? ['blue', 'yellow', 'green'].map(function (x) { var t = PDU.teams.filter(function (tm) { return tm.map[x] === 'rdo'; })[0]; return '<span><i class="sw" style="background:' + PDU.colors[x].color + '"></i>' + PDU.colors[x].name + ': ' + esc(t.name) + ' RDO</span>'; }).join('')
            : all && t17View ? C.tour17.squads.map(function (s) { return '<span><i class="sw" style="background:' + s.color + '"></i>' + esc(s.name) + ' working</span>'; }).join('')
@@ -9412,8 +9704,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '<span><i class="m-chg" style="font-style:normal;font-size:10px;font-weight:800;padding:0 4px;border-radius:4px">&#8644;</i>Chart change</span>' +
       C.leaveTypes.filter(function (l) { return !l.hidden; }).map(function (l) { return '<span><i style="font-style:normal;font-size:10px;font-weight:800;padding:1px 5px;border-radius:4px;background:' + l.color + ';color:#fff">' + l.short + '</i>' + l.label + '</span>'; }).join('') +
       C.assignmentTypes.filter(function (a) { return !a.retired || Object.keys(S.assignments).some(function (k) { return S.assignments[k] && S.assignments[k].type === a.id; }); }).map(function (a) { return '<span>' + asgCalendarBadge(a) + esc(a.label) + '</span>'; }).join('') +
-      '</div><div class="cfhint hint" id="calTapHint">Tap any day to add an assignment, leave, notes or overtime.</div>' +
+      '</div>' +
       chgList.map(function (c) { var ci = E.chartInfo(c.chart, u); return '<div class="chgline"><i class="m-chg">&#8644;</i> Chart change: <b>' + esc(ci ? ci.name : c.chart) + '</b> from ' + fmt(c.day) + '</div>'; }).join('') + '</div>';
+    // 1j: the Tour changes count, in its own card right below the calendar (hidden while viewing someone else's calendar)
+    if (!peeking) html += '<div class="card tcchcard" data-sec="1j"><div class="tcrow"><div class="cfchanges" id="tourChangesLine">Tour changes: ' + tcMonth + ' this month · ' + tcYear + ' this year</div>' +
+      '<button type="button" class="helpbtn" data-act="helpOpen" data-help-for="calTapHint" aria-label="Help" aria-expanded="false" aria-haspopup="dialog">?</button></div>' +
+      '<div class="cfhint hint" id="calTapHint">Tour changes counts the days your tour was changed from your scheduled tour, for the month on the calendar and for the whole year. Tap any day on the calendar to add an assignment, leave, notes or overtime.</div></div>';
     html += upcomingCard();
     html += leaveHomeCard();
     html += retireCard();
@@ -9517,6 +9813,47 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '<div class="leavehd" data-act="leaveBalToggle" role="button" tabindex="0" aria-expanded="' + (open ? 'true' : 'false') + '"><h3>Leave Balances</h3><span class="chev" aria-hidden="true">' + (open ? '\u25be' : '\u25b8') + '</span></div>' +
       (open ? body : (anySet ? '<div class="leavehome-sum" id="leaveBalSum">' + sumHtml + '</div>' : '') + alertHtml + noneHtml + (otherSum ? '<div class="leavehome-sum" id="leaveOtherSum">' + esc(otherSum) + '</div>' : '')) + '</div>';
   }
+  // ---- 1d: "PDF calendars" dropdown (r151). Plain schedule grids only; see the engine's pdfCalendar* functions.
+  function pdfScope() { return ui.pdfScope === 'year' ? 'year' : 'month'; }
+  function pdfCalendarsHtml(y, m) {
+    var list = E.pdfCalendarList(U()), sc = pdfScope(), lastGroup = '', items = '';
+    list.forEach(function (it) {
+      if (it.group !== lastGroup) { items += '<div class="pdfgrp" role="presentation">' + esc(it.group) + '</div>'; lastGroup = it.group; }
+      var sub = it.kind === 'mine' ? (mySquad().name || '') : '';
+      items += '<button type="button" class="pdfitem" role="menuitem" data-act="pdfCal" data-id="' + esc(it.id) + '"><span class="pdfname">' + esc(it.label) + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span><span class="pdfgo" aria-hidden="true">PDF</span></button>';
+    });
+    return '<div class="pdfwrap" id="pdfWrap"><button type="button" class="btn sm pdfbtn' + (ui.pdfOpen ? ' on' : '') + '" id="pdfBtn" data-act="pdfToggle" aria-haspopup="menu" aria-expanded="' + (ui.pdfOpen ? 'true' : 'false') + '" aria-controls="pdfMenu">PDF calendars <span class="chev" aria-hidden="true">&#9662;</span></button>' +
+      '<div class="pdfmenu" id="pdfMenu" role="menu" aria-label="PDF calendars"' + (ui.pdfOpen ? '' : ' hidden') + '>' +
+      '<div class="pdfscope" role="group" aria-label="PDF range"><button type="button" data-act="pdfScope" data-v="month" aria-pressed="' + (sc === 'month' ? 'true' : 'false') + '" class="' + (sc === 'month' ? 'on' : '') + '">' + MONTHS[m - 1] + ' ' + y + '</button>' +
+      '<button type="button" data-act="pdfScope" data-v="year" aria-pressed="' + (sc === 'year' ? 'true' : 'false') + '" class="' + (sc === 'year' ? 'on' : '') + '">Full year ' + y + '</button></div>' +
+      '<div class="pdfnote">Clean grids with RDOs and pay days only. No entries or notes. ' + (canShareFiles() ? 'Opens the share sheet.' : 'Downloads the file.') + '</div>' +
+      items + '<div class="pdfstat" id="pdfStat" role="status" aria-live="polite"></div></div></div>';
+  }
+  function pdfMake(id) {
+    var list = E.pdfCalendarList(U()), it = list.filter(function (x) { return x.id === id; })[0]; if (!it) return null;
+    var y = ui.calY, m = ui.calM, sc = pdfScope();
+    var bytes = E.pdfCalendarBytes(it, sc, y, m, { who: myWho(), unitId: U(), pay: payOpts(), mineName: mySquad(T).name });
+    return { item: it, name: E.pdfCalendarFileName(it, sc, y, m), blob: new Blob([bytes], { type: 'application/pdf' }) };
+  }
+  function pdfSave(id) {
+    var r = pdfMake(id), st = document.getElementById('pdfStat'); if (!r) return;
+    function say(msg) { if (st) st.textContent = msg; }
+    function dl() { downloadBlob(r.blob, r.name); say('Saved ' + r.name); }
+    try {
+      var file = new File([r.blob], r.name, { type: 'application/pdf' });
+      if (navigator.canShare && navigator.share && navigator.canShare({ files: [file] })) {
+        say('Opening share sheet...');
+        navigator.share({ files: [file], title: r.item.label }).then(function () { say('Shared ' + r.name); }).catch(function (e) { if (e && e.name === 'AbortError') say(''); else dl(); });
+        return;
+      }
+    } catch (e) {}
+    dl();
+  }
+  function pdfClose(focusBtn) {
+    if (!ui.pdfOpen) return; ui.pdfOpen = false;
+    var mn = document.getElementById('pdfMenu'), b = document.getElementById('pdfBtn');
+    if (mn) mn.hidden = true; if (b) { b.classList.remove('on'); b.setAttribute('aria-expanded', 'false'); if (focusBtn && b.focus) b.focus(); }
+  }
   function upcomingCard() {
     var all = E.upcomingItems(S, T), show = all.slice(0, 6);
     return '<div class="card" id="upcomingAsg" data-sec="1e"><h3 style="margin-top:0">Upcoming assignments</h3>' +
@@ -9570,8 +9907,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function otRow(e, opts) {
     opts = opts || {};
     var d = E.toDay(e.date), sel = !!(opts.select && ui.otSel);
-    var when = fmt(d) + (e.mode === 'times' && e.start ? ' · ' + esc(e.start) + '–' + esc(e.end) : '') + (E.otDay(e) !== d ? ' · <b class="nxtxt">counts ' + fmt(d + 1) + '</b>' : '');
-    var paid = otIsPaid(e), paidIso = otPaidDate(e), p0 = E.overtimePaydayFor(d, payOpts()), pe = E.otExpectedPayday(e, T, paid, payOpts()), cashy = (entryPay(e).cashHours || 0) > 1e-9, exp = fmt(cashy ? pe : p0) + (cashy && pe !== p0 ? ' <b class="carrytag">carried from ' + fmt(p0, 'md') + '</b>' : '');
+    var when = fmt(d) + (e.mode === 'times' && e.start ? ' · ' + esc(e.start) + '–' + esc(e.end) : '') + (e.countSameDay && E.otRuleApplies(e) ? ' · <b class="nxtxt">counts ' + fmt(d) + ' (override)</b>' : E.otDay(e) !== d ? ' · <b class="nxtxt">counts ' + fmt(E.otDay(e)) + '</b>' : '');
+    var paid = otIsPaid(e), paidIso = otPaidDate(e), p0 = E.overtimePaydayFor(E.otDay(e), payOpts()), pe = E.otExpectedPayday(e, T, paid, payOpts()), cashy = (entryPay(e).cashHours || 0) > 1e-9, exp = fmt(cashy ? pe : p0) + (cashy && pe !== p0 ? ' <b class="carrytag">carried from ' + fmt(p0, 'md') + '</b>' : '');
     var paidLbl = paid ? ('Paid' + (paidIso ? ' ' + E.fmtMDY(paidIso) : '')) : 'Unpaid';
     var badge = paid
       ? '<span class="otbadge paid" data-act="otPaidChip" data-kind="ot" data-id="' + esc(e.id) + '" role="button" aria-label="Remove paid">' + paidLbl + '</span>'
@@ -10103,7 +10440,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
   function otRow_UNUSED(e) {
     var h = E.entryHours(e), d = E.toDay(e.date);
-    var when = fmt(d) + (e.mode === 'times' && e.start ? ' &middot; ' + esc(e.start) + '–' + esc(e.end) : '') + (E.otDay(e) !== d ? ' &middot; <b class="nxtxt">counts for ' + fmt(d + 1) + '</b>' : '');
+    var when = fmt(d) + (e.mode === 'times' && e.start ? ' &middot; ' + esc(e.start) + '–' + esc(e.end) : '') + (E.otDay(e) !== d ? ' &middot; <b class="nxtxt">counts for ' + fmt(E.otDay(e)) + '</b>' : '');
     return '<button class="item" data-act="otEdit" data-id="' + esc(e.id) + '"><div class="main"><div class="t1">' + esc(otType(e.type).label) + (e.linkedTour ? ' <span class="chip" style="font-size:11px;padding:1px 6px;background:#fffbe6;border:1.5px dashed ' + mySquad().color + '">RDO tour</span>' : e.linkedEnd ? ' <span class="chip" style="font-size:11px;padding:1px 6px;background:#fff7ed;border:1.5px dashed #c2410c">Late end</span>' : '') + (function (t) { return t && !t.ineligible && t.minutes ? ' <span class="chip travchip" style="font-size:11px;padding:1px 6px">Travel ' + E.fmtHM(t.minutes) + (t.comp === 'time' ? ' comp' : '') + '</span>' : ''; })(entryPay(e).travel) + '</div><div class="t2">' + when + (e.notes ? ' &middot; ' + esc(e.notes) : '') + '</div><div class="t2" style="color:var(--pay);font-weight:700">Paid ' + fmt(E.overtimePaydayFor(d, payOpts())) + '</div></div>' +
       '<div class="right">' + hrs(h) + '<small>' + (function (r) { return payText({ pay: r.pay, comp: r.compMinutes || 0 }); })(entryPay(e)) + '</small></div></button>';
   }
@@ -12341,7 +12678,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '</div>' +
       sectorFilterHtml() +
       '</div>' +
-      '<div class="map-legend" data-sec="4m"><p>Reference map only — it does not give turn-by-turn directions. Use Google, Apple, or Waze for that.</p><p class="build-tag muted" id="mapBuildTag">Build r150 · patrol-51ada22b3a05</p></div>' +
+      '<div class="map-legend" data-sec="4m"><p>Reference map only — it does not give turn-by-turn directions. Use Google, Apple, or Waze for that.</p><p class="build-tag muted" id="mapBuildTag">Build r152 · patrol-c874b348912d</p></div>' +
       '</div>';
     var mapTools = '<div class="dir-map-chrome">' +
       '<div class="dir-map-search"><input id="dirQ" class="dirq acIn" data-ac="map" type="text" value="' + esc(q) + '" placeholder="Search an address or precinct" aria-label="Search an address or precinct" autocomplete="off"></div>' +
@@ -13559,7 +13896,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var pon = E.pduTeamsOn(d), dcol = pduColorInfo(d);
     var status = '<div class="status-line" data-sec="6a"><span class="chip" style="' + (offNow || dt.extra ? 'background:' + sq.color + ';color:' + sq.ink + ';border-color:transparent' : '') + '">' + lbl + '</span>' +
       (E.isPayday(d, payOpts()) ? '<span class="chip" style="background:var(--pay);color:#fff;border-color:transparent">Payday</span>' : '') +
-      (dt.countsNext ? '<span class="chip nxchip" id="nxChip">' + esc(E.tourEndInfo(dt.start, dt.len, d).note) + '</span>' : '') +
+      (dt.countsNext ? '<span class="chip nxchip" id="nxChip">' + esc(E.tourEndInfo(dt.start, dt.len, d).note) + '</span>' : dt.sameDay ? '<span class="chip nxchip" id="nxChip">Counting for ' + fmt(d) + ' (override)</span>' : '') +
       (dt.plus15 ? '<span class="chip" style="background:#B45309;color:#fff;border-color:transparent">+15 &middot; tour ' + E.fmtHM(dt.len) + '</span>' : '') +
       (function () { var c = E.chartChanges(myWho()).filter(function (x) { return x.day === d; })[0], ci = c && E.chartInfo(c.chart, u); return c ? '<span class="chip" style="background:#7c2d12;color:#fff;border-color:transparent">Chart change: ' + esc(ci ? ci.name : c.chart) + '</span>' : ''; })() +
       (function () { var b = E.chartDayBlock(d, sq.id, u); return b ? '<span class="daypos" data-sec="6l">' + esc(b.label) + '</span>' : ''; })() +
@@ -13573,7 +13910,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       var on = entry.id === l.id;
       return '<button type="button" role="option" data-act="lvPick" data-t="' + l.id + '" class="' + (on ? 'on' : '') + '" style="' + (on ? 'background:' + l.color : '') + '" data-c="' + l.color + '" aria-selected="' + on + '"><span class="daysel-swatch" style="background:' + l.color + '"></span>' + esc(l.label) + '</button>';
     }).join('');
-    var ots = S.overtime.filter(function (e) { return e.date === iso; });
+    var ots = S.overtime.filter(function (e) { return E.otOnDay(e, iso); });
     openSheet(fmt(d, 'long'), status + pdNotesHtml(d, dt) +
       '<div class="field" id="dayEntry" data-sec="6b"><label for="lvOptsBtn">This day</label><div class="daysel" id="lvOpts" data-sel="' + esc(entry.id) + '">' +
         '<button type="button" class="daysel-btn" id="lvOptsBtn" data-act="daySelToggle" aria-haspopup="listbox" aria-expanded="false" aria-controls="lvOptsList">' +
@@ -15949,7 +16286,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
   function slipPdfBlob(iso) { return slipGet(iso).then(function (r) { if (!r || !r.pdf) throw new Error('missing'); return r.pdf; }); }
   function slipBoxIso() { var b = document.getElementById('slipBox'); return b ? b.dataset.iso : ''; }
-  function downloadBlob(blob, name) { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000); }
+  function downloadBlob(blob, name) { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.addEventListener('click', function (e) { e.stopPropagation(); }); document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000); }
   // backup: slip PDFs + thumbnails as base64 (only in the exported file; the copy/paste text stays small)
   function slipFilesForBackup() {
     return slipAll().then(function (all) {
@@ -16546,7 +16883,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var hasSavedTour = !addEntry && !!(src.timesSet || src.start || src.end || src.len);
     var openLeave = hideTour && hasSavedTour;
     var togHtml = addEntry ? '' : '<button type="button" class="tourtimes-tog" id="tourTimesToggle" data-act="tourTimesToggle" aria-expanded="' + (openLeave ? 'true' : 'false') + '" aria-controls="tourBox"' + (hideTour ? '' : ' hidden') + '>' + (openLeave ? 'Hide tour times <span class="ttchev" aria-hidden="true">&#9652;</span>' : 'Show tour times <span class="ttchev" aria-hidden="true">&#9662;</span>') + '</button>';
-    var html = togHtml + '<div class="card daycard" id="tourBox" data-sec="6c" data-status="' + st + '" data-orig="' + st + '" data-rdo="' + (t.rdo ? '1' : '0') + '" data-add="' + (addEntry ? '1' : '') + '" data-eid="' + esc(editingId) + '" data-tour-open="' + (openLeave ? '1' : '0') + '" data-tour-touched="' + (openLeave ? '1' : '0') + '"' + (hideTour && !openLeave ? ' hidden' : '') + '><h3 style="font-size:15px">' + (addEntry ? 'Additional entry' : 'Tour this day') + (E.isTourChange(t) && !addEntry ? ' <span class="chip" style="background:#0f172a;color:#fff;border-color:transparent">Modified</span>' : '') + '</h3>';
+    var html = togHtml + '<div class="card daycard" id="tourBox" data-sec="6c" data-status="' + st + '" data-orig="' + st + '" data-sameday="' + (t.sameDay ? '1' : '') + '" data-rdo="' + (t.rdo ? '1' : '0') + '" data-add="' + (addEntry ? '1' : '') + '" data-eid="' + esc(editingId) + '" data-tour-open="' + (openLeave ? '1' : '0') + '" data-tour-touched="' + (openLeave ? '1' : '0') + '"' + (hideTour && !openLeave ? ' hidden' : '') + '><h3 style="font-size:15px">' + (addEntry ? 'Additional entry' : 'Tour this day') + (E.isTourChange(t) && !addEntry ? ' <span class="chip" style="background:#0f172a;color:#fff;border-color:transparent">Modified</span>' : '') + '</h3>';
     if (addEntry) html += '<div class="hint">Add another overtime tour on ' + esc(E.fmtMDY(iso)) + '. Your earlier entries for this day are kept.</div>';
     var pduWork = t.pdu && (t.shift === 'pm' || t.shift === 'am');
     var pduBox = pduWork && !addEntry ? '<div class="pduinfo" id="pduSched" data-sl="' + t.schedLen + '" data-ss="' + t.schedStart + '" data-lbl="' + PDU.shifts[t.shift].label + '"><b>Scheduled ' + PDU.shifts[t.shift].label + ' tour</b> &middot; ' + t.schedStart + '–' + E.tourEnd(t.schedStart, t.schedLen).end + ' &middot; counts <b>' + E.fmtHM(t.schedLen) + '</b>' + (t.plus15 || (t.schedLen !== PDU.shifts[t.shift].len) ? ' <i class="m-p15" style="font-style:normal;font-size:11px;font-weight:800;padding:1px 5px;border-radius:4px">+15</i><div style="font-size:12.5px">Includes the extra 15 minutes (Detective Duty Schedule). <button type="button" class="btn sm" data-act="x15Open" data-y="' + E.parts(d).y + '" style="min-height:28px;padding:0 8px">Ranges</button></div>' : '') +
@@ -16768,7 +17105,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     endCheck(start || phStart, len);
     if (info && info.note) {
       pop.hidden = false; pop.classList.toggle('nx', !!info.countsNext);
-      pop.innerHTML = '<div class="enx">' + esc(info.note) + '</div>';
+      pop.innerHTML = info.countsNext ? '<div class="enx nxadv">' + nxAdviceHtml(E.toISO(+box.dataset.d), (tb && tb.dataset.sameday === '1')) + '</div>' : '<div class="enx">' + esc(info.note) + '</div>';
       if (flash) { pop.classList.remove('pop'); void pop.offsetWidth; pop.classList.add('pop'); }
     } else { pop.hidden = true; pop.innerHTML = ''; }
     syncSchedBoxVisibility();
@@ -16846,7 +17183,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     slipDel(iso).then(function () { if (r.removed.slip) slipQueue(iso, 'del'); }, function () {}).then(fin, fin); // slip PDF: this device (IndexedDB) and the cloud bucket
   }
   function dayOtOnIso(e, iso) {
-    return e && (e.linkedEnd ? e.linkedEnd === iso : e.linkedTour ? e.linkedTour === iso : e.date === iso);
+    return E.otOnDay(e, iso);
   }
   function dayHasOtherThanPaid(iso) {
     var a = (S.assignments || {})[iso] || {}, lv = (S.leave || {})[iso] || {}, tr = (S.tours || {})[iso] || {};
@@ -17474,7 +17811,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (kind === 'end') {
       S.tours[iso] = Object.assign(tour, wr);
       var vs = (wr.start && wr.end && sc && sc.start && sc.end) ? workedVS(wr, sc) : null;
-      S.overtime = E.syncWorkedOT(S.overtime, iso, vs, uid());
+      S.overtime = E.syncWorkedOT(S.overtime, iso, vs, uid(), !!tour.countSameDay);
     } else if (kind === 'tour') {
       var span = E.rdoOtSpan(wr.start, wr.end);
       S.tours[iso] = Object.assign(tour, wr, { status: 'work', extra: true, len: span ? span.len : (x.hours ? Math.round(x.hours * 60) : undefined) });
@@ -17566,7 +17903,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var hasTimes = !!(e.workStart || e.start), times = e.mode !== 'hours' || hasTimes, lkEnd = !e.linkedTour && !!e.linkedEnd, lkEntry = !!e.linkedEntry, lk = !!e.linkedTour || lkEnd || lkEntry, lkIso = e.linkedTour || e.linkedEnd || e.date, lkRef = e.linkedTour || e.linkedEnd || e.linkedEntry || '', ro = lk ? ' disabled' : '';
     var win = otResolveWindows(e);
     openSheet(entry ? 'Edit overtime' : 'Log overtime',
-      '<form id="otForm" onsubmit="return false" data-id="' + esc(e.id) + '" data-linked="' + esc(lkRef) + '" data-lkind="' + (lkEnd ? 'end' : lkEntry ? 'entry' : lk ? 'tour' : '') + '">' +
+      '<form id="otForm" onsubmit="return false" data-id="' + esc(e.id) + '" data-linked="' + esc(lkRef) + '" data-lkind="' + (lkEnd ? 'end' : lkEntry ? 'entry' : lk ? 'tour' : '') + '" data-sameday="' + (e.countSameDay ? '1' : '') + '">' +
       (lk ? '<div class="ddpair" style="border-color:' + mySquad().color + '"><b>' + (lkEnd ? 'Tour ended late' : lkEntry ? 'Additional tour' : 'Extra tour on RDO') + '</b> &middot; ' + fmt(E.toDay(lkIso)) + '<div class="muted" style="font-size:12.5px">Times are linked to that day\'s tour. Saving here updates the day and this overtime entry.</div><button type="button" class="btn sm" data-act="day" data-d="' + E.toDay(lkIso) + '" style="margin-top:6px">Edit tour</button></div>' : '') +
       '<div class="field" data-sec="8a"><label for="otDate">Date</label><input type="date" class="dateIn" id="otDate" value="' + esc(e.date) + '" required' + ro + '>' +
       (lk ? '' : '<div class="otmore" id="otMoreWrap"><button type="button" class="btn sm" data-act="otMoreDates" id="otMoreDatesBtn">Add more dates</button><div class="mcalexchips" id="otMoreChips" hidden></div><div class="hint pdwarn" id="otMoreWarn" hidden></div></div>') +
@@ -17698,6 +18035,28 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       schedStart: sc.start || '', schedEnd: sc.end || '', schedStartDate: sc.startDate || '', schedEndDate: sc.endDate || '',
       comp: comp, cashHours: comp === 'split' && chm ? chm / 60 : '', timeHours: comp === 'split' && E.parseHM(((document.getElementById('otTimeDur') || {}).value || '')) ? E.parseHM(((document.getElementById('otTimeDur') || {}).value || '')) / 60 : '' };
   }
+  // ---- r152: next-day rule advisory + per-entry override (OT form 8g and the tour box 6c) ----
+  function nxAdviceHtml(iso, same) {
+    var d = E.isISODate(iso) ? E.toDay(iso) : null;
+    if (!d) return '<span class="nxtext">Starts at 8:00 PM or later, so this counts for the next day (next-day rule).</span>';
+    if (same) return '<span class="nxtext nxon" id="nxText">Counting for ' + fmt(d) + ' (override)</span><button type="button" class="nxbtn" data-act="nxUndo">Undo</button>';
+    return '<span class="nxtext" id="nxText">Starts at 8:00 PM or later, so this counts for ' + fmt(d + 1) + ' (next-day rule).</span><button type="button" class="nxbtn" data-act="nxOverride">Count for ' + fmt(d) + ' instead</button>';
+  }
+  function nxSet(t, on) {
+    var host = t.closest('#otForm, #tourBox'); if (!host) return;
+    host.dataset.sameday = on ? '1' : '';
+    if (host.id === 'otForm') otPreview(); else { updateEnd(false); var chip = document.getElementById('nxChip'), sb = document.getElementById('seBox'), dd = sb ? +sb.dataset.d : 0; if (chip && dd) chip.textContent = on ? 'Counting for ' + fmt(dd) + ' (override)' : 'Starts 20:00 or later: counts for ' + fmt(dd + 1); }
+    var b = host.querySelector('.nxbtn'); if (b && b.focus) try { b.focus({ preventScroll: true }); } catch (e) {}
+  }
+  function otNxStart(fe) {
+    var m = document.getElementById('otMode');
+    if (!m || m.dataset.mode === 'hours') return '';
+    return (typeof completeNorm === 'function' ? completeNorm(((document.getElementById('otStart') || {}).value || '')) : E.normTime(((document.getElementById('otStart') || {}).value || '').trim())) || (fe && (fe.workStart || fe.start)) || '';
+  }
+  function otSameDayFlag(fe) {
+    var f = document.getElementById('otForm'), st = otNxStart(fe);
+    return !!(f && !f.dataset.lkind && f.dataset.sameday === '1' && st && E.countsNextDay(st));
+  }
   function otPreview() { var el = document.getElementById('otPreview'); if (!el) return; if (typeof otSyncSlip === 'function') otSyncSlip({ splitSrc: ((document.getElementById('otForm') || { dataset: {} }).dataset.splitSrc) || '' }); otCompSync(); otTravSync(); var fe = otFormEntry(), h = fe.hours ? +fe.hours : E.entryHours(fe), dv = (document.getElementById('otDate') || {}).value; var fid = (document.getElementById('otForm') || { dataset: {} }).dataset.id, payEntry = Object.assign({ id: '__form', date: dv }, fe, { mode: 'hours', hours: h }); var pr = E.otPayList(S.overtime.filter(function (o) { return o.id !== fid; }).concat([payEntry]), { profile: S.profile, profileAt: profAt, multiplier: mult(), tourFor: otTourFor }).byId.__form, rl = document.getElementById('otRateLine'); if (rl) rl.innerHTML = otRateLine(pr, dv);
     el.innerHTML = hrs(h) + ' &middot; ' + payText({ pay: pr.pay, comp: pr.compMinutes || 0 });
     var nx = document.getElementById('otNxNote');
@@ -17706,10 +18065,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       if (document.getElementById('otMode') && document.getElementById('otMode').dataset.mode !== 'hours') {
         tourStart = (typeof completeNorm === 'function' ? completeNorm(((document.getElementById('otStart') || {}).value || '')) : E.normTime(((document.getElementById('otStart') || {}).value || '').trim())) || fe.workStart || fe.start || '';
       }
-      if (tourStart && E.countsNextDay(tourStart)) {
+      if (tourStart && E.countsNextDay(tourStart) && !((document.getElementById('otForm') || { dataset: {} }).dataset.lkind)) { // linked OT follows its tour: advisory/override live on the tour
         nx.hidden = false;
-        nx.textContent = 'Starts 20:00 or later: counts for ' + (dv ? fmt(E.toDay(dv) + 1) : 'the next day') + ' (hours and pay period).';
-      } else { nx.hidden = true; nx.textContent = ''; }
+        nx.innerHTML = nxAdviceHtml(dv, (document.getElementById('otForm') || { dataset: {} }).dataset.sameday === '1');
+      } else { nx.hidden = true; nx.innerHTML = ''; }
     }
     if (typeof otCapFormUpdate === 'function') otCapFormUpdate();
   }
@@ -17842,7 +18201,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         '<button type="button" class="' + ((s.defaultCalendar || 'google') === 'apple' ? 'on' : '') + '" data-act="calDefault" data-v="apple">Apple</button></div>' +
       '<h3 style="margin-top:20px" data-sec="9m">Subscribe to calendar</h3>' + calendarSubscribeHtml() +
       '<button class="btn danger block" data-act="reset" data-sec="9k" style="margin-top:20px">Erase all data</button>' +
-      '<p class="build-tag muted" id="appBuildTag">Build r150 · patrol-51ada22b3a05</p>');
+      '<p class="build-tag muted" id="appBuildTag">Build r152 · patrol-c874b348912d</p>');
     loadRecoveryEmail();
   }
 
@@ -18013,7 +18372,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function daySummary(d, savedMsg) {
     if (!E.dayHasEntries(S, E.toISO(d)) && !savedMsg) return daySheet(d);
     var iso = E.toISO(d), sq = mySquad(d), o = tourOpts(), dt = E.dayTour(d, sq.id, o), en = E.dayEntryOf(d, sq.id, o), opt = E.dayEntryOption(en.id) || { label: en.id, color: '#334155' };
-    var lv = S.leave[iso] || {}, a = S.assignments[iso], ov = S.tours[iso] || {}, ots = S.overtime.filter(function (e) { return e.date === iso; }), sm = (S.slips || {})[iso], rows = [];
+    var lv = S.leave[iso] || {}, a = S.assignments[iso], ov = S.tours[iso] || {}, ots = S.overtime.filter(function (e) { return E.otOnDay(e, iso); }), sm = (S.slips || {})[iso], rows = [];
     var sw = function (c, txt) { return '<span class="sw" style="width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:12px;background:' + c + '">' + (txt || '') + '</span>'; };
     var item = function (focus, icon, t1, t2, id) { return '<button type="button" class="item sumrow" data-act="dayEdit" data-d="' + d + '" data-focus="' + focus + '" id="' + id + '">' + icon + '<div class="main"><div class="t1">' + t1 + '</div>' + (t2 ? '<div class="t2">' + t2 + '</div>' : '') + '</div><div class="right sumgo">View / edit &rsaquo;</div></button>'; };
     var kind = dt.extra ? 'Overtime tour on RDO' : dt.ddWork ? 'Day for day &middot; working this RDO' : dt.ddOff ? 'Day for day &middot; off' : esc(opt.label);
@@ -18557,6 +18916,14 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         else if (!status && !len && !start && !end && !timesSet && !E.tourEntries(S.tours[iso] || {}).length && !E.assignmentEntries(S.tours[iso] || {}).length) delete S.tours[iso];
         else S.tours[iso] = endX({ status: status, len: len, start: start, entries: keepEnt });
       }
+      if (!addEntry) { // r152: per-tour next-day override (countSameDay); only kept while the tour still starts 20:00 or later
+        var tbx = document.getElementById('tourBox'), sdWant = !!(tbx && tbx.dataset.sameday === '1'), trPre = E.dayTour(d, sq.id, tourOpts()), curT = S.tours[iso];
+        if (sdWant && trPre.ruleNext && !ignoreTour) S.tours[iso] = Object.assign({}, curT || {}, { countSameDay: true });
+        else if (curT && curT.countSameDay) {
+          curT = Object.assign({}, curT); delete curT.countSameDay;
+          if (Object.keys(curT).filter(function (k) { return k !== 'updated'; }).length) S.tours[iso] = curT; else delete S.tours[iso];
+        }
+      }
       var tr = E.dayTour(d, sq.id, tourOpts());
       if (!addEntry && ignoreTour) {
         S.overtime = E.syncExtraOT(S.overtime, iso, { extra: false }, uid());
@@ -18565,15 +18932,15 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       } else if (!addEntry) {
         var had = S.overtime.some(function (o) { return o.linkedTour === iso; });
         if (tr.extra && !had) {
-          var manual = S.overtime.filter(function (o) { return o.date === iso && !o.linkedTour && !o.linkedEntry; });
+          var manual = S.overtime.filter(function (o) { return o.date === iso && !o.linkedTour && !o.linkedEntry && !o.linkedEnd; });
           if (manual.length && confirm('You already logged ' + hrs(E.entryHours(manual[0])) + ' of overtime on this day (' + otType(manual[0].type).label + '). Use that entry for this extra tour instead of adding a new one?')) manual[0].linkedTour = iso;
         }
         S.overtime = E.syncExtraOT(S.overtime, iso, tr, uid());
         if (tr.extra) msg = (had ? 'Overtime updated: ' : 'Added to overtime: ') + E.fmtHM(tr.len);
         else if (had) msg = 'Linked overtime entry removed';
         var hadEnd = S.overtime.some(function (o) { return o.linkedEnd === iso; }), tEnd = (S.tours[iso] || {}).end || '';
-        if (vs) S.overtime = E.syncWorkedOT(S.overtime, iso, (tr.working && !tr.extra) ? vs : null, uid());
-        else S.overtime = E.syncEndOT(S.overtime, iso, tr.start || effStart, tr.len || effLen, tr.working ? tEnd : '', uid());
+        if (vs) S.overtime = E.syncWorkedOT(S.overtime, iso, (tr.working && !tr.extra) ? vs : null, uid(), !!tr.sameDay);
+        else S.overtime = E.syncEndOT(S.overtime, iso, tr.start || effStart, tr.len || effLen, tr.working ? tEnd : '', uid(), !!tr.sameDay);
         if (vs && vs.kind === 'ot' && tr.working && !tr.extra) msg = (hadEnd ? 'Overtime updated: ' : 'Overtime added: ') + E.fmtHM(vs.otMin);
         else if (ec && ec.kind === 'ot' && tr.working && !vs) msg = (hadEnd ? 'Overtime updated: ' : 'Overtime added: ') + E.fmtHM(ec.otMin) + ' (tour ended ' + ec.end + ')';
         else if (hadEnd && !S.overtime.some(function (o) { return o.linkedEnd === iso; })) msg = msg || 'Late-end overtime removed';
@@ -19299,7 +19666,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     otSplitRemTime: function () { otSplitApplyRemainder('time'); },
     otSplitRemCash: function () { otSplitApplyRemainder('cash'); },
     otSave: function () {
-      var f = document.getElementById('otForm'), x = otFormEntry(), date = document.getElementById('otDate').value;
+      var f = document.getElementById('otForm'), x = otFormEntry(), date = document.getElementById('otDate').value, sameFlag = otSameDayFlag(x);
       if (!date) return toast('Pick a date');
       var hoursMode = ((document.getElementById('otMode') || {}).dataset.mode === 'hours');
       if (!hoursMode && !(x.workStart && x.workEnd)) return toast('Enter the time actually worked (start and end)');
@@ -19341,16 +19708,17 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         save(); closeSheet(); render(); return toast('Overtime updated');
       }
       if (!f.dataset.id && S.overtime.some(function (o) { return o.linkedTour === date; }) && !confirm('This day already has an extra RDO tour in your overtime log. Add a separate entry anyway? Only do this for different hours so nothing is counted twice.')) return;
-      function stampOt(entry, xx, iso) {
+      function stampOt(entry, xx, iso, flag) {
         var hh = xx.hours ? +xx.hours : E.entryHours(xx);
         var o = { id: entry.id, date: iso, mode: xx.mode, start: xx.start || '', end: xx.end || '', hours: hh,
           type: document.getElementById('otType').value, notes: document.getElementById('otNotes').value.trim(), comp: xx.comp, cashHours: xx.comp === 'split' ? xx.cashHours : '', timeHours: xx.comp === 'split' ? xx.timeHours : '', updated: new Date().toISOString() };
         if (xx.startDate) o.startDate = xx.startDate; if (xx.endDate) o.endDate = xx.endDate;
         otStampWindows(o, xx);
         if (tv) o.travel = tv; if (oc) o.otCmd = oc;
+        if (flag) o.countSameDay = true;
         return o;
       }
-      var e = stampOt({ id: f.dataset.id || uid() }, x, date);
+      var e = stampOt({ id: f.dataset.id || uid() }, x, date, sameFlag);
       if (otCapGuardAndStamp(e)) return;
       var i = -1; S.overtime.forEach(function (o, k) { if (o.id === e.id) i = k; });
       if (i >= 0) { if (otIsPaid(S.overtime[i])) { e.paid = true; e.paidDate = otPaidDate(S.overtime[i]); } S.overtime[i] = e; } else S.overtime.push(e);
@@ -19553,6 +19921,19 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       t.setAttribute('aria-expanded', 'true');
     },
     payGo: function (t) { closePayPick(); payGoPayday(t.dataset.payday); },
+    nxOverride: function (t) { nxSet(t, true); },
+    nxUndo: function (t) { nxSet(t, false); },
+    pdfToggle: function () {
+      ui.pdfOpen = !ui.pdfOpen;
+      var mn = document.getElementById('pdfMenu'), b = document.getElementById('pdfBtn');
+      if (mn) mn.hidden = !ui.pdfOpen; if (b) { b.classList.toggle('on', !!ui.pdfOpen); b.setAttribute('aria-expanded', ui.pdfOpen ? 'true' : 'false'); }
+      if (ui.pdfOpen && mn) { var f = mn.querySelector('.pdfscope button'); if (f && f.focus) try { f.focus({ preventScroll: true }); } catch (e) {} }
+    },
+    pdfScope: function (t) {
+      ui.pdfScope = t.getAttribute('data-v') === 'year' ? 'year' : 'month';
+      Array.prototype.forEach.call(document.querySelectorAll('.pdfscope button'), function (b) { var on = b.getAttribute('data-v') === ui.pdfScope; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    },
+    pdfCal: function (t) { pdfSave(t.getAttribute('data-id')); },
     legendToggle: function () { S.settings.legendOpen = !S.settings.legendOpen; save(true); var lg = document.getElementById('calLegend'), b = document.querySelector('[data-act="legendToggle"]'); if (lg) lg.hidden = !S.settings.legendOpen; if (b) { b.classList.toggle('on', !!S.settings.legendOpen); b.setAttribute('aria-expanded', S.settings.legendOpen ? 'true' : 'false'); } },
     payToggle: function (t) {
       var card = t.closest ? t.closest('.period') : t.parentNode;
@@ -19762,7 +20143,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       var vs = workedVS(wr, sc);
       var prevT = S.tours[iso] || {};
       S.tours[iso] = Object.assign({}, prevT, { start: wr.start, end: wr.end, startDate: wr.startDate || iso, endDate: wr.endDate || '', timesSet: true, updated: new Date().toISOString() });
-      S.overtime = E.syncWorkedOT(S.overtime, iso, vs, uid());
+      S.overtime = E.syncWorkedOT(S.overtime, iso, vs, uid(), !!prevT.countSameDay);
       var e3 = S.overtime.filter(function (o) { return o.linkedEnd === iso; })[0];
       if (e3) otSheet(e3); else toast('No overtime to edit yet');
     },
@@ -20078,8 +20459,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var tag = el.getAttribute('data-sec');
     if (tag) finishSugPick(tag, el);
   }, true);
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && ui.pdfOpen) pdfClose(true); });
   document.addEventListener('click', function (ev) {
     if (SW.suppressClick) { var same = SW.suppressRow && ev.target.closest && ev.target.closest('.swrow') === SW.suppressRow; SW.suppressClick = false; SW.suppressRow = null; if (same) { ev.preventDefault(); ev.stopPropagation(); return; } }
+    if (ui.pdfOpen && !(ev.target.closest && ev.target.closest('#pdfWrap'))) pdfClose();
     var box = document.getElementById('lvOpts');
     if (box && box.classList.contains('open') && !box.contains(ev.target)) closeDaySel();
     if (!(ev.target.closest && ev.target.closest('[data-act="navMore"], .nav-menu'))) closeNavMenus();
