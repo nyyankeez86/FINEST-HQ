@@ -4584,7 +4584,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     for (var i = 0; i < list.length; i++) if (list[i].linkedEnd === iso) { if (idx < 0) idx = i; else { list.splice(i, 1); i--; } }
     var c = end ? endCompare(start, lenMin, end) : null;
     if (c && c.kind === 'ot') {
-      var d = toDay(iso), base = idx >= 0 ? list[idx] : { id: newId || ('e' + iso), type: 'holdover', notes: 'Tour ended late' }, e = copy(base);
+      var d = toDay(iso), base = idx >= 0 ? list[idx] : { id: newId || ('e' + iso), type: '', notes: 'Tour ended late' }, e = copy(base);
       e.date = toISO(d + c.schedDayOffset); e.linkedEnd = iso; e.mode = 'times'; e.start = c.sched; e.end = c.end; e.hours = Math.round(c.otMin / 60 * 10000) / 10000;
       e.countsFor = toISO(countsNextDay(start) ? d + 1 : d);
       if (idx >= 0) list[idx] = e; else list.push(e);
@@ -4602,7 +4602,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var list = (overtime || []).slice(), idx = -1;
     for (var i = 0; i < list.length; i++) if (list[i].linkedEnd === iso) { if (idx < 0) idx = i; else { list.splice(i, 1); i--; } }
     if (vs && vs.kind === 'ot' && vs.otMin >= (CONFIG.otThresholdMin || 15)) {
-      var base = idx >= 0 ? list[idx] : { id: newId || ('e' + iso), type: 'holdover', notes: 'Overtime' }, e = copy(base);
+      var base = idx >= 0 ? list[idx] : { id: newId || ('e' + iso), type: '', notes: 'Overtime' }, e = copy(base);
       e.date = vs.otStartDate || vs.startDate || iso; e.linkedEnd = iso; e.mode = 'times';
       e.start = vs.otStart || vs.start; e.end = vs.otEnd || vs.end;
       e.hours = Math.round(vs.otMin / 60 * 10000) / 10000;
@@ -4618,7 +4618,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (!id) return list;
     for (var i = 0; i < list.length; i++) if (list[i].linkedEntry === id) { if (idx < 0) idx = i; else { list.splice(i, 1); i--; } }
     if (vs && vs.kind === 'ot' && vs.otMin >= (CONFIG.otThresholdMin || 15)) {
-      var base = idx >= 0 ? list[idx] : { id: newId || ('x' + id), type: 'holdover', notes: 'Additional tour' }, e = copy(base);
+      var base = idx >= 0 ? list[idx] : { id: newId || ('x' + id), type: '', notes: 'Additional tour' }, e = copy(base);
       e.date = vs.otStartDate || vs.startDate || iso; e.linkedEntry = id; e.mode = 'times';
       e.start = vs.otStart || vs.start; e.end = vs.otEnd || vs.end;
       e.hours = Math.round(vs.otMin / 60 * 10000) / 10000;
@@ -4855,7 +4855,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var list = (overtime || []).slice(), idx = -1;
     for (var i = 0; i < list.length; i++) if (list[i].linkedTour === iso) { if (idx < 0) idx = i; else { list.splice(i, 1); i--; } }
     if (tour && tour.extra) {
-      var base = idx >= 0 ? list[idx] : { id: newId || ('x' + iso), type: 'extra', notes: 'Extra tour on RDO' }, e = copy(base);
+      var base = idx >= 0 ? list[idx] : { id: newId || ('x' + iso), type: '', notes: 'Extra tour on RDO' }, e = copy(base);
       e.date = iso; e.linkedTour = iso; e.mode = tour.start ? 'times' : 'hours'; e.start = tour.start || ''; e.end = tour.start ? tour.end : '';
       e.hours = Math.round(tour.len / 60 * 10000) / 10000;
       if (tour.start) { e.workStart = tour.start; e.workEnd = tour.end || ''; e.workStartDate = tour.startDate || iso; e.workEndDate = tour.endDate || ''; }
@@ -8705,8 +8705,6 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function otSaveCapSplitTwo(sug) {
     var f = document.getElementById('otForm'), x = otFormEntry(), date = (document.getElementById('otDate') || {}).value;
     if (!date) return toast('Pick a date');
-    var typ0 = otTypeFromForm();
-    if (!typ0 || !(typ0.id || typ0.label)) return toast('Enter an OT code');
     var hoursMode = ((document.getElementById('otMode') || {}).dataset.mode === 'hours');
     if (!hoursMode && !(x.workStart && x.workEnd)) return toast('Enter the time actually worked (start and end)');
     var h = x.hours ? +x.hours : E.entryHours(x);
@@ -12345,7 +12343,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '</div>' +
       sectorFilterHtml() +
       '</div>' +
-      '<div class="map-legend" data-sec="4m"><p>Reference map only — it does not give turn-by-turn directions. Use Google, Apple, or Waze for that.</p><p class="build-tag muted" id="mapBuildTag">Build r149 · patrol-test-542caf892d95</p></div>' +
+      '<div class="map-legend" data-sec="4m"><p>Reference map only — it does not give turn-by-turn directions. Use Google, Apple, or Waze for that.</p><p class="build-tag muted" id="mapBuildTag">Build r150 · patrol-test-51ada22b3a05</p></div>' +
       '</div>';
     var mapTools = '<div class="dir-map-chrome">' +
       '<div class="dir-map-search"><input id="dirQ" class="dirq acIn" data-ac="map" type="text" value="' + esc(q) + '" placeholder="Search an address or precinct" aria-label="Search an address or precinct" autocomplete="off"></div>' +
@@ -17846,7 +17844,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         '<button type="button" class="' + ((s.defaultCalendar || 'google') === 'apple' ? 'on' : '') + '" data-act="calDefault" data-v="apple">Apple</button></div>' +
       '<h3 style="margin-top:20px" data-sec="9m">Subscribe to calendar</h3>' + calendarSubscribeHtml() +
       '<button class="btn danger block" data-act="reset" data-sec="9k" style="margin-top:20px">Erase all data</button>' +
-      '<p class="build-tag muted" id="appBuildTag">Build r149 · patrol-test-542caf892d95</p>');
+      '<p class="build-tag muted" id="appBuildTag">Build r150 · patrol-test-51ada22b3a05</p>');
     loadRecoveryEmail();
   }
 
@@ -19305,8 +19303,6 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     otSave: function () {
       var f = document.getElementById('otForm'), x = otFormEntry(), date = document.getElementById('otDate').value;
       if (!date) return toast('Pick a date');
-      var typ0 = otTypeFromForm();
-      if (!typ0 || !(typ0.id || typ0.label)) { otTypeError('Enter an OT code'); return toast('Enter an OT code'); }
       var hoursMode = ((document.getElementById('otMode') || {}).dataset.mode === 'hours');
       if (!hoursMode && !(x.workStart && x.workEnd)) return toast('Enter the time actually worked (start and end)');
       if (!hoursMode && otSchedVisible()) {
