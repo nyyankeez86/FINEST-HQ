@@ -301,6 +301,30 @@ h3{font-size:17px;margin:0 0 6px}
 .legend{display:flex;flex-wrap:wrap;gap:8px 12px;font-size:12.5px;margin-top:10px;color:#2b3546}
 .legend span{display:inline-flex;align-items:center;gap:5px}.legend[hidden]{display:none}.legend{background:#f8fafc;border:1px solid #e5e7eb;border-radius:12px;padding:10px 12px;margin-top:8px}
 .calfoot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;flex-wrap:wrap}.cfchanges{font-size:12px;font-weight:700;color:var(--muted,#5b6575);margin:4px 0 0}.cfcount{font-size:13.5px;font-weight:700;color:#2b3546;min-width:0}.cfbtns{display:flex;gap:6px;margin-left:auto}.legbtn .chev{display:inline-block;transition:transform .15s;font-size:11px}.legbtn.on .chev{transform:rotate(180deg)}.legbtn.on{background:#e8eefc;border-color:#9db4f0}.cfhint{color:var(--muted);font-size:12.5px;margin-top:6px}
+/* r151: Tour changes card (1j) and PDF calendars dropdown (1d) */
+.tcchcard{padding:10px 14px}.tcchcard .tcrow{display:flex;align-items:center;min-height:44px}.tcchcard .cfchanges{margin:0;font-size:13.5px;color:var(--ink,#0f172a)}
+.pdfwrap{margin-top:10px}.btn.sm.pdfbtn{min-height:44px;padding:0 14px}.pdfbtn .chev{display:inline-block;transition:transform .15s}.pdfbtn[aria-expanded="true"] .chev{transform:rotate(180deg)}
+.pdfmenu{margin-top:8px;border:1.5px solid var(--line,#cfd6e2);border-radius:12px;background:var(--card,#fff);box-shadow:0 8px 24px rgba(15,23,42,.18);max-height:min(62vh,460px);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:8px}
+.pdfmenu[hidden]{display:none !important}
+.pdfscope{display:flex;gap:6px;margin-bottom:6px}
+.pdfscope button{flex:1;min-height:44px;border:1.5px solid var(--line,#cfd6e2);border-radius:10px;background:var(--btn-bg,#fff);color:var(--ink,#0f172a);font-weight:700;font-size:13px;cursor:pointer}
+.pdfscope button.on{background:var(--chip-on,var(--navy));color:var(--chip-on-fg,#fff);border-color:var(--chip-on,var(--navy))}
+.pdfscope button.on::before{content:"\2713\00a0";font-weight:900}
+.pdfnote{font-size:12px;color:var(--muted,#4b5a70);margin:2px 2px 6px;line-height:1.35}
+.pdfgrp{font-size:11.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted,#4b5a70);margin:10px 4px 4px}
+.pdfitem{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:44px;padding:6px 12px;margin:0 0 4px;border:1px solid var(--line,#cfd6e2);border-radius:10px;background:var(--btn-bg,#fff);color:var(--ink,#0f172a);font-size:14px;font-weight:700;text-align:left;cursor:pointer}
+.pdfitem .pdfname{display:flex;flex-direction:column}.pdfitem small{font-size:12px;font-weight:600;color:var(--muted,#4b5a70)}
+.pdfitem .pdfgo{flex:none;min-width:40px;text-align:center;font-size:12px;font-weight:800;padding:3px 8px;border-radius:7px;border:1.5px solid var(--navy,#0b1f3a);color:var(--navy,#0b1f3a)}
+.pdfitem:active{background:var(--soft,#eef1f6)}
+.pdfstat{min-height:18px;font-size:12.5px;font-weight:700;color:var(--ok-fg,#065f46);margin:6px 4px 0}
+html[data-theme="dark"] .pdfmenu{background:var(--card);border-color:var(--line);box-shadow:0 8px 24px rgba(0,0,0,.55)}
+html[data-theme="dark"] .pdfitem,html[data-theme="dark"] .pdfscope button{background:var(--soft);color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] .pdfscope button.on{background:var(--chip-on,#6D28D9);color:var(--chip-on-fg,#fff);border-color:var(--chip-on,#6D28D9)}
+html[data-theme="dark"] .pdfitem .pdfgo{border-color:#93c5fd;color:#93c5fd}
+html[data-theme="dark"] .pdfitem small,html[data-theme="dark"] .pdfnote,html[data-theme="dark"] .pdfgrp{color:#cbd5e1}
+html[data-theme="dark"] .pdfstat{color:#86efac}
+html[data-theme="dark"] .pdfbtn .chev{color:#cbd5e1}
+html[data-theme="dark"] .tcchcard .cfchanges{color:var(--ink)}
 .sw{width:16px;height:16px;border-radius:4px;border:1px solid rgba(0,0,0,.25);display:inline-block}
 .list{display:flex;flex-direction:column}
 .item{display:flex;gap:10px;align-items:center;padding:12px 2px;border-top:1px solid #e6eaf1;min-height:56px;cursor:pointer;background:none;border-left:0;border-right:0;border-bottom:0;width:100%;text-align:left}
@@ -8195,6 +8219,201 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return { precinct: pct || null, development: devName, psa: psa, psaHow: psaHow, precinctFeat: pctFeat, developmentFeat: devFeat };
   }
 
+  // ---- r151: PDF calendars (1d). A clean schedule grid ONLY: title, weekday headers, day numbers, RDO shading and PAY markers.
+  // Built from the chart rules and the fixed payday cycle, never from the user's entries: no overtime, details, tour times, leave, notes
+  // or any other personal data can reach these files. Pure vector PDF 1.4 with the base-14 Helvetica fonts (no embedded fonts, no scripts,
+  // no external requests), so it is generated on the device and works offline.
+  var PDF_MON3 = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var PDF_DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  // Helvetica / Helvetica-Bold advance widths (1/1000 em) for ASCII 32..126, used only to centre and right-align text.
+  var PDF_W = [278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
+  var PDF_WB = [278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584];
+  function pdfSlug(s) {
+    return String(s == null ? '' : s).replace(/[^A-Za-z0-9]+/g, ' ').trim().split(' ').map(function (w) { return w ? w.charAt(0).toUpperCase() + w.slice(1) : ''; }).join('');
+  }
+  function pdfStr(s) {
+    var o = '', i, ch, c;
+    s = String(s == null ? '' : s);
+    for (i = 0; i < s.length; i++) {
+      ch = s.charAt(i); c = s.charCodeAt(i);
+      if (ch === '\\' || ch === '(' || ch === ')') o += '\\' + ch;
+      else if (c >= 32 && c < 127) o += ch;
+      else if (c === 169) o += '\\251';
+      else if (c === 183) o += '\\267';
+      else if (c === 8211 || c === 8212) o += '-';
+      else o += '?';
+    }
+    return o;
+  }
+  function pdfTextWidth(s, size, bold) {
+    var t = bold ? PDF_WB : PDF_W, w = 0, i, c;
+    s = String(s == null ? '' : s);
+    for (i = 0; i < s.length; i++) { c = s.charCodeAt(i); w += (c >= 32 && c <= 126) ? t[c - 32] : (c === 169 ? 737 : 556); }
+    return w * size / 1000;
+  }
+  function pdfRGB(hex) {
+    var m = String(hex || '').match(/^#?([0-9a-f]{6})$/i), n = m ? parseInt(m[1], 16) : 0x64748b;
+    return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+  }
+  function pdfNum(v) { return String(Math.round(v * 100) / 100); }
+  function pdfCol(hex, op) { var c = pdfRGB(hex); return pdfNum(c[0]) + ' ' + pdfNum(c[1]) + ' ' + pdfNum(c[2]) + ' ' + op + '\n'; }
+  function pdfRRect(x, y, w, h, r) {
+    var k = 0.5523 * r;
+    return pdfNum(x + r) + ' ' + pdfNum(y) + ' m ' + pdfNum(x + w - r) + ' ' + pdfNum(y) + ' l ' +
+      pdfNum(x + w - r + k) + ' ' + pdfNum(y) + ' ' + pdfNum(x + w) + ' ' + pdfNum(y + r - k) + ' ' + pdfNum(x + w) + ' ' + pdfNum(y + r) + ' c ' +
+      pdfNum(x + w) + ' ' + pdfNum(y + h - r) + ' l ' +
+      pdfNum(x + w) + ' ' + pdfNum(y + h - r + k) + ' ' + pdfNum(x + w - r + k) + ' ' + pdfNum(y + h) + ' ' + pdfNum(x + w - r) + ' ' + pdfNum(y + h) + ' c ' +
+      pdfNum(x + r) + ' ' + pdfNum(y + h) + ' l ' +
+      pdfNum(x + r - k) + ' ' + pdfNum(y + h) + ' ' + pdfNum(x) + ' ' + pdfNum(y + h - r + k) + ' ' + pdfNum(x) + ' ' + pdfNum(y + h - r) + ' c ' +
+      pdfNum(x) + ' ' + pdfNum(y + r) + ' l ' +
+      pdfNum(x) + ' ' + pdfNum(y + r - k) + ' ' + pdfNum(x + r - k) + ' ' + pdfNum(y) + ' ' + pdfNum(x + r) + ' ' + pdfNum(y) + ' c h\n';
+  }
+  // x = left edge, or the centre / right edge with align 'c' / 'r'.
+  function pdfText(s, x, y, size, bold, hex, align) {
+    var w = pdfTextWidth(s, size, bold), px = align === 'c' ? x - w / 2 : align === 'r' ? x - w : x;
+    return pdfCol(hex, 'rg') + 'BT /' + (bold ? 'F2' : 'F1') + ' ' + pdfNum(size) + ' Tf ' + pdfNum(px) + ' ' + pdfNum(y) + ' Td (' + pdfStr(s) + ') Tj ET\n';
+  }
+  function pdfDaysIn(y, m) { return fromYMD(m === 12 ? y + 1 : y, m === 12 ? 1 : m + 1, 1) - fromYMD(y, m, 1); }
+  // The calendars a user can export: My schedule plus every calendar under Other Calendars (same groups as the picker).
+  function pdfCalendarList(unitId) {
+    var out = [{ id: 'mine', group: 'My schedule', label: 'My schedule', kind: 'mine' }];
+    [['patrol', 'All patrol squads'], ['12hr', 'All 12 hour tour squads'], ['17hr', 'All 17-Hour Tours'], ['pdu', 'All PDU teams']].forEach(function (a) {
+      out.push({ id: 'all:' + a[0], group: 'Overviews', label: a[1], kind: 'all', chart: a[0] });
+    });
+    function addChart(group, key) {
+      var info = chartInfo(key, unitId); if (!info) return;
+      out.push({ id: 'chart:' + key, group: group, label: info.name.replace(' \u00b7 ', ' - '), kind: 'chart', key: key });
+    }
+    unit(unitId).squads.forEach(function (sq) { addChart('Patrol', sq.id); });
+    CONFIG.tour12.squads.forEach(function (sq) { addChart('12 hour tour RDO', tour12Key(sq.id)); });
+    CONFIG.tour17.squads.forEach(function (sq) { addChart('17-Hour Tours', tour17Key(sq.id)); });
+    CONFIG.steady.quickPairs.concat(CONFIG.steady.customPairs || []).forEach(function (a) { addChart('Steady RDO', steadyKey(a)); });
+    CONFIG.pdu.teams.forEach(function (t) { addChart('PDU', pduKey(t.id)); });
+    out.forEach(function (it) { it.slug = pdfSlug(it.label); });
+    return out;
+  }
+  function pdfCalendarFileName(item, scope, y, m) {
+    return 'OnTheJob-' + (item && item.slug ? item.slug : 'Calendar') + '-' + (scope === 'year' ? String(y) : PDF_MON3[m - 1] + y) + '.pdf';
+  }
+  // One month as plain data: { title, month, year, startDow, cells:[{ n, dow, rdo, color, ink, tag, pay }], legend:[{ color, ink, label }] }.
+  // ctx: { who: the user's chart list, unitId, pay: { anchor, intervalDays }, mineName: optional chart name for the My schedule title }.
+  function pdfCalendarMonth(item, y, m, ctx) {
+    ctx = ctx || {};
+    var u = ctx.unitId, po = ctx.pay || { anchor: CONFIG.payday.anchor, intervalDays: CONFIG.payday.intervalDays };
+    var first = fromYMD(y, m, 1), dim = pdfDaysIn(y, m), cells = [], legend = [], seen = {}, i, d, dow = parts(first).dow;
+    function leg(color, ink, label) { if (!seen[label]) { seen[label] = 1; legend.push({ color: color, ink: ink, label: label }); } }
+    var who = item.kind === 'mine' ? ctx.who : item.key;
+    for (i = 0; i < dim; i++) {
+      d = first + i;
+      var cell = { n: i + 1, dow: parts(d).dow, rdo: false, color: '', ink: '', tag: '', pay: isPayday(d, po) };
+      if (item.kind === 'all') {
+        if (item.chart === 'pdu') {
+          var on = pduTeamsOn(d), pc = CONFIG.pdu.colors[pduColor(d)];
+          cell.rdo = true; cell.color = pc.color; cell.ink = pc.ink; cell.tag = on.rdo.short + ' RDO';
+        } else if (item.chart === '17hr') {
+          var wk = tour17WorkSquad(d), offs = tour17SquadsOff(d);
+          cell.rdo = true; cell.color = wk.color; cell.ink = wk.ink; cell.tag = offs.map(function (s) { return s.short; }).join('') + ' RDO';
+        } else if (item.chart === '12hr') {
+          var o12 = tour12OffSquad(d);
+          cell.rdo = true; cell.color = o12.color; cell.ink = o12.ink; cell.tag = o12.short + ' RDO';
+        } else {
+          var o = squadsOff(d, u)[0];
+          if (o) { cell.rdo = true; cell.color = o.color; cell.ink = o.ink; cell.tag = 'S' + o.short + ' RDO'; }
+        }
+      } else if (isRDO(d, who, u)) {
+        var key = chartAt(d, who), pk = parseChart(key), info = chartInfo(key, u) || { color: '#64748b', ink: '#ffffff' };
+        cell.rdo = true; cell.tag = 'RDO';
+        if (pk.type === 'pdu') { var pcol = CONFIG.pdu.colors[pduColor(d)]; cell.color = pcol.color; cell.ink = pcol.ink; leg(pcol.color, pcol.ink, pcol.name + ' RDO'); }
+        else { cell.color = info.color; cell.ink = info.ink; leg(info.color, info.ink, 'RDO'); }
+      }
+      cells.push(cell);
+    }
+    if (item.kind === 'all') {
+      if (item.chart === 'pdu') ['blue', 'yellow', 'green'].forEach(function (x) { var t = CONFIG.pdu.teams.filter(function (tm) { return tm.map[x] === 'rdo'; })[0]; if (t) leg(CONFIG.pdu.colors[x].color, CONFIG.pdu.colors[x].ink, CONFIG.pdu.colors[x].name + ': ' + t.name + ' RDO'); });
+      else if (item.chart === '17hr') CONFIG.tour17.squads.forEach(function (s) { leg(s.color, s.ink, s.name + ' working'); });
+      else if (item.chart === '12hr') CONFIG.tour12.squads.forEach(function (s) { leg(s.color, s.ink, s.name + ' RDO'); });
+      else unit(u).squads.forEach(function (s) { leg(s.color, s.ink, s.name + ' RDO'); });
+    }
+    var title = item.kind === 'mine' ? ('My schedule' + (ctx.mineName ? ' - ' + String(ctx.mineName).replace(' \u00b7 ', ' - ') : '')) : item.label;
+    return { title: title, month: m, year: y, startDow: dow, cells: cells, legend: legend };
+  }
+  // Letter landscape page for one month.
+  function pdfMonthContent(mdl) {
+    var W = 792, H = 612, M = 36, NAVY = '#0b1f3a', GRID = '#94a3b8', INK = '#0f172a', MUTED = '#475569', PAYC = '#047857';
+    var out = '', i, c, col, row;
+    // Header: calendar name + month, ZM (c) On The Job mark top right.
+    out += pdfText(mdl.title, M, H - M - 16, 20, true, NAVY, 'l');
+    out += pdfText(OT_GLANCE_MONTHS[mdl.month - 1] + ' ' + mdl.year, M, H - M - 38, 14, false, INK, 'l');
+    var cx = W - M - 20, cy = H - M - 20;
+    out += pdfCol(NAVY, 'rg') + pdfRRect(cx - 20, cy - 20, 40, 40, 20) + 'f\n';
+    out += pdfCol('#ffffff', 'RG') + '1.2 w ' + pdfRRect(cx - 17, cy - 17, 34, 34, 17) + 'S\n';
+    out += pdfText('ZM', cx, cy + 1, 13, true, '#ffffff', 'c');
+    out += pdfText('\u00a9', cx, cy - 11, 8, true, '#ffffff', 'c');
+    out += pdfText('On The Job', cx - 28, cy + 4, 11, true, NAVY, 'r');
+    out += pdfText('\u00a9 ZM', cx - 28, cy - 8, 8, false, MUTED, 'r');
+    // Grid.
+    var gx = M, gw = W - 2 * M, cw = gw / 7, top = H - 86, hh = 18;
+    var rows = Math.ceil((mdl.startDow + mdl.cells.length) / 7), bottom = 78, ch = Math.min(84, (top - hh - bottom) / rows);
+    for (i = 0; i < 7; i++) {
+      out += pdfCol(NAVY, 'rg') + pdfNum(gx + i * cw) + ' ' + pdfNum(top - hh) + ' ' + pdfNum(cw) + ' ' + pdfNum(hh) + ' re f\n';
+      out += pdfText(PDF_DOW[i], gx + i * cw + cw / 2, top - hh + 5, 10, true, '#ffffff', 'c');
+    }
+    for (i = 0; i < mdl.cells.length; i++) {
+      c = mdl.cells[i]; col = (mdl.startDow + i) % 7; row = Math.floor((mdl.startDow + i) / 7);
+      var x = gx + col * cw, y = top - hh - (row + 1) * ch;
+      out += pdfCol(c.rdo ? c.color : '#ffffff', 'rg') + pdfNum(x) + ' ' + pdfNum(y) + ' ' + pdfNum(cw) + ' ' + pdfNum(ch) + ' re f\n';
+      out += pdfCol(GRID, 'RG') + '0.6 w ' + pdfNum(x) + ' ' + pdfNum(y) + ' ' + pdfNum(cw) + ' ' + pdfNum(ch) + ' re S\n';
+      out += pdfText(String(c.n), x + 6, y + ch - 15, 13, true, c.rdo ? c.ink : INK, 'l');
+      if (c.rdo && c.tag) out += pdfText(c.tag, x + cw / 2, y + ch / 2 - 4, 10, true, c.ink, 'c');
+      if (c.pay) {
+        out += pdfCol(PAYC, 'rg') + pdfRRect(x + cw - 34, y + 5, 28, 13, 3) + 'f\n';
+        out += pdfText('PAY', x + cw - 20, y + 8.5, 8, true, '#ffffff', 'c');
+      }
+    }
+    // Legend.
+    var lx = M, ly = 46;
+    mdl.legend.forEach(function (l) {
+      var wtxt = pdfTextWidth(l.label, 9, false);
+      if (lx + 22 + wtxt > W - M) { lx = M; ly -= 16; }
+      out += pdfCol(l.color, 'rg') + pdfNum(lx) + ' ' + pdfNum(ly - 2) + ' 14 11 re f\n' + pdfCol(GRID, 'RG') + '0.6 w ' + pdfNum(lx) + ' ' + pdfNum(ly - 2) + ' 14 11 re S\n';
+      out += pdfText(l.label, lx + 19, ly, 9, false, INK, 'l');
+      lx += 19 + wtxt + 16;
+    });
+    out += pdfCol(PAYC, 'rg') + pdfRRect(lx, ly - 2, 24, 11, 3) + 'f\n' + pdfText('PAY', lx + 12, ly + 0.5, 7, true, '#ffffff', 'c');
+    out += pdfText('Pay day', lx + 29, ly, 9, false, INK, 'l');
+    out += pdfText('Made on this device with On The Job. RDOs and pay days only.', M, 22, 7.5, false, MUTED, 'l');
+    return out;
+  }
+  function pdfBuildDocument(contents, title) {
+    var objs = {}, n = contents.length, kids = [], i, pageNo, contentNo;
+    objs[1] = '<< /Type /Catalog /Pages 2 0 R >>';
+    objs[3] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
+    objs[4] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>';
+    objs[5] = '<< /Title (' + pdfStr(title) + ') /Creator (On The Job) /Producer (On The Job) >>';
+    for (i = 0; i < n; i++) {
+      pageNo = 6 + 2 * i; contentNo = 7 + 2 * i; kids.push(pageNo + ' 0 R');
+      objs[pageNo] = '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 792 612] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ' + contentNo + ' 0 R >>';
+      objs[contentNo] = '<< /Length ' + contents[i].length + ' >>\nstream\n' + contents[i] + 'endstream';
+    }
+    objs[2] = '<< /Type /Pages /Kids [' + kids.join(' ') + '] /Count ' + n + ' >>';
+    var total = 5 + 2 * n, body = '%PDF-1.4\n%\u00e2\u00e3\u00cf\u00d3\n', offs = [], k;
+    for (k = 1; k <= total; k++) { offs[k] = body.length; body += k + ' 0 obj\n' + objs[k] + '\nendobj\n'; }
+    var xref = body.length;
+    body += 'xref\n0 ' + (total + 1) + '\n0000000000 65535 f \n';
+    for (k = 1; k <= total; k++) body += ('0000000000' + offs[k]).slice(-10) + ' 00000 n \n';
+    body += 'trailer\n<< /Size ' + (total + 1) + ' /Root 1 0 R /Info 5 0 R >>\nstartxref\n' + xref + '\n%%EOF\n';
+    var bytes = new Uint8Array(body.length);
+    for (k = 0; k < body.length; k++) bytes[k] = body.charCodeAt(k) & 255;
+    return bytes;
+  }
+  // scope 'month' = the one month y/m; 'year' = Jan..Dec of y (one page each).
+  function pdfCalendarBytes(item, scope, y, m, ctx) {
+    var pages = [], mm, from = scope === 'year' ? 1 : m, to = scope === 'year' ? 12 : m;
+    for (mm = from; mm <= to; mm++) pages.push(pdfMonthContent(pdfCalendarMonth(item, y, mm, ctx)));
+    var t = pdfCalendarMonth(item, y, from, ctx).title + ' - ' + (scope === 'year' ? y : OT_GLANCE_MONTHS[m - 1] + ' ' + y);
+    return pdfBuildDocument(pages, t);
+  }
+
   root.PatrolEngine = { timeToMin: timeToMin, pad2: pad2,
     CONFIG: CONFIG, DAY: DAY, mod: mod, toDay: toDay, fromYMD: fromYMD, toISO: toISO, parts: parts, today: today,
     unit: unit, squad: squad, cycleOffset: cycleOffset, squadsOff: squadsOff, squadsWorking: squadsWorking, isRDO: isRDO,
@@ -8213,7 +8432,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     travelEligible: travelEligible, travelSuggest: travelSuggest, travelMinutes: travelMinutes, cleanTravel: cleanTravel, travelPay: travelPay, precinctAt: precinctAt, precinctForAddress: precinctForAddress, inNycBox: inNycBox,
     finishTimeInput: finishTimeInput, otEntryPayBase: otEntryPayBase,
     cleanFuelFilter: cleanFuelFilter, visibleFuelFilter: visibleFuelFilter, effectiveFuelFilter: effectiveFuelFilter, fuelMatches: fuelMatches, fuelRmpIncompatible: fuelRmpIncompatible, haversineMiles: haversineMiles, nearestFuel: nearestFuel, FUEL_RMP_NOTE: FUEL_RMP_NOTE, FUEL_SOURCE_NOTE: FUEL_SOURCE_NOTE, FUEL_TYPES: FUEL_TYPES, pointInGeom: pointInGeom, firstContaining: firstContaining, nearestStation: nearestStation, coverAt: coverAt,
-    otTypeOf: otTypeOf, builtinOtTypes: builtinOtTypes, otCustomId: otCustomId, isBuiltinOtId: isBuiltinOtId, cleanOtCode: cleanOtCode, otCodeList: otCodeList, otTypes: otTypes, rememberOtCode: rememberOtCode, renameOtCode: renameOtCode, deleteOtCode: deleteOtCode, resolveOtType: resolveOtType, monthKeyOfOt: monthKeyOfOt, otEntryCashTime: otEntryCashTime, otGlanceMonthSummary: otGlanceMonthSummary, otTotalsByType: otTotalsByType, parseCapHours: parseCapHours, cleanOtCapLine: cleanOtCapLine, cleanOtCapMonth: cleanOtCapMonth, otCapMonthHasCaps: otCapMonthHasCaps, otCapsMap: otCapsMap, otCapsLegacyDefault: otCapsLegacyDefault, otCapsForMonth: otCapsForMonth, previousOtCapMonth: previousOtCapMonth, copyOtCaps: copyOtCaps, otCapPresets: otCapPresets, applyOtCapPreset: applyOtCapPreset, otHoursForCaps: otHoursForCaps, otCapUsage: otCapUsage, otCapCheck: otCapCheck, otCapRoundHours: otCapRoundHours, otCapFmtHours: otCapFmtHours, otCapSplitMessage: otCapSplitMessage, otCapSplitSuggest: otCapSplitSuggest
+    otTypeOf: otTypeOf, builtinOtTypes: builtinOtTypes, otCustomId: otCustomId, isBuiltinOtId: isBuiltinOtId, cleanOtCode: cleanOtCode, otCodeList: otCodeList, otTypes: otTypes, rememberOtCode: rememberOtCode, renameOtCode: renameOtCode, deleteOtCode: deleteOtCode, resolveOtType: resolveOtType, monthKeyOfOt: monthKeyOfOt, otEntryCashTime: otEntryCashTime, otGlanceMonthSummary: otGlanceMonthSummary, otTotalsByType: otTotalsByType, parseCapHours: parseCapHours, cleanOtCapLine: cleanOtCapLine, cleanOtCapMonth: cleanOtCapMonth, otCapMonthHasCaps: otCapMonthHasCaps, otCapsMap: otCapsMap, otCapsLegacyDefault: otCapsLegacyDefault, otCapsForMonth: otCapsForMonth, previousOtCapMonth: previousOtCapMonth, copyOtCaps: copyOtCaps, otCapPresets: otCapPresets, applyOtCapPreset: applyOtCapPreset, otHoursForCaps: otHoursForCaps, otCapUsage: otCapUsage, otCapCheck: otCapCheck, otCapRoundHours: otCapRoundHours, otCapFmtHours: otCapFmtHours, otCapSplitMessage: otCapSplitMessage, otCapSplitSuggest: otCapSplitSuggest,
+    pdfCalendarList: pdfCalendarList, pdfCalendarMonth: pdfCalendarMonth, pdfCalendarBytes: pdfCalendarBytes, pdfCalendarFileName: pdfCalendarFileName, pdfBuildDocument: pdfBuildDocument, pdfMonthContent: pdfMonthContent, pdfSlug: pdfSlug
   };
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
@@ -9396,7 +9616,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '<span><i class="m-ot m-ot-split">OT</i> Split</span></div>' +
       '<div class="calfoot"><span class="cfbtns">' + ((y !== tp.y || m !== tp.m) ? '<button class="btn sm" data-act="calToday">Today</button>' : '') +
       '<button class="btn sm legbtn' + (S.settings.legendOpen ? ' on' : '') + '" data-act="legendToggle" aria-expanded="' + (S.settings.legendOpen ? 'true' : 'false') + '" aria-controls="calLegend">Legend <span class="chev" aria-hidden="true">&#9662;</span></button></span></div>' +
-      (peeking ? '' : '<div class="cfchanges" id="tourChangesLine">Tour changes: ' + tcMonth + ' this month · ' + tcYear + ' this year</div>') +
+      pdfCalendarsHtml(y, m) +
       '<div class="legend" id="calLegend"' + (S.settings.legendOpen ? '' : ' hidden') + '>' +
       (all && pdView ? ['blue', 'yellow', 'green'].map(function (x) { var t = PDU.teams.filter(function (tm) { return tm.map[x] === 'rdo'; })[0]; return '<span><i class="sw" style="background:' + PDU.colors[x].color + '"></i>' + PDU.colors[x].name + ': ' + esc(t.name) + ' RDO</span>'; }).join('')
            : all && t17View ? C.tour17.squads.map(function (s) { return '<span><i class="sw" style="background:' + s.color + '"></i>' + esc(s.name) + ' working</span>'; }).join('')
@@ -9414,8 +9634,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '<span><i class="m-chg" style="font-style:normal;font-size:10px;font-weight:800;padding:0 4px;border-radius:4px">&#8644;</i>Chart change</span>' +
       C.leaveTypes.filter(function (l) { return !l.hidden; }).map(function (l) { return '<span><i style="font-style:normal;font-size:10px;font-weight:800;padding:1px 5px;border-radius:4px;background:' + l.color + ';color:#fff">' + l.short + '</i>' + l.label + '</span>'; }).join('') +
       C.assignmentTypes.filter(function (a) { return !a.retired || Object.keys(S.assignments).some(function (k) { return S.assignments[k] && S.assignments[k].type === a.id; }); }).map(function (a) { return '<span>' + asgCalendarBadge(a) + esc(a.label) + '</span>'; }).join('') +
-      '</div><div class="cfhint hint" id="calTapHint">Tap any day to add an assignment, leave, notes or overtime.</div>' +
+      '</div>' +
       chgList.map(function (c) { var ci = E.chartInfo(c.chart, u); return '<div class="chgline"><i class="m-chg">&#8644;</i> Chart change: <b>' + esc(ci ? ci.name : c.chart) + '</b> from ' + fmt(c.day) + '</div>'; }).join('') + '</div>';
+    // 1j: the Tour changes count, in its own card right below the calendar (hidden while viewing someone else's calendar)
+    if (!peeking) html += '<div class="card tcchcard" data-sec="1j"><div class="tcrow"><div class="cfchanges" id="tourChangesLine">Tour changes: ' + tcMonth + ' this month · ' + tcYear + ' this year</div>' +
+      '<button type="button" class="helpbtn" data-act="helpOpen" data-help-for="calTapHint" aria-label="Help" aria-expanded="false" aria-haspopup="dialog">?</button></div>' +
+      '<div class="cfhint hint" id="calTapHint">Tour changes counts the days your tour was changed from your scheduled tour, for the month on the calendar and for the whole year. Tap any day on the calendar to add an assignment, leave, notes or overtime.</div></div>';
     html += upcomingCard();
     html += leaveHomeCard();
     html += retireCard();
@@ -9518,6 +9742,47 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return '<div class="card leavehome' + (open ? ' open' : '') + '" id="leaveBalCard" data-sec="1i">' +
       '<div class="leavehd" data-act="leaveBalToggle" role="button" tabindex="0" aria-expanded="' + (open ? 'true' : 'false') + '"><h3>Leave Balances</h3><span class="chev" aria-hidden="true">' + (open ? '\u25be' : '\u25b8') + '</span></div>' +
       (open ? body : (anySet ? '<div class="leavehome-sum" id="leaveBalSum">' + sumHtml + '</div>' : '') + alertHtml + noneHtml + (otherSum ? '<div class="leavehome-sum" id="leaveOtherSum">' + esc(otherSum) + '</div>' : '')) + '</div>';
+  }
+  // ---- 1d: "PDF calendars" dropdown (r151). Plain schedule grids only; see the engine's pdfCalendar* functions.
+  function pdfScope() { return ui.pdfScope === 'year' ? 'year' : 'month'; }
+  function pdfCalendarsHtml(y, m) {
+    var list = E.pdfCalendarList(U()), sc = pdfScope(), lastGroup = '', items = '';
+    list.forEach(function (it) {
+      if (it.group !== lastGroup) { items += '<div class="pdfgrp" role="presentation">' + esc(it.group) + '</div>'; lastGroup = it.group; }
+      var sub = it.kind === 'mine' ? (mySquad().name || '') : '';
+      items += '<button type="button" class="pdfitem" role="menuitem" data-act="pdfCal" data-id="' + esc(it.id) + '"><span class="pdfname">' + esc(it.label) + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span><span class="pdfgo" aria-hidden="true">PDF</span></button>';
+    });
+    return '<div class="pdfwrap" id="pdfWrap"><button type="button" class="btn sm pdfbtn' + (ui.pdfOpen ? ' on' : '') + '" id="pdfBtn" data-act="pdfToggle" aria-haspopup="menu" aria-expanded="' + (ui.pdfOpen ? 'true' : 'false') + '" aria-controls="pdfMenu">PDF calendars <span class="chev" aria-hidden="true">&#9662;</span></button>' +
+      '<div class="pdfmenu" id="pdfMenu" role="menu" aria-label="PDF calendars"' + (ui.pdfOpen ? '' : ' hidden') + '>' +
+      '<div class="pdfscope" role="group" aria-label="PDF range"><button type="button" data-act="pdfScope" data-v="month" aria-pressed="' + (sc === 'month' ? 'true' : 'false') + '" class="' + (sc === 'month' ? 'on' : '') + '">' + MONTHS[m - 1] + ' ' + y + '</button>' +
+      '<button type="button" data-act="pdfScope" data-v="year" aria-pressed="' + (sc === 'year' ? 'true' : 'false') + '" class="' + (sc === 'year' ? 'on' : '') + '">Full year ' + y + '</button></div>' +
+      '<div class="pdfnote">Clean grids with RDOs and pay days only. No entries or notes. ' + (canShareFiles() ? 'Opens the share sheet.' : 'Downloads the file.') + '</div>' +
+      items + '<div class="pdfstat" id="pdfStat" role="status" aria-live="polite"></div></div></div>';
+  }
+  function pdfMake(id) {
+    var list = E.pdfCalendarList(U()), it = list.filter(function (x) { return x.id === id; })[0]; if (!it) return null;
+    var y = ui.calY, m = ui.calM, sc = pdfScope();
+    var bytes = E.pdfCalendarBytes(it, sc, y, m, { who: myWho(), unitId: U(), pay: payOpts(), mineName: mySquad(T).name });
+    return { item: it, name: E.pdfCalendarFileName(it, sc, y, m), blob: new Blob([bytes], { type: 'application/pdf' }) };
+  }
+  function pdfSave(id) {
+    var r = pdfMake(id), st = document.getElementById('pdfStat'); if (!r) return;
+    function say(msg) { if (st) st.textContent = msg; }
+    function dl() { downloadBlob(r.blob, r.name); say('Saved ' + r.name); }
+    try {
+      var file = new File([r.blob], r.name, { type: 'application/pdf' });
+      if (navigator.canShare && navigator.share && navigator.canShare({ files: [file] })) {
+        say('Opening share sheet...');
+        navigator.share({ files: [file], title: r.item.label }).then(function () { say('Shared ' + r.name); }).catch(function (e) { if (e && e.name === 'AbortError') say(''); else dl(); });
+        return;
+      }
+    } catch (e) {}
+    dl();
+  }
+  function pdfClose(focusBtn) {
+    if (!ui.pdfOpen) return; ui.pdfOpen = false;
+    var mn = document.getElementById('pdfMenu'), b = document.getElementById('pdfBtn');
+    if (mn) mn.hidden = true; if (b) { b.classList.remove('on'); b.setAttribute('aria-expanded', 'false'); if (focusBtn && b.focus) b.focus(); }
   }
   function upcomingCard() {
     var all = E.upcomingItems(S, T), show = all.slice(0, 6);
@@ -12343,7 +12608,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '</div>' +
       sectorFilterHtml() +
       '</div>' +
-      '<div class="map-legend" data-sec="4m"><p>Reference map only — it does not give turn-by-turn directions. Use Google, Apple, or Waze for that.</p><p class="build-tag muted" id="mapBuildTag">Build r150 · patrol-test-51ada22b3a05</p></div>' +
+      '<div class="map-legend" data-sec="4m"><p>Reference map only — it does not give turn-by-turn directions. Use Google, Apple, or Waze for that.</p><p class="build-tag muted" id="mapBuildTag">Build r151 · patrol-test-eb8006b50127</p></div>' +
       '</div>';
     var mapTools = '<div class="dir-map-chrome">' +
       '<div class="dir-map-search"><input id="dirQ" class="dirq acIn" data-ac="map" type="text" value="' + esc(q) + '" placeholder="Search an address or precinct" aria-label="Search an address or precinct" autocomplete="off"></div>' +
@@ -15951,7 +16216,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
   function slipPdfBlob(iso) { return slipGet(iso).then(function (r) { if (!r || !r.pdf) throw new Error('missing'); return r.pdf; }); }
   function slipBoxIso() { var b = document.getElementById('slipBox'); return b ? b.dataset.iso : ''; }
-  function downloadBlob(blob, name) { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000); }
+  function downloadBlob(blob, name) { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.addEventListener('click', function (e) { e.stopPropagation(); }); document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000); }
   // backup: slip PDFs + thumbnails as base64 (only in the exported file; the copy/paste text stays small)
   function slipFilesForBackup() {
     return slipAll().then(function (all) {
@@ -17844,7 +18109,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         '<button type="button" class="' + ((s.defaultCalendar || 'google') === 'apple' ? 'on' : '') + '" data-act="calDefault" data-v="apple">Apple</button></div>' +
       '<h3 style="margin-top:20px" data-sec="9m">Subscribe to calendar</h3>' + calendarSubscribeHtml() +
       '<button class="btn danger block" data-act="reset" data-sec="9k" style="margin-top:20px">Erase all data</button>' +
-      '<p class="build-tag muted" id="appBuildTag">Build r150 · patrol-test-51ada22b3a05</p>');
+      '<p class="build-tag muted" id="appBuildTag">Build r151 · patrol-test-eb8006b50127</p>');
     loadRecoveryEmail();
   }
 
@@ -19555,6 +19820,17 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       t.setAttribute('aria-expanded', 'true');
     },
     payGo: function (t) { closePayPick(); payGoPayday(t.dataset.payday); },
+    pdfToggle: function () {
+      ui.pdfOpen = !ui.pdfOpen;
+      var mn = document.getElementById('pdfMenu'), b = document.getElementById('pdfBtn');
+      if (mn) mn.hidden = !ui.pdfOpen; if (b) { b.classList.toggle('on', !!ui.pdfOpen); b.setAttribute('aria-expanded', ui.pdfOpen ? 'true' : 'false'); }
+      if (ui.pdfOpen && mn) { var f = mn.querySelector('.pdfscope button'); if (f && f.focus) try { f.focus({ preventScroll: true }); } catch (e) {} }
+    },
+    pdfScope: function (t) {
+      ui.pdfScope = t.getAttribute('data-v') === 'year' ? 'year' : 'month';
+      Array.prototype.forEach.call(document.querySelectorAll('.pdfscope button'), function (b) { var on = b.getAttribute('data-v') === ui.pdfScope; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    },
+    pdfCal: function (t) { pdfSave(t.getAttribute('data-id')); },
     legendToggle: function () { S.settings.legendOpen = !S.settings.legendOpen; save(true); var lg = document.getElementById('calLegend'), b = document.querySelector('[data-act="legendToggle"]'); if (lg) lg.hidden = !S.settings.legendOpen; if (b) { b.classList.toggle('on', !!S.settings.legendOpen); b.setAttribute('aria-expanded', S.settings.legendOpen ? 'true' : 'false'); } },
     payToggle: function (t) {
       var card = t.closest ? t.closest('.period') : t.parentNode;
@@ -20080,8 +20356,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var tag = el.getAttribute('data-sec');
     if (tag) finishSugPick(tag, el);
   }, true);
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && ui.pdfOpen) pdfClose(true); });
   document.addEventListener('click', function (ev) {
     if (SW.suppressClick) { var same = SW.suppressRow && ev.target.closest && ev.target.closest('.swrow') === SW.suppressRow; SW.suppressClick = false; SW.suppressRow = null; if (same) { ev.preventDefault(); ev.stopPropagation(); return; } }
+    if (ui.pdfOpen && !(ev.target.closest && ev.target.closest('#pdfWrap'))) pdfClose();
     var box = document.getElementById('lvOpts');
     if (box && box.classList.contains('open') && !box.contains(ev.target)) closeDaySel();
     if (!(ev.target.closest && ev.target.closest('[data-act="navMore"], .nav-menu'))) closeNavMenus();
