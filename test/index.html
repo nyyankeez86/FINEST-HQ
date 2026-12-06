@@ -1454,17 +1454,24 @@ html[data-theme="dark"] #vdirPdfQ{
 #bootSplash{position:fixed;inset:0;z-index:100010;display:flex;align-items:center;justify-content:center;background:var(--navy,#0b1f3a);overflow:hidden;opacity:1;transition:opacity .45s ease}
 #bootSplash.bootSplash-out{opacity:0;pointer-events:none}
 #bootSplash[hidden]{display:none!important}
-#bootSplash img{width:min(72vw,58vh,320px);height:auto;display:block;flex-shrink:0;position:relative;z-index:1}
-#bootSplash video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:var(--navy,#0b1f3a);z-index:2;opacity:0}
+#bootSplash #bootSplashPoster{width:min(72vw,58vh,320px);height:auto;display:block;flex-shrink:0;position:relative;z-index:1}
+#bootSplash #bootSplashAnim{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:var(--navy,#0b1f3a);z-index:2;opacity:0;pointer-events:none;display:block}
+#bootSplash #bootSplashAnim.is-on{opacity:1}
+#bootSplash video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:var(--navy,#0b1f3a);z-index:3;opacity:0;-webkit-appearance:none}
 #bootSplash video.is-on{opacity:1}
-@media (prefers-reduced-motion: reduce){#bootSplash{transition-duration:.15s}}
+#bootSplash video::-webkit-media-controls,
+#bootSplash video::-webkit-media-controls-enclosure,
+#bootSplash video::-webkit-media-controls-start-playback-button,
+#bootSplash video::-webkit-media-controls-overlay-play-button,
+#bootSplash video::-webkit-overlay-play-button{display:none!important;-webkit-appearance:none!important;opacity:0!important;width:0!important;height:0!important;pointer-events:none!important}
+@media (prefers-reduced-motion: reduce){#bootSplash{transition-duration:.35s}}
 </style>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 </head>
 <body>
 <div id="testBuildBanner" role="note" style="position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 64px);z-index:2147483000;display:flex;justify-content:center;pointer-events:none"><span style="background:#dc2626;color:#fff;font:800 12px/1 system-ui,-apple-system,sans-serif;letter-spacing:.06em;padding:6px 12px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.3)">TEST BUILD &middot; not the live app</span></div>
 <div id="safeTop" aria-hidden="true"></div>
-<div id="bootSplash" role="img" aria-label="On The Job"><img src="icons/finest-hq-in-shield.png" alt="On The Job"><video id="bootSplashVideo" muted playsinline webkit-playsinline autoplay preload="auto" poster="icons/finest-hq-in-shield.png" aria-hidden="true"><source src="startup.mp4" type="video/mp4"></video></div>
+<div id="bootSplash" role="img" aria-label="On The Job"><img id="bootSplashPoster" src="icons/finest-hq-in-shield.png" alt="On The Job"><img id="bootSplashAnim" src="startup.webp" alt="" aria-hidden="true"><video id="bootSplashVideo" muted playsinline webkit-playsinline autoplay preload="auto" controls="false" disablepictureinpicture controlslist="nodownload nofullscreen noremoteplayback" data-src="startup.mp4" aria-hidden="true"></video></div>
 <div id="app">
   <div id="topStack" class="topstack">
   <header class="top">
@@ -12755,7 +12762,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '</div>' +
       sectorFilterHtml() +
       '</div>' +
-      '<div class="map-legend" data-sec="4m"><p>Reference map only — it does not give turn-by-turn directions. Use Google, Apple, or Waze for that.</p><p class="build-tag muted" id="mapBuildTag">Build r155 · patrol-test-92e2722467fd</p></div>' +
+      '<div class="map-legend" data-sec="4m"><p>Reference map only — it does not give turn-by-turn directions. Use Google, Apple, or Waze for that.</p><p class="build-tag muted" id="mapBuildTag">Build r156 · patrol-test-367512fdf171</p></div>' +
       '</div>';
     var mapTools = '<div class="dir-map-chrome">' +
       '<div class="dir-map-search"><input id="dirQ" class="dirq acIn" data-ac="map" type="text" value="' + esc(q) + '" placeholder="Search an address or precinct" aria-label="Search an address or precinct" autocomplete="off"></div>' +
@@ -18278,7 +18285,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         '<button type="button" class="' + ((s.defaultCalendar || 'google') === 'apple' ? 'on' : '') + '" data-act="calDefault" data-v="apple">Apple</button></div>' +
       '<h3 style="margin-top:20px" data-sec="9m">Subscribe to calendar</h3>' + calendarSubscribeHtml() +
       '<button class="btn danger block" data-act="reset" data-sec="9k" style="margin-top:20px">Erase all data</button>' +
-      '<p class="build-tag muted" id="appBuildTag">Build r155 · patrol-test-92e2722467fd</p>');
+      '<p class="build-tag muted" id="appBuildTag">Build r156 · patrol-test-367512fdf171</p>');
     loadRecoveryEmail();
   }
 
@@ -20925,6 +20932,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var el = document.getElementById('bootSplash');
     if (!el) return;
     var vid = document.getElementById('bootSplashVideo');
+    var anim = document.getElementById('bootSplashAnim');
     var q = location.search || '';
     var hold = /(?:^|[?&])splash=1(?:&|$)/.test(q);
     var force = /(?:^|[?&])splashplay=1(?:&|$)/.test(q);
@@ -20933,48 +20941,115 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     try { reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) {}
     try { replay = sessionStorage.getItem('otj.startupPlayed') === '1'; } catch (e) {}
     var automated = !force && typeof navigator !== 'undefined' && !!navigator.webdriver;
-    function hide(now) {
-      if (!el || el.getAttribute('data-boot') === 'done') return;
-      if (hold && !force) return;
-      el.setAttribute('data-boot', 'done');
+    var MIN = 2500, TARGET = 3000, MAX = 4000, STALL = 1000;
+    var shownAt = Date.now();
+    var finished = false, faded = false, played = false;
+    var maxWait, stallWait, finishWait;
+    function fadeOut() {
+      if (faded) return;
+      faded = true;
       if (vid) { try { vid.pause(); } catch (e2) {} }
-      if (now || reduce) { el.hidden = true; return; }
       el.classList.add('bootSplash-out');
-      setTimeout(function () { el.hidden = true; }, 480);
+      setTimeout(function () { el.hidden = true; }, 500);
+    }
+    function hideNow() {
+      if (faded) return;
+      faded = true;
+      finished = true;
+      if (vid) { try { vid.pause(); } catch (e2) {} }
+      el.hidden = true;
+    }
+    function scheduleFade(delay) {
+      if (faded) return;
+      finished = true;
+      clearTimeout(maxWait);
+      clearTimeout(stallWait);
+      clearTimeout(finishWait);
+      finishWait = setTimeout(fadeOut, Math.max(0, delay));
+    }
+    function finish(reason) {
+      if (faded) return;
+      if (finished && reason !== 'skip') return;
+      var elapsed = Date.now() - shownAt, wait = 0;
+      if (reason === 'skip') wait = 0;
+      else if (reason === 'ended' && played) wait = Math.max(0, MIN - elapsed);
+      else wait = Math.max(0, TARGET - elapsed);
+      if (elapsed + wait > MAX) wait = Math.max(0, MAX - elapsed);
+      scheduleFade(wait);
+    }
+    function showFallback() {
+      if (played || faded) return;
+      if (vid) { try { vid.pause(); } catch (e2) {} vid.classList.remove('is-on'); }
+      if (anim) anim.classList.add('is-on');
+      finish('fallback');
     }
     if (hold && !force) {
       if (vid) { try { vid.pause(); } catch (e2) {} }
       return;
     }
-    if (skipQ || automated || replay) { hide(true); return; }
-    if (reduce) {
-      try { sessionStorage.setItem('otj.startupPlayed', '1'); } catch (e2) {}
-      setTimeout(function () { hide(true); }, 200);
-      return;
-    }
+    if (skipQ || automated || replay) { hideNow(); return; }
     try { sessionStorage.setItem('otj.startupPlayed', '1'); } catch (e2) {}
-    var finished = false;
-    function done() { if (finished) return; finished = true; clearTimeout(maxWait); hide(false); }
-    var maxWait = setTimeout(done, 4000);
-    el.addEventListener('click', done);
+    el.addEventListener('click', function () { finish('skip'); });
     el.addEventListener('keydown', function (ev) {
-      if (ev && (ev.key === 'Enter' || ev.key === ' ' || ev.key === 'Escape')) { ev.preventDefault(); done(); }
+      if (ev && (ev.key === 'Enter' || ev.key === ' ' || ev.key === 'Escape')) { ev.preventDefault(); finish('skip'); }
     });
-    if (!vid) { done(); return; }
+    maxWait = setTimeout(function () { finish('timeout'); }, MAX);
+    if (reduce) { finish('reduce'); return; }
+    if (!vid) { showFallback(); return; }
+    vid.controls = false;
+    vid.removeAttribute('controls');
     vid.muted = true;
     vid.defaultMuted = true;
+    vid.autoplay = true;
     vid.playsInline = true;
-    vid.setAttribute('playsinline', '');
     vid.setAttribute('muted', '');
+    vid.setAttribute('playsinline', '');
+    vid.setAttribute('webkit-playsinline', '');
+    vid.setAttribute('autoplay', '');
     vid.loop = false;
-    function arm() { vid.classList.add('is-on'); }
-    vid.addEventListener('playing', arm);
-    vid.addEventListener('loadeddata', arm);
-    vid.addEventListener('ended', done);
-    vid.addEventListener('error', done);
-    var playTry;
-    try { playTry = vid.play(); } catch (e2) { done(); return; }
-    if (playTry && playTry.then) playTry.then(arm).catch(function () { done(); });
+    vid.preload = 'auto';
+    try { vid.disablePictureInPicture = true; } catch (e2) {}
+    vid.setAttribute('disablepictureinpicture', '');
+    vid.setAttribute('controlslist', 'nodownload nofullscreen noremoteplayback');
+    vid.addEventListener('playing', function () {
+      if (faded) return;
+      played = true;
+      clearTimeout(stallWait);
+      vid.classList.add('is-on');
+      if (anim) anim.classList.remove('is-on');
+    });
+    vid.addEventListener('ended', function () { if (played) finish('ended'); else showFallback(); });
+    vid.addEventListener('error', function () { showFallback(); });
+    var playAttempts = 0;
+    function tryPlay() {
+      if (played || faded) return;
+      playAttempts += 1;
+      var playTry = null;
+      try { playTry = vid.play(); } catch (e2) { playTry = Promise.reject(e2); }
+      if (playTry && playTry.then) {
+        playTry.then(function () {}).catch(function () {
+          if (played || faded) return;
+          if (playAttempts < 2) setTimeout(tryPlay, 150);
+          else showFallback();
+        });
+      } else if (playAttempts < 2) {
+        setTimeout(tryPlay, 150);
+      } else {
+        showFallback();
+      }
+    }
+    function onCanPlay() { if (!played && !faded) tryPlay(); }
+    vid.addEventListener('canplay', onCanPlay);
+    vid.addEventListener('canplaythrough', onCanPlay);
+    stallWait = setTimeout(function () { if (!played) showFallback(); }, STALL);
+    // muted / playsinline / autoplay / preload are already set as properties AND attributes. Assign src last.
+    var src = vid.getAttribute('data-src') || 'startup.mp4';
+    vid.removeAttribute('src');
+    while (vid.firstChild) vid.removeChild(vid.firstChild);
+    vid.setAttribute('preload', 'auto');
+    vid.preload = 'auto';
+    vid.setAttribute('src', src);
+    try { vid.load(); } catch (e2) {}
   }
   applyTheme(); watchTheme();
   if (CL.enabled) cloudBoot(); else { render(); slipReconcile(); }
