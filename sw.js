@@ -1,11 +1,43 @@
 // Offline cache for the home-screen app. The version changes with every build, so updates replace the old copy.
-const CACHE = 'patrol-c56300cbe777';
-const FILES = ["./","./index.html","./config.js","./manifest.webmanifest","./icons/favicon-16.png","./icons/favicon-32.png","./icons/apple-touch-icon.png","./icons/icon-192.png","./icons/icon-512.png","./icons/icon-maskable-512.png","./icons/shield-128.png","./icons/shield-verified.svg","./icons/finest-hq-in-shield.png","./vendor/leaflet/leaflet.js","./vendor/leaflet/leaflet.css","./vendor/data/command-sites.json","./vendor/data/mta-stations.json","./vendor/data/nyc-fleet-ev.json","./vendor/data/nyc-hospitals.json","./vendor/data/nycha-developments.json","./vendor/data/nypd-sectors.json","./vendor/icons/shield.png"];
+const CACHE = 'patrol-367512fdf171';
+const FILES = ["./","./index.html","./config.js","./manifest.webmanifest","./icons/favicon-16.png","./icons/favicon-32.png","./icons/apple-touch-icon.png","./icons/icon-192.png","./icons/icon-512.png","./icons/icon-maskable-512.png","./icons/shield-128.png","./icons/shield-verified.svg","./icons/finest-hq-in-shield.png","./vendor/leaflet/leaflet.js","./vendor/leaflet/leaflet.css","./vendor/data/command-sites.json","./vendor/data/mta-stations.json","./vendor/data/nyc-fleet-ev.json","./vendor/data/nyc-hospitals.json","./vendor/data/nycha-developments.json","./vendor/data/nypd-sectors.json","./vendor/icons/shield.png","./startup.mp4","./startup.webp"];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+// iOS Safari (home-screen PWAs especially) will not play <video> if a service worker
+// answers a Range request with a full 200, or caches a 206 partial. Serve .mp4 from
+// the full cached file with 206 + Content-Range, and never put a ranged response in the cache.
+function mediaType(url) { if (/\.mp4$/i.test(url)) return 'video/mp4'; if (/\.webm$/i.test(url)) return 'video/webm'; return ''; }
+function rangeResponse(req, full) {
+  var typ = mediaType(req.url) || full.headers.get('Content-Type') || 'application/octet-stream';
+  return full.arrayBuffer().then(function (buf) {
+    var size = buf.byteLength, range = req.headers.get('Range'), h = { 'Content-Type': typ, 'Accept-Ranges': 'bytes' };
+    if (!range) { h['Content-Length'] = String(size); return new Response(buf, { status: 200, headers: h }); }
+    var m = /bytes=([0-9]*)-([0-9]*)/.exec(range), start = 0, end = size - 1;
+    if (m) { if (m[1]) start = parseInt(m[1], 10); if (m[2]) end = parseInt(m[2], 10); }
+    if (!m || isNaN(start) || isNaN(end) || start < 0 || start >= size || end >= size || start > end) {
+      return new Response(null, { status: 416, headers: { 'Content-Type': typ, 'Content-Range': 'bytes */' + size, 'Accept-Ranges': 'bytes' } });
+    }
+    h['Content-Length'] = String(end - start + 1);
+    h['Content-Range'] = 'bytes ' + start + '-' + end + '/' + size;
+    return new Response(buf.slice(start, end + 1), { status: 206, headers: h });
+  });
+}
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin) return; // Supabase calls go straight to the network
+  if (/\.(mp4|webm)$/i.test(u.pathname)) {
+    e.respondWith(caches.open(CACHE).then(function (c) {
+      return c.match(new Request(u.href), { ignoreSearch: true }).then(function (hit) {
+        if (hit && hit.ok && hit.status === 200) return rangeResponse(e.request, hit);
+        // Fetch the whole file (no Range) so we never cache a 206.
+        return fetch(new Request(u.href, { method: 'GET', credentials: 'same-origin' })).then(function (r) {
+          if (r.ok && r.status === 200) { c.put(new Request(u.href), r.clone()); return rangeResponse(e.request, r); }
+          return r;
+        }).catch(function () { return hit ? rangeResponse(e.request, hit) : c.match('./index.html'); });
+      });
+    }));
+    return;
+  }
   // app files: network first (fresh when online), cache when offline
   e.respondWith(fetch(e.request).then(r => { const c = r.clone(); if (r.ok) caches.open(CACHE).then(x => x.put(e.request, c)); return r; }).catch(() => caches.match(e.request, { ignoreSearch: true }).then(r => r || caches.match('./index.html'))));
 });
