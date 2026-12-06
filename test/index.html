@@ -8395,19 +8395,46 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return { title: title, month: m, year: y, startDow: dow, cells: cells, legend: legend };
   }
   // Letter landscape page for one month.
+  // Vector On The Job mark for calendar PDFs: navy / gold / blue shield with the wordmark.
+  // The current app icon artwork includes a third-party Ford badge on the car, so it is not used here.
+  function pdfOtjLogo(cx, yb, w, h) {
+    function path(sx, sy, bw, bh) {
+      function p(tx, ty) { return pdfNum(sx + tx * bw) + ' ' + pdfNum(sy + ty * bh); }
+      return p(0.50, 0.995) + ' m ' +
+        p(0.22, 0.975) + ' ' + p(0.15, 0.93) + ' ' + p(0.145, 0.885) + ' c ' +
+        p(0.09, 0.84) + ' l ' +
+        p(0.04, 0.80) + ' ' + p(0.035, 0.70) + ' ' + p(0.07, 0.54) + ' c ' +
+        p(0.125, 0.33) + ' ' + p(0.27, 0.15) + ' ' + p(0.50, 0.01) + ' c ' +
+        p(0.73, 0.15) + ' ' + p(0.875, 0.33) + ' ' + p(0.93, 0.54) + ' c ' +
+        p(0.965, 0.70) + ' ' + p(0.96, 0.80) + ' ' + p(0.91, 0.84) + ' c ' +
+        p(0.855, 0.885) + ' l ' +
+        p(0.85, 0.93) + ' ' + p(0.78, 0.975) + ' ' + p(0.50, 0.995) + ' c h\n';
+    }
+    var x = cx - w / 2, out = '';
+    out += pdfCol('#0b1f3a', 'rg') + path(x, yb, w, h) + 'f\n';
+    out += pdfCol('#d4a017', 'RG') + pdfNum(Math.max(1.1, w * 0.055)) + ' w 1 j 1 J ' + path(x, yb, w, h) + 'S\n';
+    var inset = Math.max(1.6, w * 0.07);
+    out += pdfCol('#1d4ed8', 'RG') + pdfNum(Math.max(0.9, w * 0.04)) + ' w 1 j 1 J ' + path(x + inset, yb + inset, w - 2 * inset, h - 2 * inset) + 'S\n';
+    out += pdfText('ON THE', cx, yb + h * 0.36, Math.max(5, h * 0.125), true, '#ffffff', 'c');
+    out += pdfText('JOB', cx, yb + h * 0.175, Math.max(6, h * 0.16), true, '#3b9eff', 'c');
+    return out;
+  }
+  // Brand in the top-right of a calendar page: the On The Job shield, with (c) ZM beside it.
+  // The separate "On The Job" word line is omitted — the shield already says it.
+  function pdfCalBrand(W, H, M) {
+    var h = 46, logoW = h * 0.86, right = W - M, top = H - M;
+    var cx = right - logoW / 2, yb = top - h;
+    var out = pdfOtjLogo(cx, yb, logoW, h);
+    out += pdfText('\u00a9 ZM', right - logoW - 6, yb + h * 0.42, 8, false, '#475569', 'r');
+    return out;
+  }
   function pdfMonthContent(mdl) {
     var W = 792, H = 612, M = 36, NAVY = '#0b1f3a', GRID = '#94a3b8', INK = '#0f172a', MUTED = '#475569', PAYC = '#047857';
     var out = '', i, c, col, row;
-    // Header: calendar name + month, ZM (c) On The Job mark top right.
+    // Header: calendar name + month; On The Job shield (no circle ZM badge) top right.
     out += pdfText(mdl.title, M, H - M - 16, 20, true, NAVY, 'l');
     out += pdfText(OT_GLANCE_MONTHS[mdl.month - 1] + ' ' + mdl.year, M, H - M - 38, 14, false, INK, 'l');
-    var cx = W - M - 20, cy = H - M - 20;
-    out += pdfCol(NAVY, 'rg') + pdfRRect(cx - 20, cy - 20, 40, 40, 20) + 'f\n';
-    out += pdfCol('#ffffff', 'RG') + '1.2 w ' + pdfRRect(cx - 17, cy - 17, 34, 34, 17) + 'S\n';
-    out += pdfText('ZM', cx, cy + 1, 13, true, '#ffffff', 'c');
-    out += pdfText('\u00a9', cx, cy - 11, 8, true, '#ffffff', 'c');
-    out += pdfText('On The Job', cx - 28, cy + 4, 11, true, NAVY, 'r');
-    out += pdfText('\u00a9 ZM', cx - 28, cy - 8, 8, false, MUTED, 'r');
+    out += pdfCalBrand(W, H, M);
     // Grid.
     var gx = M, gw = W - 2 * M, cw = gw / 7, top = H - 86, hh = 18;
     var rows = Math.ceil((mdl.startDow + mdl.cells.length) / 7), bottom = 78, ch = Math.min(84, (top - hh - bottom) / rows);
@@ -8441,6 +8468,61 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     out += pdfText('Made on this device with On The Job. RDOs and pay days only.', M, 22, 7.5, false, MUTED, 'l');
     return out;
   }
+  // Landscape year-at-a-glance: all 12 months on one Letter landscape page, same RDO / PAY scheme.
+  function pdfYearContent(item, y, ctx) {
+    var W = 792, H = 612, M = 28, NAVY = '#0b1f3a', GRID = '#94a3b8', INK = '#0f172a', MUTED = '#475569', PAYC = '#047857';
+    var months = [], mm, i, c, col, row, k, title = '';
+    for (mm = 1; mm <= 12; mm++) {
+      months.push(pdfCalendarMonth(item, y, mm, ctx));
+      if (!title) title = months[0].title;
+    }
+    var out = '';
+    out += pdfText(title, M, H - M - 14, 18, true, NAVY, 'l');
+    out += pdfText(String(y), M, H - M - 32, 12, false, INK, 'l');
+    out += pdfCalBrand(W, H, M);
+    var legend = months[0].legend || [], lx = M, ly = 36;
+    legend.forEach(function (l) {
+      var wtxt = pdfTextWidth(l.label, 7.5, false);
+      if (lx + 18 + wtxt > W - M - 80) { lx = M; ly -= 12; }
+      out += pdfCol(l.color, 'rg') + pdfNum(lx) + ' ' + pdfNum(ly - 1) + ' 10 8 re f\n' + pdfCol(GRID, 'RG') + '0.4 w ' + pdfNum(lx) + ' ' + pdfNum(ly - 1) + ' 10 8 re S\n';
+      out += pdfText(l.label, lx + 13, ly, 7.5, false, INK, 'l');
+      lx += 13 + wtxt + 10;
+    });
+    out += pdfCol(PAYC, 'rg') + pdfRRect(lx, ly - 1, 20, 8, 2) + 'f\n' + pdfText('PAY', lx + 10, ly + 0.5, 6, true, '#ffffff', 'c');
+    out += pdfText('Pay day', lx + 24, ly, 7.5, false, INK, 'l');
+    out += pdfText('Made on this device with On The Job. RDOs and pay days only.', M, 14, 7, false, MUTED, 'l');
+    var top = H - 68, bottom = Math.max(48, 20 + (36 - ly) + 8), gw = W - 2 * M, gh = top - bottom;
+    var gapX = 10, gapY = 10, cols = 4, rows = 3, mw = (gw - gapX * (cols - 1)) / cols, mh = (gh - gapY * (rows - 1)) / rows;
+    for (k = 0; k < 12; k++) {
+      var mdl = months[k], mx = M + (k % cols) * (mw + gapX), my = top - (Math.floor(k / cols) + 1) * mh - Math.floor(k / cols) * gapY;
+      out += pdfText(OT_GLANCE_MONTHS[mdl.month - 1], mx + 1, my + mh - 10, 8, true, NAVY, 'l');
+      var gx = mx, cw = mw / 7, hh = 8, weeks = Math.ceil((mdl.startDow + mdl.cells.length) / 7);
+      var ch = (mh - 14 - hh) / Math.max(weeks, 5);
+      for (i = 0; i < 7; i++) {
+        out += pdfCol(NAVY, 'rg') + pdfNum(gx + i * cw) + ' ' + pdfNum(my + mh - 14 - hh) + ' ' + pdfNum(cw) + ' ' + pdfNum(hh) + ' re f\n';
+        out += pdfText(PDF_DOW[i].slice(0, 2), gx + i * cw + cw / 2, my + mh - 14 - hh + 2, 5.5, true, '#ffffff', 'c');
+      }
+      var gtop = my + mh - 14 - hh;
+      for (i = 0; i < mdl.cells.length; i++) {
+        c = mdl.cells[i]; col = (mdl.startDow + i) % 7; row = Math.floor((mdl.startDow + i) / 7);
+        var x = gx + col * cw, y = gtop - (row + 1) * ch;
+        out += pdfCol(c.rdo ? c.color : '#ffffff', 'rg') + pdfNum(x) + ' ' + pdfNum(y) + ' ' + pdfNum(cw) + ' ' + pdfNum(ch) + ' re f\n';
+        out += pdfCol(GRID, 'RG') + '0.35 w ' + pdfNum(x) + ' ' + pdfNum(y) + ' ' + pdfNum(cw) + ' ' + pdfNum(ch) + ' re S\n';
+        var ink = c.rdo ? c.ink : INK;
+        out += pdfText(String(c.n), x + 1.4, y + ch - 6.2, 6, true, ink, 'l');
+        if (c.rdo && c.tag && !c.pay) {
+          var ts = Math.min(5.2, Math.max(3.6, (cw - 1.5) / Math.max(c.tag.length * 0.52, 4)));
+          out += pdfText(c.tag, x + cw / 2, y + 1.6, ts, true, ink, 'c');
+        }
+        if (c.pay) {
+          var pw = Math.min(16, cw - 1.2), ph = Math.min(6.2, ch * 0.32);
+          out += pdfCol(PAYC, 'rg') + pdfRRect(x + cw - pw - 0.6, y + 0.5, pw, ph, 1.4) + 'f\n';
+          out += pdfText('PAY', x + cw - pw / 2 - 0.6, y + 1.3, Math.max(3.6, ph - 1), true, '#ffffff', 'c');
+        }
+      }
+    }
+    return out;
+  }
   function pdfBuildDocument(contents, title) {
     var objs = {}, n = contents.length, kids = [], i, pageNo, contentNo;
     objs[1] = '<< /Type /Catalog /Pages 2 0 R >>';
@@ -8463,9 +8545,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     for (k = 0; k < body.length; k++) bytes[k] = body.charCodeAt(k) & 255;
     return bytes;
   }
-  // scope 'month' = the one month y/m; 'year' = Jan..Dec of y (one page each).
+  // scope 'month' = year-at-a-glance + the one month y/m; 'year' = year-at-a-glance + Jan..Dec of y.
   function pdfCalendarBytes(item, scope, y, m, ctx) {
-    var pages = [], mm, from = scope === 'year' ? 1 : m, to = scope === 'year' ? 12 : m;
+    var pages = [pdfYearContent(item, y, ctx)], mm, from = scope === 'year' ? 1 : m, to = scope === 'year' ? 12 : m;
     for (mm = from; mm <= to; mm++) pages.push(pdfMonthContent(pdfCalendarMonth(item, y, mm, ctx)));
     var t = pdfCalendarMonth(item, y, from, ctx).title + ' - ' + (scope === 'year' ? y : OT_GLANCE_MONTHS[m - 1] + ' ' + y);
     return pdfBuildDocument(pages, t);
@@ -8490,7 +8572,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     finishTimeInput: finishTimeInput, otEntryPayBase: otEntryPayBase,
     cleanFuelFilter: cleanFuelFilter, visibleFuelFilter: visibleFuelFilter, effectiveFuelFilter: effectiveFuelFilter, fuelMatches: fuelMatches, fuelRmpIncompatible: fuelRmpIncompatible, haversineMiles: haversineMiles, nearestFuel: nearestFuel, FUEL_RMP_NOTE: FUEL_RMP_NOTE, FUEL_SOURCE_NOTE: FUEL_SOURCE_NOTE, FUEL_TYPES: FUEL_TYPES, pointInGeom: pointInGeom, firstContaining: firstContaining, nearestStation: nearestStation, coverAt: coverAt,
     otTypeOf: otTypeOf, builtinOtTypes: builtinOtTypes, otCustomId: otCustomId, isBuiltinOtId: isBuiltinOtId, cleanOtCode: cleanOtCode, otCodeList: otCodeList, otTypes: otTypes, rememberOtCode: rememberOtCode, renameOtCode: renameOtCode, deleteOtCode: deleteOtCode, resolveOtType: resolveOtType, monthKeyOfOt: monthKeyOfOt, otEntryCashTime: otEntryCashTime, otGlanceMonthSummary: otGlanceMonthSummary, otTotalsByType: otTotalsByType, parseCapHours: parseCapHours, cleanOtCapLine: cleanOtCapLine, cleanOtCapMonth: cleanOtCapMonth, otCapMonthHasCaps: otCapMonthHasCaps, otCapsMap: otCapsMap, otCapsLegacyDefault: otCapsLegacyDefault, otCapsForMonth: otCapsForMonth, previousOtCapMonth: previousOtCapMonth, copyOtCaps: copyOtCaps, otCapPresets: otCapPresets, applyOtCapPreset: applyOtCapPreset, otHoursForCaps: otHoursForCaps, otCapUsage: otCapUsage, otCapCheck: otCapCheck, otCapRoundHours: otCapRoundHours, otCapFmtHours: otCapFmtHours, otCapSplitMessage: otCapSplitMessage, otCapSplitSuggest: otCapSplitSuggest,
-    pdfCalendarList: pdfCalendarList, pdfCalendarMonth: pdfCalendarMonth, pdfCalendarBytes: pdfCalendarBytes, pdfCalendarFileName: pdfCalendarFileName, pdfBuildDocument: pdfBuildDocument, pdfMonthContent: pdfMonthContent, pdfSlug: pdfSlug
+    pdfCalendarList: pdfCalendarList, pdfCalendarMonth: pdfCalendarMonth, pdfCalendarBytes: pdfCalendarBytes, pdfCalendarFileName: pdfCalendarFileName, pdfBuildDocument: pdfBuildDocument, pdfMonthContent: pdfMonthContent, pdfYearContent: pdfYearContent, pdfOtjLogo: pdfOtjLogo, pdfSlug: pdfSlug
   };
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
@@ -12680,7 +12762,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '</div>' +
       sectorFilterHtml() +
       '</div>' +
-      '<div class="map-legend" data-sec="4m"><p>Reference map only — it does not give turn-by-turn directions. Use Google, Apple, or Waze for that.</p><p class="build-tag muted" id="mapBuildTag">Build r152 · patrol-test-c874b348912d</p></div>' +
+      '<div class="map-legend" data-sec="4m"><p>Reference map only — it does not give turn-by-turn directions. Use Google, Apple, or Waze for that.</p><p class="build-tag muted" id="mapBuildTag">Build r153 · patrol-test-b0efaa4d32b6</p></div>' +
       '</div>';
     var mapTools = '<div class="dir-map-chrome">' +
       '<div class="dir-map-search"><input id="dirQ" class="dirq acIn" data-ac="map" type="text" value="' + esc(q) + '" placeholder="Search an address or precinct" aria-label="Search an address or precinct" autocomplete="off"></div>' +
@@ -18203,7 +18285,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         '<button type="button" class="' + ((s.defaultCalendar || 'google') === 'apple' ? 'on' : '') + '" data-act="calDefault" data-v="apple">Apple</button></div>' +
       '<h3 style="margin-top:20px" data-sec="9m">Subscribe to calendar</h3>' + calendarSubscribeHtml() +
       '<button class="btn danger block" data-act="reset" data-sec="9k" style="margin-top:20px">Erase all data</button>' +
-      '<p class="build-tag muted" id="appBuildTag">Build r152 · patrol-test-c874b348912d</p>');
+      '<p class="build-tag muted" id="appBuildTag">Build r153 · patrol-test-b0efaa4d32b6</p>');
     loadRecoveryEmail();
   }
 
