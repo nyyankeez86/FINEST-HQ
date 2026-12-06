@@ -1451,16 +1451,20 @@ html[data-theme="dark"] #vdirPdfQ{
   background:#fff;color:#0b1f3a
 }
 
-#bootSplash{position:fixed;inset:0;z-index:99990;display:flex;align-items:center;justify-content:center;background:var(--bg);padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom)}
+#bootSplash{position:fixed;inset:0;z-index:100010;display:flex;align-items:center;justify-content:center;background:var(--navy,#0b1f3a);overflow:hidden;opacity:1;transition:opacity .45s ease}
+#bootSplash.bootSplash-out{opacity:0;pointer-events:none}
 #bootSplash[hidden]{display:none!important}
-#bootSplash img{width:min(72vw,58vh,320px);height:auto;display:block;flex-shrink:0}
+#bootSplash img{width:min(72vw,58vh,320px);height:auto;display:block;flex-shrink:0;position:relative;z-index:1}
+#bootSplash video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:var(--navy,#0b1f3a);z-index:2;opacity:0}
+#bootSplash video.is-on{opacity:1}
+@media (prefers-reduced-motion: reduce){#bootSplash{transition-duration:.15s}}
 </style>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 </head>
 <body>
 <div id="testBuildBanner" role="note" style="position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 64px);z-index:2147483000;display:flex;justify-content:center;pointer-events:none"><span style="background:#dc2626;color:#fff;font:800 12px/1 system-ui,-apple-system,sans-serif;letter-spacing:.06em;padding:6px 12px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.3)">TEST BUILD &middot; not the live app</span></div>
 <div id="safeTop" aria-hidden="true"></div>
-<div id="bootSplash" role="img" aria-label="On The Job"><img src="icons/finest-hq-in-shield.png" alt="On The Job"></div>
+<div id="bootSplash" role="img" aria-label="On The Job"><img src="icons/finest-hq-in-shield.png" alt="On The Job"><video id="bootSplashVideo" muted playsinline webkit-playsinline autoplay preload="auto" poster="icons/finest-hq-in-shield.png" aria-hidden="true"><source src="startup.mp4" type="video/mp4"></video></div>
 <div id="app">
   <div id="topStack" class="topstack">
   <header class="top">
@@ -12751,7 +12755,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '</div>' +
       sectorFilterHtml() +
       '</div>' +
-      '<div class="map-legend" data-sec="4m"><p>Reference map only — it does not give turn-by-turn directions. Use Google, Apple, or Waze for that.</p><p class="build-tag muted" id="mapBuildTag">Build r154 · patrol-test-c56300cbe777</p></div>' +
+      '<div class="map-legend" data-sec="4m"><p>Reference map only — it does not give turn-by-turn directions. Use Google, Apple, or Waze for that.</p><p class="build-tag muted" id="mapBuildTag">Build r155 · patrol-test-92e2722467fd</p></div>' +
       '</div>';
     var mapTools = '<div class="dir-map-chrome">' +
       '<div class="dir-map-search"><input id="dirQ" class="dirq acIn" data-ac="map" type="text" value="' + esc(q) + '" placeholder="Search an address or precinct" aria-label="Search an address or precinct" autocomplete="off"></div>' +
@@ -18274,7 +18278,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         '<button type="button" class="' + ((s.defaultCalendar || 'google') === 'apple' ? 'on' : '') + '" data-act="calDefault" data-v="apple">Apple</button></div>' +
       '<h3 style="margin-top:20px" data-sec="9m">Subscribe to calendar</h3>' + calendarSubscribeHtml() +
       '<button class="btn danger block" data-act="reset" data-sec="9k" style="margin-top:20px">Erase all data</button>' +
-      '<p class="build-tag muted" id="appBuildTag">Build r154 · patrol-test-c56300cbe777</p>');
+      '<p class="build-tag muted" id="appBuildTag">Build r155 · patrol-test-92e2722467fd</p>');
     loadRecoveryEmail();
   }
 
@@ -20917,15 +20921,64 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   inboxSheet = navable('inbox', inboxSheet, function () { return ''; }); userInboxSheet = navable('messages', userInboxSheet, function (k) { return k || ''; }); adminSheet = navable('admin', adminSheet, function () { return ''; }); dirAccessAdminSheet = navable('dirAccess', dirAccessAdminSheet, function () { return ''; });
   x15Sheet = navable('x15', x15Sheet); x15Editor = navable('x15ed', x15Editor, function (y, m, t) { return [y, m, t].join('-'); });
   A.leaveNew = navable('leaveNew', A.leaveNew, function (t) { return t && t.dataset ? t.dataset.kind || '' : ''; }); A.syncOpen = navable('sync', A.syncOpen, function () { return ''; });
-  function hideBootSplash(){
+  function startBootSplash(){
     var el = document.getElementById('bootSplash');
     if (!el) return;
-    if (/(?:^|[?&])splash=1(?:&|$)/.test(location.search)) return;
-    el.hidden = true;
+    var vid = document.getElementById('bootSplashVideo');
+    var q = location.search || '';
+    var hold = /(?:^|[?&])splash=1(?:&|$)/.test(q);
+    var force = /(?:^|[?&])splashplay=1(?:&|$)/.test(q);
+    var skipQ = /(?:^|[?&])splash=0(?:&|$)/.test(q);
+    var reduce = false, replay = false;
+    try { reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) {}
+    try { replay = sessionStorage.getItem('otj.startupPlayed') === '1'; } catch (e) {}
+    var automated = !force && typeof navigator !== 'undefined' && !!navigator.webdriver;
+    function hide(now) {
+      if (!el || el.getAttribute('data-boot') === 'done') return;
+      if (hold && !force) return;
+      el.setAttribute('data-boot', 'done');
+      if (vid) { try { vid.pause(); } catch (e2) {} }
+      if (now || reduce) { el.hidden = true; return; }
+      el.classList.add('bootSplash-out');
+      setTimeout(function () { el.hidden = true; }, 480);
+    }
+    if (hold && !force) {
+      if (vid) { try { vid.pause(); } catch (e2) {} }
+      return;
+    }
+    if (skipQ || automated || replay) { hide(true); return; }
+    if (reduce) {
+      try { sessionStorage.setItem('otj.startupPlayed', '1'); } catch (e2) {}
+      setTimeout(function () { hide(true); }, 200);
+      return;
+    }
+    try { sessionStorage.setItem('otj.startupPlayed', '1'); } catch (e2) {}
+    var finished = false;
+    function done() { if (finished) return; finished = true; clearTimeout(maxWait); hide(false); }
+    var maxWait = setTimeout(done, 4000);
+    el.addEventListener('click', done);
+    el.addEventListener('keydown', function (ev) {
+      if (ev && (ev.key === 'Enter' || ev.key === ' ' || ev.key === 'Escape')) { ev.preventDefault(); done(); }
+    });
+    if (!vid) { done(); return; }
+    vid.muted = true;
+    vid.defaultMuted = true;
+    vid.playsInline = true;
+    vid.setAttribute('playsinline', '');
+    vid.setAttribute('muted', '');
+    vid.loop = false;
+    function arm() { vid.classList.add('is-on'); }
+    vid.addEventListener('playing', arm);
+    vid.addEventListener('loadeddata', arm);
+    vid.addEventListener('ended', done);
+    vid.addEventListener('error', done);
+    var playTry;
+    try { playTry = vid.play(); } catch (e2) { done(); return; }
+    if (playTry && playTry.then) playTry.then(arm).catch(function () { done(); });
   }
   applyTheme(); watchTheme();
   if (CL.enabled) cloudBoot(); else { render(); slipReconcile(); }
-  hideBootSplash();
+  startBootSplash();
   setTimeout(function () { try { if (S.profile) resolveHistPcts(); } catch (e) {} }, 1500);
   if ('serviceWorker' in navigator && document.querySelector('link[rel="manifest"]') && /^(https:|http:\/\/(localhost|127\.0\.0\.1))/.test(location.href)) {
     var swRefreshing = false;
