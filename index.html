@@ -12760,7 +12760,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '</div>' +
       sectorFilterHtml() +
       '</div>' +
-      '<div class="map-legend" data-sec="4m"><p>Reference map only — it does not give turn-by-turn directions. Use Google, Apple, or Waze for that.</p><p class="build-tag muted" id="mapBuildTag">Build r156 · patrol-367512fdf171</p></div>' +
+      '<div class="map-legend" data-sec="4m"><p>Reference map only — it does not give turn-by-turn directions. Use Google, Apple, or Waze for that.</p><p class="build-tag muted" id="mapBuildTag">Build r157 · patrol-915995c1b4f7</p></div>' +
       '</div>';
     var mapTools = '<div class="dir-map-chrome">' +
       '<div class="dir-map-search"><input id="dirQ" class="dirq acIn" data-ac="map" type="text" value="' + esc(q) + '" placeholder="Search an address or precinct" aria-label="Search an address or precinct" autocomplete="off"></div>' +
@@ -18283,7 +18283,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         '<button type="button" class="' + ((s.defaultCalendar || 'google') === 'apple' ? 'on' : '') + '" data-act="calDefault" data-v="apple">Apple</button></div>' +
       '<h3 style="margin-top:20px" data-sec="9m">Subscribe to calendar</h3>' + calendarSubscribeHtml() +
       '<button class="btn danger block" data-act="reset" data-sec="9k" style="margin-top:20px">Erase all data</button>' +
-      '<p class="build-tag muted" id="appBuildTag">Build r156 · patrol-367512fdf171</p>');
+      '<p class="build-tag muted" id="appBuildTag">Build r157 · patrol-915995c1b4f7</p>');
     loadRecoveryEmail();
   }
 
@@ -20939,16 +20939,17 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     try { reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) {}
     try { replay = sessionStorage.getItem('otj.startupPlayed') === '1'; } catch (e) {}
     var automated = !force && typeof navigator !== 'undefined' && !!navigator.webdriver;
-    var MIN = 2500, TARGET = 3000, MAX = 4000, STALL = 1000;
+    var MIN = 1000, TARGET = 1000, MAX = 1500, STALL = 400;
     var shownAt = Date.now();
+    try { el.dataset.shownAt = String(shownAt); } catch (e0) {}
     var finished = false, faded = false, played = false;
-    var maxWait, stallWait, finishWait;
+    var maxWait, stallWait, finishWait, targetWait;
     function fadeOut() {
       if (faded) return;
       faded = true;
       if (vid) { try { vid.pause(); } catch (e2) {} }
       el.classList.add('bootSplash-out');
-      setTimeout(function () { el.hidden = true; }, 500);
+      setTimeout(function () { el.hidden = true; }, 450);
     }
     function hideNow() {
       if (faded) return;
@@ -20963,6 +20964,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       clearTimeout(maxWait);
       clearTimeout(stallWait);
       clearTimeout(finishWait);
+      clearTimeout(targetWait);
       finishWait = setTimeout(fadeOut, Math.max(0, delay));
     }
     function finish(reason) {
@@ -20992,6 +20994,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       if (ev && (ev.key === 'Enter' || ev.key === ' ' || ev.key === 'Escape')) { ev.preventDefault(); finish('skip'); }
     });
     maxWait = setTimeout(function () { finish('timeout'); }, MAX);
+    targetWait = setTimeout(function () { finish('hold'); }, TARGET);
     if (reduce) { finish('reduce'); return; }
     if (!vid) { showFallback(); return; }
     vid.controls = false;
