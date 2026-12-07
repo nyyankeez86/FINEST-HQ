@@ -426,9 +426,10 @@ body.scroll-lock{position:fixed;left:0;right:0;width:100%;overflow:hidden;oversc
 #otDate.otDateHidden{position:absolute;left:0;top:0;width:1px;height:1px;margin:0;padding:0;border:0;opacity:0.01;pointer-events:none}
 #otInlineChrome{margin-top:8px}
 #otInlineChrome .otedit{margin-top:4px}
-#otInlineChrome .otinline-hide{margin:4px 0 0 8px}
+#otInlineChrome .otinline-hide{margin:4px 0 0 0}
 .otinline{margin-top:8px}
 .otinline[hidden],#otInlineChrome[hidden],#otInlineDetails[hidden]{display:none!important}
+#otEditDetailsBtn[hidden],#otInlineCollapseBtn[hidden]{display:none!important}
 .otpaidcard{margin:8px 0}
 .travsum{display:block;font-size:11.5px;color:#0f766e;font-weight:600}.travchip{background:#ecfdf5;border:1px solid #99f6e4;color:#0f766e}
 .travbox{border:1.5px solid var(--line);border-radius:12px;padding:8px 12px 2px;margin-bottom:var(--block-mb);background:#fbfcfe}
@@ -815,6 +816,14 @@ html[data-theme="dark"] .endpop .nxtext,html[data-theme="dark"] .endpop .nxtext.
 .ottotal{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 var(--block-mb);padding:var(--block-pad-y) var(--block-pad-x);border:1.5px solid #0f172a;border-radius:14px;background:#0b1f3a;color:#fff}
 .ottotal b{display:block;font-size:13.5px;letter-spacing:.03em;text-transform:uppercase}
 .ottotal .muted{color:#cbd5e1}
+.ottotal-txt{min-width:0;flex:1 1 auto}
+.ottotal-sum{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:16px;font-weight:800;color:#e2e8f0}
+.ottotal-help.helpbtn{margin-left:0;width:18px;height:18px;background:transparent;border-color:#cbd5e1;color:#e2e8f0}
+.ottotal-help.helpbtn[aria-expanded="true"]{background:#e2e8f0;border-color:#e2e8f0;color:#0b1f3a}
+.otnx-standalone{margin:-4px 0 var(--block-mb)}
+.ot8jhelp-src{display:none!important}
+.helppop-body .otrate{font-size:13.5px;line-height:1.5}
+.helppop-body .ot8jhelp-note{margin-top:8px;padding-top:8px;border-top:1px solid var(--line,#e5e7eb);color:var(--muted,#64748b);font-size:12.5px}
 .otTotalIn{width:88px;min-height:44px;border-radius:10px;border:0;background:#fff;color:#0f172a;font:800 16px/1.2 system-ui,sans-serif}
 .otcomprow{margin:8px 0 0;padding:10px 10px 8px;border:1px solid #e5e7eb;border-radius:12px;background:#f8fafc}
 .otcomplbl{font-weight:800;font-size:13px;margin:0 0 6px}
@@ -12772,7 +12781,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '</div>' +
       sectorFilterHtml() +
       '</div>' +
-      '<div class="map-legend" data-sec="4m"><p>Reference map only — it does not give turn-by-turn directions. Use Google, Apple, or Waze for that.</p><p class="build-tag muted" id="mapBuildTag">Build r158 · patrol-ade47ffcc079</p></div>' +
+      '<div class="map-legend" data-sec="4m"><p>Reference map only — it does not give turn-by-turn directions. Use Google, Apple, or Waze for that.</p><p class="build-tag muted" id="mapBuildTag">Build r159 · patrol-96d8438c2114</p></div>' +
       '</div>';
     var mapTools = '<div class="dir-map-chrome">' +
       '<div class="dir-map-search"><input id="dirQ" class="dirq acIn" data-ac="map" type="text" value="' + esc(q) + '" placeholder="Search an address or precinct" aria-label="Search an address or precinct" autocomplete="off"></div>' +
@@ -13887,7 +13896,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     pop.id = 'helpPop'; pop.className = 'helppop'; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'Help'); pop.setAttribute('aria-modal', 'true');
     var x = document.createElement('button');
     x.type = 'button'; x.className = 'helppop-x'; x.setAttribute('data-act', 'helpClose'); x.setAttribute('aria-label', 'Close'); x.innerHTML = '&times;';
-    var body = document.createElement('div'); body.className = 'helppop-body'; body.textContent = text;
+    var body = document.createElement('div'); body.className = 'helppop-body';
+    // r159: sources marked data-help-html keep their markup (e.g. the Auto rate badge in the 8j help)
+    if (btn.getAttribute('data-help-html') === '1' && h) { body.innerHTML = h.innerHTML; body.dataset.src = id; } else body.textContent = text;
     pop.appendChild(x); pop.appendChild(body);
     document.body.appendChild(pop);
     placeHelpPop(btn);
@@ -18046,12 +18057,15 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     html += otTimeBlockHtml('sched', 'Time scheduled to work', '8i', win.sched.startDate, win.sched.endDate, win.sched.start, win.sched.end, { frozen: !!(e.id && e.schedStart), mode: schedMode });
     html += '</div>';
     html += '<div class="field" id="otHoursWrap"' + (times ? ' hidden' : '') + '><label for="otHours">Hours (H:MM)</label><input id="otHours" inputmode="decimal" autocomplete="off" placeholder="e.g. 4:30" value="' + esc(e.hours && !times ? E.fmtHM(Math.round(parseFloat(e.hours) * 60)) : '') + '"' + (lk && !times ? ro : '') + '></div>';
-    html += '<div class="ottotal" data-sec="8j"><div><b>Total overtime performed</b><div class="muted" style="font-size:12.5px">Worked time minus scheduled time. You can\'t edit this.</div></div><input id="otTotal" class="durOut otTotalIn" readonly tabindex="-1" value="0:00" aria-label="Total overtime performed"></div>';
+    html += '<div class="ottotal" data-sec="8j"><div class="ottotal-txt"><b>Total overtime performed</b><div class="ottotal-sum"><span id="otPreview" class="ottotal-pay">0:00 &middot; $0.00</span><button type="button" class="helpbtn ottotal-help" data-act="helpOpen" data-help-for="ot8jHelp" data-help-html="1" aria-label="Help: how this overtime and pay are calculated" aria-expanded="false" aria-haspopup="dialog">?</button></div></div><input id="otTotal" class="durOut otTotalIn" readonly tabindex="-1" value="0:00" aria-label="Total overtime performed"></div>';
+    // r159: next-day advisory/override (was inside 8g) stays on the form, right under 8j
+    html += '<div class="otnxnote otnx-standalone" id="otNxNote" hidden></div>';
+    // r159: help source for the 8j ? (8g detail: rate badge/lines). Kept in the DOM, not shown.
+    html += '<div id="ot8jHelp" class="ot8jhelp-src" aria-hidden="true"><div class="otrate" id="otRateLine"></div><div class="ot8jhelp-note">Worked time minus scheduled time. You can\'t edit this.</div></div>';
     html += otCompField(e) + travelField(e);
     html += otLocPicker(e);
     html += otTypeFieldHtml(e.type ? otType(e.type) : { id: '', label: '' }, e.id);
     html += '<div class="field" data-sec="8h"><label for="otNotes">Notes</label><textarea id="otNotes" placeholder="Case #, location, approving supervisor..." autocomplete="off">' + esc((e && e.id) ? (e.notes || '') : '') + '</textarea></div>';
-    html += '<div class="card otpaycard daycard otpay-compact" data-sec="8g"><b id="otPreview">0 h &middot; $0.00</b><div class="muted otrate" id="otRateLine"></div><div class="muted otnxnote" id="otNxNote" hidden></div></div>';
     html += otMarkPaidHtml(e, !!e.id);
     html += '<div id="otCapSplitSug" class="otcapnote warn" hidden role="status"><div id="otCapSplitMsg"></div><div class="row otcapsplitacts" id="otCapSplitActs"><button type="button" class="btn primary sm" data-act="otCapApplySplit" id="otCapApplySplit">Apply split</button><button type="button" class="btn sm" data-act="otCapKeepAsIs" id="otCapKeepAsIs">Keep as is</button></div></div>';
     html += '<div id="otCapNote" class="otcapnote" hidden role="status"></div>';
@@ -18061,7 +18075,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function showOtInlineChrome(iso) {
     var chrome = document.getElementById('otInlineChrome'), btn = document.getElementById('otEditDetailsBtn');
     if (chrome) chrome.hidden = false;
-    if (btn) { btn.hidden = false; btn.dataset.iso = iso || btn.dataset.iso || ''; }
+    var host = document.getElementById('otInlineDetails'), open = !!(host && host.dataset.open === '1');
+    if (btn) { btn.hidden = open; btn.dataset.iso = iso || btn.dataset.iso || ''; }
   }
   function hideOtInlineChrome() {
     var chrome = document.getElementById('otInlineChrome'), host = document.getElementById('otInlineDetails');
@@ -18076,8 +18091,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var host = document.getElementById('otInlineDetails'), btn = document.getElementById('otEditDetailsBtn'), hide = document.getElementById('otInlineCollapseBtn'), chrome = document.getElementById('otInlineChrome');
     if (chrome) chrome.hidden = false;
     if (host) { host.hidden = !on; host.dataset.open = on ? '1' : '0'; }
-    if (btn) btn.setAttribute('aria-expanded', on ? 'true' : 'false');
-    if (hide) hide.hidden = !on;
+    // r159: exactly one button at a time: Edit when collapsed, Hide when expanded
+    if (btn) { btn.hidden = !!on; btn.setAttribute('aria-expanded', on ? 'true' : 'false'); }
+    if (hide) { hide.hidden = !on; hide.setAttribute('aria-expanded', on ? 'true' : 'false'); hide.setAttribute('aria-controls', 'otInlineDetails'); }
   }
   function otInlineCollapse() { otInlineSetOpen(false); }
   function otInlineOpen(entry) {
@@ -18296,6 +18312,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       } else { nx.hidden = true; nx.innerHTML = ''; }
     }
     if (typeof otCapFormUpdate === 'function') otCapFormUpdate();
+    // r159: keep an open 8j help card in sync with the rate lines
+    var hp = document.getElementById('helpPop'), hb = hp && hp.querySelector('.helppop-body');
+    if (hb && hb.dataset.src === 'ot8jHelp') { var hs = document.getElementById('ot8jHelp'); if (hs) hb.innerHTML = hs.innerHTML; }
   }
 
   function travelLine(r) {
@@ -18426,7 +18445,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         '<button type="button" class="' + ((s.defaultCalendar || 'google') === 'apple' ? 'on' : '') + '" data-act="calDefault" data-v="apple">Apple</button></div>' +
       '<h3 style="margin-top:20px" data-sec="9m">Subscribe to calendar</h3>' + calendarSubscribeHtml() +
       '<button class="btn danger block" data-act="reset" data-sec="9k" style="margin-top:20px">Erase all data</button>' +
-      '<p class="build-tag muted" id="appBuildTag">Build r158 · patrol-ade47ffcc079</p>');
+      '<p class="build-tag muted" id="appBuildTag">Build r159 · patrol-96d8438c2114</p>');
     loadRecoveryEmail();
   }
 
