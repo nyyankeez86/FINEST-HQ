@@ -9626,7 +9626,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 
   function viewOnboarding() {
 
-    return '<div class="onb"><div class="hero"><h2>Welcome</h2><div>Set up your profile to see your days off, paydays and overtime. You can change these any time in Settings.</div></div>' +
+    // r167: the header and tabs are hidden here, so a signed-in user needs a Sign out of their own (never automatic).
+    var onbOut = (CL.enabled && CS.uid) ? '<div class="onb-acct" id="onbAcct" style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px"><span class="muted" style="font-size:13px;min-width:0;overflow:hidden;text-overflow:ellipsis">Signed in as <b>' + esc(CS.username || 'your account') + '</b></span><button type="button" class="btn sm" id="onbSignOut" data-act="authSignOut">Sign out</button></div>' : '';
+    return '<div class="onb">' + onbOut + '<div class="hero"><h2>Welcome</h2><div>Set up your profile to see your days off, paydays and overtime. You can change these any time in Settings.</div></div>' +
       '<form class="card" id="onbForm" onsubmit="return false">' +
       '<h3>Your profile</h3>' + profileFields('onb', { rank: '' }) + cmdPicker('onb', null) +
       '<div class="field"><label>Your chart</label>' + chartPicker('onb', ui.onbChart || '') + '</div>' +
@@ -18917,7 +18919,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         '<button type="button" class="' + ((s.defaultCalendar || 'google') === 'apple' ? 'on' : '') + '" data-act="calDefault" data-v="apple">Apple</button></div>' +
       '<h3 style="margin-top:20px" data-sec="9m">Subscribe to calendar</h3>' + calendarSubscribeHtml() +
       '<button class="btn danger block" data-act="reset" data-sec="9k" style="margin-top:20px">Erase all data</button>' +
-      '<p class="build-tag muted" id="appBuildTag">Build r166 · patrol-test-afc559d02ed6</p>');
+      '<p class="build-tag muted" id="appBuildTag">Build r167 · patrol-test-e635df0d93e7</p>');
     loadRecoveryEmail();
   }
 
