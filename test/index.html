@@ -948,12 +948,12 @@ a.vdir-pdf-link{position:absolute;display:block;z-index:2;background:rgba(37,99,
 #vdirHost,#dirList,.dir-actions{scroll-margin-top:calc(var(--stackh, 72px) + var(--dir-pin-h, 0px) + 8px)}
 #dirSearchPin.search-pin.is-shrunk{padding:6px 12px 8px;box-shadow:0 4px 12px rgba(15,23,42,.12)}
 #dirSearchPin.search-pin.is-shrunk h3{display:none}
-#dirSearchPin.search-pin.is-shrunk .dirq{min-height:36px;font-size:15px;padding:4px 10px}
+#dirSearchPin.search-pin.is-shrunk .dirq{min-height:36px;font-size:16px;padding:4px 10px}
 #dirSearchPin.search-pin.is-shrunk .dirchips{margin:6px 0 0;gap:4px}
 #dirSearchPin.search-pin.is-shrunk .dirchips .chip{min-height:28px;padding:2px 8px;font-size:13px;position:relative}
 #dirSearchPin.search-pin.is-shrunk .dirchips .chip::after{content:"";position:absolute;left:0;right:0;top:50%;height:44px;transform:translateY(-50%)}
 .vlist-tools.search-pin.is-shrunk{padding:4px 12px 2px}
-.vlist-tools.search-pin.is-shrunk #vlistQ{min-height:36px;font-size:15px;padding:4px 10px}
+.vlist-tools.search-pin.is-shrunk #vlistQ{min-height:36px;font-size:16px;padding:4px 10px}
 .vlist-tools.search-pin.is-shrunk .vlist-row{margin-top:4px}
 .vlist-tools.search-pin.is-shrunk .vlist-row select{min-height:32px}
 .vlist-tools.search-pin.is-shrunk .vlist-kinds{margin:4px 0 2px}
@@ -1008,7 +1008,7 @@ html[data-theme="dark"] #vlistClose{background:#e8eef6;color:#0b1f3a}
 .dir-map-card{position:relative;z-index:5;padding:6px 6px 4px;margin-bottom:8px;overflow:visible}
 .dir-map-chrome{display:flex;gap:6px;align-items:stretch}
 .dir-map-search{flex:1;position:relative;min-width:0}
-.dir-map-chrome .dirq{min-height:36px;font-size:15px;padding:6px 10px}
+.dir-map-chrome .dirq{min-height:36px;font-size:16px;padding:6px 10px}
 .dir-map-chrome .btn{flex:0 0 auto;align-self:center}
 .dir-map-opts{position:absolute;left:0;right:0;top:calc(100% - 2px);margin:0;padding:8px 8px 6px;border:1px solid var(--line);border-radius:12px;background:#fff;box-shadow:0 10px 28px rgba(15,23,42,.22);z-index:6;max-height:min(42vh,340px);overflow:auto;-webkit-overflow-scrolling:touch;min-width:0}
 .dir-map-opts[hidden]{display:none!important}
@@ -1498,6 +1498,34 @@ html[data-theme="dark"] #vdirPdfQ{
 #bootSplash video::-webkit-media-controls-overlay-play-button,
 #bootSplash video::-webkit-overlay-play-button{display:none!important;-webkit-appearance:none!important;opacity:0!important;width:0!important;height:0!important;pointer-events:none!important}
 @media (prefers-reduced-motion: reduce){#bootSplash{transition-duration:.35s}}
+/* r168: header + tab bar locked to the screen (left/right too) and scroll-direction shrink.
+   The page can never be wider than the screen: html clips sideways overflow (the viewport cannot scroll or pan
+   sideways); body uses overflow-x:clip, which does not make it a scroll container, so the sticky header keeps working.
+   Inner sideways scrollers (chip rows, swipe rows, map) are their own scroll containers and are not affected. */
+html{overflow-x:hidden;max-width:100%}
+body{overflow-x:clip;max-width:100%}
+#app{width:100%;min-width:0}
+#safeTop{width:100%}
+.topstack{margin-bottom:var(--hdr-shrink-d,0px)}
+nav.tabs{left:0;right:0;width:100%;max-width:100%;overflow:hidden;touch-action:pan-y}
+header.top{touch-action:pan-y}
+nav.tabs .wrap{min-width:0}
+nav.tabs button{min-width:0}
+nav.tabs .tablbl{min-width:0;overflow-wrap:normal;word-break:keep-all}
+body.scroll-lock .topstack{transform:translateY(var(--lock-y,0px))}
+/* Scrolling down (lower on the page): the header shrinks (still visible and tappable). */
+html.hdr-small header.top{padding-top:calc(3px + var(--safe-top, env(safe-area-inset-top, 0px)));padding-bottom:3px;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+html.hdr-small header.top .hdrlogo{width:26px;height:26px;border-radius:6px}
+html.hdr-small header.top h1{font-size:16px}
+html.hdr-small header.top .iconbtn{width:38px;height:38px}
+html.hdr-small header.top .iconbtn svg{width:22px;height:22px}
+html.hdr-small header.top .hdrchip{min-height:30px;font-size:12px;padding:0 10px}
+/* Scrolling up (toward the top): the tab bar shrinks (still visible and tappable, labels kept). */
+html.tabs-small nav.tabs{--tabh:46px}
+html.tabs-small nav.tabs button{padding-top:3px;gap:0}
+html.tabs-small nav.tabs button svg{width:17px;height:17px;flex-basis:17px}
+html.tabs-small nav.tabs .tablbl{font-size:10px;min-height:2.2em;line-height:1.1}
+html.tabs-small nav.tabs button[data-tab="overtime"] .tablbl{font-size:9px;line-height:1.1}
 </style>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 </head>
@@ -12875,7 +12903,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '</div>' +
       sectorFilterHtml() +
       '</div>' +
-      '<div class="map-legend" data-sec="4m"><p>Reference map only — it does not give turn-by-turn directions. Use Google, Apple, or Waze for that.</p><p class="build-tag muted" id="mapBuildTag">Build r165</p></div>' +
+      '<div class="map-legend" data-sec="4m"><p>Reference map only — it does not give turn-by-turn directions. Use Google, Apple, or Waze for that.</p><p class="build-tag muted" id="mapBuildTag">Build r168 · patrol-test-8cdfc2f52f2a</p></div>' +
       '</div>';
     var mapTools = '<div class="dir-map-chrome">' +
       '<div class="dir-map-search"><input id="dirQ" class="dirq acIn" data-ac="map" type="text" value="' + esc(q) + '" placeholder="Search an address or precinct" aria-label="Search an address or precinct" autocomplete="off"></div>' +
@@ -13895,6 +13923,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     document.body.classList.add('scroll-lock');
     document.body.style.position = 'fixed';
     document.body.style.top = '-' + BODY_LOCK.y + 'px';
+    try { document.documentElement.style.setProperty('--lock-y', BODY_LOCK.y + 'px'); } catch (e) {}
     document.body.style.left = '0';
     document.body.style.right = '0';
     document.body.style.width = '100%';
@@ -13911,6 +13940,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     document.body.style.right = '';
     document.body.style.width = '';
     document.documentElement.style.overflow = '';
+    try { document.documentElement.style.removeProperty('--lock-y'); } catch (e) {}
     BODY_LOCK.applied = false;
     window.scrollTo(0, y);
   }
@@ -18919,7 +18949,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         '<button type="button" class="' + ((s.defaultCalendar || 'google') === 'apple' ? 'on' : '') + '" data-act="calDefault" data-v="apple">Apple</button></div>' +
       '<h3 style="margin-top:20px" data-sec="9m">Subscribe to calendar</h3>' + calendarSubscribeHtml() +
       '<button class="btn danger block" data-act="reset" data-sec="9k" style="margin-top:20px">Erase all data</button>' +
-      '<p class="build-tag muted" id="appBuildTag">Build r167 · patrol-test-e635df0d93e7</p>');
+      '<p class="build-tag muted" id="appBuildTag">Build r168 · patrol-test-8cdfc2f52f2a</p>');
     loadRecoveryEmail();
   }
 
@@ -21566,6 +21596,63 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   // Refresh "today" if the app is left open past midnight.
   document.addEventListener('visibilitychange', function () { if (!document.hidden && E.today() !== T) { T = E.today(); tp = E.parts(T); render(); } });
   window.addEventListener('resize', syncPayBannerSticky);
+  // r168: header + tab bar stay on screen. Scrolling down shrinks the header; scrolling up shrinks the tab bar;
+  // at the top both are full size. Also undoes any sideways pan of the page (iOS can leave the page shifted
+  // after the keyboard or a zoom), so the bars always sit at the left and right edges.
+  (function barsShrink() {
+    var root = document.documentElement, lastY = window.scrollY || 0, acc = 0, ticking = false, TOP = 8, STEP = 6;
+    var hdrFull = 0;
+    function maxY() { return Math.max(0, (document.documentElement.scrollHeight || 0) - window.innerHeight); }
+    var animTimer = 0, animating = false;
+    function setState(hdrSmall, tabsSmall) {
+      if (root.classList.contains('hdr-small') !== hdrSmall) {
+        animating = true; clearTimeout(animTimer);
+        animTimer = setTimeout(function () { animating = false; syncHdr(); }, 320);
+        root.classList.toggle('hdr-small', hdrSmall);
+      }
+      if (root.classList.contains('tabs-small') !== tabsSmall) root.classList.toggle('tabs-small', tabsSmall);
+    }
+    function unpan() {
+      var vv = window.visualViewport, sc = vv ? vv.scale : 1;
+      if (sc > 1.01) return; // the user pinch-zoomed: leave their zoom alone
+      if ((window.scrollX || 0) !== 0 || (vv && Math.abs(vv.offsetLeft) > 0.5)) window.scrollTo(0, window.scrollY || 0);
+    }
+    function read() {
+      ticking = false;
+      unpan();
+      if (BODY_LOCK.applied) return; // a sheet is open and holds the page still
+      var y = window.scrollY || 0, m = maxY();
+      if (y <= TOP) { setState(false, false); lastY = y; acc = 0; return; }
+      if (y > m + 1) { lastY = y; return; } // iOS bounce past the bottom
+      var dy = y - lastY; lastY = y;
+      if (!dy) return;
+      if ((dy > 0) !== (acc > 0)) acc = 0;
+      acc += dy;
+      if (acc >= STEP) setState(true, false);
+      else if (acc <= -STEP) setState(false, true);
+    }
+    function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(read); } }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    if (window.visualViewport) { window.visualViewport.addEventListener('scroll', onScroll, { passive: true }); window.visualViewport.addEventListener('resize', onScroll, { passive: true }); }
+    document.addEventListener('focusout', function () { setTimeout(function () { var a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return; unpan(); }, 350); });
+    // The header shrinks inside the page flow; reserve the difference below it so the page under it does not jump
+    // (and the scroll position never bounces the header back and forth). Keeps --hdrh/--stackh current for the
+    // directory search bar that sticks under the header.
+    function syncHdr() {
+      var h = document.querySelector('header.top');
+      if (!h) return;
+      var hh = h.getBoundingClientRect().height || 0;
+      // full height is only learned while the header is full size and not mid-animation
+      if (!root.classList.contains('hdr-small') && !animating && hh) hdrFull = hh;
+      root.style.setProperty('--hdr-shrink-d', (hdrFull ? Math.max(0, Math.round((hdrFull - hh) * 10) / 10) : 0) + 'px');
+      try { syncPayBannerSticky(); } catch (e) {}
+    }
+    if (window.ResizeObserver) { try { var hdrEl = document.querySelector('header.top'); if (hdrEl) new ResizeObserver(syncHdr).observe(hdrEl); } catch (e) {} }
+    try { new MutationObserver(syncHdr).observe(root, { attributes: true, attributeFilter: ['class'] }); } catch (e) {}
+    window.__patrolBars = function () { return { hdrSmall: root.classList.contains('hdr-small'), tabsSmall: root.classList.contains('tabs-small'), shrinkD: root.style.getPropertyValue('--hdr-shrink-d'), hdrFull: hdrFull }; };
+    syncHdr();
+  })();
+
 
   // Sheets that can be returned to (see navable / openSheet)
   daySheet = navable('day', daySheet); daySummary = navable('sum', daySummary);
