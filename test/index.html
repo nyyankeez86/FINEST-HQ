@@ -12903,7 +12903,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '</div>' +
       sectorFilterHtml() +
       '</div>' +
-      '<div class="map-legend" data-sec="4m"><p>Reference map only — it does not give turn-by-turn directions. Use Google, Apple, or Waze for that.</p><p class="build-tag muted" id="mapBuildTag">Build r168 · patrol-test-8cdfc2f52f2a</p></div>' +
+      '<div class="map-legend" data-sec="4m"><p>Reference map only — it does not give turn-by-turn directions. Use Google, Apple, or Waze for that.</p><p class="build-tag muted" id="mapBuildTag">Build r169 · patrol-test-43668411dd92</p></div>' +
       '</div>';
     var mapTools = '<div class="dir-map-chrome">' +
       '<div class="dir-map-search"><input id="dirQ" class="dirq acIn" data-ac="map" type="text" value="' + esc(q) + '" placeholder="Search an address or precinct" aria-label="Search an address or precinct" autocomplete="off"></div>' +
@@ -13896,7 +13896,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   // Only a top-level sheet closes to the main screen.
   var NAV = { stack: [], cur: null, pending: null };
   // Beta section numbers: pages 1-5 are the bottom tabs (1 Schedule, 2 Overtime, 3 Pay, 4 Map, 5 Directory); sheets have fixed numbers here (see SECTION-NUMBERS.md). Never computed from order. Lookup (former page 5, 5a–5e) is vacated from the tab bar; those letters are not reused. Directory uses 5f–5i.
-  var SHEET_PAGES = { day: '6', sum: '7', ot: '8', settings: '9', hist: '10', suggest: '11', inbox: '12', admin: '13', leaveNew: '14', sync: '15', x15: '16', x15ed: '17', chart: '18', pd: '19', pdTax: '20', messages: '21', payOt: '22', dirAccess: '23' };
+  var SHEET_PAGES = { day: '6', sum: '7', ot: '8', settings: '9', hist: '10', suggest: '11', inbox: '12', admin: '13', adminRec: '13', leaveNew: '14', sync: '15', x15: '16', x15ed: '17', chart: '18', pd: '19', pdTax: '20', messages: '21', payOt: '22', dirAccess: '23' };
   var TAB_PAGES = { schedule: '1', overtime: '2', pay: '3', leave: '4', map: '4', directory: '5' };
   function navable(name, f, keyFn) {
     return function () {
@@ -16596,6 +16596,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
               if (st === 'verified') items.push('<button type="button" role="menuitem" class="danger" data-act="adminDirRevoke" data-id="' + r.id + '" data-user="' + esc(r.username) + '">Revoke verified access</button>');
               else items.push('<button type="button" role="menuitem" class="primary" data-act="adminDirGrant" data-id="' + r.id + '" data-user="' + esc(r.username) + '">Grant verified access</button>');
             }
+            if (!me && isDirectoryAdmin()) items.push('<button type="button" role="menuitem" data-act="adminRecEmail" data-id="' + r.id + '" data-user="' + esc(r.username) + '">Set recovery email</button>'); // r169: directory admin only (server checks too)
             if (!me) items.push('<button type="button" role="menuitem" class="danger" data-act="adminSet" data-id="' + r.id + '" data-s="revoked">Revoke beta</button>');
           } else if (g[0] === 'pending') {
             items.push('<button type="button" role="menuitem" class="primary" data-act="adminSet" data-id="' + r.id + '" data-s="approved">Approve</button>');
@@ -16608,6 +16609,21 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         }).join('') + '</div>' : '<div class="empty">None</div>');
       }).join('') + '<div class="hint">Approving lets the person sign in and sync their own data. Revoke stops their access (their device keeps its local copy). Nobody can see anyone else\'s data, including the admin.' + (showDir ? ' Grant or revoke verified directory access from this list the same way as the Verified Access queue; it does not add anyone to the directory.' : '') + '</div>';
     }).catch(function (e) { var el = document.getElementById('adminList'); if (el) el.textContent = 'Couldn\'t load users: ' + errText(e); });
+  }
+  // ---------- r169 Admin: set a recovery email for a user who forgot their login ----------
+  // Directory admin only (UI hidden for everyone else; the admin-set-recovery-email edge function checks is_directory_admin() too).
+  // The address is saved as confirmed, so Forgot password can send a reset link there. Saving sends no email and the
+  // address is never shown back. If the user's sign-in address was left on another email, the server puts the username login back.
+  function adminRecoveryEmailSheet(id, username) {
+    if (!isDirectoryAdmin() || !id) return;
+    ui.adminRecTarget = { id: id, username: username || '' };
+    openSheet('Set recovery email',
+      '<div id="adminRecSheet" data-sec="13b"><p class="muted">For <b>' + esc(username || 'this user') + '</b>, who can\u2019t get into their account. This replaces any recovery email they had. No email is sent when you save.</p>' +
+      '<form id="adminRecForm" onsubmit="return false" autocomplete="off">' +
+      '<div class="field"><label for="admRecEmail">Recovery email</label><input id="admRecEmail" type="email" autocomplete="off" maxlength="200" autocapitalize="none" autocorrect="off" spellcheck="false"><div class="err" id="admRecEmail-err"></div></div>' +
+      '<div class="field"><label for="admRecEmail2">Enter it again</label><input id="admRecEmail2" type="email" autocomplete="off" maxlength="200" autocapitalize="none" autocorrect="off" spellcheck="false"><div class="err" id="admRecEmail2-err"></div></div>' +
+      '<button type="submit" class="btn primary block" data-act="adminRecEmailSave" id="admRecBtn">Save recovery email</button></form>' +
+      '<div class="hint">After you save, they tap <b>Forgot password?</b> on the sign-in screen and enter their username (or this email). The reset link goes to this address. They keep signing in with their username.</div></div>');
   }
   // ---------- r162 Paid-detail screenshots: kept with their paid detail (one per day), synced privately ----------
   // File: IndexedDB 'patrolSchedule.pdshots' on this device + PRIVATE Storage bucket 'pd-shots' at <user id>/<date>.jpg (per-user folder RLS).
@@ -18949,7 +18965,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         '<button type="button" class="' + ((s.defaultCalendar || 'google') === 'apple' ? 'on' : '') + '" data-act="calDefault" data-v="apple">Apple</button></div>' +
       '<h3 style="margin-top:20px" data-sec="9m">Subscribe to calendar</h3>' + calendarSubscribeHtml() +
       '<button class="btn danger block" data-act="reset" data-sec="9k" style="margin-top:20px">Erase all data</button>' +
-      '<p class="build-tag muted" id="appBuildTag">Build r168 · patrol-test-8cdfc2f52f2a</p>');
+      '<p class="build-tag muted" id="appBuildTag">Build r169 · patrol-test-43668411dd92</p>');
     loadRecoveryEmail();
   }
 
@@ -19934,6 +19950,37 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       } });
     },
 
+    adminRecEmail: function (t) {
+      closeAdminOpts();
+      if (!isDirectoryAdmin()) return;
+      var id = t && t.dataset && t.dataset.id; if (!id) return;
+      adminRecoveryEmailSheet(id, (t.dataset && t.dataset.user) || '');
+    },
+    adminRecEmailSave: function () {
+      var tg = ui.adminRecTarget; if (!tg || !tg.id || !isDirectoryAdmin()) return;
+      var a = document.getElementById('admRecEmail'), b = document.getElementById('admRecEmail2');
+      var em = String((a && a.value) || '').trim().toLowerCase(), em2 = String((b && b.value) || '').trim().toLowerCase();
+      if (a) a.value = em; if (b) b.value = em2;
+      var bad = fieldErr('admRecEmail', recoveryEmailError(em, true)) | fieldErr('admRecEmail2', em2 ? (em2 === em ? '' : 'Emails don\'t match') : 'Enter the email again');
+      if (bad) return;
+      if (!online()) return toast('No connection. Try again when you\'re online.');
+      busy('admRecBtn', true, 'Saving\u2026');
+      callEdge('admin-set-recovery-email', { target_id: tg.id, email: em }, true).then(function (res) {
+        var st = (res && res.status) || 0, body = (res && res.body) || {};
+        if (st === 200 && body.ok) {
+          ui.adminRecTarget = null; closeSheet();
+          toast(body.login_ok === false ? 'Recovery email saved for ' + tg.username + ', but their username sign-in couldn\'t be reset. Try saving again.' : 'Recovery email saved for ' + tg.username + '. They can use Forgot password now.');
+          return;
+        }
+        busy('admRecBtn', false, 'Save recovery email');
+        if (st === 409) fieldErr('admRecEmail', 'Another account already uses that email');
+        else if (st === 400 && /^email_/.test(body.error || '')) fieldErr('admRecEmail', 'Enter a valid email address');
+        else if (st === 401) toast('Sign in again, then try again.');
+        else if (st === 403) toast('Only the directory admin can do this.');
+        else if (st === 404 || body.error === 'target') toast('Couldn\'t find that user. Refresh the list and try again.');
+        else toast('Couldn\'t save the recovery email. Try again.');
+      }, function () { busy('admRecBtn', false, 'Save recovery email'); toast('Couldn\'t save the recovery email. Try again.'); });
+    },
     adminBeta: function (t) {
       closeAdminOpts();
       var r = (ui.adminRows || []).filter(function (x) { return x.id === t.dataset.id; })[0]; if (!r) return; t.disabled = true;
@@ -21668,7 +21715,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   histEditor = navable('hist', histEditor, function (r) { return r ? r.id : 'new'; });
   chartEditor = navable('chart', chartEditor, function (e) { return e ? e.id : 'new'; });
   suggestSheet = navable('suggest', suggestSheet, function () { return ''; });
-  inboxSheet = navable('inbox', inboxSheet, function () { return ''; }); userInboxSheet = navable('messages', userInboxSheet, function (k) { return k || ''; }); adminSheet = navable('admin', adminSheet, function () { return ''; }); dirAccessAdminSheet = navable('dirAccess', dirAccessAdminSheet, function () { return ''; });
+  inboxSheet = navable('inbox', inboxSheet, function () { return ''; }); userInboxSheet = navable('messages', userInboxSheet, function (k) { return k || ''; }); adminSheet = navable('admin', adminSheet, function () { return ''; }); adminRecoveryEmailSheet = navable('adminRec', adminRecoveryEmailSheet, function (id) { return id || ''; }); dirAccessAdminSheet = navable('dirAccess', dirAccessAdminSheet, function () { return ''; });
   x15Sheet = navable('x15', x15Sheet); x15Editor = navable('x15ed', x15Editor, function (y, m, t) { return [y, m, t].join('-'); });
   A.leaveNew = navable('leaveNew', A.leaveNew, function (t) { return t && t.dataset ? t.dataset.kind || '' : ''; }); A.syncOpen = navable('sync', A.syncOpen, function () { return ''; });
   function startBootSplash(){
