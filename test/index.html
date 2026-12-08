@@ -6849,13 +6849,27 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   // Query-only expansions (do not attach these phrases as aliases on the target
   // unit, so a more specific shortcut like "transit sod" stays on Transit).
   var VDIR_QUERY_EXPAND = [
-    ['special operations division', 'Chief of Special Operations']
+    ['special operations division', 'Chief of Special Operations'],
+    ['ect', 'Evidence Collection Team']
   ];
   var VDIR_INITIALISM_STOP = /^(a|an|and|of|the|for|to|in|at|on|or|by)$/;
   // Bronx commands use X, not B, in official abbreviations (PBXS, NBXN, …).
   var VDIR_INITIALISM_LETTER = { bronx: 'X' };
   function dirUnitAbbrevTable() {
     return VDIR_UNIT_ABBREVS.map(function (p) { return { abbr: p[0], name: p[1] }; });
+  }
+  // r166: a search for ECT lists the borough evidence collection teams first (Manhattan, Bronx, Brooklyn,
+  // Queens, Staten Island; North before South). A borough ECT is any unit whose name (plus its bureau /
+  // unit text, never address or phone) says "evidence collection" or ECT and names a borough.
+  // Returns a sort rank (0 = first) or -1 when the entry is not a borough ECT.
+  var VDIR_ECT_BORO = [/\bmanhattan\b/, /\bbronx\b/, /\bbrooklyn\b/, /\bqueens\b/, /\b(?:si|staten)\b/];
+  function dirBoroEctRank(label, hint) {
+    var t = dirUnitCanon(String(label == null ? '' : label) + ' ' + String(hint == null ? '' : hint)), b, ns;
+    if (!/\bevidence collection\b|\bect\b/.test(t)) return -1;
+    for (b = 0; b < VDIR_ECT_BORO.length; b++) if (VDIR_ECT_BORO[b].test(t)) break;
+    if (b >= VDIR_ECT_BORO.length) return -1;
+    ns = /\bnorth\b/.test(t) ? 0 : /\bsouth\b/.test(t) ? 1 : 2;
+    return b * 10 + ns;
   }
   function dirUnitInitialism(label) {
     var words = String(label || '').replace(/\([^)]*\)/g, ' ').replace(/[()]/g, ' ')
@@ -7101,6 +7115,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (!q) return [];
     qt = q.split(' ').filter(Boolean);
     ql = (qExp || q).length;
+    var ectQuery = (q === 'ect' || qExp === 'evidence collection team'), ectRank;
     for (i = 0; i < (index || []).length; i++) {
       e = index[i];
       aliases = (e.aliases || []).slice();
@@ -7156,8 +7171,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         var cScore = hit === 2 ? 430 : hit === 1 ? 320 : hit === -1 ? 200 : 0;
         if (cScore > score) score = cScore;
       }
-      if (!score) continue;
+      ectRank = ectQuery ? dirBoroEctRank(e.label, e.hint) : -1;
+      if (!score && ectRank < 0) continue;
       score += Math.max(0, 40 - Math.abs((info.canon || hay).length - ql));
+      if (ectRank >= 0) score = 2000 + (100 - ectRank); // borough ECTs always rank above every other ECT match
       hits.push({
         label: e.label, page: e.page, x: e.x, y: e.y, w: e.w, h: e.h,
         toc: !!e.toc, score: score, index: i
@@ -12856,7 +12873,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '</div>' +
       sectorFilterHtml() +
       '</div>' +
-      '<div class="map-legend" data-sec="4m"><p>Reference map only — it does not give turn-by-turn directions. Use Google, Apple, or Waze for that.</p><p class="build-tag muted" id="mapBuildTag">Build r165 · patrol-test-2ccba018e914</p></div>' +
+      '<div class="map-legend" data-sec="4m"><p>Reference map only — it does not give turn-by-turn directions. Use Google, Apple, or Waze for that.</p><p class="build-tag muted" id="mapBuildTag">Build r165</p></div>' +
       '</div>';
     var mapTools = '<div class="dir-map-chrome">' +
       '<div class="dir-map-search"><input id="dirQ" class="dirq acIn" data-ac="map" type="text" value="' + esc(q) + '" placeholder="Search an address or precinct" aria-label="Search an address or precinct" autocomplete="off"></div>' +
@@ -13039,6 +13056,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var extras = [r.bureau, r.unit, r.sub_unit, r.address, r.email];
     var rec = E.dirUnitSearchRecord(r.label, extras);
     rec.row = r;
+    rec.hint = [r.bureau, r.unit, r.sub_unit].join(' '); // r166: lets "ECT" find borough evidence collection teams by bureau / unit text
     return rec;
   }
   function vlistIsDesk(r) { return String((r && r.id) || '').indexOf('desk-') === 0; }
@@ -18899,7 +18917,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         '<button type="button" class="' + ((s.defaultCalendar || 'google') === 'apple' ? 'on' : '') + '" data-act="calDefault" data-v="apple">Apple</button></div>' +
       '<h3 style="margin-top:20px" data-sec="9m">Subscribe to calendar</h3>' + calendarSubscribeHtml() +
       '<button class="btn danger block" data-act="reset" data-sec="9k" style="margin-top:20px">Erase all data</button>' +
-      '<p class="build-tag muted" id="appBuildTag">Build r165 · patrol-test-2ccba018e914</p>');
+      '<p class="build-tag muted" id="appBuildTag">Build r166 · patrol-test-afc559d02ed6</p>');
     loadRecoveryEmail();
   }
 
