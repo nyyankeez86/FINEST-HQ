@@ -53,6 +53,18 @@ header.top .brand{display:flex;align-items:center;gap:10px;min-width:0}header.to
 .sugprev{display:block;width:100%;max-height:180px;object-fit:contain;border-radius:10px;border:1px solid var(--line);margin:8px 0;background:#f8fafc}
 .suglist .item{align-items:flex-start}
 .sugthumb{width:56px;height:56px;object-fit:cover;border-radius:8px;border:1px solid var(--line);background:#eef1f6;flex-shrink:0}
+/* r163: suggestion screenshot attachment opens in an in-app viewer (works in the native WKWebView, PWA and browser) */
+button.sugthumb-btn{padding:0;border:0;background:none;display:block;flex-shrink:0;cursor:pointer;border-radius:8px;-webkit-appearance:none;appearance:none}
+a.msglink{color:#1d4ed8;text-decoration:underline;overflow-wrap:anywhere;-webkit-touch-callout:default}
+button.sugthumb-btn:focus-visible{outline:3px solid #3b82f6;outline-offset:2px}
+#sugAttachWrap{position:fixed;inset:0;z-index:6100;background:#111;display:flex;flex-direction:column;color:#fff}
+#sugAttachBar{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top, 0px)) 10px 8px;padding-left:max(10px, env(safe-area-inset-left, 0px));padding-right:max(10px, env(safe-area-inset-right, 0px))}
+@media (display-mode: standalone){#sugAttachBar{padding-top:calc(8px + max(env(safe-area-inset-top, 0px), 47px))}}
+#sugAttachBar .btn{background:#fff;color:#0b1f3a;border:0;font-weight:700;min-width:64px;min-height:44px}
+#sugAttachTitle{flex:1;font-weight:800;font-size:14px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sugAttachStage{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;display:flex;align-items:center;justify-content:center;padding:8px;padding-bottom:calc(8px + env(safe-area-inset-bottom, 0px));touch-action:pan-x pan-y pinch-zoom;overscroll-behavior:contain}
+#sugAttachImg{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;margin:auto;background:#fff}
+#sugAttachStatus{color:#cbd5e1;font-size:14px;padding:16px;text-align:center}
 .sugunread{background:#f8fafc}
 .sugunread .t1{font-weight:800}
 .msgnew{display:inline-block;width:24px;height:28px;vertical-align:-6px;flex:0 0 24px;object-fit:contain;object-position:center}.inboxbtn .inbadge,#adminInboxBtn .inbadge,#userInboxBtn .inbadge{top:6px;right:6px;min-width:8px;width:8px;height:8px;padding:0;border-radius:999px;background:#dc2626;color:transparent;font-size:0;line-height:0;overflow:visible}
@@ -8646,6 +8658,30 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   var DOW = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  // r163: make http(s) links in message / suggestion text tappable. esc() runs first, so the text is already
+  // HTML-safe; the regex only matches http:// and https:// (never javascript:, data:, etc.), and the escaped match
+  // is used for both href and link text, so quotes/brackets in a URL stay escaped inside the attribute.
+  // Trailing sentence punctuation (and an unbalanced closing bracket) is left outside the link.
+  function linkifyMessageText(s) {
+    var t = esc(s == null ? '' : s);
+    return t.replace(/https?:\/\/[^\s<>"']+/gi, function (m) {
+      var url = m, tail = '';
+      for (;;) {
+        var before = url, last;
+        url = url.replace(/(?:[.,;:!?]+|&quot;|&#39;|&gt;)$/, '');
+        last = url.charAt(url.length - 1);
+        if (last === ')' || last === ']' || last === '}') {
+          var open = last === ')' ? '(' : (last === ']' ? '[' : '{');
+          var no = url.split(open).length - 1, nc = url.split(last).length - 1;
+          if (nc > no) url = url.slice(0, -1);
+        }
+        if (url === before) break;
+      }
+      tail = m.slice(url.length);
+      if (!/^https?:\/\/[^\/\s]/i.test(url)) return m;
+      return '<a class="msglink" href="' + url + '" target="_blank" rel="noopener noreferrer">' + url + '</a>' + tail;
+    });
+  }
   function fmt(n, style) {
     var o = { timeZone: 'UTC' };
     if (style === 'long') { o.weekday = 'long'; o.month = 'long'; o.day = 'numeric'; o.year = 'numeric'; }
@@ -12820,7 +12856,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '</div>' +
       sectorFilterHtml() +
       '</div>' +
-      '<div class="map-legend" data-sec="4m"><p>Reference map only — it does not give turn-by-turn directions. Use Google, Apple, or Waze for that.</p><p class="build-tag muted" id="mapBuildTag">Build r162 · patrol-test-f35a796c2700</p></div>' +
+      '<div class="map-legend" data-sec="4m"><p>Reference map only — it does not give turn-by-turn directions. Use Google, Apple, or Waze for that.</p><p class="build-tag muted" id="mapBuildTag">Build r163 · patrol-test-3d92fb7fd932</p></div>' +
       '</div>';
     var mapTools = '<div class="dir-map-chrome">' +
       '<div class="dir-map-search"><input id="dirQ" class="dirq acIn" data-ac="map" type="text" value="' + esc(q) + '" placeholder="Search an address or precinct" aria-label="Search an address or precinct" autocomplete="off"></div>' +
@@ -15894,7 +15930,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function showSugPop(rec) {
     var el = document.getElementById('sugPop'); if (!el) return;
     el.hidden = false;
-    el.innerHTML = '<div class="sugcard"><h3>New suggestion</h3><p><b>' + sugSectionHeadHtml(rec.section) + '</b> · ' + esc(rec.username || '') + '</p><p>' + esc((rec.message || '').slice(0, 280)) + '</p>' +
+    el.innerHTML = '<div class="sugcard"><h3>New suggestion</h3><p><b>' + sugSectionHeadHtml(rec.section) + '</b> · ' + esc(rec.username || '') + '</p><p>' + linkifyMessageText((rec.message || '').slice(0, 280)) + '</p>' +
       '<div class="row"><button type="button" class="btn primary sm" data-act="inboxOpen">Open inbox</button><button type="button" class="btn sm" data-act="sugPopDismiss">Dismiss</button></div></div>';
     syncBodyScrollLock();
   }
@@ -15934,7 +15970,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return '<div class="msgrow' + (mine ? ' mine' : '') + (unread ? ' sugunread' : '') + '" data-mid="' + esc(m.id) + '">' +
       '<div class="msgt2 sugitem-head">' + (unread ? msgNewIconHtml() : '') +
       '<span>' + esc(who) + (official ? msgVerifiedHtml() : '') + ' \u00b7 ' + esc(fmtInboxTime(m.created_at)) + '</span></div>' +
-      esc(m.body || '') + '</div>';
+      linkifyMessageText(m.body || '') + '</div>';
   }
   var PRESET_REPLIES = [
     { id: 'received', label: 'Received', body: 'Thank you for taking the time to share your suggestion. We\'ve received it and are currently reviewing it. We appreciate you helping make On The Job better.' },
@@ -16064,12 +16100,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         var thread = by[r.id] || [];
         var unreadMsgs = thread.filter(function (m) { return m.recipient_id === CS.uid && !m.read_at; });
         return '<div class="item' + (r.read_at ? '' : ' sugunread') + '" data-id="' + esc(r.id) + '">' +
-          (r.screenshot_path ? '<img class="sugthumb" data-path="' + esc(r.screenshot_path) + '" alt="">' : '<div class="sugthumb" aria-hidden="true"></div>') +
+          (r.screenshot_path ? '<button type="button" class="sugthumb-btn" data-act="sugAttach" data-path="' + esc(r.screenshot_path) + '" aria-label="Open attached screenshot"><img class="sugthumb" data-path="' + esc(r.screenshot_path) + '" alt="Attached screenshot"></button>' : '<div class="sugthumb" aria-hidden="true"></div>') +
           '<div class="main"><div data-act="sugOpen" data-id="' + esc(r.id) + '" style="cursor:pointer">' +
           '<div class="t1 sugitem-head">' + ((r.read_at && !unreadMsgs.length) ? '' : msgNewIconHtml()) +
           '<span>' + sugSectionHeadHtml(r.section) + ' \u00b7 ' + esc(r.username || '') + '</span></div>' +
           '<div class="t2">' + esc(fmtInboxTime(r.created_at)) + (r.read_at ? '' : ' \u00b7 unread') + '</div>' +
-          '<div style="font-size:14px;margin-top:4px;white-space:pre-wrap;overflow-wrap:anywhere">' + esc(r.message || '') + '</div></div>' +
+          '<div style="font-size:14px;margin-top:4px;white-space:pre-wrap;overflow-wrap:anywhere">' + linkifyMessageText(r.message || '') + '</div></div>' +
           (r.read_at ? '' : '<button type="button" class="btn sm" data-act="sugMark" data-id="' + esc(r.id) + '" style="margin-top:8px">Mark read</button>') +
           (thread.length ? '<div class="msgthread">' + thread.map(msgRowHtml).join('') + '</div>' : '') +
           msgComposeHtml(r.id, r.user_id, 'adm', firstNameForReply(profBy[r.user_id], r.username)) +
@@ -16116,7 +16152,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         if (sug) {
           html += '<div class="item" style="display:block;padding:0 0 10px"><div class="t1">' + sugSectionHeadHtml(sug.section) + '</div>' +
             '<div class="t2">' + esc(fmtInboxTime(sug.created_at)) + '</div>' +
-            '<div style="font-size:14px;margin-top:4px;white-space:pre-wrap;overflow-wrap:anywhere">' + esc(sug.message || '') + '</div></div>';
+            '<div style="font-size:14px;margin-top:4px;white-space:pre-wrap;overflow-wrap:anywhere">' + linkifyMessageText(sug.message || '') + '</div></div>';
         } else {
           html += '<div class="t1" style="margin-bottom:8px">' + esc(title) + '</div>';
         }
@@ -16140,12 +16176,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         var title = sug ? (sug.section || 'Suggestion') : 'Notice';
         var who = last.sender_id === CS.uid ? 'You' : (last.sender_username || 'Admin');
         var official = last.sender_is_admin === true;
-        return '<button type="button" class="item' + (unread ? ' sugunread' : '') + '" data-act="msgOpen" data-key="' + esc(k) + '" style="width:100%;text-align:left;border:0;background:inherit;font:inherit;color:inherit">' +
+        return '<div role="button" tabindex="0" class="item' + (unread ? ' sugunread' : '') + '" data-act="msgOpen" data-key="' + esc(k) + '" style="width:100%;text-align:left;border:0;background:inherit;font:inherit;color:inherit;cursor:pointer">' +
           '<div class="main"><div class="t1 sugitem-head">' + (unread ? msgNewIconHtml() : '') +
           '<span>' + esc(title) + '</span></div>' +
           '<div class="t2">' + esc(who) + (official ? msgVerifiedHtml() : '') + ' \u00b7 ' + esc(fmtInboxTime(last.created_at)) + '</div>' +
-          '<div style="font-size:14px;margin-top:4px;white-space:pre-wrap;overflow-wrap:anywhere">' + esc((last.body || '').slice(0, 180)) + '</div>' +
-          '</div></button>';
+          '<div style="font-size:14px;margin-top:4px;white-space:pre-wrap;overflow-wrap:anywhere">' + linkifyMessageText((last.body || '').slice(0, 180)) + '</div>' +
+          '</div></div>';
       }).join('') + '</div>';
     }).catch(function (e) { var el = document.getElementById('msgList'); if (el) el.textContent = 'Couldn\'t load inbox: ' + errText(e); });
   }
@@ -16156,6 +16192,99 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       Array.prototype.forEach.call(document.querySelectorAll('.sugthumb[data-path="' + CSS.escape(path) + '"]'), function (img) { img.src = url; });
     }).catch(function () {});
   }
+  // ---------- r163: open a suggestion screenshot attachment in-app ----------
+  // The file is read with the signed-in user's own storage permission (admin-only bucket policy) via download(),
+  // shown from a blob: URL that is revoked on close. No signed URL is put in the page, and the service worker
+  // never sees it (it ignores cross-origin Supabase requests).
+  var sugAttach = { url: '', blob: null, path: '', seq: 0 };
+  function closeSugAttach() {
+    sugAttach.seq++;
+    var wrap = document.getElementById('sugAttachWrap');
+    if (wrap && wrap.parentNode) wrap.parentNode.removeChild(wrap);
+    if (sugAttach.url) { try { URL.revokeObjectURL(sugAttach.url); } catch (e) {} }
+    sugAttach.url = ''; sugAttach.blob = null; sugAttach.path = '';
+  }
+  function sugAttachFileName(path) {
+    var base = String(path || '').split('/').pop() || '';
+    base = base.replace(/[^A-Za-z0-9._-]/g, '_');
+    if (!/\.(jpe?g|png|webp|heic|heif)$/i.test(base)) base = (base || 'screenshot') + '.jpg';
+    return base;
+  }
+  function openSugAttach(path) {
+    if (!path) return;
+    closeSugAttach();
+    var mine = ++sugAttach.seq;
+    var wrap = document.createElement('div');
+    wrap.id = 'sugAttachWrap';
+    wrap.setAttribute('role', 'dialog');
+    wrap.setAttribute('aria-modal', 'true');
+    wrap.setAttribute('aria-label', 'Attached screenshot');
+    wrap.innerHTML = '<div id="sugAttachBar">' +
+      '<button type="button" class="btn sm" data-act="sugAttachClose" id="sugAttachClose">Close</button>' +
+      '<div id="sugAttachTitle">Attached screenshot</div>' +
+      '<button type="button" class="btn sm" data-act="sugAttachShare" id="sugAttachShare" disabled>Share</button>' +
+      '</div><div id="sugAttachStage"><div id="sugAttachStatus">Loading\u2026</div></div>';
+    document.body.appendChild(wrap);
+    sugAttach.path = path;
+    var closeBtn = document.getElementById('sugAttachClose'); if (closeBtn && closeBtn.focus) try { closeBtn.focus({ preventScroll: true }); } catch (e) {}
+    Promise.resolve(cloudClient().storage.from('suggestions').download(path)).then(q).then(function (blob) {
+      if (mine !== sugAttach.seq || !document.getElementById('sugAttachWrap')) return;
+      if (!blob) throw new Error('Attachment was not available');
+      if (!blob.type || blob.type.indexOf('image/') !== 0) blob = new Blob([blob], { type: 'image/jpeg' });
+      sugAttach.blob = blob;
+      sugAttach.url = URL.createObjectURL(blob);
+      var stage = document.getElementById('sugAttachStage');
+      stage.innerHTML = '<img id="sugAttachImg" alt="Attached screenshot">';
+      document.getElementById('sugAttachImg').src = sugAttach.url;
+      var sh = document.getElementById('sugAttachShare'); if (sh) sh.disabled = false;
+    }).catch(function (e) {
+      if (mine !== sugAttach.seq) return;
+      var st = document.getElementById('sugAttachStatus');
+      if (st) st.textContent = 'Couldn\'t open the attachment: ' + errText(e);
+    });
+  }
+  function sugAttachB64(blob) {
+    return new Promise(function (res, rej) {
+      var fr = new FileReader();
+      fr.onload = function () { var t = String(fr.result || ''), i = t.indexOf(','); res(i >= 0 ? t.slice(i + 1) : t); };
+      fr.onerror = function () { rej(new Error('Could not read the attachment')); };
+      fr.readAsDataURL(blob);
+    });
+  }
+  // Native shell: the already-installed @capacitor/filesystem writes a temp copy to CACHE and
+  // @capacitor/share opens the iOS share sheet (Save Image, Files, Mail...). No new plugin needed.
+  function nativeShareSugAttach(blob, name) {
+    var cap = window.Capacitor, P = cap && cap.Plugins;
+    var FS = P && P.Filesystem, SH = P && P.Share;
+    if (!FS || !SH || typeof FS.writeFile !== 'function' || typeof SH.share !== 'function') {
+      toast('The attachment is open on this screen. Sharing isn\'t available here.');
+      return Promise.resolve();
+    }
+    return sugAttachB64(blob).then(function (b64) {
+      return FS.writeFile({ path: 'otj-attachments/' + name, data: b64, directory: 'CACHE', recursive: true });
+    }).then(function (w) {
+      if (!w || !w.uri) throw new Error('no file');
+      return SH.share({ title: 'Attached screenshot', files: [w.uri] });
+    }).catch(function (e) {
+      if (/cancel|abort/i.test(errText(e))) return;
+      toast('Couldn\'t share the attachment');
+    });
+  }
+  function shareSugAttach() {
+    var blob = sugAttach.blob; if (!blob) return;
+    var name = sugAttachFileName(sugAttach.path);
+    var file = typeof File === 'function' ? new File([blob], name, { type: blob.type || 'image/jpeg' }) : null;
+    var canWebShare = false;
+    try { canWebShare = !!(file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })); } catch (e) {}
+    if (canWebShare) {
+      return navigator.share({ files: [file], title: 'Attached screenshot' }).catch(function (e) {
+        if (e && e.name === 'AbortError') return;
+        return nativeShareSugAttach(blob, name);
+      });
+    }
+    return nativeShareSugAttach(blob, name);
+  }
+
   function sugMark(id, opts) {
     if (!id) return Promise.resolve();
     ui.sugReadPending = ui.sugReadPending || {};
@@ -18650,7 +18779,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         '<button type="button" class="' + ((s.defaultCalendar || 'google') === 'apple' ? 'on' : '') + '" data-act="calDefault" data-v="apple">Apple</button></div>' +
       '<h3 style="margin-top:20px" data-sec="9m">Subscribe to calendar</h3>' + calendarSubscribeHtml() +
       '<button class="btn danger block" data-act="reset" data-sec="9k" style="margin-top:20px">Erase all data</button>' +
-      '<p class="build-tag muted" id="appBuildTag">Build r162 · patrol-test-f35a796c2700</p>');
+      '<p class="build-tag muted" id="appBuildTag">Build r163 · patrol-test-3d92fb7fd932</p>');
     loadRecoveryEmail();
   }
 
@@ -20519,6 +20648,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     sugPopDismiss: function () { hideSugPop(); },
     sugMark: function (t) { sugMark(t.dataset.id); },
     sugOpen: function (t) { markThreadRead(t.dataset.id); },
+    sugAttach: function (t) { openSugAttach(t.dataset.path); },
+    sugAttachClose: function () { closeSugAttach(); },
+    sugAttachShare: function () { shareSugAttach(); },
     msgSend: function (t) { msgSend(t); },
     msgPreset: function (t) { msgPreset(t); },
     msgOpen: function (t) { markThreadRead(t.dataset.key); userInboxSheet(t.dataset.key); },
@@ -20919,6 +21051,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (tag) finishSugPick(tag, el);
   }, true);
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && ui.pdfOpen) pdfClose(true); });
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && document.getElementById('sugAttachWrap')) { ev.preventDefault(); closeSugAttach(); } });
+  document.addEventListener('keydown', function (ev) { // r163: Enter/Space opens a user-inbox row (now a div role=button so it can hold links)
+    if (ev.key !== 'Enter' && ev.key !== ' ') return;
+    var row = ev.target && ev.target.closest && ev.target.closest('div[role="button"][data-act="msgOpen"]');
+    if (!row || ev.target !== row) return;
+    ev.preventDefault(); A.msgOpen(row, ev);
+  });
   document.addEventListener('click', function (ev) {
     if (SW.suppressClick) { var same = SW.suppressRow && ev.target.closest && ev.target.closest('.swrow') === SW.suppressRow; SW.suppressClick = false; SW.suppressRow = null; if (same) { ev.preventDefault(); ev.stopPropagation(); return; } }
     if (ui.pdfOpen && !(ev.target.closest && ev.target.closest('#pdfWrap'))) pdfClose();
@@ -20927,6 +21066,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (!(ev.target.closest && ev.target.closest('[data-act="navMore"], .nav-menu'))) closeNavMenus();
     if (!(ev.target.closest && ev.target.closest('[data-act="adminOpts"], .admopts-menu'))) closeAdminOpts();
     if (!(ev.target.closest && ev.target.closest('#payBanner .payban-pick'))) closePayPick();
+    if (ev.target.closest && ev.target.closest('a.msglink')) return; // r163: let the link open (new tab / system browser)
     var t = ev.target.closest('[data-act]'); if (!t) return;
     if (t.dataset.act === 'otEditDetails' && Date.now() - otEditArmed < 1000) { ev.preventDefault(); ev.stopPropagation(); return; }
     var fn = A[t.dataset.act]; if (!fn) return;
