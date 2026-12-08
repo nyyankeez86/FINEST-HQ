@@ -12856,7 +12856,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '</div>' +
       sectorFilterHtml() +
       '</div>' +
-      '<div class="map-legend" data-sec="4m"><p>Reference map only — it does not give turn-by-turn directions. Use Google, Apple, or Waze for that.</p><p class="build-tag muted" id="mapBuildTag">Build r164 · patrol-test-19e99946f949</p></div>' +
+      '<div class="map-legend" data-sec="4m"><p>Reference map only — it does not give turn-by-turn directions. Use Google, Apple, or Waze for that.</p><p class="build-tag muted" id="mapBuildTag">Build r165 · patrol-test-2ccba018e914</p></div>' +
       '</div>';
     var mapTools = '<div class="dir-map-chrome">' +
       '<div class="dir-map-search"><input id="dirQ" class="dirq acIn" data-ac="map" type="text" value="' + esc(q) + '" placeholder="Search an address or precinct" aria-label="Search an address or precinct" autocomplete="off"></div>' +
@@ -15338,13 +15338,14 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return fetchProfile(uid).then(function (p) {
       setProfile(p, uid);
       loadRecoveryEmail();
-      if (CS.status === 'approved') { if (!adoptDevice(uid)) return signOutLocal(); render(); inboxListen(); refreshDirAccess(true); if (/(?:\?|&)inbox=1(?:&|$)/.test(location.search || '')) setTimeout(function () { openInbox(); }, 200); if (SM.migrating) toast('Uploading the schedule saved on this device to your account\u2026'); return syncNow('signin'); }
+      if (CS.status === 'approved') { if (!adoptDevice(uid)) return signOutLocal(); render(); inboxListen(); refreshDirAccess(true); if (/(?:\?|&)inbox=1(?:&|$)/.test(location.search || '') || ui.pushOpenInbox) { ui.pushOpenInbox = false; setTimeout(function () { openInbox(); }, 200); } nativePushResume(); if (SM.migrating) toast('Uploading the schedule saved on this device to your account\u2026'); return syncNow('signin'); }
       render();
     });
   }
   function signOutLocal() { CS = {}; saveCS(); render(); }
   // On start: show the cached state right away (works offline), then check the session and approval in the background.
   function cloudBoot() {
+    nativePushBoot();
     render(); if (cloudReady()) { slipReconcile(); inboxListen(); refreshDirAccess(true); if (/(?:\?|&)inbox=1(?:&|$)/.test(location.search || '')) setTimeout(function () { openInbox(); }, 200); }
     var c = cloudClient();
     if (c.auth && c.auth.onAuthStateChange) {
@@ -16074,13 +16075,17 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     inboxListen();
     hideSugPop();
     openSheet('Suggestions',
+      (capNative() ? nativePushToggleHtml('New suggestions and messages can pop up as iPhone notifications, even when the app is closed.') :
       '<label class="chkline" data-sec="12a"><input type="checkbox" id="pushToggle"> Enable notifications</label>' +
-      '<div class="pushhint">When the app is closed, new suggestions can pop up as a notification. On iPhone this needs iOS 16.4 or later, and On The Job must be added to your Home Screen.</div>' +
+      '<div class="pushhint">When the app is closed, new suggestions can pop up as a notification. On iPhone this needs iOS 16.4 or later, and On The Job must be added to your Home Screen.</div>') +
       '<div id="inboxList" class="muted" data-sec="12b">Loading\u2026</div>',
       false);
+    if (capNative()) nativePushBind();
+    else {
     pushToggleState();
     var pten = document.getElementById('pushToggle');
     if (pten && !pten._bound) { pten._bound = true; pten.addEventListener('change', function () { setPushEnabled(!!pten.checked); }); }
+    }
     Promise.all([
       Promise.resolve(cloudClient().from('suggestions').select('id,user_id,username,section,message,screenshot_path,created_at,read_at').order('created_at', { ascending: false }).then(q)),
       loadMessages(),
@@ -16131,8 +16136,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     inboxListen();
     hideSugPop();
     openSheet(openKey ? 'Message' : 'Inbox',
+      (!openKey && capNative() ? nativePushToggleHtml('New messages can pop up as iPhone notifications, even when the app is closed.') : '') +
       '<div id="msgList" class="muted">' + (openKey ? '' : '') + 'Loading\u2026</div>',
       false);
+    if (!openKey && capNative()) nativePushBind();
     Promise.all([
       loadMessages(),
       Promise.resolve(cloudClient().from('suggestions').select('id,section,message,username,created_at').order('created_at', { ascending: false }).then(q)).catch(function () { return []; })
@@ -16391,6 +16398,118 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         return fetch(functionsUrl('notify-suggestion'), { method: 'POST', headers: { Authorization: 'Bearer ' + tok, apikey: (CL.cfg && CL.cfg.SUPABASE_ANON_KEY) || '', 'Content-Type': 'application/json' }, body: JSON.stringify({ test: true }) }).catch(function () {});
       }).then(function () { toast('Notifications on. You\'ll get a notice when a tester sends a suggestion.'); pushToggleState(); });
     }).catch(function (e) { if (el) el.checked = false; toast(pushEnableError(e)); });
+  }
+
+  // ---------- r164: native iOS push (APNs) inside the Capacitor app ----------
+  // Web push does not work in the iOS WKWebView, so the native shell uses @capacitor/push-notifications instead.
+  // The APNs device token is saved to public.push_devices (own rows only) through register_push_device.
+  // Browsers and the PWA keep the web-push checkbox above, unchanged. Android (no Firebase yet): no toggle, no register.
+  var NPUSH_KEY = 'otj.nativePush.v1';
+  function capNative() { var c = window.Capacitor; try { return !!(c && typeof c.isNativePlatform === 'function' && c.isNativePlatform()); } catch (e) { return false; } }
+  function capPlatform() { var c = window.Capacitor; try { return (c && typeof c.getPlatform === 'function' && c.getPlatform()) || 'web'; } catch (e) { return 'web'; } }
+  function nativePushPlugin() { var c = window.Capacitor; return (c && c.Plugins && c.Plugins.PushNotifications) || null; }
+  function nativeIosPush() { return capNative() && capPlatform() === 'ios' && !!nativePushPlugin(); }
+  // Xcode Debug builds talk to the APNs sandbox; TestFlight / App Store (Release) builds to production.
+  // Capacitor sets window.Capacitor.DEBUG from the native #if DEBUG flag. The server also retries the other host once.
+  function nativeApnsEnv() { return window.Capacitor && window.Capacitor.DEBUG === true ? 'sandbox' : 'production'; }
+  function nativePushSaved() { try { var v = JSON.parse(localStorage.getItem(NPUSH_KEY) || 'null'); return v && v.token ? v : null; } catch (e) { return null; } }
+  function nativePushSave(v) { try { if (v) localStorage.setItem(NPUSH_KEY, JSON.stringify(v)); else localStorage.removeItem(NPUSH_KEY); } catch (e) {} }
+  function nativePushOn() { var v = nativePushSaved(); return !!(v && CS.uid && v.uid === CS.uid); }
+  function nativePushToggleHtml(hint) {
+    if (!nativeIosPush()) return ''; // Android shell: hidden until Firebase is set up
+    return '<label class="chkline" data-sec="12a"><input type="checkbox" id="nativePushToggle"' + (nativePushOn() ? ' checked' : '') + '> Notifications on this iPhone</label>' +
+      '<div class="pushhint">' + esc(hint) + ' You can also change this in the iPhone Settings app under Notifications.</div>';
+  }
+  function nativePushBind() {
+    var el = document.getElementById('nativePushToggle');
+    if (el && !el._bound) { el._bound = true; el.addEventListener('change', function () { setNativePushEnabled(!!el.checked); }); }
+  }
+  var nativeRegWait = null;
+  function nativePushListeners() {
+    var P = nativePushPlugin(); if (!P || P._otjBound) return;
+    P._otjBound = true;
+    try {
+      P.addListener('registration', function (t) { var w = nativeRegWait; nativeRegWait = null; if (w) w.res(t && t.value); else if (t && t.value) nativePushStore(t.value).catch(function () {}); });
+      P.addListener('registrationError', function (e) { var w = nativeRegWait; nativeRegWait = null; if (w) w.rej(new Error((e && e.error) || 'Couldn\'t register for notifications')); });
+      P.addListener('pushNotificationActionPerformed', function (a) {
+        var d = (a && a.notification && a.notification.data) || {};
+        nativePushRoute(typeof d.url === 'string' ? d.url : '');
+      });
+    } catch (e) {}
+  }
+  function nativePushRoute(url) {
+    // Only in-app routes are honored; the payload never navigates the web view anywhere else.
+    if (/(?:\?|&)inbox=1(?:&|$)/.test(url || '') || !url) {
+      if (cloudReady()) setTimeout(function () { openInbox(); }, 150); else ui.pushOpenInbox = true;
+    }
+  }
+  function nativeRegister() {
+    var P = nativePushPlugin();
+    return new Promise(function (res, rej) {
+      nativeRegWait = { res: res, rej: rej };
+      setTimeout(function () { if (nativeRegWait && nativeRegWait.res === res) { nativeRegWait = null; rej(new Error('No response from Apple. Check the connection and try again.')); } }, 20000);
+      Promise.resolve(P.register()).catch(function (e) { if (nativeRegWait && nativeRegWait.res === res) { nativeRegWait = null; rej(e); } });
+    });
+  }
+  function nativePushStore(token) {
+    if (!token) return Promise.reject(new Error('No device token'));
+    return Promise.resolve(cloudClient().rpc('register_push_device', { p_token: token, p_platform: 'ios', p_env: nativeApnsEnv() }).then(q)).then(function () {
+      nativePushSave({ token: token, uid: CS.uid, env: nativeApnsEnv() });
+    });
+  }
+  function setNativePushEnabled(on) {
+    var el = document.getElementById('nativePushToggle'), P = nativePushPlugin();
+    var sync = function () { var e2 = document.getElementById('nativePushToggle'); if (e2) e2.checked = nativePushOn(); };
+    if (!P || !nativeIosPush()) { if (el) el.checked = false; return Promise.resolve(); }
+    if (!cloudReady()) { if (el) el.checked = false; toast('Sign in with an approved account to enable notifications'); return Promise.resolve(); }
+    if (!on) {
+      return nativePushForget().then(function () { toast('Notifications off on this iPhone'); sync(); });
+    }
+    nativePushListeners();
+    return Promise.resolve(P.checkPermissions()).then(function (p) {
+      var st = p && p.receive;
+      if (st === 'granted') return st;
+      if (st === 'denied') throw new Error('denied');
+      return Promise.resolve(P.requestPermissions()).then(function (r) { return r && r.receive; });
+    }).then(function (st) {
+      if (st !== 'granted') throw new Error('denied');
+      return nativeRegister();
+    }).then(nativePushStore).then(function () { return sessionAccessToken(); }).then(function (tok) {
+      if (!tok) return;
+      return fetch(functionsUrl('notify-suggestion'), { method: 'POST', headers: { Authorization: 'Bearer ' + tok, apikey: (CL.cfg && CL.cfg.SUPABASE_ANON_KEY) || '', 'Content-Type': 'application/json' }, body: JSON.stringify({ test: true }) }).catch(function () {});
+    }).then(function () { toast('Notifications on for this iPhone'); sync(); }).catch(function (e) {
+      sync();
+      if (/denied/i.test(errText(e))) toast('Notifications are off for On The Job. Turn them on in the iPhone Settings app (Notifications \u203a On The Job), then try again.');
+      else toast(pushEnableError(e));
+    });
+  }
+  // Removes this phone's token row (sign-out, account delete, or toggle off). Never blocks sign-out for long.
+  function nativePushForget() {
+    var v = nativePushSaved(), P = nativePushPlugin();
+    if (!v) return Promise.resolve();
+    nativePushSave(null);
+    var del = Promise.resolve(cloudClient().from('push_devices').delete().eq('token', v.token).then(q)).catch(function () {});
+    var unreg = P && typeof P.unregister === 'function' ? Promise.resolve(P.unregister()).catch(function () {}) : Promise.resolve();
+    return Promise.race([Promise.all([del, unreg]), new Promise(function (r) { setTimeout(r, 4000); })]);
+  }
+  // On start (signed in, approved): refresh the token if this phone already opted in; a different account's token is dropped.
+  function nativePushResume() {
+    if (!nativeIosPush() || !cloudReady()) return;
+    var v = nativePushSaved(); if (!v) return;
+    if (v.uid !== CS.uid) { nativePushForget(); return; }
+    var P = nativePushPlugin(); nativePushListeners();
+    Promise.resolve(P.checkPermissions()).then(function (p) {
+      if (!p || p.receive !== 'granted') return;
+      return nativeRegister().then(function (tok) {
+        if (!tok || (tok === v.token && v.env === nativeApnsEnv())) return;
+        return nativePushStore(tok).then(function () { if (tok !== v.token) return Promise.resolve(cloudClient().from('push_devices').delete().eq('token', v.token).then(q)).catch(function () {}); });
+      });
+    }).catch(function () {});
+  }
+  function nativePushBoot() {
+    if (!nativeIosPush()) return;
+    nativePushListeners(); // early, so a tap that cold-launched the app still routes
+    if (ui.pushOpenInbox && cloudReady()) { ui.pushOpenInbox = false; setTimeout(function () { openInbox(); }, 200); }
   }
 
   function adminSheet() {
@@ -18780,7 +18899,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         '<button type="button" class="' + ((s.defaultCalendar || 'google') === 'apple' ? 'on' : '') + '" data-act="calDefault" data-v="apple">Apple</button></div>' +
       '<h3 style="margin-top:20px" data-sec="9m">Subscribe to calendar</h3>' + calendarSubscribeHtml() +
       '<button class="btn danger block" data-act="reset" data-sec="9k" style="margin-top:20px">Erase all data</button>' +
-      '<p class="build-tag muted" id="appBuildTag">Build r164 · patrol-test-19e99946f949</p>');
+      '<p class="build-tag muted" id="appBuildTag">Build r165 · patrol-test-2ccba018e914</p>');
     loadRecoveryEmail();
   }
 
@@ -19616,7 +19735,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     authSignOut: function () {
       var unsynced = Object.keys(SM.recs || {}).some(function (k) { return SM.recs[k].d; }) || Object.keys(SM.slipQ || {}).length;
       if (unsynced && CS.status === 'approved' && !confirm('Some changes haven\'t been uploaded yet. They stay on this device and upload the next time you sign in here. Sign out?')) return;
-      closeAll(); Promise.resolve(cloudClient().auth.signOut()).catch(function () {}).then(function () { ui.lastUser = CS.username; CS = {}; saveCS(); clearRestrictedDirCache(); ui.authTab = 'signin'; render(); toast('Signed out. Your data stays on this device until another account signs in.'); });
+      closeAll(); nativePushForget().then(function () { return cloudClient().auth.signOut(); }).catch(function () {}).then(function () { ui.lastUser = CS.username; CS = {}; saveCS(); clearRestrictedDirCache(); ui.authTab = 'signin'; render(); toast('Signed out. Your data stays on this device until another account signs in.'); });
     },
     pwForgotOpen: function () { if (!recoveryUiOn()) return; ui.pwForgotSent = false; forgotSheet(); },
     pwForgotSend: function () {
@@ -20618,7 +20737,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       if (!confirm('Delete your On The Job account and all data stored with it (synced entries, calendar token, suggestions, and slips)? This cannot be undone. Data that stays only on this device will also be erased.')) return;
       if (!confirm('This permanently deletes your account. Continue?')) return;
       var btn = document.getElementById('deleteMyDataBtn'); if (btn) btn.disabled = true;
-      Promise.resolve(cloudClient().rpc('delete_my_data')).then(q).then(function () {
+      nativePushForget().then(function () { return cloudClient().rpc('delete_my_data'); }).then(q).then(function () {
         return Promise.resolve(cloudClient().auth.signOut()).catch(function () {});
       }).then(function () {
         localStorage.removeItem(KEY); setMapsKey(''); setDefaultNav(''); slipClear().catch(function () {}); shotReset('');
@@ -20634,7 +20753,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       if (CL.enabled && CS.uid) { // cloud: clear this device and sign out; the account keeps its copy
         if (!confirm('Remove all On The Job data from this device and sign out? Your account keeps its synced copy (including tax, reference and shield numbers, paid detail screenshots and the Maps key), so signing in again restores it.')) return;
         localStorage.removeItem(KEY); setMapsKey(''); setDefaultNav(''); slipClear().catch(function () {}); shotReset(''); S = defaultState(); SM = { recs: {} }; saveSM(); ui.onbChart = null; closeAll();
-        return Promise.resolve(cloudClient().auth.signOut()).catch(function () {}).then(function () { ui.lastUser = CS.username; CS = {}; saveCS(); render(); toast('Removed from this device'); });
+        return nativePushForget().then(function () { return cloudClient().auth.signOut(); }).catch(function () {}).then(function () { ui.lastUser = CS.username; CS = {}; saveCS(); render(); toast('Removed from this device'); });
       }
       if (!confirm('Erase ALL data on this device? This cannot be undone.')) return; localStorage.removeItem(KEY); setMapsKey(''); setDefaultNav(''); slipClear().catch(function () {}); shotReset(''); S = defaultState(); ui.onbChart = null; closeAll(); render(); },
     suggestOpen: function (t) { var sc = isBeta() && t && t.closest ? t.closest('[data-sec]') : null; suggestSheet(t && t.dataset && t.dataset.section, sc ? sc.getAttribute('data-sec') : isBeta() ? (sheetRoot.firstElementChild && NAV.cur ? SHEET_PAGES[(NAV.cur.key || '').split('|')[0]] : TAB_PAGES[ui.tab]) || '' : ''); },
@@ -20658,6 +20777,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     msgMarkThread: function (t) { markThreadRead(t.dataset.key); },
     msgVerifiedTip: function (t, ev) { msgVerifiedTip(t, ev); },
     pushToggle: function (t) { setPushEnabled(!!t.checked); },
+    nativePushToggle: function (t) { setNativePushEnabled(!!t.checked); },
     dayAddEntry: function (t) {
       var d = +t.dataset.d;
       choiceDlg({
