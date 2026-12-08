@@ -52,6 +52,18 @@ header.top .brand{display:flex;align-items:center;gap:10px;min-width:0}header.to
 .sugprev{display:block;width:100%;max-height:180px;object-fit:contain;border-radius:10px;border:1px solid var(--line);margin:8px 0;background:#f8fafc}
 .suglist .item{align-items:flex-start}
 .sugthumb{width:56px;height:56px;object-fit:cover;border-radius:8px;border:1px solid var(--line);background:#eef1f6;flex-shrink:0}
+/* r163: suggestion screenshot attachment opens in an in-app viewer (works in the native WKWebView, PWA and browser) */
+button.sugthumb-btn{padding:0;border:0;background:none;display:block;flex-shrink:0;cursor:pointer;border-radius:8px;-webkit-appearance:none;appearance:none}
+a.msglink{color:#1d4ed8;text-decoration:underline;overflow-wrap:anywhere;-webkit-touch-callout:default}
+button.sugthumb-btn:focus-visible{outline:3px solid #3b82f6;outline-offset:2px}
+#sugAttachWrap{position:fixed;inset:0;z-index:6100;background:#111;display:flex;flex-direction:column;color:#fff}
+#sugAttachBar{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top, 0px)) 10px 8px;padding-left:max(10px, env(safe-area-inset-left, 0px));padding-right:max(10px, env(safe-area-inset-right, 0px))}
+@media (display-mode: standalone){#sugAttachBar{padding-top:calc(8px + max(env(safe-area-inset-top, 0px), 47px))}}
+#sugAttachBar .btn{background:#fff;color:#0b1f3a;border:0;font-weight:700;min-width:64px;min-height:44px}
+#sugAttachTitle{flex:1;font-weight:800;font-size:14px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sugAttachStage{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;display:flex;align-items:center;justify-content:center;padding:8px;padding-bottom:calc(8px + env(safe-area-inset-bottom, 0px));touch-action:pan-x pan-y pinch-zoom;overscroll-behavior:contain}
+#sugAttachImg{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;margin:auto;background:#fff}
+#sugAttachStatus{color:#cbd5e1;font-size:14px;padding:16px;text-align:center}
 .sugunread{background:#f8fafc}
 .sugunread .t1{font-weight:800}
 .msgnew{display:inline-block;width:24px;height:28px;vertical-align:-6px;flex:0 0 24px;object-fit:contain;object-position:center}.inboxbtn .inbadge,#adminInboxBtn .inbadge,#userInboxBtn .inbadge{top:6px;right:6px;min-width:8px;width:8px;height:8px;padding:0;border-radius:999px;background:#dc2626;color:transparent;font-size:0;line-height:0;overflow:visible}
@@ -854,7 +866,7 @@ html[data-theme="dark"] .endpop .nxtext,html[data-theme="dark"] .endpop .nxtext.
 .cfm h3{margin:0 0 8px;font-size:18px}.cfmbody{font-size:14.5px;line-height:1.4;overflow-wrap:anywhere}.cfmbody p{margin:0 0 8px}.cfmlist{margin:0 0 10px;padding-left:20px}.cfmlist li{margin:2px 0}
 .cfmbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.cfmbtns .btn{min-width:0;padding:0 8px}.cfmbtns.cfmchoices{grid-template-columns:1fr}.cfmbtns.cfmchoices .btn.choice{min-height:44px;font-weight:800}
 .paycard{border:1px solid var(--line,#e5e7eb);border-radius:12px;padding:10px 12px;margin-bottom:8px;background:#f8fafc}.paygrid{display:flex;flex-direction:column}.payrow{display:grid;grid-template-columns:minmax(0,42%) minmax(0,1fr);gap:8px;padding:6px 0;border-bottom:1px solid #eef0f4;font-size:14px;align-items:baseline}.payrow:last-child{border-bottom:0}.payrow span{color:var(--muted);min-width:0;overflow-wrap:anywhere}.payrow b{min-width:0;overflow-wrap:anywhere;text-align:right}.payrow small{display:block;font-weight:400;color:var(--muted);font-size:12px}.payprompt{background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:10px;padding:8px 10px;font-size:13px;margin-top:6px;overflow-wrap:anywhere}.paynote{color:var(--muted);font-size:12.5px;margin-top:6px;overflow-wrap:anywhere}.paynote.ov{color:#1e3a8a;background:#eff6ff;border-radius:10px;padding:8px 10px}#stOvWrap[hidden]{display:none}.ovchk{display:flex;gap:8px;align-items:center;min-height:44px;font-size:14px}.otrate{font-size:12.5px;margin:2px 0 4px;overflow-wrap:anywhere}.ratechip{display:inline-block;background:#dcfce7;color:#166534;border-radius:999px;padding:0 7px;font-size:11.5px;font-weight:700}.ratechip.comp{background:#ede9fe;color:#5b21b6}.paidbox{margin-top:10px;border-top:1px solid #e5e7eb;padding-top:10px}.paidbox[hidden]{display:none}
-.pdnote{border:1px solid #fcd34d;background:#fffbeb;color:#713f12;border-radius:10px;padding:8px 10px;margin:8px 0;font-size:13.5px;overflow-wrap:anywhere}.pdnote[hidden]{display:none}.pdnote.bad{border-color:#f87171;background:#fef2f2;color:#7f1d1d}.pdnote ul{margin:4px 0 2px;padding-left:18px}.pdnote li{margin:2px 0}.pdnote li.bad{font-weight:600;color:#b91c1c}.pdnt{font-weight:700}.pdcard .tot{padding:8px 6px;min-width:0}.pdcard .tot b{font-size:16px;overflow-wrap:anywhere}.pdcard .tot-row{gap:6px}.pdcard,.pdlog{overflow-x:hidden;min-width:0;max-width:100%}.pdpay{margin:6px 0 2px;font-size:14px;color:#14532d;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:7px 10px}.pdpay:empty{display:none}.pdpay span{font-size:12px;color:#166534}.pdnf{font-size:12px;opacity:.8}.pdscan{margin-bottom:8px}.pdup{display:inline-flex;align-items:center;gap:6px;cursor:pointer}.pdstat{margin-top:6px;font-size:13px;background:#ecfdf5;color:#065f46;border-radius:10px;padding:8px 10px;overflow-wrap:anywhere}.pdstat.bad{background:#fef2f2;color:#991b1b}.pdstat[hidden],.pdwarn[hidden]{display:none}.pdwarn{color:#92400e}#otComp button:disabled{opacity:.4;cursor:not-allowed}.otsplit{margin:10px 0 0}.otsplit[hidden]{display:none}#otCompNote:empty{display:none}.balgrid{display:flex;flex-direction:column;gap:8px;margin-bottom:8px}.balrow{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:2px 10px;align-items:center}.balrow label{font-weight:700;font-size:14px;min-width:0;overflow-wrap:anywhere}.balrow input{min-width:0;width:100%;box-sizing:border-box}
+.pdnote{border:1px solid #fcd34d;background:#fffbeb;color:#713f12;border-radius:10px;padding:8px 10px;margin:8px 0;font-size:13.5px;overflow-wrap:anywhere}.pdnote[hidden]{display:none}.pdnote.bad{border-color:#f87171;background:#fef2f2;color:#7f1d1d}.pdnote ul{margin:4px 0 2px;padding-left:18px}.pdnote li{margin:2px 0}.pdnote li.bad{font-weight:600;color:#b91c1c}.pdnt{font-weight:700}.pdcard .tot{padding:8px 6px;min-width:0}.pdcard .tot b{font-size:16px;overflow-wrap:anywhere}.pdcard .tot-row{gap:6px}.pdcard,.pdlog{overflow-x:hidden;min-width:0;max-width:100%}.pdpay{margin:6px 0 2px;font-size:14px;color:#14532d;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:7px 10px}.pdpay:empty{display:none}.pdpay span{font-size:12px;color:#166534}.pdnf{font-size:12px;opacity:.8}.pdscan{margin-bottom:8px}.pdup{display:inline-flex;align-items:center;gap:6px;cursor:pointer}.pdstat{margin-top:6px;font-size:13px;background:#ecfdf5;color:#065f46;border-radius:10px;padding:8px 10px;overflow-wrap:anywhere}.pdstat.bad{background:#fef2f2;color:#991b1b}.pdstat[hidden],.pdwarn[hidden]{display:none}.pdshot{display:flex;gap:10px;align-items:flex-start;margin-top:8px;border:1px solid var(--line,#dbe3ee);border-radius:10px;padding:8px}.pdshot[hidden]{display:none}.pdshot img{width:72px;max-height:140px;object-fit:cover;border-radius:6px;flex:none}.pdshot img[hidden]{display:none}.pdshotinfo{display:flex;flex-direction:column;gap:4px;min-width:0;font-size:13px}.pdshotinfo span{color:var(--muted,#64748b);overflow-wrap:anywhere}.pdshotinfo .btn{align-self:flex-start}.pdwarn{color:#92400e}#otComp button:disabled{opacity:.4;cursor:not-allowed}.otsplit{margin:10px 0 0}.otsplit[hidden]{display:none}#otCompNote:empty{display:none}.balgrid{display:flex;flex-direction:column;gap:8px;margin-bottom:8px}.balrow{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:2px 10px;align-items:center}.balrow label{font-weight:700;font-size:14px;min-width:0;overflow-wrap:anywhere}.balrow input{min-width:0;width:100%;box-sizing:border-box}
 .balinfo{grid-column:1 / -1;font-size:12.5px;color:var(--muted);order:2}.balremw{grid-column:1 / -1;order:1}.balinfo .neg{color:var(--bad-fg)}.baldet{margin:0 0 12px}.baldet summary{min-height:40px;font-weight:700;cursor:pointer}
 .endpop{position:relative;margin:8px 0 8px;padding:10px 12px;border-radius:12px;background:#0f172a;color:#fff;box-shadow:0 6px 18px rgba(15,23,42,.25)}
 .endpop:before{content:'';position:absolute;top:-7px;left:28px;border:7px solid transparent;border-top:0;border-bottom-color:#0f172a}
@@ -6271,7 +6283,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   // ---------- Cloud accounts + sync (pure helpers; the network part lives in the UI) ----------
   // Fields stripped from user_records before upload and restored from the local copy on pull.
   // Tax # and Reference # still leave this list (they never go in user_records) but sync via public.private_profile (own-row RLS).
-  // Shield # and home address stay on this device and never leave.
+  // Shield #, home address, leave balances and the Maps key also sync via public.private_profile since r162 (never in user_records).
   var CLOUD_PRIVATE = { profile: ['taxNumber', 'refNumber', 'shieldNumber', 'homeAddress'], settings: ['mapsKey', 'mapsKeyInBackup', 'leaveBalances'] };
   function planPrivateProfile(local, cloud, nowIso) {
     local = local || {};
@@ -6286,6 +6298,43 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (cAt && (!lAt || cAt > lAt)) return out('apply', cTax, cRef, cAt);
     if (lTax || lRef) return out('upload', lTax, lRef, lAt || nowIso || '');
     return out('noop', lTax, lRef, lAt || cAt);
+  }
+  // r162: every private field syncs through public.private_profile (own-row RLS). One row, last write wins by updated_at.
+  // [local name, column, type, added in r162]. For r162 columns a cloud null means "never written by r162+" (the local value is kept
+  // and uploaded); '' / {} means cleared on purpose. Live r161 upserts only tax/ref, so it never touches the r162 columns.
+  var PRIV_FIELDS = [['taxNumber', 'tax_number', 's', 0], ['refNumber', 'reference_number', 's', 0], ['shieldNumber', 'shield_number', 's', 1], ['homeAddress', 'home_address', 's', 1],
+    ['mapsKey', 'maps_key', 's', 1], ['leaveBalances', 'leave_balances', 'o', 1], ['prefs', 'prefs', 'o', 1]];
+  function privNorm(f, v) {
+    if (f[2] === 's') return v == null ? '' : String(v).trim();
+    if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
+    var o = {}; Object.keys(v).sort().forEach(function (k) { if (v[k] !== undefined && v[k] !== null && v[k] !== '' && v[k] !== false) o[k] = v[k]; });
+    return Object.keys(o).length ? o : null;
+  }
+  function privEmpty(f, v) { return f[2] === 's' ? !v : v == null; }
+  function privSame(f, a, b) { return f[2] === 's' ? a === b : stableStr(a) === stableStr(b); }
+  function privSig(local) { local = local || {}; return hashStr(stableStr(PRIV_FIELDS.map(function (f) { return privNorm(f, local[f[0]]); }))); }
+  function privPayload(values, uid, at) {
+    var o = { user_id: uid, updated_at: at };
+    PRIV_FIELDS.forEach(function (f) { var v = privNorm(f, values[f[0]]); o[f[1]] = f[2] === 's' ? (f[3] ? v : (v || null)) : (v || {}); });
+    return o;
+  }
+  function planPrivateAll(local, cloud, nowIso) {
+    local = local || {};
+    var lAt = local.updatedAt ? String(local.updatedAt) : '', cAt = cloud && cloud.updated_at ? String(cloud.updated_at) : '';
+    var lv = {}, cv = {}, cset = {}, lEmpty = true;
+    PRIV_FIELDS.forEach(function (f) {
+      lv[f[0]] = privNorm(f, local[f[0]]); if (!privEmpty(f, lv[f[0]])) lEmpty = false;
+      var raw = cloud ? cloud[f[1]] : null; cset[f[0]] = !!cloud && (raw != null || !f[3]); cv[f[0]] = privNorm(f, raw);
+    });
+    function out(action, vals, at, upload) { return { action: action, values: vals, updatedAt: at || '', upload: !!upload }; }
+    if (!cloud) return lEmpty ? out('noop', lv, lAt) : out('upload', lv, lAt || nowIso || '');
+    if (cAt && (!lAt || Date.parse(cAt) > Date.parse(lAt))) {
+      var vals = {}, keep = false;
+      PRIV_FIELDS.forEach(function (f) { if (cset[f[0]]) vals[f[0]] = cv[f[0]]; else { vals[f[0]] = lv[f[0]]; if (!privEmpty(f, lv[f[0]])) keep = true; } });
+      return out('apply', vals, cAt, keep);
+    }
+    var differs = PRIV_FIELDS.some(function (f) { return cset[f[0]] ? !privSame(f, lv[f[0]], cv[f[0]]) : !privEmpty(f, lv[f[0]]); });
+    return differs ? out('upload', lv, lAt || nowIso || '') : out('noop', lv, lAt || cAt);
   }
   var USERNAME_RE = /^[a-z0-9][a-z0-9._-]{2,23}$/;
   function normUsername(u) { return String(u || '').trim().toLowerCase(); }
@@ -8580,7 +8629,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     flipKey: flipKey, validFlip: validFlip, isPayWeek: isPayWeek, flipTourIsDays: flipTourIsDays, flipStart: flipStart,
     nextDayOff: nextDayOff, chartDayBlock: chartDayBlock, nextWorkday: nextWorkday, countRDOs: countRDOs, isTourChange: isTourChange, countTourChanges: countTourChanges, isPayday: isPayday, otRuleDay: otRuleDay, otSameDay: otSameDay, otRuleApplies: otRuleApplies, otAnchorISO: otAnchorISO, otOnDay: otOnDay, tourCountsISO: tourCountsISO, repairLinkedOT: repairLinkedOT, nextPayday: nextPayday,
     periodsForPayday: periodsForPayday, regularPaydayFor: regularPaydayFor, overtimePaydayFor: overtimePaydayFor, regularPeriodFor: regularPeriodFor, overtimePeriodFor: overtimePeriodFor, payPeriodsInYear: payPeriodsInYear, otExpectedPayday: otExpectedPayday, hoursBetween: hoursBetween, entryHours: entryHours,
-    otPay: otPay, regularDaysWorked: regularDaysWorked, parseHM: parseHM, fmtHM: fmtHM, formatTourInput: formatTourInput, tourLenError: tourLenError, tourEnd: tourEnd, formatTimeInput: formatTimeInput, normTime: normTime, countsNextDay: countsNextDay, otDay: otDay, attrDay: attrDay, tourEndInfo: tourEndInfo, fmtMDY: fmtMDY, defaultTourWindow: defaultTourWindow, tourSpanMinutes: tourSpanMinutes, suggestEndDate: suggestEndDate, workedVsScheduled: workedVsScheduled, cleanTourEntry: cleanTourEntry, tourEntries: tourEntries, isAssignmentEntry: isAssignmentEntry, cleanAssignmentEntry: cleanAssignmentEntry, assignmentEntries: assignmentEntries, mergeTourEntries: mergeTourEntries, writeAssignmentEntries: writeAssignmentEntries, assignmentTimeText: assignmentTimeText, assignmentReminderText: assignmentReminderText, paidDetailBrief: paidDetailBrief, dayAssignments: dayAssignments, assignmentEventWindow: assignmentEventWindow, dayTour: dayTour, tourDisplay: tourDisplay, schedTour: schedTour, assignmentType: assignmentType, cleanAssignment: cleanAssignment, validateAssignment: validateAssignment, assignmentLabel: assignmentLabel, assignmentSuggestions: assignmentSuggestions, applySite: applySite, CLOUD_PRIVATE: CLOUD_PRIVATE, normUsername: normUsername, usernameIsReserved: usernameIsReserved, usernameError: usernameError, passwordError: passwordError, usernameEmail: usernameEmail, stableStr: stableStr, hashStr: hashStr, stripPrivate: stripPrivate, planPrivateProfile: planPrivateProfile, syncRecords: syncRecords, applyRecord: applyRecord, syncPlan: syncPlan, markPushed: markPushed, mergeRemote: mergeRemote, seedMeta: seedMeta, restampDirty: restampDirty, hasLocalData: hasLocalData, recId: recId, SLIP: SLIP, detectPaper: detectPaper, homography: homography, applyH: applyH, warpPerspective: warpPerspective, warpSize: warpSize, paperAspect: paperAspect, enhanceScan: enhanceScan, slipPdf: slipPdf, jpegSize: jpegSize, bytesToB64: bytesToB64, b64ToBytes: b64ToBytes, slipKind: slipKind, cleanSlipMeta: cleanSlipMeta, fmtBytes: fmtBytes, fullCorners: fullCorners, orderCorners: orderCorners, convexHull: convexHull, sameAddr: sameAddr, normAddr: normAddr, selectedCourts: selectedCourts, siteByName: siteByName, migrateAssignments: migrateAssignments, trainingLocations: trainingLocations, courtList: courtList, applyCourt: applyCourt, previousCourts: previousCourts, assignmentLocation: assignmentLocation, assignmentNavAddress: assignmentNavAddress, upcomingItems: upcomingItems, commandById: commandById, isPduCommand: isPduCommand, isFtuCommand: isFtuCommand, searchCommands: searchCommands, phoneDigits: phoneDigits, fmtPhone: fmtPhone, telHref: telHref, cleanDirMine: cleanDirMine, cleanDirPhone: cleanDirPhone, cleanDirCustom: cleanDirCustom, emptyDirMine: emptyDirMine, dirKindMatch: dirKindMatch, searchDirectory: searchDirectory, dirUnitCanon: dirUnitCanon, dirUnitCompact: dirUnitCompact, dirUnitAbbrevTable: dirUnitAbbrevTable, dirUnitInitialism: dirUnitInitialism, dirUnitExpandAbbrev: dirUnitExpandAbbrev, dirUnitAliases: dirUnitAliases, dirUnitExtraAliases: dirUnitExtraAliases, dirUnitSearchRecord: dirUnitSearchRecord, isDirPersonLine: isDirPersonLine, extractDirUnitLabel: extractDirUnitLabel, groupDirTextLines: groupDirTextLines, buildVerifiedDirectoryIndex: buildVerifiedDirectoryIndex, searchVerifiedDirectory: searchVerifiedDirectory, cleanCommand: cleanCommand, commandNeedsAddress: commandNeedsAddress, commandShort: commandShort, geoSuggest: geoSuggest, fmtGeoSearch: fmtGeoSearch, fmtPhoton: fmtPhoton, fmtGoogle: fmtGoogle, localAddrMatches: localAddrMatches, mergeSuggestions: mergeSuggestions, geoUrl: geoUrl, titleCase: titleCase, commandError: commandError, routeUrl: routeUrl, routeUrls: routeUrls, navPoint: navPoint, computeEta2: computeEta2, siteForAddress: siteForAddress, addressSuggestions: addressSuggestions, navUrls: navUrls, buildBackup: buildBackup, computeEta: computeEta, fmtClock: fmtClock, fmtDur: fmtDur, ETA_MSG: ETA_MSG, upcomingAssignments: upcomingAssignments, extra15Rule: extra15Rule, extra15On: extra15On, extra15Key: extra15Key, extra15Range: extra15Range, extra15RuleRange: extra15RuleRange, validateExtra15: validateExtra15, pduKey: pduKey, pduTeam: pduTeam, pduColor: pduColor, pduShift: pduShift, pduTeamsOn: pduTeamsOn, pduCycleDay: pduCycleDay, periodHours: periodHours, leaveLineLabel: leaveLineLabel, regularPeriodExcusals: regularPeriodExcusals, formatRegularPeriodExcusalLine: formatRegularPeriodExcusalLine, calendarQuarter: calendarQuarter, quarterRange: quarterRange, shiftQuarter: shiftQuarter, otHoursSplitFromResult: otHoursSplitFromResult, otHoursSplit: otHoursSplit, setDayForDay: setDayForDay, clearDayForDay: clearDayForDay, syncExtraOT: syncExtraOT, rdoOtSpan: rdoOtSpan, dayEntryOption: dayEntryOption, dayEntryOptions: dayEntryOptions, defaultDayEntry: defaultDayEntry, dayEntryOf: dayEntryOf, hasPaidDetail: hasPaidDetail, isISODate: isISODate, serviceLength: serviceLength, serviceInfo: serviceInfo, longevityBracket: longevityBracket, payRow: payRow, payPlacement: payPlacement, payNextChange: payNextChange, payInfo: payInfo, payStepLabel: payStepLabel, tourIsNight: tourIsNight, otEntryPay: otEntryPay, otPayList: otPayList, otCompOptions: otCompOptions, parsePaidDetail: parsePaidDetail, stripBoroSuffix: stripBoroSuffix, splitPaidAddress: splitPaidAddress, joinPaidAddress: joinPaidAddress, mergePaidVendors: mergePaidVendors, rememberPaidVendor: rememberPaidVendor, paidVendorKey: paidVendorKey, textMatchKey: textMatchKey, titleCaseName: titleCaseName, canonicalLabel: canonicalLabel, previousDetailNames: previousDetailNames, previousDetailLocations: previousDetailLocations, vendorNameList: vendorNameList, unifyDuplicateLabels: unifyDuplicateLabels, parseIntersection: parseIntersection, isIntersectionQuery: isIntersectionQuery, normalizeIntersectionQuery: normalizeIntersectionQuery, parsePaidAmount: parsePaidAmount, paidDetailAmount: paidDetailAmount, paidDetailTaxDate: paidDetailTaxDate, daysBetweenISO: daysBetweenISO, paidDetailTiming: paidDetailTiming, paidDetailTimingCaptions: paidDetailTimingCaptions, paidVendorNames: paidVendorNames, cleanVendorGroups: cleanVendorGroups, vendorReportName: vendorReportName, addVendorToGroup: addVendorToGroup, removeVendorFromGroup: removeVendorFromGroup, renameVendorGroup: renameVendorGroup, ungroupVendor: ungroupVendor, suggestVendorGroups: suggestVendorGroups, paidDetailTaxReport: paidDetailTaxReport, buildPaidDetailXlsx: buildPaidDetailXlsx, buildPaidDetailCsv: buildPaidDetailCsv, parseXlsx: parseXlsx, paidDetailRate: paidDetailRate, paidDetailMinutes: paidDetailMinutes, paidDetailPay: paidDetailPay, paidDetailTotals: paidDetailTotals, paidDetailWindow: paidDetailWindow, paidDetailConflict: paidDetailConflict, paidDetailNotes: paidDetailNotes, paidDetailDay: paidDetailDay, paidDetailDuration: paidDetailDuration, roundPaidMin: roundPaidMin, cleanPaidDetail: cleanPaidDetail, addMonthsISO: addMonthsISO, addYearsISO: addYearsISO, retirementDateOf: retirementDateOf, retirementRemain: retirementRemain, retirementCountdown: retirementCountdown, endCompare: endCompare, parseTourCross: parseTourCross, inferTourOT: inferTourOT, syncEndOT: syncEndOT, syncWorkedOT: syncWorkedOT, syncEntryOT: syncEntryOT, leaveBalances: leaveBalances, fmtBankMin: fmtBankMin, fmtBankFull: fmtBankFull, leaveBankNegatives: leaveBankNegatives, parseBalanceHM: parseBalanceHM, bankDayMinutes: bankDayMinutes, fmtDayEquiv: fmtDayEquiv, fmtChart: fmtChart, chartTimeFromTour: chartTimeFromTour, isDetectiveRank: isDetectiveRank, isSergeantRank: isSergeantRank, isLieutenantRank: isLieutenantRank, isPoliceOfficerRank: isPoliceOfficerRank, chartKind: chartKind, rankStartDate: rankStartDate, yearsInRankAtLeast: yearsInRankAtLeast, chartTimeEligibility: chartTimeEligibility, chartTimeForDay: chartTimeForDay, chartTimeRange: chartTimeRange, shortLeaveEntries: shortLeaveEntries, dayHasEntries: dayHasEntries, isFullDayExcusal: isFullDayExcusal, leaveRangeIsos: leaveRangeIsos, leaveRangeConflicts: leaveRangeConflicts, applyLeaveRange: applyLeaveRange, vacationRangeIsos: vacationRangeIsos, vacationRangeConflicts: vacationRangeConflicts, applyVacationRange: applyVacationRange, deleteDay: deleteDay,
+    otPay: otPay, regularDaysWorked: regularDaysWorked, parseHM: parseHM, fmtHM: fmtHM, formatTourInput: formatTourInput, tourLenError: tourLenError, tourEnd: tourEnd, formatTimeInput: formatTimeInput, normTime: normTime, countsNextDay: countsNextDay, otDay: otDay, attrDay: attrDay, tourEndInfo: tourEndInfo, fmtMDY: fmtMDY, defaultTourWindow: defaultTourWindow, tourSpanMinutes: tourSpanMinutes, suggestEndDate: suggestEndDate, workedVsScheduled: workedVsScheduled, cleanTourEntry: cleanTourEntry, tourEntries: tourEntries, isAssignmentEntry: isAssignmentEntry, cleanAssignmentEntry: cleanAssignmentEntry, assignmentEntries: assignmentEntries, mergeTourEntries: mergeTourEntries, writeAssignmentEntries: writeAssignmentEntries, assignmentTimeText: assignmentTimeText, assignmentReminderText: assignmentReminderText, paidDetailBrief: paidDetailBrief, dayAssignments: dayAssignments, assignmentEventWindow: assignmentEventWindow, dayTour: dayTour, tourDisplay: tourDisplay, schedTour: schedTour, assignmentType: assignmentType, cleanAssignment: cleanAssignment, validateAssignment: validateAssignment, assignmentLabel: assignmentLabel, assignmentSuggestions: assignmentSuggestions, applySite: applySite, CLOUD_PRIVATE: CLOUD_PRIVATE, normUsername: normUsername, usernameIsReserved: usernameIsReserved, usernameError: usernameError, passwordError: passwordError, usernameEmail: usernameEmail, stableStr: stableStr, hashStr: hashStr, stripPrivate: stripPrivate, planPrivateProfile: planPrivateProfile, planPrivateAll: planPrivateAll, privPayload: privPayload, privSig: privSig, PRIV_FIELDS: PRIV_FIELDS, syncRecords: syncRecords, applyRecord: applyRecord, syncPlan: syncPlan, markPushed: markPushed, mergeRemote: mergeRemote, seedMeta: seedMeta, restampDirty: restampDirty, hasLocalData: hasLocalData, recId: recId, SLIP: SLIP, detectPaper: detectPaper, homography: homography, applyH: applyH, warpPerspective: warpPerspective, warpSize: warpSize, paperAspect: paperAspect, enhanceScan: enhanceScan, slipPdf: slipPdf, jpegSize: jpegSize, bytesToB64: bytesToB64, b64ToBytes: b64ToBytes, slipKind: slipKind, cleanSlipMeta: cleanSlipMeta, fmtBytes: fmtBytes, fullCorners: fullCorners, orderCorners: orderCorners, convexHull: convexHull, sameAddr: sameAddr, normAddr: normAddr, selectedCourts: selectedCourts, siteByName: siteByName, migrateAssignments: migrateAssignments, trainingLocations: trainingLocations, courtList: courtList, applyCourt: applyCourt, previousCourts: previousCourts, assignmentLocation: assignmentLocation, assignmentNavAddress: assignmentNavAddress, upcomingItems: upcomingItems, commandById: commandById, isPduCommand: isPduCommand, isFtuCommand: isFtuCommand, searchCommands: searchCommands, phoneDigits: phoneDigits, fmtPhone: fmtPhone, telHref: telHref, cleanDirMine: cleanDirMine, cleanDirPhone: cleanDirPhone, cleanDirCustom: cleanDirCustom, emptyDirMine: emptyDirMine, dirKindMatch: dirKindMatch, searchDirectory: searchDirectory, dirUnitCanon: dirUnitCanon, dirUnitCompact: dirUnitCompact, dirUnitAbbrevTable: dirUnitAbbrevTable, dirUnitInitialism: dirUnitInitialism, dirUnitExpandAbbrev: dirUnitExpandAbbrev, dirUnitAliases: dirUnitAliases, dirUnitExtraAliases: dirUnitExtraAliases, dirUnitSearchRecord: dirUnitSearchRecord, isDirPersonLine: isDirPersonLine, extractDirUnitLabel: extractDirUnitLabel, groupDirTextLines: groupDirTextLines, buildVerifiedDirectoryIndex: buildVerifiedDirectoryIndex, searchVerifiedDirectory: searchVerifiedDirectory, cleanCommand: cleanCommand, commandNeedsAddress: commandNeedsAddress, commandShort: commandShort, geoSuggest: geoSuggest, fmtGeoSearch: fmtGeoSearch, fmtPhoton: fmtPhoton, fmtGoogle: fmtGoogle, localAddrMatches: localAddrMatches, mergeSuggestions: mergeSuggestions, geoUrl: geoUrl, titleCase: titleCase, commandError: commandError, routeUrl: routeUrl, routeUrls: routeUrls, navPoint: navPoint, computeEta2: computeEta2, siteForAddress: siteForAddress, addressSuggestions: addressSuggestions, navUrls: navUrls, buildBackup: buildBackup, computeEta: computeEta, fmtClock: fmtClock, fmtDur: fmtDur, ETA_MSG: ETA_MSG, upcomingAssignments: upcomingAssignments, extra15Rule: extra15Rule, extra15On: extra15On, extra15Key: extra15Key, extra15Range: extra15Range, extra15RuleRange: extra15RuleRange, validateExtra15: validateExtra15, pduKey: pduKey, pduTeam: pduTeam, pduColor: pduColor, pduShift: pduShift, pduTeamsOn: pduTeamsOn, pduCycleDay: pduCycleDay, periodHours: periodHours, leaveLineLabel: leaveLineLabel, regularPeriodExcusals: regularPeriodExcusals, formatRegularPeriodExcusalLine: formatRegularPeriodExcusalLine, calendarQuarter: calendarQuarter, quarterRange: quarterRange, shiftQuarter: shiftQuarter, otHoursSplitFromResult: otHoursSplitFromResult, otHoursSplit: otHoursSplit, setDayForDay: setDayForDay, clearDayForDay: clearDayForDay, syncExtraOT: syncExtraOT, rdoOtSpan: rdoOtSpan, dayEntryOption: dayEntryOption, dayEntryOptions: dayEntryOptions, defaultDayEntry: defaultDayEntry, dayEntryOf: dayEntryOf, hasPaidDetail: hasPaidDetail, isISODate: isISODate, serviceLength: serviceLength, serviceInfo: serviceInfo, longevityBracket: longevityBracket, payRow: payRow, payPlacement: payPlacement, payNextChange: payNextChange, payInfo: payInfo, payStepLabel: payStepLabel, tourIsNight: tourIsNight, otEntryPay: otEntryPay, otPayList: otPayList, otCompOptions: otCompOptions, parsePaidDetail: parsePaidDetail, stripBoroSuffix: stripBoroSuffix, splitPaidAddress: splitPaidAddress, joinPaidAddress: joinPaidAddress, mergePaidVendors: mergePaidVendors, rememberPaidVendor: rememberPaidVendor, paidVendorKey: paidVendorKey, textMatchKey: textMatchKey, titleCaseName: titleCaseName, canonicalLabel: canonicalLabel, previousDetailNames: previousDetailNames, previousDetailLocations: previousDetailLocations, vendorNameList: vendorNameList, unifyDuplicateLabels: unifyDuplicateLabels, parseIntersection: parseIntersection, isIntersectionQuery: isIntersectionQuery, normalizeIntersectionQuery: normalizeIntersectionQuery, parsePaidAmount: parsePaidAmount, paidDetailAmount: paidDetailAmount, paidDetailTaxDate: paidDetailTaxDate, daysBetweenISO: daysBetweenISO, paidDetailTiming: paidDetailTiming, paidDetailTimingCaptions: paidDetailTimingCaptions, paidVendorNames: paidVendorNames, cleanVendorGroups: cleanVendorGroups, vendorReportName: vendorReportName, addVendorToGroup: addVendorToGroup, removeVendorFromGroup: removeVendorFromGroup, renameVendorGroup: renameVendorGroup, ungroupVendor: ungroupVendor, suggestVendorGroups: suggestVendorGroups, paidDetailTaxReport: paidDetailTaxReport, buildPaidDetailXlsx: buildPaidDetailXlsx, buildPaidDetailCsv: buildPaidDetailCsv, parseXlsx: parseXlsx, paidDetailRate: paidDetailRate, paidDetailMinutes: paidDetailMinutes, paidDetailPay: paidDetailPay, paidDetailTotals: paidDetailTotals, paidDetailWindow: paidDetailWindow, paidDetailConflict: paidDetailConflict, paidDetailNotes: paidDetailNotes, paidDetailDay: paidDetailDay, paidDetailDuration: paidDetailDuration, roundPaidMin: roundPaidMin, cleanPaidDetail: cleanPaidDetail, addMonthsISO: addMonthsISO, addYearsISO: addYearsISO, retirementDateOf: retirementDateOf, retirementRemain: retirementRemain, retirementCountdown: retirementCountdown, endCompare: endCompare, parseTourCross: parseTourCross, inferTourOT: inferTourOT, syncEndOT: syncEndOT, syncWorkedOT: syncWorkedOT, syncEntryOT: syncEntryOT, leaveBalances: leaveBalances, fmtBankMin: fmtBankMin, fmtBankFull: fmtBankFull, leaveBankNegatives: leaveBankNegatives, parseBalanceHM: parseBalanceHM, bankDayMinutes: bankDayMinutes, fmtDayEquiv: fmtDayEquiv, fmtChart: fmtChart, chartTimeFromTour: chartTimeFromTour, isDetectiveRank: isDetectiveRank, isSergeantRank: isSergeantRank, isLieutenantRank: isLieutenantRank, isPoliceOfficerRank: isPoliceOfficerRank, chartKind: chartKind, rankStartDate: rankStartDate, yearsInRankAtLeast: yearsInRankAtLeast, chartTimeEligibility: chartTimeEligibility, chartTimeForDay: chartTimeForDay, chartTimeRange: chartTimeRange, shortLeaveEntries: shortLeaveEntries, dayHasEntries: dayHasEntries, isFullDayExcusal: isFullDayExcusal, leaveRangeIsos: leaveRangeIsos, leaveRangeConflicts: leaveRangeConflicts, applyLeaveRange: applyLeaveRange, vacationRangeIsos: vacationRangeIsos, vacationRangeConflicts: vacationRangeConflicts, applyVacationRange: applyVacationRange, deleteDay: deleteDay,
     steadyKey: steadyKey, parseChart: parseChart, validChartKey: validChartKey, chartInfo: chartInfo, sortCharts: sortCharts, chartAt: chartAt, chartChanges: chartChanges, nextOff: nextOff, nextOn: nextOn, reviewOverrides: reviewOverrides, DOW3: DOW3,
     stripAddrLabels: stripAddrLabels, paidAddressSuggestions: paidAddressSuggestions,
     rankAbbr: rankAbbr, rankLabel: rankLabel, displayName: displayName, formatFullName: formatFullName, normMiddleInitial: normMiddleInitial, migrateProfile: migrateProfile, validateProfile: validateProfile,
@@ -8607,6 +8656,30 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   var DOW = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  // r163: make http(s) links in message / suggestion text tappable. esc() runs first, so the text is already
+  // HTML-safe; the regex only matches http:// and https:// (never javascript:, data:, etc.), and the escaped match
+  // is used for both href and link text, so quotes/brackets in a URL stay escaped inside the attribute.
+  // Trailing sentence punctuation (and an unbalanced closing bracket) is left outside the link.
+  function linkifyMessageText(s) {
+    var t = esc(s == null ? '' : s);
+    return t.replace(/https?:\/\/[^\s<>"']+/gi, function (m) {
+      var url = m, tail = '';
+      for (;;) {
+        var before = url, last;
+        url = url.replace(/(?:[.,;:!?]+|&quot;|&#39;|&gt;)$/, '');
+        last = url.charAt(url.length - 1);
+        if (last === ')' || last === ']' || last === '}') {
+          var open = last === ')' ? '(' : (last === ']' ? '[' : '{');
+          var no = url.split(open).length - 1, nc = url.split(last).length - 1;
+          if (nc > no) url = url.slice(0, -1);
+        }
+        if (url === before) break;
+      }
+      tail = m.slice(url.length);
+      if (!/^https?:\/\/[^\/\s]/i.test(url)) return m;
+      return '<a class="msglink" href="' + url + '" target="_blank" rel="noopener noreferrer">' + url + '</a>' + tail;
+    });
+  }
   function fmt(n, style) {
     var o = { timeZone: 'UTC' };
     if (style === 'long') { o.weekday = 'long'; o.month = 'long'; o.day = 'numeric'; o.year = 'numeric'; }
@@ -8697,7 +8770,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return m;
   }
   function load() { try { var r = localStorage.getItem(KEY); if (r) { var raw = JSON.parse(r), n = normalize(raw); if (n.profile && raw.profile && !(Array.isArray(raw.profile.assignHist) && raw.profile.assignHist.length)) localStorage.setItem(KEY, JSON.stringify(n)); return n; } } catch (e) {} return defaultState(); } // one-time history migration is written back on this device (no sync push)
-  function save(quiet) { if (!quiet) S.updatedAt = new Date().toISOString(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Could not save on this device'); } if (typeof touchPrivateProfile === 'function') touchPrivateProfile(); if (typeof scheduleSync === 'function') scheduleSync(); }
+  function save(quiet) { if (!quiet) S.updatedAt = new Date().toISOString(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Could not save on this device'); } if (typeof PSM !== 'undefined' && PSM) shotPrune(); if (typeof touchPrivateProfile === 'function') touchPrivateProfile(); if (typeof scheduleSync === 'function') scheduleSync(); }
 
   var S = load();
   var T = E.today(), tp = E.parts(T);
@@ -12781,7 +12854,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '</div>' +
       sectorFilterHtml() +
       '</div>' +
-      '<div class="map-legend" data-sec="4m"><p>Reference map only — it does not give turn-by-turn directions. Use Google, Apple, or Waze for that.</p><p class="build-tag muted" id="mapBuildTag">Build r161 · patrol-f204d8d336f8</p></div>' +
+      '<div class="map-legend" data-sec="4m"><p>Reference map only — it does not give turn-by-turn directions. Use Google, Apple, or Waze for that.</p><p class="build-tag muted" id="mapBuildTag">Build r163 · patrol-3d92fb7fd932</p></div>' +
       '</div>';
     var mapTools = '<div class="dir-map-chrome">' +
       '<div class="dir-map-search"><input id="dirQ" class="dirq acIn" data-ac="map" type="text" value="' + esc(q) + '" placeholder="Search an address or precinct" aria-label="Search an address or precinct" autocomplete="off"></div>' +
@@ -14826,12 +14899,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (!pd.date) pd.date = iso;
     if (!pd.endDate) pd.endDate = pd.date;
     var editing = !fromLog && E.hasPaidDetail({ pd: pd });
+    ui.pdShotNew = null; ui.pdShotDrop = false;
     var f = function (id, lbl, v, extra, sec) { return '<div class="field"' + (sec ? ' data-sec="' + sec + '"' : '') + '><label for="' + id + '">' + lbl + '</label><input id="' + id + '" value="' + esc(v || '') + '"' + (extra || '') + '></div>'; };
     var vendors = pdVendorList();
     var body = '<form id="pdForm" class="pdpage" data-iso="' + esc(iso) + '" data-sec="19"' + (fromLog ? ' data-bind-date="1"' : '') + ' onsubmit="return false">' +
       '<div class="pdscan" data-sec="19j"><label class="btn sm pdup" for="pdFile">&#128247; Upload screenshot</label><input type="file" id="pdFile" accept="image/*" hidden>' +
       '<p class="pdcam-note" id="pdCamNote">For best results, use your device\'s camera app and upload the picture after.</p>' +
-      '<div class="hint">Reads your &ldquo;Selected Paid Details&rdquo; screen on this phone and fills the fields below. The picture is not uploaded, saved or synced.</div><div class="pdstat" id="pdStat" role="status" aria-live="polite" hidden></div></div>' +
+      '<div class="hint">Reads your &ldquo;Selected Paid Details&rdquo; screen on this phone and fills the fields below. The picture is kept with this paid detail and synced privately to your account (only you can see it).</div><div class="pdstat" id="pdStat" role="status" aria-live="polite" hidden></div>' + shotBoxHtml(editing ? iso : '') + '</div>' +
       f('pdId', 'Paid Detail ID', pd.id, ' inputmode="numeric" autocomplete="off" placeholder="e.g. 1234567"', '19a') +
       '<div class="field" data-sec="19b"><div class="datepair">' + dateFrame('pdStartDate', pd.date, 'Date from') + dateFrame('pdEndDate', pd.endDate || pd.date, 'Date to') + '</div>' +
       '<div class="hint pdwarn" id="pdDateWarn" hidden></div>' +
@@ -14856,6 +14930,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       (editing ? '<button type="button" class="btn sm danger pdrm" data-act="pdRemove">Remove paid detail</button>' : '') +
       '</form>';
     openSheet('Paid detail', body, 'Paid Detail');
+    loadShotImg(editing ? iso : '');
     pdDateCheck(); pdRemind(); pdAmtHint(); pdTimingRefresh();
     var box = document.getElementById('asgPaid'); // none; pay/remind use form
   }
@@ -15250,8 +15325,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (SM.owner && SM.owner !== uid) {
       var unsynced = Object.keys(SM.recs || {}).some(function (k) { return SM.recs[k].d; });
       if (unsynced && !confirm('This device has changes from another account that haven\'t been uploaded yet. Signing in as ' + CS.username + ' removes them from this device. Continue?')) return false;
-      S = defaultState(); localStorage.removeItem(KEY); slipClear().catch(function () {}); SM = { recs: {}, owner: uid }; saveSM(); return true;
+      S = defaultState(); localStorage.removeItem(KEY); slipClear().catch(function () {}); shotReset(uid); try { localStorage.removeItem(MAPS_KEY); } catch (e) {} SM = { recs: {}, owner: uid }; saveSM(); return true;
     }
+    if (PSM.owner && PSM.owner !== uid) shotReset(uid); else if (!PSM.owner) { PSM.owner = uid; savePSM(); }
     if (!SM.owner) { SM = E.hasLocalData(S) ? Object.assign(E.seedMeta(S), { owner: uid, migrating: 1, slipQ: {} }) : { recs: {}, owner: uid, slipQ: {} }; if (SM.migrating) Object.keys(S.slips || {}).forEach(function (iso) { SM.slipQ[iso] = 'up'; }); saveSM(); }
     return true;
   }
@@ -15287,58 +15363,76 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     document.addEventListener('visibilitychange', function () { if (!document.hidden && cloudReady()) { syncNow('visible'); refreshDirAccess(true); } });
     setInterval(function () { if (!document.hidden && cloudReady()) syncNow('timer'); }, 120000);
   }
-  // ----- private profile (tax # + reference # only; shield stays local) -----
-  function touchPrivateProfile() {
-    if (!S.profile) return;
-    var tax = String(S.profile.taxNumber || '').trim();
-    var ref = String(S.profile.refNumber || '').trim();
-    if (tax === (SM.privTax || '') && ref === (SM.privRef || '')) return;
-    SM.privTax = tax; SM.privRef = ref;
-    SM.privAt = new Date().toISOString();
-    SM.privDirty = true;
-    saveSM();
+  // ----- private profile (r162: tax #, reference #, shield #, home address, Maps key, leave balances, appearance/navigation prefs) -----
+  // One own-row record in public.private_profile (RLS: only the signed-in user). Never in user_records.
+  function privPrefs() {
+    var o = {};
+    try { var ap = localStorage.getItem(THEME_KEY); if (ap === 'light' || ap === 'dark' || ap === 'auto') o.appearance = ap; } catch (e) {}
+    try { var nv = localStorage.getItem(NAV_KEY); if (nv === 'google' || nv === 'apple' || nv === 'waze' || nv === 'ask') o.defaultNav = nv; } catch (e) {}
+    if (S.settings && S.settings.mapsKeyInBackup) o.mapsKeyInBackup = true;
+    return o;
   }
+  function privLocal() {
+    var p = S.profile || {};
+    return { taxNumber: p.taxNumber, refNumber: p.refNumber, shieldNumber: p.shieldNumber, homeAddress: p.homeAddress, mapsKey: mapsKey(),
+      leaveBalances: (S.settings && S.settings.leaveBalances) || null, prefs: privPrefs(), updatedAt: SM.privAt || '' };
+  }
+  function touchPrivateProfile() {
+    var sig = E.privSig(privLocal());
+    if (SM.privSig == null) { SM.privSig = sig; saveSM(); return; } // first r162 run: nothing edited yet; the planner fills in what the cloud lacks
+    if (sig === SM.privSig) return;
+    SM.privSig = sig; SM.privAt = new Date().toISOString(); SM.privDirty = true; saveSM();
+  }
+  function privEdited() { if (typeof touchPrivateProfile === 'function') touchPrivateProfile(); if (typeof scheduleSync === 'function') scheduleSync(); }
   function applyPrivateProfile(plan) {
-    if (!S.profile) S.profile = {};
-    S.profile.taxNumber = plan.taxNumber || '';
-    S.profile.refNumber = plan.refNumber || '';
-    SM.privTax = S.profile.taxNumber;
-    SM.privRef = S.profile.refNumber;
+    var v = plan.values || {};
+    var hasProf = ['taxNumber', 'refNumber', 'shieldNumber', 'homeAddress'].some(function (k) { return !!v[k]; });
+    if (S.profile || hasProf) {
+      if (!S.profile) S.profile = {};
+      S.profile.taxNumber = v.taxNumber || ''; S.profile.refNumber = v.refNumber || '';
+      S.profile.shieldNumber = v.shieldNumber || ''; S.profile.homeAddress = v.homeAddress || '';
+    }
+    S.settings = S.settings || {};
+    if (v.leaveBalances) S.settings.leaveBalances = v.leaveBalances; else delete S.settings.leaveBalances;
+    var pr = v.prefs || {};
+    if (pr.mapsKeyInBackup) S.settings.mapsKeyInBackup = true; else delete S.settings.mapsKeyInBackup;
+    var mapsChanged = (v.mapsKey || '') !== mapsKey();
+    try { if (v.mapsKey) localStorage.setItem(MAPS_KEY, v.mapsKey); else localStorage.removeItem(MAPS_KEY); } catch (e) {}
+    try { if (pr.appearance) localStorage.setItem(THEME_KEY, pr.appearance); else localStorage.removeItem(THEME_KEY); } catch (e) {}
+    try { if (pr.defaultNav) localStorage.setItem(NAV_KEY, pr.defaultNav); else localStorage.removeItem(NAV_KEY); } catch (e) {}
+    if (typeof applyTheme === 'function') applyTheme();
+    if (mapsChanged) mapsLoad = null;
+    SM.privTax = S.profile ? S.profile.taxNumber : ''; SM.privRef = S.profile ? S.profile.refNumber : '';
     SM.privAt = plan.updatedAt || SM.privAt || '';
-    SM.privDirty = false;
+    SM.privSig = E.privSig(privLocal());
+    SM.privDirty = !!plan.upload;
     try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
     saveSM();
     CL.privPulled = true;
   }
+  var PRIV_COLS = 'tax_number,reference_number,shield_number,home_address,maps_key,leave_balances,prefs,updated_at';
   function syncPrivateProfile() {
     if (!cloudReady()) return Promise.resolve();
-    var c = cloudClient();
-    return Promise.resolve(c.from('private_profile').select('tax_number,reference_number,updated_at').eq('user_id', CS.uid).maybeSingle()).then(q).then(function (row) {
-      var plan = E.planPrivateProfile({
-        taxNumber: S.profile && S.profile.taxNumber,
-        refNumber: S.profile && S.profile.refNumber,
-        updatedAt: SM.privAt || ''
-      }, row, new Date().toISOString());
-      if (plan.action === 'apply') { applyPrivateProfile(plan); return null; }
-      if (plan.action !== 'upload') {
-        if (row && !SM.privAt) { SM.privAt = plan.updatedAt || (row && row.updated_at) || SM.privAt; SM.privTax = String((S.profile && S.profile.taxNumber) || '').trim(); SM.privRef = String((S.profile && S.profile.refNumber) || '').trim(); saveSM(); }
-        return null;
-      }
-      var payload = { user_id: CS.uid, tax_number: plan.taxNumber || null, reference_number: plan.refNumber || null, updated_at: plan.updatedAt || new Date().toISOString() };
-      if (!SM.privAt) { SM.privAt = payload.updated_at; saveSM(); }
-      return Promise.resolve(c.from('private_profile').upsert(payload, { onConflict: 'user_id' }).select('tax_number,reference_number,updated_at').maybeSingle()).then(q).then(function (saved) {
-        SM.privTax = plan.taxNumber || '';
-        SM.privRef = plan.refNumber || '';
-        if (saved && saved.updated_at) SM.privAt = saved.updated_at;
-        else if (plan.updatedAt) SM.privAt = plan.updatedAt;
-        SM.privDirty = false;
-        saveSM();
+    var c = cloudClient(), pull = function () { return Promise.resolve(c.from('private_profile').select(PRIV_COLS).eq('user_id', CS.uid).maybeSingle()).then(q); };
+    return pull().then(function (row) {
+      var nowIso = new Date().toISOString(), plan = E.planPrivateAll(privLocal(), row, nowIso), vals, at;
+      if (plan.action === 'apply') { applyPrivateProfile(plan); if (!plan.upload) return null; vals = plan.values; at = nowIso; SM.privAt = at; saveSM(); }
+      else if (plan.action === 'upload') { vals = plan.values; at = plan.updatedAt || nowIso; }
+      else { if (row && !SM.privAt) { SM.privAt = plan.updatedAt || row.updated_at || ''; SM.privSig = E.privSig(privLocal()); saveSM(); } SM.privDirty = false; return null; }
+      var payload = E.privPayload(vals, CS.uid, at), sentSig = E.privSig(privLocal());
+      if (!SM.privAt) { SM.privAt = at; saveSM(); }
+      return Promise.resolve(c.from('private_profile').upsert(payload, { onConflict: 'user_id' }).select(PRIV_COLS).maybeSingle()).then(q).then(function (saved) {
+        if (E.privSig(privLocal()) === sentSig) { // nothing edited while uploading
+          SM.privTax = String(vals.taxNumber || ''); SM.privRef = String(vals.refNumber || '');
+          if (saved && saved.updated_at) SM.privAt = saved.updated_at;
+          SM.privSig = sentSig; SM.privDirty = false; saveSM();
+        }
       }).catch(function (e) {
-        // Stale write ignored by the trigger may return empty; re-pull and apply the newer cloud row.
-        return Promise.resolve(c.from('private_profile').select('tax_number,reference_number,updated_at').eq('user_id', CS.uid).maybeSingle()).then(q).then(function (again) {
+        // A stale write ignored by the server trigger may return empty: re-pull and apply the newer cloud row.
+        return pull().then(function (again) {
           if (!again) throw e;
-          var retry = E.planPrivateProfile({ taxNumber: S.profile && S.profile.taxNumber, refNumber: S.profile && S.profile.refNumber, updatedAt: SM.privAt || '' }, again, new Date().toISOString());
-          if (retry.action === 'apply') applyPrivateProfile(retry);
+          var retry = E.planPrivateAll(privLocal(), again, new Date().toISOString());
+          if (retry.action === 'apply') applyPrivateProfile(retry); else throw e;
         });
       });
     });
@@ -15373,7 +15467,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     CL.pulled = 0;
     plan();
     CL.syncing = pullPage(0).then(function () { if (SM.migrating) { SM = Object.assign(E.restampDirty(SM, Date.now()), { owner: SM.owner, cursor: SM.cursor, slipQ: SM.slipQ || {}, lastSync: SM.lastSync }); delete SM.migrating; saveSM(); } })
-      .then(push).then(slipSync).then(syncPrivateProfile).then(function () {
+      .then(push).then(slipSync).then(syncPrivateProfile).then(shotSync).then(function () {
         SM.lastSync = new Date().toISOString(); saveSM(); CL.status = 'ok'; CL.error = '';
         if (CL.pulled || CL.privPulled) { var missing = S.profile && !S.profile.taxNumber; CL.privPulled = false; render(); if (missing && reason !== 'edit') ui.privPrompt = true; }
       }).catch(function (e) {
@@ -15414,14 +15508,14 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   // ----- account panel (Settings) + admin -----
   function syncLine() {
     var t = CL.status === 'syncing' ? 'Syncing\u2026' : CL.status === 'offline' || !online() ? 'Offline: changes are saved on this device and sync when you\'re back online.' : CL.status === 'error' ? 'Sync problem: ' + CL.error : SM.lastSync ? 'Synced ' + fmtStamp(SM.lastSync) : 'Not synced yet';
-    var pend = Object.keys(SM.recs || {}).filter(function (k) { return SM.recs[k].d; }).length + Object.keys(SM.slipQ || {}).length;
+    var pend = Object.keys(SM.recs || {}).filter(function (k) { return SM.recs[k].d; }).length + Object.keys(SM.slipQ || {}).length + shotPending();
     return t + (pend && CL.status !== 'syncing' ? ' \u00b7 ' + pend + ' change' + (pend === 1 ? '' : 's') + ' waiting to upload' : '');
   }
   function refreshSyncLine() { var e = document.getElementById('syncLine'); if (e) e.textContent = syncLine(); }
   function privacyCopyHtml() {
     return '<div class="privnote"><p>We never sell your data.</p>' +
       '<p>Your entries — schedule, overtime, leave, assignments, slips, and other records synced to your account — are tied to your account and protected so other users and app admins cannot view them.</p>' +
-      '<p>Your tax number and reference number are stored in your account and visible only to you. Shield number, home address, and your Maps key stay only on this device and are never uploaded. Paid detail screenshots are read on this device and never uploaded.</p>' +
+      '<p>Your tax, reference and shield numbers, home address, leave balances, Maps key, appearance and navigation choices are stored in your account and visible only to you. Paid detail screenshots are kept with their paid detail in private storage that only you can open; deleting the paid detail or the screenshot deletes the file.</p>' +
       '<p>If you send a suggestion, the admin can read that message and any screenshot you attach.</p></div>';
   }
   function privacySectionHtml(opts) {
@@ -15435,6 +15529,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (!CL.enabled) return '';
     return '<h3 style="margin-top:0" id="acctHead" data-sec="9a">Account</h3><div class="acct"><div><b>' + esc(CS.username || '') + '</b>' + (CS.role === 'admin' ? ' <span class="betatag">admin</span>' : '') + '<div class="muted" id="syncLine" style="font-size:13px">' + esc(syncLine()) + '</div></div></div>' +
       '<div class="row" style="margin-bottom:6px"><button class="btn sm" data-act="syncNowBtn">Sync now</button>' + (canChangePassword() ? '<button class="btn sm" data-act="pwChangeOpen" id="pwChangeBtn">Change password</button>' : '') + (CS.role === 'admin' ? '<button class="btn sm" data-act="adminOpen" id="adminBtn">Admin: beta users</button>' + (isDirectoryAdmin() ? '<button class="btn sm" data-act="dirAccessAdminOpen" id="dirAccessAdminBtn">Verified Access<span class="vdir-badge" id="dirAccessBadge"' + (CL.dirPendingCount ? '' : ' hidden') + '>' + (CL.dirPendingCount ? CL.dirPendingCount : '') + '</span></button>' : '') : '') + '<button class="btn sm" data-act="authSignOut">Sign out</button></div>' +
+      '<div class="muted" id="syncWhat" data-sec="9a" style="font-size:12px;margin:2px 0 10px">Synced to your account: schedule, tours, overtime, leave and balances, assignments, paid details and their screenshots, slips, profile (incl. tax, reference and shield numbers, home address), settings, Maps key, appearance and navigation app. A new phone gets all of it when you sign in.</div>' +
       recoveryEmailRow();
   }
 
@@ -15833,7 +15928,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function showSugPop(rec) {
     var el = document.getElementById('sugPop'); if (!el) return;
     el.hidden = false;
-    el.innerHTML = '<div class="sugcard"><h3>New suggestion</h3><p><b>' + sugSectionHeadHtml(rec.section) + '</b> · ' + esc(rec.username || '') + '</p><p>' + esc((rec.message || '').slice(0, 280)) + '</p>' +
+    el.innerHTML = '<div class="sugcard"><h3>New suggestion</h3><p><b>' + sugSectionHeadHtml(rec.section) + '</b> · ' + esc(rec.username || '') + '</p><p>' + linkifyMessageText((rec.message || '').slice(0, 280)) + '</p>' +
       '<div class="row"><button type="button" class="btn primary sm" data-act="inboxOpen">Open inbox</button><button type="button" class="btn sm" data-act="sugPopDismiss">Dismiss</button></div></div>';
     syncBodyScrollLock();
   }
@@ -15873,7 +15968,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return '<div class="msgrow' + (mine ? ' mine' : '') + (unread ? ' sugunread' : '') + '" data-mid="' + esc(m.id) + '">' +
       '<div class="msgt2 sugitem-head">' + (unread ? msgNewIconHtml() : '') +
       '<span>' + esc(who) + (official ? msgVerifiedHtml() : '') + ' \u00b7 ' + esc(fmtInboxTime(m.created_at)) + '</span></div>' +
-      esc(m.body || '') + '</div>';
+      linkifyMessageText(m.body || '') + '</div>';
   }
   var PRESET_REPLIES = [
     { id: 'received', label: 'Received', body: 'Thank you for taking the time to share your suggestion. We\'ve received it and are currently reviewing it. We appreciate you helping make On The Job better.' },
@@ -16003,12 +16098,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         var thread = by[r.id] || [];
         var unreadMsgs = thread.filter(function (m) { return m.recipient_id === CS.uid && !m.read_at; });
         return '<div class="item' + (r.read_at ? '' : ' sugunread') + '" data-id="' + esc(r.id) + '">' +
-          (r.screenshot_path ? '<img class="sugthumb" data-path="' + esc(r.screenshot_path) + '" alt="">' : '<div class="sugthumb" aria-hidden="true"></div>') +
+          (r.screenshot_path ? '<button type="button" class="sugthumb-btn" data-act="sugAttach" data-path="' + esc(r.screenshot_path) + '" aria-label="Open attached screenshot"><img class="sugthumb" data-path="' + esc(r.screenshot_path) + '" alt="Attached screenshot"></button>' : '<div class="sugthumb" aria-hidden="true"></div>') +
           '<div class="main"><div data-act="sugOpen" data-id="' + esc(r.id) + '" style="cursor:pointer">' +
           '<div class="t1 sugitem-head">' + ((r.read_at && !unreadMsgs.length) ? '' : msgNewIconHtml()) +
           '<span>' + sugSectionHeadHtml(r.section) + ' \u00b7 ' + esc(r.username || '') + '</span></div>' +
           '<div class="t2">' + esc(fmtInboxTime(r.created_at)) + (r.read_at ? '' : ' \u00b7 unread') + '</div>' +
-          '<div style="font-size:14px;margin-top:4px;white-space:pre-wrap;overflow-wrap:anywhere">' + esc(r.message || '') + '</div></div>' +
+          '<div style="font-size:14px;margin-top:4px;white-space:pre-wrap;overflow-wrap:anywhere">' + linkifyMessageText(r.message || '') + '</div></div>' +
           (r.read_at ? '' : '<button type="button" class="btn sm" data-act="sugMark" data-id="' + esc(r.id) + '" style="margin-top:8px">Mark read</button>') +
           (thread.length ? '<div class="msgthread">' + thread.map(msgRowHtml).join('') + '</div>' : '') +
           msgComposeHtml(r.id, r.user_id, 'adm', firstNameForReply(profBy[r.user_id], r.username)) +
@@ -16055,7 +16150,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         if (sug) {
           html += '<div class="item" style="display:block;padding:0 0 10px"><div class="t1">' + sugSectionHeadHtml(sug.section) + '</div>' +
             '<div class="t2">' + esc(fmtInboxTime(sug.created_at)) + '</div>' +
-            '<div style="font-size:14px;margin-top:4px;white-space:pre-wrap;overflow-wrap:anywhere">' + esc(sug.message || '') + '</div></div>';
+            '<div style="font-size:14px;margin-top:4px;white-space:pre-wrap;overflow-wrap:anywhere">' + linkifyMessageText(sug.message || '') + '</div></div>';
         } else {
           html += '<div class="t1" style="margin-bottom:8px">' + esc(title) + '</div>';
         }
@@ -16079,12 +16174,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         var title = sug ? (sug.section || 'Suggestion') : 'Notice';
         var who = last.sender_id === CS.uid ? 'You' : (last.sender_username || 'Admin');
         var official = last.sender_is_admin === true;
-        return '<button type="button" class="item' + (unread ? ' sugunread' : '') + '" data-act="msgOpen" data-key="' + esc(k) + '" style="width:100%;text-align:left;border:0;background:inherit;font:inherit;color:inherit">' +
+        return '<div role="button" tabindex="0" class="item' + (unread ? ' sugunread' : '') + '" data-act="msgOpen" data-key="' + esc(k) + '" style="width:100%;text-align:left;border:0;background:inherit;font:inherit;color:inherit;cursor:pointer">' +
           '<div class="main"><div class="t1 sugitem-head">' + (unread ? msgNewIconHtml() : '') +
           '<span>' + esc(title) + '</span></div>' +
           '<div class="t2">' + esc(who) + (official ? msgVerifiedHtml() : '') + ' \u00b7 ' + esc(fmtInboxTime(last.created_at)) + '</div>' +
-          '<div style="font-size:14px;margin-top:4px;white-space:pre-wrap;overflow-wrap:anywhere">' + esc((last.body || '').slice(0, 180)) + '</div>' +
-          '</div></button>';
+          '<div style="font-size:14px;margin-top:4px;white-space:pre-wrap;overflow-wrap:anywhere">' + linkifyMessageText((last.body || '').slice(0, 180)) + '</div>' +
+          '</div></div>';
       }).join('') + '</div>';
     }).catch(function (e) { var el = document.getElementById('msgList'); if (el) el.textContent = 'Couldn\'t load inbox: ' + errText(e); });
   }
@@ -16095,6 +16190,99 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       Array.prototype.forEach.call(document.querySelectorAll('.sugthumb[data-path="' + CSS.escape(path) + '"]'), function (img) { img.src = url; });
     }).catch(function () {});
   }
+  // ---------- r163: open a suggestion screenshot attachment in-app ----------
+  // The file is read with the signed-in user's own storage permission (admin-only bucket policy) via download(),
+  // shown from a blob: URL that is revoked on close. No signed URL is put in the page, and the service worker
+  // never sees it (it ignores cross-origin Supabase requests).
+  var sugAttach = { url: '', blob: null, path: '', seq: 0 };
+  function closeSugAttach() {
+    sugAttach.seq++;
+    var wrap = document.getElementById('sugAttachWrap');
+    if (wrap && wrap.parentNode) wrap.parentNode.removeChild(wrap);
+    if (sugAttach.url) { try { URL.revokeObjectURL(sugAttach.url); } catch (e) {} }
+    sugAttach.url = ''; sugAttach.blob = null; sugAttach.path = '';
+  }
+  function sugAttachFileName(path) {
+    var base = String(path || '').split('/').pop() || '';
+    base = base.replace(/[^A-Za-z0-9._-]/g, '_');
+    if (!/\.(jpe?g|png|webp|heic|heif)$/i.test(base)) base = (base || 'screenshot') + '.jpg';
+    return base;
+  }
+  function openSugAttach(path) {
+    if (!path) return;
+    closeSugAttach();
+    var mine = ++sugAttach.seq;
+    var wrap = document.createElement('div');
+    wrap.id = 'sugAttachWrap';
+    wrap.setAttribute('role', 'dialog');
+    wrap.setAttribute('aria-modal', 'true');
+    wrap.setAttribute('aria-label', 'Attached screenshot');
+    wrap.innerHTML = '<div id="sugAttachBar">' +
+      '<button type="button" class="btn sm" data-act="sugAttachClose" id="sugAttachClose">Close</button>' +
+      '<div id="sugAttachTitle">Attached screenshot</div>' +
+      '<button type="button" class="btn sm" data-act="sugAttachShare" id="sugAttachShare" disabled>Share</button>' +
+      '</div><div id="sugAttachStage"><div id="sugAttachStatus">Loading\u2026</div></div>';
+    document.body.appendChild(wrap);
+    sugAttach.path = path;
+    var closeBtn = document.getElementById('sugAttachClose'); if (closeBtn && closeBtn.focus) try { closeBtn.focus({ preventScroll: true }); } catch (e) {}
+    Promise.resolve(cloudClient().storage.from('suggestions').download(path)).then(q).then(function (blob) {
+      if (mine !== sugAttach.seq || !document.getElementById('sugAttachWrap')) return;
+      if (!blob) throw new Error('Attachment was not available');
+      if (!blob.type || blob.type.indexOf('image/') !== 0) blob = new Blob([blob], { type: 'image/jpeg' });
+      sugAttach.blob = blob;
+      sugAttach.url = URL.createObjectURL(blob);
+      var stage = document.getElementById('sugAttachStage');
+      stage.innerHTML = '<img id="sugAttachImg" alt="Attached screenshot">';
+      document.getElementById('sugAttachImg').src = sugAttach.url;
+      var sh = document.getElementById('sugAttachShare'); if (sh) sh.disabled = false;
+    }).catch(function (e) {
+      if (mine !== sugAttach.seq) return;
+      var st = document.getElementById('sugAttachStatus');
+      if (st) st.textContent = 'Couldn\'t open the attachment: ' + errText(e);
+    });
+  }
+  function sugAttachB64(blob) {
+    return new Promise(function (res, rej) {
+      var fr = new FileReader();
+      fr.onload = function () { var t = String(fr.result || ''), i = t.indexOf(','); res(i >= 0 ? t.slice(i + 1) : t); };
+      fr.onerror = function () { rej(new Error('Could not read the attachment')); };
+      fr.readAsDataURL(blob);
+    });
+  }
+  // Native shell: the already-installed @capacitor/filesystem writes a temp copy to CACHE and
+  // @capacitor/share opens the iOS share sheet (Save Image, Files, Mail...). No new plugin needed.
+  function nativeShareSugAttach(blob, name) {
+    var cap = window.Capacitor, P = cap && cap.Plugins;
+    var FS = P && P.Filesystem, SH = P && P.Share;
+    if (!FS || !SH || typeof FS.writeFile !== 'function' || typeof SH.share !== 'function') {
+      toast('The attachment is open on this screen. Sharing isn\'t available here.');
+      return Promise.resolve();
+    }
+    return sugAttachB64(blob).then(function (b64) {
+      return FS.writeFile({ path: 'otj-attachments/' + name, data: b64, directory: 'CACHE', recursive: true });
+    }).then(function (w) {
+      if (!w || !w.uri) throw new Error('no file');
+      return SH.share({ title: 'Attached screenshot', files: [w.uri] });
+    }).catch(function (e) {
+      if (/cancel|abort/i.test(errText(e))) return;
+      toast('Couldn\'t share the attachment');
+    });
+  }
+  function shareSugAttach() {
+    var blob = sugAttach.blob; if (!blob) return;
+    var name = sugAttachFileName(sugAttach.path);
+    var file = typeof File === 'function' ? new File([blob], name, { type: blob.type || 'image/jpeg' }) : null;
+    var canWebShare = false;
+    try { canWebShare = !!(file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })); } catch (e) {}
+    if (canWebShare) {
+      return navigator.share({ files: [file], title: 'Attached screenshot' }).catch(function (e) {
+        if (e && e.name === 'AbortError') return;
+        return nativeShareSugAttach(blob, name);
+      });
+    }
+    return nativeShareSugAttach(blob, name);
+  }
+
   function sugMark(id, opts) {
     if (!id) return Promise.resolve();
     ui.sugReadPending = ui.sugReadPending || {};
@@ -16248,6 +16436,143 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         }).join('') + '</div>' : '<div class="empty">None</div>');
       }).join('') + '<div class="hint">Approving lets the person sign in and sync their own data. Revoke stops their access (their device keeps its local copy). Nobody can see anyone else\'s data, including the admin.' + (showDir ? ' Grant or revoke verified directory access from this list the same way as the Verified Access queue; it does not add anyone to the directory.' : '') + '</div>';
     }).catch(function (e) { var el = document.getElementById('adminList'); if (el) el.textContent = 'Couldn\'t load users: ' + errText(e); });
+  }
+  // ---------- r162 Paid-detail screenshots: kept with their paid detail (one per day), synced privately ----------
+  // File: IndexedDB 'patrolSchedule.pdshots' on this device + PRIVATE Storage bucket 'pd-shots' at <user id>/<date>.jpg (per-user folder RLS).
+  // Metadata: public.pd_screenshots (own-row RLS), last write wins by updated_at, deletes are tombstones. Shown from the local copy, or
+  // through a 60-second signed URL (fetched with no-store; the service worker never handles Supabase URLs). Local sync state lives in
+  // its own localStorage key (not S / syncmeta), so an older app version on the same origin can't drop or tombstone it.
+  var SHOT_DB = 'patrolSchedule.pdshots', SHOT_META = 'patrolSchedule.pdshotmeta', shotDbP = null;
+  var PSM = lsGet(SHOT_META, { recs: {} }); if (!PSM || typeof PSM !== 'object' || !PSM.recs) PSM = { recs: {} };
+  function savePSM() { lsSet(SHOT_META, PSM); }
+  function shotDb() {
+    if (!shotDbP) shotDbP = new Promise(function (res, rej) {
+      if (!window.indexedDB) return rej(new Error('IndexedDB not available'));
+      var r = indexedDB.open(SHOT_DB, 1); r.onupgradeneeded = function () { r.result.createObjectStore('shots'); }; r.onsuccess = function () { res(r.result); }; r.onerror = function () { rej(r.error); };
+    });
+    return shotDbP;
+  }
+  function shotReq(mode, fn) { return shotDb().then(function (db) { return new Promise(function (res, rej) { var tx = db.transaction('shots', mode), st = tx.objectStore('shots'), out; var r = fn(st); if (r) r.onsuccess = function () { out = r.result; }; tx.oncomplete = function () { res(out); }; tx.onerror = function () { rej(tx.error); }; tx.onabort = function () { rej(tx.error); }; }); }); }
+  function shotGet(iso) { return shotReq('readonly', function (st) { return st.get(iso); }); }
+  function shotPut(iso, rec) { return shotReq('readwrite', function (st) { return st.put(rec, iso); }); }
+  function shotDel(iso) { return shotReq('readwrite', function (st) { return st.delete(iso); }); }
+  function shotClear() { return shotReq('readwrite', function (st) { return st.clear(); }); }
+  function shotReset(owner) { PSM = { recs: {}, owner: owner || '' }; savePSM(); shotClear().catch(function () {}); }
+  function shotAlive(iso) { var r = PSM.recs[iso]; return !!(r && !r.deleted); }
+  function shotPending() { return Object.keys(PSM.recs || {}).filter(function (k) { return PSM.recs[k].d; }).length; }
+  function shotPath(iso) { return CS.uid + '/' + iso + '.jpg'; }
+  function shotMs(t) { var n = Date.parse(t || ''); return isFinite(n) ? n : 0; }
+  // Shrink the picked picture to a JPEG (max 1600 px). Falls back to the original file if it is already a small JPEG.
+  function shotPrepare(file) {
+    return new Promise(function (res, rej) {
+      var url = URL.createObjectURL(file), img = new Image();
+      img.onload = function () {
+        try {
+          var w = img.naturalWidth, h = img.naturalHeight, k = Math.min(1, 1600 / Math.max(w, h, 1)), cw = Math.max(1, Math.round(w * k)), ch = Math.max(1, Math.round(h * k));
+          var cv = document.createElement('canvas'); cv.width = cw; cv.height = ch; cv.getContext('2d').drawImage(img, 0, 0, cw, ch); URL.revokeObjectURL(url);
+          cv.toBlob(function (b) { if (b) res({ blob: b, w: cw, h: ch }); else rej(new Error('encode')); }, 'image/jpeg', 0.82);
+        } catch (e) { URL.revokeObjectURL(url); rej(e); }
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); if (/jpe?g/i.test(file.type || '') && file.size < 5242880) res({ blob: file, w: 0, h: 0 }); else rej(new Error('decode')); };
+      img.src = url;
+    });
+  }
+  function shotSave(iso, staged) {
+    var now = new Date().toISOString();
+    PSM.recs[iso] = { bytes: staged.blob.size, w: staged.w || 0, h: staged.h || 0, created: now, at: now, d: 1, up: 1, have: 1 };
+    savePSM();
+    return shotPut(iso, { blob: staged.blob, w: staged.w || 0, h: staged.h || 0, created: now }).catch(function () { toast('Could not keep the screenshot on this device'); }).then(function () { scheduleSync(); });
+  }
+  function shotRemove(iso) {
+    var r = PSM.recs[iso]; if (!r || r.deleted) return;
+    PSM.recs[iso] = { deleted: 1, at: new Date().toISOString(), d: 1 }; savePSM();
+    shotDel(iso).catch(function () {}); scheduleSync();
+  }
+  // A screenshot belongs to its paid detail: when the paid detail is gone, so is the screenshot (here and in the cloud).
+  function shotPrune() {
+    Object.keys(PSM.recs || {}).forEach(function (iso) { if (shotAlive(iso) && !E.hasPaidDetail(S.assignments[iso] || {})) shotRemove(iso); });
+  }
+  function shotBlobUrl(iso) {
+    return shotGet(iso).catch(function () { return null; }).then(function (rec) {
+      if (rec && rec.blob) return URL.createObjectURL(rec.blob);
+      var m = PSM.recs[iso]; if (!m || m.deleted || !cloudReady() || !online()) return '';
+      return shotFetch(iso).then(function (b) { return b ? URL.createObjectURL(b) : ''; });
+    });
+  }
+  function shotFetch(iso) { // short-lived signed URL -> blob -> this device's store
+    var path = shotPath(iso);
+    return Promise.resolve(cloudClient().storage.from('pd-shots').createSignedUrl(path, 60)).then(q).then(function (d) {
+      return fetch(d.signedUrl, { cache: 'no-store', credentials: 'omit' }).then(function (r) { if (!r.ok) throw new Error('download ' + r.status); return r.blob(); });
+    }).then(function (b) {
+      var m = PSM.recs[iso]; if (!m || m.deleted) return null;
+      return shotPut(iso, { blob: b, w: m.w || 0, h: m.h || 0, created: m.created || '' }).then(function () { m.have = 1; savePSM(); return b; }, function () { return b; });
+    }).catch(function () { return null; });
+  }
+  function shotRow(iso, r) {
+    return r.deleted ? { user_id: CS.uid, entry_date: iso, deleted: true, path: null, bytes: null, width: null, height: null, updated_at: r.at }
+      : { user_id: CS.uid, entry_date: iso, deleted: false, path: shotPath(iso), bytes: r.bytes || 0, width: r.w || 0, height: r.h || 0, created_at: r.created || r.at, updated_at: r.at };
+  }
+  function shotSync() {
+    if (!cloudReady()) return Promise.resolve();
+    var c = cloudClient(), st = c.storage.from('pd-shots');
+    if (PSM.owner !== CS.uid) { if (PSM.owner) shotReset(CS.uid); else { PSM.owner = CS.uid; savePSM(); } }
+    var pullPage = function (n) {
+      var qb = c.from('pd_screenshots').select('entry_date,path,bytes,width,height,created_at,deleted,updated_at,server_ts');
+      if (PSM.cursor) qb = qb.gt('server_ts', PSM.cursor);
+      return Promise.resolve(qb.order('server_ts', { ascending: true }).limit(500)).then(q).then(function (rows) {
+        rows = rows || [];
+        rows.forEach(function (row) {
+          var iso = row.entry_date, cur = PSM.recs[iso], ts = shotMs(row.updated_at);
+          if (cur && cur.d && shotMs(cur.at) > ts) return; // newer local edit not uploaded yet wins
+          if (cur && !cur.d && shotMs(cur.at) >= ts && !!cur.deleted === !!row.deleted) { cur.at = row.updated_at; return; } // already have it
+          if (row.deleted) { if (cur && !cur.deleted) shotDel(iso).catch(function () {}); PSM.recs[iso] = { deleted: 1, at: row.updated_at, d: 0 }; }
+          else { PSM.recs[iso] = { bytes: row.bytes || 0, w: row.width || 0, h: row.height || 0, created: row.created_at || '', at: row.updated_at, d: 0, have: 0 }; shotDel(iso).catch(function () {}); }
+          CL.pulled = (CL.pulled || 0) + 1;
+        });
+        if (rows.length) { PSM.cursor = rows[rows.length - 1].server_ts; savePSM(); }
+        return rows.length === 500 && n < 40 ? pullPage(n + 1) : null;
+      });
+    };
+    var push = function () {
+      return Object.keys(PSM.recs).filter(function (iso) { return PSM.recs[iso].d; }).reduce(function (pr, iso) {
+        return pr.then(function () {
+          var r = PSM.recs[iso], at = r.at;
+          var file = r.deleted ? Promise.resolve(st.remove([shotPath(iso)])).then(q)
+            : r.up ? shotGet(iso).then(function (f) { if (!f || !f.blob) return null; return Promise.resolve(st.upload(shotPath(iso), f.blob, { upsert: true, contentType: 'image/jpeg', cacheControl: 'no-store' })).then(q); }) : Promise.resolve();
+          return file.then(function () { return Promise.resolve(c.from('pd_screenshots').upsert(shotRow(iso, r), { onConflict: 'user_id,entry_date' })).then(q); })
+            .then(function () { var now = PSM.recs[iso]; if (now && now.at === at) { now.d = 0; delete now.up; savePSM(); } });
+        });
+      }, Promise.resolve());
+    };
+    var prefetch = function () { // fresh device / new screenshot from another device: keep a copy here for offline viewing
+      var need = Object.keys(PSM.recs).filter(function (iso) { var r = PSM.recs[iso]; return !r.deleted && !r.have && !r.d; }).slice(0, 25);
+      return need.reduce(function (pr, iso) { return pr.then(function () { return shotFetch(iso); }); }, Promise.resolve()).then(function () { if (need.length) refreshShotBox(); });
+    };
+    return pullPage(0).then(push).then(prefetch);
+  }
+  function shotStatusText(iso) {
+    var r = PSM.recs[iso]; if (!r || r.deleted) return '';
+    if (!CL.enabled || !CS.uid) return 'Saved on this device. Sign in to keep it in your account.';
+    return r.d ? 'Saved on this device. Uploads to your account when you\'re online.' : 'Saved privately in your account (only you can see it).';
+  }
+  function shotBoxHtml(iso) {
+    var staged = ui.pdShotNew, has = !ui.pdShotDrop && iso && shotAlive(iso);
+    if (!staged && !has) return '<div id="pdShotBox" class="pdshot" data-iso="' + esc(iso || '') + '" hidden></div>';
+    return '<div id="pdShotBox" class="pdshot" data-iso="' + esc(iso || '') + '"><img id="pdShotImg" alt="Paid detail screenshot" hidden>' +
+      '<div class="pdshotinfo"><b>' + (staged ? 'Screenshot attached' : 'Screenshot saved') + '</b><span id="pdShotStat">' + esc(staged ? 'Saves with this paid detail and syncs privately to your account.' : shotStatusText(iso)) + '</span>' +
+      '<button type="button" class="btn sm danger" data-act="pdShotRemove" id="pdShotRemove">Remove screenshot</button></div></div>';
+  }
+  function refreshShotBox() {
+    var box = document.getElementById('pdShotBox'); if (!box) return;
+    var iso = box.dataset.iso; box.outerHTML = shotBoxHtml(iso); loadShotImg(iso);
+  }
+  function loadShotImg(iso) {
+    var img = document.getElementById('pdShotImg'); if (!img) return;
+    var p = ui.pdShotNew ? Promise.resolve(URL.createObjectURL(ui.pdShotNew.blob)) : shotBlobUrl(iso);
+    p.then(function (u) { var el = document.getElementById('pdShotImg'); if (el && u) { el.onload = function () { URL.revokeObjectURL(u); }; el.src = u; el.hidden = false; } }).catch(function () {});
+  }
+  function pdShotStage(file) {
+    shotPrepare(file).then(function (staged) { ui.pdShotNew = staged; ui.pdShotDrop = false; refreshShotBox(); }, function () { toast('Couldn\'t attach that picture'); });
   }
   // ---------- Court / certification slips (optional photo -> straightened PDF, stored in IndexedDB) ----------
   var SLIP_DB = 'patrolSchedule.slips', slipDbP = null;
@@ -16411,7 +16736,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   // ---------- addresses, navigation, arrival time ----------
   var MAPS_KEY = 'patrolSchedule.mapsKey'; // kept apart from the app state so backups leave it out unless the user opts in
   function mapsKey() { try { return localStorage.getItem(MAPS_KEY) || ''; } catch (e) { return ''; } }
-  function setMapsKey(k) { try { if (k) localStorage.setItem(MAPS_KEY, k); else localStorage.removeItem(MAPS_KEY); } catch (e) {} }
+  function setMapsKey(k) { try { if (k) localStorage.setItem(MAPS_KEY, k); else localStorage.removeItem(MAPS_KEY); } catch (e) {} privEdited(); }
   function backupText(pretty) { return JSON.stringify(E.buildBackup(S, mapsKey(), !!S.settings.mapsKeyInBackup), null, pretty ? 2 : 0); }
   function siteChips(addr) {
     var cur = E.siteForAddress(addr);
@@ -16419,8 +16744,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
   function trLocOptions() { return E.trainingLocations(S.assignments).map(function (x) { return '<option value="' + esc(x.name) + '"' + (x.address ? ' label="' + esc(x.address) + '"' : '') + '>'; }).join(''); }
   function addrOptions(type) { return E.addressSuggestions(S.assignments, type, S.tours).map(function (x) { return '<option value="' + esc(x.value) + '"' + (x.label ? ' label="' + esc(x.label) + '"' : '') + '>'; }).join(''); }
-  var NAV_KEY = 'patrolSchedule.defaultNav'; // device-only; never written into S or synced
-  var THEME_KEY = 'patrolSchedule.appearance'; // device-only; never written into S or synced
+  var NAV_KEY = 'patrolSchedule.defaultNav'; // kept out of S; synced (r162) via private_profile.prefs
+  var THEME_KEY = 'patrolSchedule.appearance'; // kept out of S; synced (r162) via private_profile.prefs
   function appearancePref() {
     try {
       var v = localStorage.getItem(THEME_KEY);
@@ -16447,6 +16772,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       else localStorage.removeItem(THEME_KEY);
     } catch (e) {}
     applyTheme();
+    privEdited();
   }
   function watchTheme() {
     if (!window.matchMedia) return;
@@ -16462,7 +16788,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       return '<button type="button" class="chip' + (on ? ' on' : '') + '" role="radio" aria-checked="' + (on ? 'true' : 'false') + '" data-act="appearance" data-v="' + v + '">' + lab + '</button>';
     }
     return '<h3 style="margin-top:18px" data-sec="9p">Appearance</h3>' +
-      '<div class="muted" style="font-size:13px;margin-bottom:8px">Light, Dark, or Auto (follows this device). Stored only on this device, never synced to your account.</div>' +
+      '<div class="muted" style="font-size:13px;margin-bottom:8px">Light, Dark, or Auto (follows this device). Saved to your account when you\'re signed in, so a new phone gets it too.</div>' +
       '<div class="appearchips" id="stAppearSeg" role="radiogroup" aria-label="Appearance">' +
         chip('light', 'Light') + chip('dark', 'Dark') + chip('auto', 'Auto') + '</div>' +
       '<div class="hint">Current: <b>' + (cur === 'auto' ? 'Auto' : (cur === 'dark' ? 'Dark' : 'Light')) + '</b>' + (cur === 'auto' ? ' (using ' + (resolvedTheme() === 'dark' ? 'Dark' : 'Light') + ' on this device)' : '') + '.</div>';
@@ -16491,6 +16817,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       if (v === 'google' || v === 'apple' || v === 'waze' || v === 'ask') localStorage.setItem(NAV_KEY, v);
       else localStorage.removeItem(NAV_KEY);
     } catch (e) {}
+    privEdited();
   }
   function navDest(input) {
     if (!input) return null;
@@ -18040,6 +18367,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function otExecHtml(e) {
     return '<label class="otexec" id="otExecWrap" data-sec="8l"' + (e.execApproved ? '' : ' hidden') + '><input type="checkbox" id="otExecApproved"' + (e.execApproved ? ' checked' : '') + '> Approved by executive</label>';
   }
+  // r162: the engine seeds auto-created linked entries (late end, holdover, additional tour, extra RDO tour) with a label as their notes.
+  // That label is not something the user typed, so Notes (8h) must not show it as real text; it stays stored and is kept on save unless the user types.
+  var OT_SEED_NOTES = ['Tour ended late', 'Overtime', 'Additional tour', 'Extra tour on RDO'];
+  function otSeedNote(e) { return !!(e && (e.linkedTour || e.linkedEnd || e.linkedEntry) && OT_SEED_NOTES.indexOf(String(e.notes || '').trim()) >= 0); }
+  function otNotesToSave(entry) { var v = ((document.getElementById('otNotes') || {}).value || '').trim(); return v === '' && otSeedNote(entry) ? entry.notes : v; }
   function otFieldsHtml(e, opts) {
     opts = opts || {};
     var hasTimes = !!(e.workStart || e.start), times = e.mode !== 'hours' || hasTimes;
@@ -18065,7 +18397,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     html += otCompField(e) + travelField(e);
     html += otLocPicker(e);
     html += otTypeFieldHtml(e.type ? otType(e.type) : { id: '', label: '' }, e.id);
-    html += '<div class="field" data-sec="8h"><label for="otNotes">Notes</label><textarea id="otNotes" placeholder="Case #, location, approving supervisor..." autocomplete="off">' + esc((e && e.id) ? (e.notes || '') : '') + '</textarea></div>';
+    html += '<div class="field" data-sec="8h"><label for="otNotes">Notes</label><textarea id="otNotes" placeholder="Case #, location, approving supervisor..." autocomplete="off">' + esc((e && e.id && !otSeedNote(e)) ? (e.notes || '') : '') + '</textarea></div>';
     html += otMarkPaidHtml(e, !!e.id);
     html += '<div id="otCapSplitSug" class="otcapnote warn" hidden role="status"><div id="otCapSplitMsg"></div><div class="row otcapsplitacts" id="otCapSplitActs"><button type="button" class="btn primary sm" data-act="otCapApplySplit" id="otCapApplySplit">Apply split</button><button type="button" class="btn sm" data-act="otCapKeepAsIs" id="otCapKeepAsIs">Keep as is</button></div></div>';
     html += '<div id="otCapNote" class="otcapnote" hidden role="status"></div>';
@@ -18133,7 +18465,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       return o.id === id;
     })[0];
     if (!still) return true;
-    still.notes = ((document.getElementById('otNotes') || {}).value || '').trim();
+    still.notes = otNotesToSave(still);
     still.comp = x.comp;
     still.cashHours = x.comp === 'split' ? x.cashHours : '';
     still.timeHours = x.comp === 'split' ? x.timeHours : '';
@@ -18403,7 +18735,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       accountPanel() + (CL.enabled ? privacySectionHtml({ title: true, deleteBtn: !!CS.uid, sec: '9n', top: '18px' }) : '') + appearanceHtml() + '<h3 data-sec="9b" style="margin-top:18px">Profile</h3>' + profileFields('st', p, 'row') + homeField('st', p) +
       '<h3 id="histHead" data-sec="9c">Rank &amp; assignment</h3><div id="histWrap">' + histPanel() + '</div>' +
       '<h3 style="margin-top:20px" data-sec="9o">Default navigation app</h3>' +
-      '<div class="muted" style="font-size:13px;margin-bottom:8px">Used when you tap a navigate button. Stored only on this device, never synced to your account. You can still pick a different app for one trip.</div>' +
+      '<div class="muted" style="font-size:13px;margin-bottom:8px">Used when you tap a navigate button. Saved to your account when you\'re signed in. You can still pick a different app for one trip.</div>' +
       '<div class="navdefchips" id="stNavSeg" role="radiogroup" aria-label="Default navigation app">' +
         '<button type="button" class="chip' + (defaultNav() === 'google' ? ' on' : '') + '" role="radio" aria-checked="' + (defaultNav() === 'google' ? 'true' : 'false') + '" data-act="navDefault" data-v="google">Google Maps</button>' +
         '<button type="button" class="chip' + (defaultNav() === 'apple' ? ' on' : '') + '" role="radio" aria-checked="' + (defaultNav() === 'apple' ? 'true' : 'false') + '" data-act="navDefault" data-v="apple">Apple Maps</button>' +
@@ -18423,7 +18755,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '<button class="btn primary block" data-act="stSave">Save settings</button>' +
       settingsFold('mapsHead', '9f', 'Google Maps API key (optional)',
         '<div class="muted" style="font-size:13px;margin-bottom:8px">Navigate buttons and address suggestions work without a key. Add your own key to get Google Places suggestions. The key needs the Maps JavaScript API and Places API enabled; restrict it to this site in Google Cloud.</div>' +
-        '<div class="field"><label for="stMapsKey">Google Maps API key (optional)</label><input id="stMapsKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste your key" value="' + esc(mapsKey()) + '"><div class="hint">Stored only in this browser (localStorage), never in the code, and never synced to your account.' + (mapsKey() ? ' A key is saved.' : ' No key saved.') + '</div></div>' +
+        '<div class="field"><label for="stMapsKey">Google Maps API key (optional)</label><input id="stMapsKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste your key" value="' + esc(mapsKey()) + '"><div class="hint">Stored on this device and, when you\'re signed in, privately in your account (only you can read it). Never in the app code.' + (mapsKey() ? ' A key is saved.' : ' No key saved.') + '</div></div>' +
         '<label class="chk" style="display:flex;gap:8px;align-items:center;min-height:44px;font-size:14px"><input type="checkbox" id="stMapsInBk"' + (S.settings.mapsKeyInBackup ? ' checked' : '') + '> Include the key in backups</label>' +
         '<div class="row"><button class="btn sm" data-act="mapsSave">Save key</button><button class="btn sm" data-act="mapsShow">Show</button>' + (mapsKey() ? '<button class="btn sm danger" data-act="mapsClear">Remove key</button>' : '') + '</div>',
         !!ui.fold9f) +
@@ -18445,7 +18777,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         '<button type="button" class="' + ((s.defaultCalendar || 'google') === 'apple' ? 'on' : '') + '" data-act="calDefault" data-v="apple">Apple</button></div>' +
       '<h3 style="margin-top:20px" data-sec="9m">Subscribe to calendar</h3>' + calendarSubscribeHtml() +
       '<button class="btn danger block" data-act="reset" data-sec="9k" style="margin-top:20px">Erase all data</button>' +
-      '<p class="build-tag muted" id="appBuildTag">Build r161 · patrol-f204d8d336f8</p>');
+      '<p class="build-tag muted" id="appBuildTag">Build r163 · patrol-3d92fb7fd932</p>');
     loadRecoveryEmail();
   }
 
@@ -19540,7 +19872,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     },
     pdAdd: function (t) { pdSheet((t && t.dataset.iso) || dayIsoFromForm()); },
     pdEdit: function (t) { pdSheet((t && t.dataset.iso) || dayIsoFromForm()); },
-    pdCancel: function () { navBack(); },
+    pdCancel: function () { ui.pdShotNew = null; navBack(); },
+    pdShotRemove: function () {
+      var box = document.getElementById('pdShotBox'), iso = box ? box.dataset.iso : '';
+      if (ui.pdShotNew) { ui.pdShotNew = null; refreshShotBox(); return toast('Screenshot removed'); }
+      if (!iso || !shotAlive(iso) || !confirm('Delete this screenshot from this device and your account?')) return;
+      shotRemove(iso); refreshShotBox(); toast('Screenshot deleted');
+    },
     pdVendors: function () {
       var p = document.getElementById('pdVendorPicker');
       pdShowVendors(p && p.hidden);
@@ -19567,6 +19905,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       extras.forEach(function (d) { writePaidToIso(d, pdCopyForDate(pd, d)); });
       S.settings = S.settings || {};
       S.settings.pdVendors = E.rememberPaidVendor(S.settings.pdVendors, pd, iso);
+      if (ui.pdShotNew) { shotSave(iso, ui.pdShotNew); ui.pdShotNew = null; }
       save();
       navBack();
       pdRefreshDaySection();
@@ -19944,7 +20283,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         otApplyToLinked(x, date);
         var still = S.overtime.filter(function (o) { return o.id === f.dataset.id; })[0];
         if (!still) { save(); closeSheet(); render(); return toast('Overtime removed — time worked is within the scheduled tour.'); }
-        still.notes = document.getElementById('otNotes').value.trim(); still.comp = x.comp; still.cashHours = x.comp === 'split' ? x.cashHours : ''; still.timeHours = x.comp === 'split' ? x.timeHours : '';
+        still.notes = otNotesToSave(still); still.comp = x.comp; still.cashHours = x.comp === 'split' ? x.cashHours : ''; still.timeHours = x.comp === 'split' ? x.timeHours : '';
         if (tv) still.travel = tv; else delete still.travel; if (oc) still.otCmd = oc; else delete still.otCmd;
         still.updated = new Date().toISOString();
         if (otPaidDate(still)) { still.paid = true; still.paidDate = otPaidDate(still); }
@@ -20279,7 +20618,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       Promise.resolve(cloudClient().rpc('delete_my_data')).then(q).then(function () {
         return Promise.resolve(cloudClient().auth.signOut()).catch(function () {});
       }).then(function () {
-        localStorage.removeItem(KEY); setMapsKey(''); setDefaultNav(''); slipClear().catch(function () {});
+        localStorage.removeItem(KEY); setMapsKey(''); setDefaultNav(''); slipClear().catch(function () {}); shotReset('');
         S = defaultState(); SM = { recs: {} }; saveSM(); ui.onbChart = null; closeAll();
         ui.lastUser = CS.username; CS = {}; saveCS(); render();
         toast('Your account and cloud data were deleted');
@@ -20290,11 +20629,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     },
     reset: function () {
       if (CL.enabled && CS.uid) { // cloud: clear this device and sign out; the account keeps its copy
-        if (!confirm('Remove all On The Job data from this device and sign out? Your account keeps its synced copy; tax, reference and shield numbers and the Maps key (device-only) are erased.')) return;
-        localStorage.removeItem(KEY); setMapsKey(''); setDefaultNav(''); slipClear().catch(function () {}); S = defaultState(); SM = { recs: {} }; saveSM(); ui.onbChart = null; closeAll();
+        if (!confirm('Remove all On The Job data from this device and sign out? Your account keeps its synced copy (including tax, reference and shield numbers, paid detail screenshots and the Maps key), so signing in again restores it.')) return;
+        localStorage.removeItem(KEY); setMapsKey(''); setDefaultNav(''); slipClear().catch(function () {}); shotReset(''); S = defaultState(); SM = { recs: {} }; saveSM(); ui.onbChart = null; closeAll();
         return Promise.resolve(cloudClient().auth.signOut()).catch(function () {}).then(function () { ui.lastUser = CS.username; CS = {}; saveCS(); render(); toast('Removed from this device'); });
       }
-      if (!confirm('Erase ALL data on this device? This cannot be undone.')) return; localStorage.removeItem(KEY); setMapsKey(''); setDefaultNav(''); slipClear().catch(function () {}); S = defaultState(); ui.onbChart = null; closeAll(); render(); },
+      if (!confirm('Erase ALL data on this device? This cannot be undone.')) return; localStorage.removeItem(KEY); setMapsKey(''); setDefaultNav(''); slipClear().catch(function () {}); shotReset(''); S = defaultState(); ui.onbChart = null; closeAll(); render(); },
     suggestOpen: function (t) { var sc = isBeta() && t && t.closest ? t.closest('[data-sec]') : null; suggestSheet(t && t.dataset && t.dataset.section, sc ? sc.getAttribute('data-sec') : isBeta() ? (sheetRoot.firstElementChild && NAV.cur ? SHEET_PAGES[(NAV.cur.key || '').split('|')[0]] : TAB_PAGES[ui.tab]) || '' : ''); },
     sugCapture: function () { sugCapture(); },
     sugClear: function () { if (ui.sugUrl && String(ui.sugUrl).indexOf('blob:') === 0) try { URL.revokeObjectURL(ui.sugUrl); } catch (e) {} setSugFile(null, ''); },
@@ -20307,6 +20646,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     sugPopDismiss: function () { hideSugPop(); },
     sugMark: function (t) { sugMark(t.dataset.id); },
     sugOpen: function (t) { markThreadRead(t.dataset.id); },
+    sugAttach: function (t) { openSugAttach(t.dataset.path); },
+    sugAttachClose: function () { closeSugAttach(); },
+    sugAttachShare: function () { shareSugAttach(); },
     msgSend: function (t) { msgSend(t); },
     msgPreset: function (t) { msgPreset(t); },
     msgOpen: function (t) { markThreadRead(t.dataset.key); userInboxSheet(t.dataset.key); },
@@ -20707,6 +21049,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (tag) finishSugPick(tag, el);
   }, true);
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && ui.pdfOpen) pdfClose(true); });
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && document.getElementById('sugAttachWrap')) { ev.preventDefault(); closeSugAttach(); } });
+  document.addEventListener('keydown', function (ev) { // r163: Enter/Space opens a user-inbox row (now a div role=button so it can hold links)
+    if (ev.key !== 'Enter' && ev.key !== ' ') return;
+    var row = ev.target && ev.target.closest && ev.target.closest('div[role="button"][data-act="msgOpen"]');
+    if (!row || ev.target !== row) return;
+    ev.preventDefault(); A.msgOpen(row, ev);
+  });
   document.addEventListener('click', function (ev) {
     if (SW.suppressClick) { var same = SW.suppressRow && ev.target.closest && ev.target.closest('.swrow') === SW.suppressRow; SW.suppressClick = false; SW.suppressRow = null; if (same) { ev.preventDefault(); ev.stopPropagation(); return; } }
     if (ui.pdfOpen && !(ev.target.closest && ev.target.closest('#pdfWrap'))) pdfClose();
@@ -20715,6 +21064,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (!(ev.target.closest && ev.target.closest('[data-act="navMore"], .nav-menu'))) closeNavMenus();
     if (!(ev.target.closest && ev.target.closest('[data-act="adminOpts"], .admopts-menu'))) closeAdminOpts();
     if (!(ev.target.closest && ev.target.closest('#payBanner .payban-pick'))) closePayPick();
+    if (ev.target.closest && ev.target.closest('a.msglink')) return; // r163: let the link open (new tab / system browser)
     var t = ev.target.closest('[data-act]'); if (!t) return;
     if (t.dataset.act === 'otEditDetails' && Date.now() - otEditArmed < 1000) { ev.preventDefault(); ev.stopPropagation(); return; }
     var fn = A[t.dataset.act]; if (!fn) return;
@@ -21039,7 +21389,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (ev.target.id === 'pdTaxYear') pdTaxSheet(ev.target.value);
     if (ev.target.id === 'pdAmount') { pdAmtHint(); var form = document.getElementById('pdForm'); if (form) pdPayFrom(readPaid(), form.dataset.iso); }
     if (ev.target.id === 'pdDate') pdDateCheck();
-    if (ev.target.id === 'pdFile' && ev.target.files && ev.target.files[0]) { var pf = ev.target.files[0]; ev.target.value = ''; pdScan(pf); } // file stays in memory only
+    if (ev.target.id === 'pdFile' && ev.target.files && ev.target.files[0]) { var pf = ev.target.files[0]; ev.target.value = ''; pdScan(pf); pdShotStage(pf); } // r162: kept with the paid detail when it is saved
     if (ev.target.dataset && ev.target.dataset.pf === 'rank') { var w = document.getElementById(ev.target.id + 'OtherWrap'); if (w) w.hidden = ev.target.value !== 'other'; }
     if (/SteadyOther$/.test(ev.target.id) && ev.target.value) { var px = ev.target.dataset.px, fake = document.createElement('button'); fake.dataset.px = px; fake.dataset.key = ev.target.value; A.chartPick(fake); }
     if (ev.target.dataset && ev.target.dataset.sync) { var inc = Object.assign({}, (S.sync || {}).include || {}); inc[ev.target.dataset.sync] = ev.target.checked; S.sync = Object.assign({}, S.sync || {}, { include: inc }); save(true); refreshSync(); }
