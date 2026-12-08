@@ -12856,7 +12856,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '</div>' +
       sectorFilterHtml() +
       '</div>' +
-      '<div class="map-legend" data-sec="4m"><p>Reference map only — it does not give turn-by-turn directions. Use Google, Apple, or Waze for that.</p><p class="build-tag muted" id="mapBuildTag">Build r163 · patrol-test-3d92fb7fd932</p></div>' +
+      '<div class="map-legend" data-sec="4m"><p>Reference map only — it does not give turn-by-turn directions. Use Google, Apple, or Waze for that.</p><p class="build-tag muted" id="mapBuildTag">Build r164 · patrol-test-19e99946f949</p></div>' +
       '</div>';
     var mapTools = '<div class="dir-map-chrome">' +
       '<div class="dir-map-search"><input id="dirQ" class="dirq acIn" data-ac="map" type="text" value="' + esc(q) + '" placeholder="Search an address or precinct" aria-label="Search an address or precinct" autocomplete="off"></div>' +
@@ -12921,9 +12921,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }
     if (CL.dirVerified || isDirectoryAdmin()) {
       return '<div class="card vdir" id="vdirCard" data-sec="5k"><div class="vdir-head"><h3>Verified directory</h3></div>' +
-        '<p class="vdir-status">Search the verified contact list, or open the roster PDF.</p>' +
+        // r164: the roster PDF viewer is for the directory admin (Zee) only; verified members get the contact list.
+        (isDirectoryAdmin() ? '<p class="vdir-status">Search the verified contact list, or open the roster PDF.</p>' : '<p class="vdir-status">Search the verified contact list.</p>') +
         '<div class="vdir-btns"><button type="button" class="btn primary block" data-act="vlistOpen" id="vlistOpenBtn">Verified contact list</button>' +
-        '<button type="button" class="btn block" data-act="dirOpenPdf" id="vdirOpenBtn">Verified directory</button></div></div>';
+        (isDirectoryAdmin() ? '<button type="button" class="btn block" data-act="dirOpenPdf" id="vdirOpenBtn">Verified directory</button>' : '') + '</div></div>';
     }
     var req = CL.dirReq, status = req && req.status, body;
     if (status === 'pending') {
@@ -13334,8 +13335,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (CL.dirPdfHiliteT) { clearTimeout(CL.dirPdfHiliteT); CL.dirPdfHiliteT = 0; }
   }
   function openVerifiedDirectoryPdf() {
-    if (!dirAccessReady() || !(CL.dirVerified || isDirectoryAdmin())) {
-      toast('Verified access is required to open the directory');
+    if (!dirAccessReady() || !isDirectoryAdmin()) { // r164: roster PDF is directory-admin only
+      toast('The roster PDF is available to the directory admin only');
       return Promise.resolve();
     }
     closeVerifiedDirectoryPdf();
@@ -18779,7 +18780,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         '<button type="button" class="' + ((s.defaultCalendar || 'google') === 'apple' ? 'on' : '') + '" data-act="calDefault" data-v="apple">Apple</button></div>' +
       '<h3 style="margin-top:20px" data-sec="9m">Subscribe to calendar</h3>' + calendarSubscribeHtml() +
       '<button class="btn danger block" data-act="reset" data-sec="9k" style="margin-top:20px">Erase all data</button>' +
-      '<p class="build-tag muted" id="appBuildTag">Build r163 · patrol-test-3d92fb7fd932</p>');
+      '<p class="build-tag muted" id="appBuildTag">Build r164 · patrol-test-19e99946f949</p>');
     loadRecoveryEmail();
   }
 
