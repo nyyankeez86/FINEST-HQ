@@ -12903,7 +12903,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '</div>' +
       sectorFilterHtml() +
       '</div>' +
-      '<div class="map-legend" data-sec="4m"><p>Reference map only — it does not give turn-by-turn directions. Use Google, Apple, or Waze for that.</p><p class="build-tag muted" id="mapBuildTag">Build r169 · patrol-test-43668411dd92</p></div>' +
+      '<div class="map-legend" data-sec="4m"><p>Reference map only — it does not give turn-by-turn directions. Use Google, Apple, or Waze for that.</p><p class="build-tag muted" id="mapBuildTag">Build r170 · patrol-test-e82cc705ee99</p></div>' +
       '</div>';
     var mapTools = '<div class="dir-map-chrome">' +
       '<div class="dir-map-search"><input id="dirQ" class="dirq acIn" data-ac="map" type="text" value="' + esc(q) + '" placeholder="Search an address or precinct" aria-label="Search an address or precinct" autocomplete="off"></div>' +
@@ -16607,8 +16607,28 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           var opts = items.length ? ('<div class="admopts"><button type="button" class="btn sm admopts-btn" data-act="adminOpts" aria-expanded="false" aria-haspopup="menu" aria-label="Options for ' + esc(r.username) + '">Options ▾</button><div class="admopts-menu" hidden role="menu">' + items.join('') + '</div></div>') : '';
           return '<div class="item admrow" data-u="' + esc(r.username) + '"' + (showDir && g[0] === 'approved' ? ' data-dirstat="' + st + '"' : '') + '><div class="admhead"><div class="t1"><span class="admname">' + esc(r.username) + '</span>' + (r.role === 'admin' ? '<span class="betatag">admin</span>' : '') + dirChip + (me ? '<span class="muted admyou">you</span>' : '') + '</div>' + opts + '</div><div class="t2">' + esc([r.full_name, r.command].filter(Boolean).join(' \u00b7 ') || 'No name given') + '</div><div class="t2">Requested ' + esc(fmtStamp(r.created_at)) + (r.decided_at && g[0] !== 'pending' ? ' \u00b7 ' + g[1].toLowerCase() + ' ' + esc(fmtStamp(r.decided_at)) : '') + '</div></div>';
         }).join('') + '</div>' : '<div class="empty">None</div>');
-      }).join('') + '<div class="hint">Approving lets the person sign in and sync their own data. Revoke stops their access (their device keeps its local copy). Nobody can see anyone else\'s data, including the admin.' + (showDir ? ' Grant or revoke verified directory access from this list the same way as the Verified Access queue; it does not add anyone to the directory.' : '') + '</div>';
+      }).join('') + '<div class="hint">Approving lets the person sign in and sync their own data. The first time you approve someone, they get an email from admin@otjapp.com saying their account is live (only if they have an email address on file). Revoke stops their access (their device keeps its local copy). Nobody can see anyone else\'s data, including the admin.' + (showDir ? ' Grant or revoke verified directory access from this list the same way as the Verified Access queue; it does not add anyone to the directory.' : '') + '</div>';
     }).catch(function (e) { var el = document.getElementById('adminList'); if (el) el.textContent = 'Couldn\'t load users: ' + errText(e); });
+  }
+  // ---------- r170 Admin: approval email ----------
+  // After Approve succeeds, the notify-approval edge function emails the user (from admin@otjapp.com) that their account is
+  // live and active. Only to a real address on file (confirmed recovery email, else a pending one); never the username
+  // login address. Sent once per user. The admin sees what happened; the address itself is never shown.
+  function approvalEmailText(username, res) {
+    var st = (res && res.status) || 0, b = (res && res.body) || {}, who = username + ': approved. ';
+    if (st === 200 && b.email === 'sent') return who + 'We emailed them that their account is live.';
+    if (st === 200 && b.email === 'no_address') return who + 'No email was sent because they have no email address on file.';
+    if (st === 200 && b.email === 'already_sent') return who + 'They already got the approval email, so it wasn\u2019t sent again.';
+    if (st === 200 && b.email === 'not_configured') return who + 'The approval email isn\u2019t set up yet, so no email was sent.';
+    return who + 'The approval email couldn\u2019t be sent.';
+  }
+  function approvalEmailNote(username, p) {
+    return Promise.resolve(p).then(function (res) { return res; }, function () { return null; }).then(function (res) {
+      var msg = approvalEmailText(username, res);
+      ui.lastApprovalEmail = { username: username, result: (res && res.body && res.body.email) || 'error' };
+      toast(msg, 7000);
+      return msg;
+    });
   }
   // ---------- r169 Admin: set a recovery email for a user who forgot their login ----------
   // Directory admin only (UI hidden for everyone else; the admin-set-recovery-email edge function checks is_directory_admin() too).
@@ -18965,7 +18985,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         '<button type="button" class="' + ((s.defaultCalendar || 'google') === 'apple' ? 'on' : '') + '" data-act="calDefault" data-v="apple">Apple</button></div>' +
       '<h3 style="margin-top:20px" data-sec="9m">Subscribe to calendar</h3>' + calendarSubscribeHtml() +
       '<button class="btn danger block" data-act="reset" data-sec="9k" style="margin-top:20px">Erase all data</button>' +
-      '<p class="build-tag muted" id="appBuildTag">Build r169 · patrol-test-43668411dd92</p>');
+      '<p class="build-tag muted" id="appBuildTag">Build r170 · patrol-test-e82cc705ee99</p>');
     loadRecoveryEmail();
   }
 
@@ -19993,7 +20013,14 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       var r = (ui.adminRows || []).filter(function (x) { return x.id === t.dataset.id; })[0], s = t.dataset.s; if (!r) return;
       if (s === 'revoked' && !confirm('Revoke access for ' + r.username + '? They will be signed out of the cloud; their device keeps its local copy.')) return;
       t.disabled = true;
-      Promise.resolve(cloudClient().rpc('set_user_status', { target_id: r.id, new_status: s })).then(q).then(function () { toast(r.username + ': ' + s); adminSheet(); }, function (e) { t.disabled = false; toast('Couldn\'t update: ' + errText(e)); });
+      var firstApproval = s === 'approved' && r.status !== 'approved';
+      Promise.resolve(cloudClient().rpc('set_user_status', { target_id: r.id, new_status: s })).then(q).then(function () {
+        if (!firstApproval) { toast(r.username + ': ' + s); adminSheet(); return; }
+        // r170: tell the newly approved user their account is live (email from the official app address, sent by the
+        // notify-approval edge function; admin only, once per user). Approval already succeeded, whatever happens here.
+        toast(r.username + ': approved. Sending the approval email\u2026', 6000); adminSheet();
+        approvalEmailNote(r.username, Promise.resolve().then(function () { return callEdge('notify-approval', { target_id: r.id }, true); }));
+      }, function (e) { t.disabled = false; toast('Couldn\'t update: ' + errText(e)); });
     },
     privDismiss: function () { ui.privDismiss = true; var b = document.getElementById('privBanner'); if (b) b.remove(); },
     slipAdd: function () { var c = document.getElementById('slipChoose'); if (c) { c.hidden = false; c.scrollIntoView({ block: 'nearest' }); } },
