@@ -944,9 +944,9 @@ a.vdir-pdf-link{position:absolute;display:block;z-index:2;background:rgba(37,99,
 @media (display-mode: standalone){.vlist-bar{padding-top:calc(8px + max(var(--safe-top, 0px), 47px))}}
 .vlist-bar h2{margin:0;font-size:17px;font-weight:800;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff}
 #vlistClose{flex:0 0 auto;min-width:44px;min-height:44px;padding:0 14px;background:#fff;color:#0b1f3a;border:0;border-radius:10px;font-weight:700}
-.vlist-tools{padding:10px 12px 4px;background:var(--bg);flex-shrink:0;border-bottom:1px solid var(--line)}
+.vlist-tools{padding:10px 12px 4px;background:var(--bg);flex-shrink:0;border-bottom:1px solid var(--line);margin-bottom:var(--pin-d,0px)}
 .search-pin{background:var(--bg);transition:padding .18s ease,box-shadow .18s ease}
-#dirSearchPin.search-pin{position:sticky;top:var(--stackh,72px);z-index:15;background:var(--card);margin-bottom:8px}
+#dirSearchPin.search-pin{position:sticky;top:var(--stackh,72px);z-index:15;background:var(--card);margin-bottom:calc(8px + var(--pin-d,0px))}
 #vdirHost,#dirList,.dir-actions{scroll-margin-top:calc(var(--stackh, 72px) + var(--dir-pin-h, 0px) + 8px)}
 #dirSearchPin.search-pin.is-shrunk{padding:6px 12px 8px;box-shadow:0 4px 12px rgba(15,23,42,.12)}
 #dirSearchPin.search-pin.is-shrunk h3{display:none}
@@ -12905,7 +12905,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '</div>' +
       sectorFilterHtml() +
       '</div>' +
-      '<div class="map-legend" data-sec="4m"><p>Reference map only — it does not give turn-by-turn directions. Use Google, Apple, or Waze for that.</p><p class="build-tag muted" id="mapBuildTag">Build r173 · patrol-test-79f66877a3ab</p></div>' +
+      '<div class="map-legend" data-sec="4m"><p>Reference map only — it does not give turn-by-turn directions. Use Google, Apple, or Waze for that.</p><p class="build-tag muted" id="mapBuildTag">Build r174 · patrol-test-c1e06dec1b96</p></div>' +
       '</div>';
     var mapTools = '<div class="dir-map-chrome">' +
       '<div class="dir-map-search"><input id="dirQ" class="dirq acIn" data-ac="map" type="text" value="' + esc(q) + '" placeholder="Search an address or precinct" aria-label="Search an address or precinct" autocomplete="off"></div>' +
@@ -13023,10 +13023,24 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       if (!scroller || scroller === window || scroller === document) return window.scrollY || document.documentElement.scrollTop || 0;
       return scroller.scrollTop || 0;
     }
+    var settleUntil = 0;
     function read() {
       ticking = false;
       if (!bar.isConnected) return;
-      bar.classList.toggle('is-shrunk', y() > 8);
+      var yy = y(), on = bar.classList.contains('is-shrunk');
+      // r174: hysteresis (shrink past 12px, restore only at the very top) and a settle time after a flip, so a size change the
+      // browser answers by moving the page can never be read as the user scrolling and flip the bar back.
+      var want = on ? yy > 2 : yy > 12;
+      if (want !== on && (yy <= 2 || Date.now() >= settleUntil)) {
+        var h0 = bar.offsetHeight;
+        bar.classList.toggle('is-shrunk', want);
+        // the bar paints smaller but keeps its footprint in the page (margin = the difference), so the content under it
+        // does not move, the page height does not change, and the scroll position has nothing to correct
+        if (want) { bar.style.setProperty('--pin-d', Math.max(0, h0 - bar.offsetHeight) + 'px'); }
+        else bar.style.removeProperty('--pin-d');
+        settleUntil = Date.now() + 250;
+        setTimeout(onScroll, 280);
+      }
       if (bar.id === 'dirSearchPin') {
         try { document.documentElement.style.setProperty('--dir-pin-h', Math.round(bar.getBoundingClientRect().height) + 'px'); } catch (e) {}
       }
@@ -13037,7 +13051,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     read();
     return function () {
       target.removeEventListener('scroll', onScroll);
-      bar.classList.remove('is-shrunk');
+      bar.classList.remove('is-shrunk'); bar.style.removeProperty('--pin-d');
     };
   }
   function clearSearchShrink() {
@@ -19021,7 +19035,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         '<button type="button" class="' + ((s.defaultCalendar || 'google') === 'apple' ? 'on' : '') + '" data-act="calDefault" data-v="apple">Apple</button></div>' +
       '<h3 style="margin-top:20px" data-sec="9m">Subscribe to calendar</h3>' + calendarSubscribeHtml() +
       '<button class="btn danger block" data-act="reset" data-sec="9k" style="margin-top:20px">Erase all data</button>' +
-      '<p class="build-tag muted" id="appBuildTag">Build r173 · patrol-test-79f66877a3ab</p>');
+      '<p class="build-tag muted" id="appBuildTag">Build r174 · patrol-test-c1e06dec1b96</p>');
     loadRecoveryEmail();
   }
 
