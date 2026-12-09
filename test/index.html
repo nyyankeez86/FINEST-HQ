@@ -12903,7 +12903,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '</div>' +
       sectorFilterHtml() +
       '</div>' +
-      '<div class="map-legend" data-sec="4m"><p>Reference map only — it does not give turn-by-turn directions. Use Google, Apple, or Waze for that.</p><p class="build-tag muted" id="mapBuildTag">Build r170 · patrol-test-e82cc705ee99</p></div>' +
+      '<div class="map-legend" data-sec="4m"><p>Reference map only — it does not give turn-by-turn directions. Use Google, Apple, or Waze for that.</p><p class="build-tag muted" id="mapBuildTag">Build r172 · patrol-test-35150f5d805b</p></div>' +
       '</div>';
     var mapTools = '<div class="dir-map-chrome">' +
       '<div class="dir-map-search"><input id="dirQ" class="dirq acIn" data-ac="map" type="text" value="' + esc(q) + '" placeholder="Search an address or precinct" aria-label="Search an address or precinct" autocomplete="off"></div>' +
@@ -18985,7 +18985,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         '<button type="button" class="' + ((s.defaultCalendar || 'google') === 'apple' ? 'on' : '') + '" data-act="calDefault" data-v="apple">Apple</button></div>' +
       '<h3 style="margin-top:20px" data-sec="9m">Subscribe to calendar</h3>' + calendarSubscribeHtml() +
       '<button class="btn danger block" data-act="reset" data-sec="9k" style="margin-top:20px">Erase all data</button>' +
-      '<p class="build-tag muted" id="appBuildTag">Build r170 · patrol-test-e82cc705ee99</p>');
+      '<p class="build-tag muted" id="appBuildTag">Build r172 · patrol-test-35150f5d805b</p>');
     loadRecoveryEmail();
   }
 
@@ -21278,6 +21278,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       var node = overlayScrollable(tgt);
       if (node && overlayCanScroll(node, dy)) return;
       if (node && node.classList.contains('sheet') && overlayCanScroll(node, dy)) return;
+      // r172 (t674): an address list with nothing more to scroll hands the drag to the day sheet behind it
+      if (node && node.classList.contains('acdrop')) {
+        var sh1 = node.parentElement && node.parentElement.closest('.sheet');
+        if (sh1 && overlayCanScroll(sh1, dy)) return;
+      }
     }
     ev.preventDefault();
   }, { passive: false });
@@ -21465,7 +21470,19 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     else if (ev.key === 'Escape' && open) { ev.preventDefault(); ev.stopPropagation(); acClose(inp); }
   }, true);
   // pointerdown + preventDefault keeps focus in the field, so blur doesn't close the list before the tap lands
-  document.addEventListener('pointerdown', function (ev) { var o = ev.target.closest && ev.target.closest('.acopt'); if (!o) return; ev.preventDefault(); var inp = document.getElementById(o.parentNode.id.replace(/-ac$/, '')); if (inp) acPick(inp, +o.dataset.i); });
+  // r172 (t674): pick on pointerup, and only when the finger did not move like a drag, so a drag that starts on a suggestion scrolls instead of picking it
+  var acTap = null;
+  document.addEventListener('pointerdown', function (ev) { var o = ev.target.closest && ev.target.closest('.acopt'); acTap = null; if (!o) return; ev.preventDefault(); acTap = { o: o, id: ev.pointerId, x: ev.clientX, y: ev.clientY }; });
+  document.addEventListener('pointermove', function (ev) { if (acTap && ev.pointerId === acTap.id && Math.abs(ev.clientX - acTap.x) + Math.abs(ev.clientY - acTap.y) > 10) acTap = null; });
+  document.addEventListener('pointercancel', function () { acTap = null; });
+  document.addEventListener('pointerup', function (ev) {
+    var t = acTap; acTap = null; if (!t || ev.pointerId !== t.id || Math.abs(ev.clientX - t.x) + Math.abs(ev.clientY - t.y) > 10) return;
+    var o = ev.target.closest && ev.target.closest('.acopt'); if (o !== t.o || !o.parentNode) return;
+    var inp = document.getElementById(o.parentNode.id.replace(/-ac$/, '')); if (inp) { acTapAt = Date.now(); acPick(inp, +o.dataset.i); }
+  });
+  // the list is gone once picked, so swallow the click that follows the tap (it would land on whatever was under the list)
+  var acTapAt = 0;
+  document.addEventListener('click', function (ev) { if (Date.now() - acTapAt > 350) return; acTapAt = 0; if (ev.target && ev.target.classList && ev.target.classList.contains('acIn')) return; ev.preventDefault(); ev.stopPropagation(); }, true);
   document.addEventListener('mousedown', function (ev) { if (ev.target.closest && ev.target.closest('.acdrop')) ev.preventDefault(); });
   document.addEventListener('focusin', function (ev) {
     if (ev.target && ev.target.classList && ev.target.classList.contains('timeIn')) ev.target.dataset.timeDigits = String(timeInputDigits(ev.target).length);
@@ -21673,18 +21690,34 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   // r168: header + tab bar stay on screen. Scrolling down shrinks the header; scrolling up shrinks the tab bar;
   // at the top both are full size. Also undoes any sideways pan of the page (iOS can leave the page shifted
   // after the keyboard or a zoom), so the bars always sit at the left and right edges.
+  // r171 (t668 "jumping" fix, every screen): a bar size change can make the browser move the page by the size
+  // difference (24px for the header on iPhone, also while the keyboard re-positions the page). The old handler read
+  // that move as a new scroll and flipped the bar back, every frame. Now: (1) for a short settle time after any bar
+  // flip, page movement is not counted and the scroll baseline is re-based once it settles (the bars' own movement
+  // never counts as a scroll); (2) a flip needs HYST px of movement in one direction, always more than the largest
+  // bar size change, so a 24px push can never flip the bar back; (3) keyboard / visual-viewport resizes re-base the
+  // baseline instead of counting as a scroll.
   (function barsShrink() {
-    var root = document.documentElement, lastY = window.scrollY || 0, acc = 0, ticking = false, TOP = 8, STEP = 6;
-    var hdrFull = 0;
+    var root = document.documentElement, lastY = window.scrollY || 0, acc = 0, ticking = false, TOP = 8, HYST_MIN = 40, SETTLE = 380;
+    var hdrFull = 0, hdrDelta = 24;
     function maxY() { return Math.max(0, (document.documentElement.scrollHeight || 0) - window.innerHeight); }
-    var animTimer = 0, animating = false;
+    function hyst() { return Math.max(HYST_MIN, Math.ceil(hdrDelta * 1.5) + 4); }
+    var animTimer = 0, animating = false, settleUntil = 0, flips = 0;
+    function now() { return (window.performance && performance.now) ? performance.now() : Date.now(); }
+    function rebase() { lastY = window.scrollY || 0; acc = 0; }
+    function settle() {
+      settleUntil = now() + SETTLE;
+      setTimeout(function () { if (now() >= settleUntil - 1) { rebase(); onScroll(); } }, SETTLE + 20);
+    }
     function setState(hdrSmall, tabsSmall) {
+      var changed = false;
       if (root.classList.contains('hdr-small') !== hdrSmall) {
         animating = true; clearTimeout(animTimer);
         animTimer = setTimeout(function () { animating = false; syncHdr(); }, 320);
-        root.classList.toggle('hdr-small', hdrSmall);
+        root.classList.toggle('hdr-small', hdrSmall); changed = true;
       }
-      if (root.classList.contains('tabs-small') !== tabsSmall) root.classList.toggle('tabs-small', tabsSmall);
+      if (root.classList.contains('tabs-small') !== tabsSmall) { root.classList.toggle('tabs-small', tabsSmall); changed = true; }
+      if (changed) { flips++; settle(); }
     }
     function unpan() {
       var vv = window.visualViewport, sc = vv ? vv.scale : 1;
@@ -21696,18 +21729,31 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       unpan();
       if (BODY_LOCK.applied) return; // a sheet is open and holds the page still
       var y = window.scrollY || 0, m = maxY();
-      if (y <= TOP) { setState(false, false); lastY = y; acc = 0; return; }
+      // the page is settling after a bar flip or a keyboard / viewport resize: that movement is not the user's
+      if (y <= TOP) { setState(false, false); lastY = y; acc = 0; return; } // at the top both are always full size
+      if (now() < settleUntil) { lastY = y; acc = 0; return; }
       if (y > m + 1) { lastY = y; return; } // iOS bounce past the bottom
       var dy = y - lastY; lastY = y;
       if (!dy) return;
       if ((dy > 0) !== (acc > 0)) acc = 0;
       acc += dy;
-      if (acc >= STEP) setState(true, false);
-      else if (acc <= -STEP) setState(false, true);
+      var H = hyst(), hs = root.classList.contains('hdr-small'), ts = root.classList.contains('tabs-small');
+      if (acc >= H) { if (!hs || ts) setState(true, false); acc = 0; }
+      else if (acc <= -H) { if (hs || !ts) setState(false, true); acc = 0; }
     }
     function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(read); } }
+    var vvH = window.visualViewport ? window.visualViewport.height : 0;
+    function onVvResize() {
+      var h = window.visualViewport.height, big = Math.abs(h - vvH) > 100; vvH = h;
+      if (big) { settle(); rebase(); } // keyboard up / down: not a scroll by the user
+      onScroll();
+    }
     window.addEventListener('scroll', onScroll, { passive: true });
-    if (window.visualViewport) { window.visualViewport.addEventListener('scroll', onScroll, { passive: true }); window.visualViewport.addEventListener('resize', onScroll, { passive: true }); }
+    if (window.visualViewport) { window.visualViewport.addEventListener('scroll', onScroll, { passive: true }); window.visualViewport.addEventListener('resize', onVvResize, { passive: true }); }
+    // keyboard opening / closing re-positions the page on iPhone: let it settle before counting scroll again
+    function onFieldFocus(ev) { var t = ev.target; if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName || '')) { settle(); rebase(); } }
+    document.addEventListener('focusin', onFieldFocus, true);
+    document.addEventListener('focusout', onFieldFocus, true);
     document.addEventListener('focusout', function () { setTimeout(function () { var a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return; unpan(); }, 350); });
     // The header shrinks inside the page flow; reserve the difference below it so the page under it does not jump
     // (and the scroll position never bounces the header back and forth). Keeps --hdrh/--stackh current for the
@@ -21718,12 +21764,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       var hh = h.getBoundingClientRect().height || 0;
       // full height is only learned while the header is full size and not mid-animation
       if (!root.classList.contains('hdr-small') && !animating && hh) hdrFull = hh;
+      if (root.classList.contains('hdr-small') && !animating && hdrFull && hh && hdrFull - hh > 0) hdrDelta = hdrFull - hh;
       root.style.setProperty('--hdr-shrink-d', (hdrFull ? Math.max(0, Math.round((hdrFull - hh) * 10) / 10) : 0) + 'px');
       try { syncPayBannerSticky(); } catch (e) {}
     }
     if (window.ResizeObserver) { try { var hdrEl = document.querySelector('header.top'); if (hdrEl) new ResizeObserver(syncHdr).observe(hdrEl); } catch (e) {} }
     try { new MutationObserver(syncHdr).observe(root, { attributes: true, attributeFilter: ['class'] }); } catch (e) {}
-    window.__patrolBars = function () { return { hdrSmall: root.classList.contains('hdr-small'), tabsSmall: root.classList.contains('tabs-small'), shrinkD: root.style.getPropertyValue('--hdr-shrink-d'), hdrFull: hdrFull }; };
+    window.__patrolBars = function () { return { hdrSmall: root.classList.contains('hdr-small'), tabsSmall: root.classList.contains('tabs-small'), shrinkD: root.style.getPropertyValue('--hdr-shrink-d'), hdrFull: hdrFull, hdrDelta: hdrDelta, hyst: hyst(), flips: flips }; };
     syncHdr();
   })();
 
