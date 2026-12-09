@@ -654,6 +654,8 @@ html[data-theme="dark"] [data-sec="3a"] .ysum-note{color:var(--muted)}
 .othersquads-box[hidden]{display:none !important}
 .lbl2{font-size:13px;font-weight:700;color:var(--muted,#64748b);margin:10px 0 6px}
 .sitechips{display:flex;flex-direction:column;gap:6px}
+/* r173 (t684): 6d/6k previous lists are dropdowns, closed until opened */
+.prevdrop{margin:10px 0 10px}.prevdrop .prevdrop-tog{margin:0}.prevdrop-tog .pdcnt{font-weight:600;color:var(--muted,#64748b)}.prevdrop-list{margin-top:6px}.prevdrop-list[hidden]{display:none!important}
 .sitechip{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid var(--line,#cbd5e1);background:var(--card,#fff);color:inherit;font:inherit;cursor:pointer}
 .sitechip b{font-size:14px}.sitechip span{font-size:12px;opacity:.75}
 .sitechip.on{background:#0E7490;color:#fff;border-color:#0E7490}
@@ -12903,7 +12905,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '</div>' +
       sectorFilterHtml() +
       '</div>' +
-      '<div class="map-legend" data-sec="4m"><p>Reference map only — it does not give turn-by-turn directions. Use Google, Apple, or Waze for that.</p><p class="build-tag muted" id="mapBuildTag">Build r172 · patrol-test-35150f5d805b</p></div>' +
+      '<div class="map-legend" data-sec="4m"><p>Reference map only — it does not give turn-by-turn directions. Use Google, Apple, or Waze for that.</p><p class="build-tag muted" id="mapBuildTag">Build r173 · patrol-test-79f66877a3ab</p></div>' +
       '</div>';
     var mapTools = '<div class="dir-map-chrome">' +
       '<div class="dir-map-search"><input id="dirQ" class="dirq acIn" data-ac="map" type="text" value="' + esc(q) + '" placeholder="Search an address or precinct" aria-label="Search an address or precinct" autocomplete="off"></div>' +
@@ -15002,6 +15004,37 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (sel === 'detail') return 'Type a street, place, or intersection (for example W 34th St & 7th Ave). Previously used report locations are the only presets. As you type: those saved locations first, then NYC addresses' + (mapsKey() ? ', then Google Places' : ', then places outside NYC') + '. Offline: saved only.';
     return 'Suggestions as you type: ' + (sel === 'training' ? 'training sites and ' : sel === 'court' ? 'courts and ' : '') + 'your saved addresses first, then NYC addresses' + (mapsKey() ? ', then Google Places' : ', then places outside NYC') + '. Offline: saved only.';
   }
+  // r173 (t684): a "previous" chip list as a dropdown: only the toggle shows until the user opens it; every render starts closed
+  function prevDropHtml(key, title, count, chips) {
+    return '<div class="prevdrop" data-pd="' + key + '"><button type="button" class="dirbox-tog prevdrop-tog" id="' + key + 'Tog" data-act="prevDropToggle" aria-expanded="false" aria-controls="' + key + 'List">' +
+      '<span>' + esc(title) + ' <span class="pdcnt">(' + count + ')</span></span><span class="ttchev" aria-hidden="true">&#9662;</span></button>' +
+      '<div class="sitechips prevdrop-list" id="' + key + 'List" hidden>' + chips + '</div></div>';
+  }
+  function setPrevDrop(tog, open) {
+    if (!tog) return; var list = document.getElementById(tog.getAttribute('aria-controls'));
+    if (list) list.hidden = !open; tog.setAttribute('aria-expanded', open ? 'true' : 'false');
+    var ch = tog.querySelector('.ttchev'); if (ch) ch.innerHTML = open ? '&#9652;' : '&#9662;';
+  }
+  function closePrevDrop(el) { var w = el && el.closest ? el.closest('.prevdrop') : null; if (w) setPrevDrop(w.querySelector('.prevdrop-tog'), false); }
+  // Previous meetings (what + where), most recent first; picking one fills the meeting text and the address
+  function previousMeetings(limit) {
+    var out = [], seen = {}, map = S.assignments || {};
+    Object.keys(map).map(function (iso) { return [iso, map[iso]]; }).filter(function (x) { return x[1] && x[1].type === 'meeting' && (String(x[1].detail || '').trim() || String(x[1].address || '').trim()); })
+      .sort(function (a, b) { var x = a[1].updated || a[0], y = b[1].updated || b[0]; return x < y ? 1 : x > y ? -1 : 0; })
+      .forEach(function (x) { var d = String(x[1].detail || '').replace(/\s+/g, ' ').trim(), ad = String(x[1].address || '').trim(), k = (E.textMatchKey(d) || d.toLowerCase()) + '|' + E.normAddr(ad); if (seen[k]) return; seen[k] = 1; out.push({ detail: d, address: ad }); });
+    return out.slice(0, limit || 6);
+  }
+  function prevMeetOn(m, detail, addr) { return !!m && E.textMatchKey(m.detail) === E.textMatchKey(String(detail || '').trim()) && (m.address ? E.sameAddr(m.address, String(addr || '').trim()) : !String(addr || '').trim()); }
+  function prevMeetHtml(sel, detail, addr) {
+    if (sel !== 'meeting') return '<div id="prevMeetings" hidden></div>';
+    var list = previousMeetings(); ui.prevMeetings = list;
+    if (!list.length) return '<div id="prevMeetings" hidden></div>';
+    var chips = list.map(function (m, i) {
+      var on = prevMeetOn(m, detail, addr);
+      return '<button type="button" class="sitechip prevm' + (on ? ' on' : '') + '" aria-pressed="' + on + '" data-act="prevMeeting" data-i="' + i + '"><b>' + esc(m.detail || m.address) + '</b>' + (m.detail && m.address ? '<span>' + esc(m.address) + '</span>' : '') + '</button>';
+    }).join('');
+    return '<div id="prevMeetings">' + prevDropHtml('prevMeetings', 'Previous meetings', list.length, chips) + '</div>';
+  }
   function prevDetailNameHtml(sel, cur) {
     if (sel !== 'detail') return '<div id="prevDetailNames" hidden></div>';
     var names = E.previousDetailNames(S.assignments, S.tours);
@@ -15011,7 +15044,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       var on = E.textMatchKey(n) === E.textMatchKey(cur || '');
       return '<button type="button" class="sitechip prevd' + (on ? ' on' : '') + '" aria-pressed="' + on + '" data-act="prevDetailName" data-i="' + i + '"><b>' + esc(n) + '</b></button>';
     }).join('');
-    return '<div id="prevDetailNames"><div class="lbl2">Previous detail names</div><div class="sitechips">' + chips + '</div></div>';
+    return '<div id="prevDetailNames">' + prevDropHtml('prevDetailNames', 'Previous detail names', names.length, chips) + '</div>';
   }
   function prevDetailLocHtml(sel, cur) {
     if (sel !== 'detail') return '<div id="prevDetailLocs" hidden></div>';
@@ -15022,12 +15055,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       var on = E.textMatchKey(n) === E.textMatchKey(cur || '');
       return '<button type="button" class="sitechip prevl' + (on ? ' on' : '') + '" aria-pressed="' + on + '" data-act="prevDetailLoc" data-i="' + i + '"><b>' + esc(n) + '</b></button>';
     }).join('');
-    return '<div id="prevDetailLocs"><div class="lbl2">Previous report locations</div><div class="sitechips">' + chips + '</div></div>';
+    return '<div id="prevDetailLocs">' + prevDropHtml('prevDetailLocs', 'Previous report locations', locs.length, chips) + '</div>';
   }
   function asgDetailFieldHtml(a, sel) {
     var t = E.assignmentType(sel);
     return '<div class="field" id="asgDetailWrap" style="margin-top:10px"' + (t && t.detail ? '' : ' hidden') + '>' +
       prevDetailNameHtml(sel, a && a.detail) +
+      prevMeetHtml(sel, a && a.detail, a && a.address) +
       '<label for="asgDetail" id="asgDetailLbl">' + esc(asgDetailCaption(t)) + '</label>' +
       '<input id="asgDetail" list="asgSug" autocomplete="off" autocapitalize="words" placeholder="' + esc(t && t.detail ? t.detail.placeholder : '') + '" value="' + esc((a && a.detail) || '') + '"><datalist id="asgSug">' + asgSuggest(sel) + '</datalist><div class="err" id="asgDetail-err"></div></div>';
   }
@@ -17094,9 +17128,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function addrBlock(a, sel, iso, st) {
     var t = E.assignmentType(sel), has = !!(t && t.address);
     return '<div id="asgAddrWrap"' + (has ? '' : ' hidden') + ' data-iso="' + iso + '" data-start="' + esc(st) + '" data-oaddr="' + esc(a.address || '') + '">' +
-      '<div id="asgSites"' + (sel === 'training' ? '' : ' hidden') + ' data-oplace="' + esc(sel === 'training' ? a.place || '' : '') + '"><div class="lbl2">Training locations</div><div class="sitechips">' + siteChips(a.address) + '</div>' +
+      '<div id="asgSites"' + (sel === 'training' ? '' : ' hidden') + ' data-oplace="' + esc(sel === 'training' ? a.place || '' : '') + '">' + prevDropHtml('asgSiteDrop', 'Training locations', C.trainingSites.length, siteChips(a.address)) +
       '<div class="field" style="margin-top:10px"><label for="asgTrLoc">Training location (optional)</label><input id="asgTrLoc" list="asgTrLocSug" autocomplete="off" placeholder="e.g. Police Academy-College Point" value="' + esc(sel === 'training' ? a.place || '' : '') + '"><datalist id="asgTrLocSug">' + trLocOptions() + '</datalist>' +
-      '<div class="hint">Where the training is. Tap a site above or type your own; the training text above stays as you typed it.</div></div></div>' +
+      '<div class="hint">Where the training is. Open Training locations above to pick a site, or type your own; the training text above stays as you typed it.</div></div></div>' +
       courtBlock(a, sel) +
       prevDetailLocHtml(sel, a.address) +
       '<div class="field" style="margin-top:10px"><label for="asgAddr" id="asgAddrLbl">' + esc(asgAddrCaption(sel)) + '</label><input id="asgAddr" class="acIn" data-ac="asg" autocomplete="off" autocapitalize="words" enterkeyhint="done" placeholder="' + (sel === 'detail' ? 'Street, intersection, or place name' : 'Street, city or place name') + '" value="' + esc(a.address || '') + '"><datalist id="asgAddrSug">' + addrOptions(sel) + '</datalist>' +
@@ -17106,7 +17140,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function courtBlock(a, sel) {
     var pv = E.previousCourts(S.assignments, 6); ui.prevCourts = pv;
     return '<div id="asgCourt"' + (sel === 'court' ? '' : ' hidden') + ' data-oplace="' + esc(a.place || '') + '" data-oboro="' + esc(a.boro || '') + '">' +
-      '<div id="prevCourts"' + (pv.length ? '' : ' hidden') + '><div class="lbl2">Previous court appearances</div><div class="sitechips">' + pv.map(function (c, i) { return '<button type="button" class="sitechip prevc' + (prevOn(c, a) ? ' on' : '') + '" aria-pressed="' + prevOn(c, a) + '" data-act="prevCourt" data-i="' + i + '"><b>' + esc(c.place || c.address) + '</b><span>' + esc([c.boro, c.place ? c.address : ''].filter(Boolean).join(' · ')) + '</span></button>'; }).join('') + '</div></div>' +
+      '<div id="prevCourts"' + (pv.length ? '' : ' hidden') + '>' + (pv.length ? prevDropHtml('prevCourts', 'Previous court appearances', pv.length, pv.map(function (c, i) { return '<button type="button" class="sitechip prevc' + (prevOn(c, a) ? ' on' : '') + '" aria-pressed="' + prevOn(c, a) + '" data-act="prevCourt" data-i="' + i + '"><b>' + esc(c.place || c.address) + '</b><span>' + esc([c.boro, c.place ? c.address : ''].filter(Boolean).join(' · ')) + '</span></button>'; }).join('')) : '') + '</div>' +
       '<div class="lbl2">Court location: pick a borough, or type an address below</div><div class="borochips" id="boroChips">' + C.boroughs.map(function (b) { return '<button type="button" class="pick' + (a.boro === b ? ' on' : '') + '" aria-pressed="' + (a.boro === b) + '" data-act="boroPick" data-b="' + esc(b) + '">' + esc(b) + '</button>'; }).join('') + '</div>' +
       '<input type="hidden" id="asgBoro" value="' + esc(a.boro || '') + '"><div id="courtList" data-b="' + esc(a.boro || '') + '">' + (a.boro ? courtListHtml(a.boro, a.place, a.address) : '') + '</div>' +
       '<div class="field" style="margin-top:10px"><label for="asgPlace">Court name (optional)</label><input id="asgPlace" autocomplete="off" placeholder="e.g. Kings County Supreme Court, Criminal Term" value="' + esc(a.place || '') + '"></div></div>';
@@ -17183,6 +17217,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     Array.prototype.forEach.call(document.querySelectorAll('#boroChips .pick'), function (b) { setOn(b, b.dataset.b === be.value); });
     Array.prototype.forEach.call(document.querySelectorAll('#courtList .court'), function (b) { setOn(b, m.keys.indexOf(b.dataset.b + '|' + b.dataset.t + '|' + b.dataset.i) >= 0); });
     Array.prototype.forEach.call(document.querySelectorAll('#prevCourts .prevc'), function (b) { var c = (ui.prevCourts || [])[+b.dataset.i]; setOn(b, sel === 'court' && c && prevOn(c, { type: 'court', address: addr, place: place })); });
+    var di = document.getElementById('asgDetail');
+    Array.prototype.forEach.call(document.querySelectorAll('#prevMeetings .prevm'), function (b) { setOn(b, sel === 'meeting' && prevMeetOn((ui.prevMeetings || [])[+b.dataset.i], di ? di.value : '', addr)); });
     Array.prototype.forEach.call(document.querySelectorAll('#prevDetailLocs .prevl'), function (b) {
       var loc = (ui.prevDetailLocs || [])[+b.dataset.i];
       setOn(b, sel === 'detail' && loc && E.textMatchKey(loc) === E.textMatchKey(addr));
@@ -18985,7 +19021,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         '<button type="button" class="' + ((s.defaultCalendar || 'google') === 'apple' ? 'on' : '') + '" data-act="calDefault" data-v="apple">Apple</button></div>' +
       '<h3 style="margin-top:20px" data-sec="9m">Subscribe to calendar</h3>' + calendarSubscribeHtml() +
       '<button class="btn danger block" data-act="reset" data-sec="9k" style="margin-top:20px">Erase all data</button>' +
-      '<p class="build-tag muted" id="appBuildTag">Build r172 · patrol-test-35150f5d805b</p>');
+      '<p class="build-tag muted" id="appBuildTag">Build r173 · patrol-test-79f66877a3ab</p>');
     loadRecoveryEmail();
   }
 
@@ -19763,6 +19799,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       var ah = document.getElementById('asgAddrHint'); if (ah) ah.textContent = asgAddrHint(id);
       var pn = document.getElementById('prevDetailNames');
       if (pn) pn.outerHTML = prevDetailNameHtml(id, inp.value);
+      var pm = document.getElementById('prevMeetings');
+      if (pm) pm.outerHTML = prevMeetHtml(id, inp.value, ai.value);
+      setPrevDrop(document.getElementById('asgSiteDropTog'), false); setPrevDrop(document.getElementById('prevCourtsTog'), false);
       var pl = document.getElementById('prevDetailLocs');
       if (pl) pl.outerHTML = prevDetailLocHtml(id, ai.value);
       else if (ai && ai.parentNode) ai.parentNode.insertAdjacentHTML('beforebegin', prevDetailLocHtml(id, ai.value));
@@ -19780,6 +19819,16 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     prevCourt: function (t) {
       var c = (ui.prevCourts || [])[+t.dataset.i]; if (!c) return; var pe = document.getElementById('asgPlace'); pe.value = c.place; pe.dataset.auto = ''; document.getElementById('asgAddr').value = c.address; document.getElementById('asgBoro').value = c.boro;
       refreshNav(); // highlights the previous-appearance chip, its borough and the matching court in the list
+      closePrevDrop(t);
+    },
+    prevDropToggle: function (t) { setPrevDrop(t, t.getAttribute('aria-expanded') !== 'true'); },
+    prevMeeting: function (t) {
+      var m = (ui.prevMeetings || [])[+t.dataset.i]; if (!m) return;
+      var inp = document.getElementById('asgDetail'); if (inp) { inp.value = m.detail; inp.classList.remove('bad'); }
+      var err = document.getElementById('asgDetail-err'); if (err) err.textContent = '';
+      var ai = document.getElementById('asgAddr'); if (ai) ai.value = m.address;
+      var pm = document.getElementById('prevMeetings'); if (pm) pm.outerHTML = prevMeetHtml('meeting', m.detail, m.address);
+      refreshNav();
     },
     prevDetailName: function (t) {
       var n = (ui.prevDetailNames || [])[+t.dataset.i]; if (!n) return;
@@ -20051,6 +20100,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     sitePick: function (t) {
       var r = E.applySite({ type: 'training' }, +t.dataset.i); // location + address only; never the training text (#asgDetail)
       document.getElementById('asgTrLoc').value = r.place; document.getElementById('asgAddr').value = r.address; refreshNav();
+      closePrevDrop(t);
     },
     dirBoxToggle: function () { setDirBoxOpen(!(document.getElementById('dirBox') && document.getElementById('dirBox').dataset.dirOpen === '1')); },
     leaveGo: function () { var v = document.getElementById('lnDate').value; if (v) daySheet(E.toDay(v)); },
