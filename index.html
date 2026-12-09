@@ -12901,7 +12901,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '</div>' +
       sectorFilterHtml() +
       '</div>' +
-      '<div class="map-legend" data-sec="4m"><p>Reference map only — it does not give turn-by-turn directions. Use Google, Apple, or Waze for that.</p><p class="build-tag muted" id="mapBuildTag">Build r168 · patrol-8cdfc2f52f2a</p></div>' +
+      '<div class="map-legend" data-sec="4m"><p>Reference map only — it does not give turn-by-turn directions. Use Google, Apple, or Waze for that.</p><p class="build-tag muted" id="mapBuildTag">Build r172 · patrol-35150f5d805b</p></div>' +
       '</div>';
     var mapTools = '<div class="dir-map-chrome">' +
       '<div class="dir-map-search"><input id="dirQ" class="dirq acIn" data-ac="map" type="text" value="' + esc(q) + '" placeholder="Search an address or precinct" aria-label="Search an address or precinct" autocomplete="off"></div>' +
@@ -13894,7 +13894,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   // Only a top-level sheet closes to the main screen.
   var NAV = { stack: [], cur: null, pending: null };
   // Beta section numbers: pages 1-5 are the bottom tabs (1 Schedule, 2 Overtime, 3 Pay, 4 Map, 5 Directory); sheets have fixed numbers here (see SECTION-NUMBERS.md). Never computed from order. Lookup (former page 5, 5a–5e) is vacated from the tab bar; those letters are not reused. Directory uses 5f–5i.
-  var SHEET_PAGES = { day: '6', sum: '7', ot: '8', settings: '9', hist: '10', suggest: '11', inbox: '12', admin: '13', leaveNew: '14', sync: '15', x15: '16', x15ed: '17', chart: '18', pd: '19', pdTax: '20', messages: '21', payOt: '22', dirAccess: '23' };
+  var SHEET_PAGES = { day: '6', sum: '7', ot: '8', settings: '9', hist: '10', suggest: '11', inbox: '12', admin: '13', adminRec: '13', leaveNew: '14', sync: '15', x15: '16', x15ed: '17', chart: '18', pd: '19', pdTax: '20', messages: '21', payOt: '22', dirAccess: '23' };
   var TAB_PAGES = { schedule: '1', overtime: '2', pay: '3', leave: '4', map: '4', directory: '5' };
   function navable(name, f, keyFn) {
     return function () {
@@ -16594,6 +16594,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
               if (st === 'verified') items.push('<button type="button" role="menuitem" class="danger" data-act="adminDirRevoke" data-id="' + r.id + '" data-user="' + esc(r.username) + '">Revoke verified access</button>');
               else items.push('<button type="button" role="menuitem" class="primary" data-act="adminDirGrant" data-id="' + r.id + '" data-user="' + esc(r.username) + '">Grant verified access</button>');
             }
+            if (!me && isDirectoryAdmin()) items.push('<button type="button" role="menuitem" data-act="adminRecEmail" data-id="' + r.id + '" data-user="' + esc(r.username) + '">Set recovery email</button>'); // r169: directory admin only (server checks too)
             if (!me) items.push('<button type="button" role="menuitem" class="danger" data-act="adminSet" data-id="' + r.id + '" data-s="revoked">Revoke beta</button>');
           } else if (g[0] === 'pending') {
             items.push('<button type="button" role="menuitem" class="primary" data-act="adminSet" data-id="' + r.id + '" data-s="approved">Approve</button>');
@@ -16604,8 +16605,43 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           var opts = items.length ? ('<div class="admopts"><button type="button" class="btn sm admopts-btn" data-act="adminOpts" aria-expanded="false" aria-haspopup="menu" aria-label="Options for ' + esc(r.username) + '">Options ▾</button><div class="admopts-menu" hidden role="menu">' + items.join('') + '</div></div>') : '';
           return '<div class="item admrow" data-u="' + esc(r.username) + '"' + (showDir && g[0] === 'approved' ? ' data-dirstat="' + st + '"' : '') + '><div class="admhead"><div class="t1"><span class="admname">' + esc(r.username) + '</span>' + (r.role === 'admin' ? '<span class="betatag">admin</span>' : '') + dirChip + (me ? '<span class="muted admyou">you</span>' : '') + '</div>' + opts + '</div><div class="t2">' + esc([r.full_name, r.command].filter(Boolean).join(' \u00b7 ') || 'No name given') + '</div><div class="t2">Requested ' + esc(fmtStamp(r.created_at)) + (r.decided_at && g[0] !== 'pending' ? ' \u00b7 ' + g[1].toLowerCase() + ' ' + esc(fmtStamp(r.decided_at)) : '') + '</div></div>';
         }).join('') + '</div>' : '<div class="empty">None</div>');
-      }).join('') + '<div class="hint">Approving lets the person sign in and sync their own data. Revoke stops their access (their device keeps its local copy). Nobody can see anyone else\'s data, including the admin.' + (showDir ? ' Grant or revoke verified directory access from this list the same way as the Verified Access queue; it does not add anyone to the directory.' : '') + '</div>';
+      }).join('') + '<div class="hint">Approving lets the person sign in and sync their own data. The first time you approve someone, they get an email from admin@otjapp.com saying their account is live (only if they have an email address on file). Revoke stops their access (their device keeps its local copy). Nobody can see anyone else\'s data, including the admin.' + (showDir ? ' Grant or revoke verified directory access from this list the same way as the Verified Access queue; it does not add anyone to the directory.' : '') + '</div>';
     }).catch(function (e) { var el = document.getElementById('adminList'); if (el) el.textContent = 'Couldn\'t load users: ' + errText(e); });
+  }
+  // ---------- r170 Admin: approval email ----------
+  // After Approve succeeds, the notify-approval edge function emails the user (from admin@otjapp.com) that their account is
+  // live and active. Only to a real address on file (confirmed recovery email, else a pending one); never the username
+  // login address. Sent once per user. The admin sees what happened; the address itself is never shown.
+  function approvalEmailText(username, res) {
+    var st = (res && res.status) || 0, b = (res && res.body) || {}, who = username + ': approved. ';
+    if (st === 200 && b.email === 'sent') return who + 'We emailed them that their account is live.';
+    if (st === 200 && b.email === 'no_address') return who + 'No email was sent because they have no email address on file.';
+    if (st === 200 && b.email === 'already_sent') return who + 'They already got the approval email, so it wasn\u2019t sent again.';
+    if (st === 200 && b.email === 'not_configured') return who + 'The approval email isn\u2019t set up yet, so no email was sent.';
+    return who + 'The approval email couldn\u2019t be sent.';
+  }
+  function approvalEmailNote(username, p) {
+    return Promise.resolve(p).then(function (res) { return res; }, function () { return null; }).then(function (res) {
+      var msg = approvalEmailText(username, res);
+      ui.lastApprovalEmail = { username: username, result: (res && res.body && res.body.email) || 'error' };
+      toast(msg, 7000);
+      return msg;
+    });
+  }
+  // ---------- r169 Admin: set a recovery email for a user who forgot their login ----------
+  // Directory admin only (UI hidden for everyone else; the admin-set-recovery-email edge function checks is_directory_admin() too).
+  // The address is saved as confirmed, so Forgot password can send a reset link there. Saving sends no email and the
+  // address is never shown back. If the user's sign-in address was left on another email, the server puts the username login back.
+  function adminRecoveryEmailSheet(id, username) {
+    if (!isDirectoryAdmin() || !id) return;
+    ui.adminRecTarget = { id: id, username: username || '' };
+    openSheet('Set recovery email',
+      '<div id="adminRecSheet" data-sec="13b"><p class="muted">For <b>' + esc(username || 'this user') + '</b>, who can\u2019t get into their account. This replaces any recovery email they had. No email is sent when you save.</p>' +
+      '<form id="adminRecForm" onsubmit="return false" autocomplete="off">' +
+      '<div class="field"><label for="admRecEmail">Recovery email</label><input id="admRecEmail" type="email" autocomplete="off" maxlength="200" autocapitalize="none" autocorrect="off" spellcheck="false"><div class="err" id="admRecEmail-err"></div></div>' +
+      '<div class="field"><label for="admRecEmail2">Enter it again</label><input id="admRecEmail2" type="email" autocomplete="off" maxlength="200" autocapitalize="none" autocorrect="off" spellcheck="false"><div class="err" id="admRecEmail2-err"></div></div>' +
+      '<button type="submit" class="btn primary block" data-act="adminRecEmailSave" id="admRecBtn">Save recovery email</button></form>' +
+      '<div class="hint">After you save, they tap <b>Forgot password?</b> on the sign-in screen and enter their username (or this email). The reset link goes to this address. They keep signing in with their username.</div></div>');
   }
   // ---------- r162 Paid-detail screenshots: kept with their paid detail (one per day), synced privately ----------
   // File: IndexedDB 'patrolSchedule.pdshots' on this device + PRIVATE Storage bucket 'pd-shots' at <user id>/<date>.jpg (per-user folder RLS).
@@ -18947,7 +18983,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         '<button type="button" class="' + ((s.defaultCalendar || 'google') === 'apple' ? 'on' : '') + '" data-act="calDefault" data-v="apple">Apple</button></div>' +
       '<h3 style="margin-top:20px" data-sec="9m">Subscribe to calendar</h3>' + calendarSubscribeHtml() +
       '<button class="btn danger block" data-act="reset" data-sec="9k" style="margin-top:20px">Erase all data</button>' +
-      '<p class="build-tag muted" id="appBuildTag">Build r168 · patrol-8cdfc2f52f2a</p>');
+      '<p class="build-tag muted" id="appBuildTag">Build r172 · patrol-35150f5d805b</p>');
     loadRecoveryEmail();
   }
 
@@ -19932,6 +19968,37 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       } });
     },
 
+    adminRecEmail: function (t) {
+      closeAdminOpts();
+      if (!isDirectoryAdmin()) return;
+      var id = t && t.dataset && t.dataset.id; if (!id) return;
+      adminRecoveryEmailSheet(id, (t.dataset && t.dataset.user) || '');
+    },
+    adminRecEmailSave: function () {
+      var tg = ui.adminRecTarget; if (!tg || !tg.id || !isDirectoryAdmin()) return;
+      var a = document.getElementById('admRecEmail'), b = document.getElementById('admRecEmail2');
+      var em = String((a && a.value) || '').trim().toLowerCase(), em2 = String((b && b.value) || '').trim().toLowerCase();
+      if (a) a.value = em; if (b) b.value = em2;
+      var bad = fieldErr('admRecEmail', recoveryEmailError(em, true)) | fieldErr('admRecEmail2', em2 ? (em2 === em ? '' : 'Emails don\'t match') : 'Enter the email again');
+      if (bad) return;
+      if (!online()) return toast('No connection. Try again when you\'re online.');
+      busy('admRecBtn', true, 'Saving\u2026');
+      callEdge('admin-set-recovery-email', { target_id: tg.id, email: em }, true).then(function (res) {
+        var st = (res && res.status) || 0, body = (res && res.body) || {};
+        if (st === 200 && body.ok) {
+          ui.adminRecTarget = null; closeSheet();
+          toast(body.login_ok === false ? 'Recovery email saved for ' + tg.username + ', but their username sign-in couldn\'t be reset. Try saving again.' : 'Recovery email saved for ' + tg.username + '. They can use Forgot password now.');
+          return;
+        }
+        busy('admRecBtn', false, 'Save recovery email');
+        if (st === 409) fieldErr('admRecEmail', 'Another account already uses that email');
+        else if (st === 400 && /^email_/.test(body.error || '')) fieldErr('admRecEmail', 'Enter a valid email address');
+        else if (st === 401) toast('Sign in again, then try again.');
+        else if (st === 403) toast('Only the directory admin can do this.');
+        else if (st === 404 || body.error === 'target') toast('Couldn\'t find that user. Refresh the list and try again.');
+        else toast('Couldn\'t save the recovery email. Try again.');
+      }, function () { busy('admRecBtn', false, 'Save recovery email'); toast('Couldn\'t save the recovery email. Try again.'); });
+    },
     adminBeta: function (t) {
       closeAdminOpts();
       var r = (ui.adminRows || []).filter(function (x) { return x.id === t.dataset.id; })[0]; if (!r) return; t.disabled = true;
@@ -19944,7 +20011,14 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       var r = (ui.adminRows || []).filter(function (x) { return x.id === t.dataset.id; })[0], s = t.dataset.s; if (!r) return;
       if (s === 'revoked' && !confirm('Revoke access for ' + r.username + '? They will be signed out of the cloud; their device keeps its local copy.')) return;
       t.disabled = true;
-      Promise.resolve(cloudClient().rpc('set_user_status', { target_id: r.id, new_status: s })).then(q).then(function () { toast(r.username + ': ' + s); adminSheet(); }, function (e) { t.disabled = false; toast('Couldn\'t update: ' + errText(e)); });
+      var firstApproval = s === 'approved' && r.status !== 'approved';
+      Promise.resolve(cloudClient().rpc('set_user_status', { target_id: r.id, new_status: s })).then(q).then(function () {
+        if (!firstApproval) { toast(r.username + ': ' + s); adminSheet(); return; }
+        // r170: tell the newly approved user their account is live (email from the official app address, sent by the
+        // notify-approval edge function; admin only, once per user). Approval already succeeded, whatever happens here.
+        toast(r.username + ': approved. Sending the approval email\u2026', 6000); adminSheet();
+        approvalEmailNote(r.username, Promise.resolve().then(function () { return callEdge('notify-approval', { target_id: r.id }, true); }));
+      }, function (e) { t.disabled = false; toast('Couldn\'t update: ' + errText(e)); });
     },
     privDismiss: function () { ui.privDismiss = true; var b = document.getElementById('privBanner'); if (b) b.remove(); },
     slipAdd: function () { var c = document.getElementById('slipChoose'); if (c) { c.hidden = false; c.scrollIntoView({ block: 'nearest' }); } },
@@ -21202,6 +21276,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       var node = overlayScrollable(tgt);
       if (node && overlayCanScroll(node, dy)) return;
       if (node && node.classList.contains('sheet') && overlayCanScroll(node, dy)) return;
+      // r172 (t674): an address list with nothing more to scroll hands the drag to the day sheet behind it
+      if (node && node.classList.contains('acdrop')) {
+        var sh1 = node.parentElement && node.parentElement.closest('.sheet');
+        if (sh1 && overlayCanScroll(sh1, dy)) return;
+      }
     }
     ev.preventDefault();
   }, { passive: false });
@@ -21389,7 +21468,19 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     else if (ev.key === 'Escape' && open) { ev.preventDefault(); ev.stopPropagation(); acClose(inp); }
   }, true);
   // pointerdown + preventDefault keeps focus in the field, so blur doesn't close the list before the tap lands
-  document.addEventListener('pointerdown', function (ev) { var o = ev.target.closest && ev.target.closest('.acopt'); if (!o) return; ev.preventDefault(); var inp = document.getElementById(o.parentNode.id.replace(/-ac$/, '')); if (inp) acPick(inp, +o.dataset.i); });
+  // r172 (t674): pick on pointerup, and only when the finger did not move like a drag, so a drag that starts on a suggestion scrolls instead of picking it
+  var acTap = null;
+  document.addEventListener('pointerdown', function (ev) { var o = ev.target.closest && ev.target.closest('.acopt'); acTap = null; if (!o) return; ev.preventDefault(); acTap = { o: o, id: ev.pointerId, x: ev.clientX, y: ev.clientY }; });
+  document.addEventListener('pointermove', function (ev) { if (acTap && ev.pointerId === acTap.id && Math.abs(ev.clientX - acTap.x) + Math.abs(ev.clientY - acTap.y) > 10) acTap = null; });
+  document.addEventListener('pointercancel', function () { acTap = null; });
+  document.addEventListener('pointerup', function (ev) {
+    var t = acTap; acTap = null; if (!t || ev.pointerId !== t.id || Math.abs(ev.clientX - t.x) + Math.abs(ev.clientY - t.y) > 10) return;
+    var o = ev.target.closest && ev.target.closest('.acopt'); if (o !== t.o || !o.parentNode) return;
+    var inp = document.getElementById(o.parentNode.id.replace(/-ac$/, '')); if (inp) { acTapAt = Date.now(); acPick(inp, +o.dataset.i); }
+  });
+  // the list is gone once picked, so swallow the click that follows the tap (it would land on whatever was under the list)
+  var acTapAt = 0;
+  document.addEventListener('click', function (ev) { if (Date.now() - acTapAt > 350) return; acTapAt = 0; if (ev.target && ev.target.classList && ev.target.classList.contains('acIn')) return; ev.preventDefault(); ev.stopPropagation(); }, true);
   document.addEventListener('mousedown', function (ev) { if (ev.target.closest && ev.target.closest('.acdrop')) ev.preventDefault(); });
   document.addEventListener('focusin', function (ev) {
     if (ev.target && ev.target.classList && ev.target.classList.contains('timeIn')) ev.target.dataset.timeDigits = String(timeInputDigits(ev.target).length);
@@ -21597,18 +21688,34 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   // r168: header + tab bar stay on screen. Scrolling down shrinks the header; scrolling up shrinks the tab bar;
   // at the top both are full size. Also undoes any sideways pan of the page (iOS can leave the page shifted
   // after the keyboard or a zoom), so the bars always sit at the left and right edges.
+  // r171 (t668 "jumping" fix, every screen): a bar size change can make the browser move the page by the size
+  // difference (24px for the header on iPhone, also while the keyboard re-positions the page). The old handler read
+  // that move as a new scroll and flipped the bar back, every frame. Now: (1) for a short settle time after any bar
+  // flip, page movement is not counted and the scroll baseline is re-based once it settles (the bars' own movement
+  // never counts as a scroll); (2) a flip needs HYST px of movement in one direction, always more than the largest
+  // bar size change, so a 24px push can never flip the bar back; (3) keyboard / visual-viewport resizes re-base the
+  // baseline instead of counting as a scroll.
   (function barsShrink() {
-    var root = document.documentElement, lastY = window.scrollY || 0, acc = 0, ticking = false, TOP = 8, STEP = 6;
-    var hdrFull = 0;
+    var root = document.documentElement, lastY = window.scrollY || 0, acc = 0, ticking = false, TOP = 8, HYST_MIN = 40, SETTLE = 380;
+    var hdrFull = 0, hdrDelta = 24;
     function maxY() { return Math.max(0, (document.documentElement.scrollHeight || 0) - window.innerHeight); }
-    var animTimer = 0, animating = false;
+    function hyst() { return Math.max(HYST_MIN, Math.ceil(hdrDelta * 1.5) + 4); }
+    var animTimer = 0, animating = false, settleUntil = 0, flips = 0;
+    function now() { return (window.performance && performance.now) ? performance.now() : Date.now(); }
+    function rebase() { lastY = window.scrollY || 0; acc = 0; }
+    function settle() {
+      settleUntil = now() + SETTLE;
+      setTimeout(function () { if (now() >= settleUntil - 1) { rebase(); onScroll(); } }, SETTLE + 20);
+    }
     function setState(hdrSmall, tabsSmall) {
+      var changed = false;
       if (root.classList.contains('hdr-small') !== hdrSmall) {
         animating = true; clearTimeout(animTimer);
         animTimer = setTimeout(function () { animating = false; syncHdr(); }, 320);
-        root.classList.toggle('hdr-small', hdrSmall);
+        root.classList.toggle('hdr-small', hdrSmall); changed = true;
       }
-      if (root.classList.contains('tabs-small') !== tabsSmall) root.classList.toggle('tabs-small', tabsSmall);
+      if (root.classList.contains('tabs-small') !== tabsSmall) { root.classList.toggle('tabs-small', tabsSmall); changed = true; }
+      if (changed) { flips++; settle(); }
     }
     function unpan() {
       var vv = window.visualViewport, sc = vv ? vv.scale : 1;
@@ -21620,18 +21727,31 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       unpan();
       if (BODY_LOCK.applied) return; // a sheet is open and holds the page still
       var y = window.scrollY || 0, m = maxY();
-      if (y <= TOP) { setState(false, false); lastY = y; acc = 0; return; }
+      // the page is settling after a bar flip or a keyboard / viewport resize: that movement is not the user's
+      if (y <= TOP) { setState(false, false); lastY = y; acc = 0; return; } // at the top both are always full size
+      if (now() < settleUntil) { lastY = y; acc = 0; return; }
       if (y > m + 1) { lastY = y; return; } // iOS bounce past the bottom
       var dy = y - lastY; lastY = y;
       if (!dy) return;
       if ((dy > 0) !== (acc > 0)) acc = 0;
       acc += dy;
-      if (acc >= STEP) setState(true, false);
-      else if (acc <= -STEP) setState(false, true);
+      var H = hyst(), hs = root.classList.contains('hdr-small'), ts = root.classList.contains('tabs-small');
+      if (acc >= H) { if (!hs || ts) setState(true, false); acc = 0; }
+      else if (acc <= -H) { if (hs || !ts) setState(false, true); acc = 0; }
     }
     function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(read); } }
+    var vvH = window.visualViewport ? window.visualViewport.height : 0;
+    function onVvResize() {
+      var h = window.visualViewport.height, big = Math.abs(h - vvH) > 100; vvH = h;
+      if (big) { settle(); rebase(); } // keyboard up / down: not a scroll by the user
+      onScroll();
+    }
     window.addEventListener('scroll', onScroll, { passive: true });
-    if (window.visualViewport) { window.visualViewport.addEventListener('scroll', onScroll, { passive: true }); window.visualViewport.addEventListener('resize', onScroll, { passive: true }); }
+    if (window.visualViewport) { window.visualViewport.addEventListener('scroll', onScroll, { passive: true }); window.visualViewport.addEventListener('resize', onVvResize, { passive: true }); }
+    // keyboard opening / closing re-positions the page on iPhone: let it settle before counting scroll again
+    function onFieldFocus(ev) { var t = ev.target; if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName || '')) { settle(); rebase(); } }
+    document.addEventListener('focusin', onFieldFocus, true);
+    document.addEventListener('focusout', onFieldFocus, true);
     document.addEventListener('focusout', function () { setTimeout(function () { var a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return; unpan(); }, 350); });
     // The header shrinks inside the page flow; reserve the difference below it so the page under it does not jump
     // (and the scroll position never bounces the header back and forth). Keeps --hdrh/--stackh current for the
@@ -21642,12 +21762,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       var hh = h.getBoundingClientRect().height || 0;
       // full height is only learned while the header is full size and not mid-animation
       if (!root.classList.contains('hdr-small') && !animating && hh) hdrFull = hh;
+      if (root.classList.contains('hdr-small') && !animating && hdrFull && hh && hdrFull - hh > 0) hdrDelta = hdrFull - hh;
       root.style.setProperty('--hdr-shrink-d', (hdrFull ? Math.max(0, Math.round((hdrFull - hh) * 10) / 10) : 0) + 'px');
       try { syncPayBannerSticky(); } catch (e) {}
     }
     if (window.ResizeObserver) { try { var hdrEl = document.querySelector('header.top'); if (hdrEl) new ResizeObserver(syncHdr).observe(hdrEl); } catch (e) {} }
     try { new MutationObserver(syncHdr).observe(root, { attributes: true, attributeFilter: ['class'] }); } catch (e) {}
-    window.__patrolBars = function () { return { hdrSmall: root.classList.contains('hdr-small'), tabsSmall: root.classList.contains('tabs-small'), shrinkD: root.style.getPropertyValue('--hdr-shrink-d'), hdrFull: hdrFull }; };
+    window.__patrolBars = function () { return { hdrSmall: root.classList.contains('hdr-small'), tabsSmall: root.classList.contains('tabs-small'), shrinkD: root.style.getPropertyValue('--hdr-shrink-d'), hdrFull: hdrFull, hdrDelta: hdrDelta, hyst: hyst(), flips: flips }; };
     syncHdr();
   })();
 
@@ -21666,7 +21787,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   histEditor = navable('hist', histEditor, function (r) { return r ? r.id : 'new'; });
   chartEditor = navable('chart', chartEditor, function (e) { return e ? e.id : 'new'; });
   suggestSheet = navable('suggest', suggestSheet, function () { return ''; });
-  inboxSheet = navable('inbox', inboxSheet, function () { return ''; }); userInboxSheet = navable('messages', userInboxSheet, function (k) { return k || ''; }); adminSheet = navable('admin', adminSheet, function () { return ''; }); dirAccessAdminSheet = navable('dirAccess', dirAccessAdminSheet, function () { return ''; });
+  inboxSheet = navable('inbox', inboxSheet, function () { return ''; }); userInboxSheet = navable('messages', userInboxSheet, function (k) { return k || ''; }); adminSheet = navable('admin', adminSheet, function () { return ''; }); adminRecoveryEmailSheet = navable('adminRec', adminRecoveryEmailSheet, function (id) { return id || ''; }); dirAccessAdminSheet = navable('dirAccess', dirAccessAdminSheet, function () { return ''; });
   x15Sheet = navable('x15', x15Sheet); x15Editor = navable('x15ed', x15Editor, function (y, m, t) { return [y, m, t].join('-'); });
   A.leaveNew = navable('leaveNew', A.leaveNew, function (t) { return t && t.dataset ? t.dataset.kind || '' : ''; }); A.syncOpen = navable('sync', A.syncOpen, function () { return ''; });
   function startBootSplash(){
