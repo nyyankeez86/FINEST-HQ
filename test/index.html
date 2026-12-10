@@ -10081,10 +10081,24 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var mn = document.getElementById('pdfMenu'), b = document.getElementById('pdfBtn');
     if (mn) mn.hidden = true; if (b) { b.classList.remove('on'); b.setAttribute('aria-expanded', 'false'); if (focusBtn && b.focus) b.focus(); }
   }
+  // r175 (t688): 1e shows only the next upcoming assignment; the rest sit behind a "Show N more" toggle that starts closed on every render.
+  // 0 or 1 assignments -> no toggle. Rows keep the same markup, so tapping one still opens its day.
+  function upMoreHtml(rest) {
+    if (!rest.length) return '';
+    return '<div class="prevdrop upmore" data-pd="upMore"><button type="button" class="dirbox-tog prevdrop-tog" id="upMoreTog" data-act="upMoreToggle" data-n="' + rest.length + '" aria-expanded="false" aria-controls="upMoreList">' +
+      '<span class="upmore-lbl">Show ' + rest.length + ' more</span><span class="ttchev" aria-hidden="true">&#9662;</span></button>' +
+      '<div class="list prevdrop-list" id="upMoreList" hidden>' + rest.map(function (x) { return asgRow(x, true); }).join('') + '</div></div>';
+  }
+  function setUpMore(tog, open) {
+    if (!tog) return; var list = document.getElementById('upMoreList'); if (list) list.hidden = !open;
+    tog.setAttribute('aria-expanded', open ? 'true' : 'false');
+    var l = tog.querySelector('.upmore-lbl'); if (l) l.textContent = open ? 'Hide' : 'Show ' + tog.getAttribute('data-n') + ' more';
+    var ch = tog.querySelector('.ttchev'); if (ch) ch.innerHTML = open ? '&#9652;' : '&#9662;';
+  }
   function upcomingCard() {
     var all = E.upcomingItems(S, T), show = all.slice(0, 6);
     return '<div class="card" id="upcomingAsg" data-sec="1e"><h3 style="margin-top:0">Upcoming assignments</h3>' +
-      (show.length ? '<div class="list">' + show.map(function (x) { return asgRow(x, true); }).join('') + '</div>' : '<div class="muted" style="font-size:13.5px;margin-bottom:8px">None yet. Tap any day, even a year or more ahead, to set training, court, details and more.</div>') +
+      (show.length ? '<div class="list" id="upNextList">' + asgRow(show[0], true) + '</div>' + upMoreHtml(show.slice(1)) : '<div class="muted" style="font-size:13.5px;margin-bottom:8px">None yet. Tap any day, even a year or more ahead, to set training, court, details and more.</div>') +
       (all.length > show.length ? '<button class="btn sm" data-act="leaveBalOpen" data-scroll="asgYear" style="margin-top:6px">See all ' + all.length + '</button> ' : '') +
       '<button class="btn sm" data-act="leaveNew" data-kind="asg" style="margin-top:6px">+ Add assignment</button></div>';
   }
@@ -12905,7 +12919,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '</div>' +
       sectorFilterHtml() +
       '</div>' +
-      '<div class="map-legend" data-sec="4m"><p>Reference map only — it does not give turn-by-turn directions. Use Google, Apple, or Waze for that.</p><p class="build-tag muted" id="mapBuildTag">Build r174 · patrol-test-c1e06dec1b96</p></div>' +
+      '<div class="map-legend" data-sec="4m"><p>Reference map only — it does not give turn-by-turn directions. Use Google, Apple, or Waze for that.</p><p class="build-tag muted" id="mapBuildTag">Build r175 · patrol-test-ba729e44c634</p></div>' +
       '</div>';
     var mapTools = '<div class="dir-map-chrome">' +
       '<div class="dir-map-search"><input id="dirQ" class="dirq acIn" data-ac="map" type="text" value="' + esc(q) + '" placeholder="Search an address or precinct" aria-label="Search an address or precinct" autocomplete="off"></div>' +
@@ -19035,7 +19049,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         '<button type="button" class="' + ((s.defaultCalendar || 'google') === 'apple' ? 'on' : '') + '" data-act="calDefault" data-v="apple">Apple</button></div>' +
       '<h3 style="margin-top:20px" data-sec="9m">Subscribe to calendar</h3>' + calendarSubscribeHtml() +
       '<button class="btn danger block" data-act="reset" data-sec="9k" style="margin-top:20px">Erase all data</button>' +
-      '<p class="build-tag muted" id="appBuildTag">Build r174 · patrol-test-c1e06dec1b96</p>');
+      '<p class="build-tag muted" id="appBuildTag">Build r175 · patrol-test-ba729e44c634</p>');
     loadRecoveryEmail();
   }
 
@@ -19835,6 +19849,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       refreshNav(); // highlights the previous-appearance chip, its borough and the matching court in the list
       closePrevDrop(t);
     },
+    upMoreToggle: function (t) { setUpMore(t, t.getAttribute('aria-expanded') !== 'true'); },
     prevDropToggle: function (t) { setPrevDrop(t, t.getAttribute('aria-expanded') !== 'true'); },
     prevMeeting: function (t) {
       var m = (ui.prevMeetings || [])[+t.dataset.i]; if (!m) return;
