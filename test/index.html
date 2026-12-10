@@ -437,7 +437,17 @@ body.scroll-lock{position:fixed;left:0;right:0;width:100%;overflow:hidden;oversc
 .cfm,.sugpop .sugcard,.mcal{overscroll-behavior:contain;touch-action:pan-y}
 .sheet .swrow,.swrow{touch-action:pan-x pan-y}
 .sheet .sbar{position:sticky;top:0;z-index:8;background:var(--sheet-bg,#fff);background-image:none;-webkit-backdrop-filter:none;backdrop-filter:none;margin:0 -16px 8px;padding:8px 16px 10px;border-bottom:1px solid var(--line,#cfd6e2);box-shadow:0 8px 0 var(--sheet-bg,#fff)}
-.sheet .grab{width:44px;height:5px;border-radius:5px;background:#c8cfdb;margin:4px auto 8px}
+/* r178 (FHA-102): the grabber is a <button aria-label="Close">. Its box is 120x44 (the tap target) and sits in the flow where the old
+   5px notch + margins were (4 + 5 + 8 = 17px), pulled up 12px to the top edge of the sheet and overlapping the header row by 19px.
+   Only the 44x5 notch (::before, 12px from the box top) is painted, so the sheet looks the same as before. */
+.sheet .sbar{touch-action:none}
+.sheet .grab{position:relative;z-index:2;display:block;-webkit-appearance:none;appearance:none;border:0;padding:0;background:transparent;width:120px;height:44px;margin:-8px auto -19px;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}
+.sheet .grab::before{content:"";position:absolute;left:50%;top:12px;width:44px;height:5px;margin-left:-22px;border-radius:5px;background:#c8cfdb}
+.sheet .grab:focus-visible{outline:none}
+.sheet .grab:focus-visible::before{outline:3px solid #3b82f6;outline-offset:4px;border-radius:5px}
+.sheet.sg-drag{animation:none!important;transition:none!important;will-change:transform}
+.sheet.sg-settle{animation:none!important;transition:transform .22s cubic-bezier(.2,.8,.2,1)}
+@media (prefers-reduced-motion:reduce){.sheet.sg-settle{transition:none!important}}
 .sheet .sbar .shead{display:flex;justify-content:space-between;align-items:center;margin-bottom:0;background:var(--sheet-bg,#fff);background-image:none}.sheet .sbar .shead h3{color:var(--ink)}
 .sheet .sback{min-height:40px;padding:0 12px 0 8px;margin-right:8px;border-radius:10px;border:0;background:var(--soft,#eef1f6);font-weight:800;font-size:15px;color:var(--ink,#0f172a);cursor:pointer;flex-shrink:0}
 .sheet .sbar .shead h3{flex:1;min-width:0;color:var(--ink)}
@@ -1242,7 +1252,7 @@ html[data-theme="dark"] .mcalday{color:var(--ink)}
 html[data-theme="dark"] .mcalday.on{background:var(--navy);color:#fff}
 html[data-theme="dark"] .mcalhd b{color:var(--accent)}
 html[data-theme="dark"] .sheet-bg{background:rgba(0,0,0,.72)}
-html[data-theme="dark"] .sheet .grab{background:#4b5568}
+html[data-theme="dark"] .sheet .grab::before{background:#4b5568}
 html[data-theme="dark"] #toast{background:#0b1220;color:#fff}
 html[data-theme="dark"] .paycard,.balrow input,.field input,.field select,.field textarea,.timeIn,.tourIn{background:var(--input-bg);color:var(--ink);border-color:var(--line)}
 html[data-theme="dark"] .ot-accrual .ot-mcol,.ot-accrual .ot-range-note,.muted,.hint{color:var(--muted)}
@@ -13070,7 +13080,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '</div>' +
       sectorFilterHtml() +
       '</div>' +
-      '<div class="map-legend" data-sec="4m"><p>Reference map only — it does not give turn-by-turn directions. Use Google, Apple, or Waze for that.</p><p class="build-tag muted" id="mapBuildTag">Build r177 · patrol-test-41232dcdbd75</p></div>' +
+      '<div class="map-legend" data-sec="4m"><p>Reference map only — it does not give turn-by-turn directions. Use Google, Apple, or Waze for that.</p><p class="build-tag muted" id="mapBuildTag">Build r178 · patrol-test-81b5ec9bb4c1</p></div>' +
       '</div>';
     var mapTools = '<div class="dir-map-chrome">' +
       '<div class="dir-map-search"><input id="dirQ" class="dirq acIn" data-ac="map" type="text" value="' + esc(q) + '" placeholder="Search an address or precinct" aria-label="Search an address or precinct" autocomplete="off"></div>' +
@@ -14275,7 +14285,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     NAV.cur = p || { key: 'anon|' + title, fn: null };
     var pg = SHEET_PAGES[(NAV.cur.key || '').split('|')[0]] || '';
     var back = NAV.stack.length ? '<button type="button" class="sback" data-act="navBack" id="sheetBack" aria-label="Back">&lsaquo; Back</button>' : '';
-    sheetRoot.innerHTML = '<div class="sheet-bg" data-act="sheetBg"><div class="sheet' + (back ? ' sub' : '') + '" role="dialog" aria-modal="true" aria-label="' + esc(title) + '"><div class="sbar"><div class="grab"></div><div class="shead"' + (pg ? ' data-sec="' + pg + '"' : '') + '>' + back + '<h3>' + esc(title) + '</h3><div class="shead-acts">' + sug + '<button class="x" data-act="closeSheet" aria-label="' + (back ? 'Close and go back' : 'Close') + '">&times;</button></div></div></div>' + body + '</div></div>';
+    sheetRoot.innerHTML = '<div class="sheet-bg" data-act="sheetBg"><div class="sheet' + (back ? ' sub' : '') + '" role="dialog" aria-modal="true" aria-label="' + esc(title) + '"><div class="sbar"><button type="button" class="grab" data-act="closeSheet" aria-label="Close"></button><div class="shead"' + (pg ? ' data-sec="' + pg + '"' : '') + '>' + back + '<h3>' + esc(title) + '</h3><div class="shead-acts">' + sug + '<button class="x" data-act="closeSheet" aria-label="' + (back ? 'Close and go back' : 'Close') + '">&times;</button></div></div></div>' + body + '</div></div>';
     bindHelpTips(sheetRoot);
     syncNearestBtn();
     syncBodyScrollLock();
@@ -19203,7 +19213,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         '<button type="button" class="' + ((s.defaultCalendar || 'google') === 'apple' ? 'on' : '') + '" data-act="calDefault" data-v="apple">Apple</button></div>' +
       '<h3 style="margin-top:20px" data-sec="9m">Subscribe to calendar</h3>' + calendarSubscribeHtml() +
       '<button class="btn danger block" data-act="reset" data-sec="9k" style="margin-top:20px">Erase all data</button>' +
-      '<p class="build-tag muted" id="appBuildTag">Build r177 · patrol-test-41232dcdbd75</p>');
+      '<p class="build-tag muted" id="appBuildTag">Build r178 · patrol-test-81b5ec9bb4c1</p>');
     loadRecoveryEmail();
   }
 
@@ -21483,6 +21493,94 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     otEditArmed = Date.now();
     A.otEditDetails(t, ev);
   }, true);
+  // r178 (FHA-102): the grabber notch and the header strip (.sbar) of every bottom sheet.
+  // Tap the grabber: closes through the X's own action (data-act="closeSheet" -> navBack). Drag down from the grabber or the header
+  // strip: the sheet follows the finger (downward only, transform). A short drag springs back; more than a third of the sheet's
+  // height, or a fast downward flick, closes it through navBack (the same path as the X, Back, Escape and tapping outside).
+  // If that close leaves the same sheet open (a confirmation the user cancels), it springs back. Drags that start in the content scroll.
+  var SG = { id: null, bar: null, sheet: null, y0: 0, t0: 0, dy: 0, samples: [], active: false, suppressUntil: 0, mouse: false, timer: 0 };
+  var SG_SLOP = 6, SG_FLICK_V = 0.6, SG_FLICK_MIN = 40;
+  function sgNow() { return (window.performance && performance.now) ? performance.now() : Date.now(); }
+  function sgReduce() { try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; } }
+  function sgClear(sheet) {
+    if (!sheet) return;
+    sheet.classList.remove('sg-drag', 'sg-settle');
+    sheet.style.transform = ''; sheet.style.transition = '';
+  }
+  function sgSpringBack(sheet) {
+    if (!sheet || !sheet.isConnected) return;
+    sheet.classList.remove('sg-drag');
+    if (sgReduce()) { sgClear(sheet); return; }
+    sheet.classList.add('sg-settle');
+    sheet.style.transform = '';
+    clearTimeout(SG.timer);
+    SG.timer = setTimeout(function () { if (!SG.active) sgClear(sheet); }, 260);
+  }
+  function sgClose(sheet) {
+    // same close path as the X button
+    var x = sheet.querySelector('.shead .x[data-act="closeSheet"]');
+    if (x) x.click(); else navBack();
+    var still = sheet.isConnected && sheetRoot.contains(sheet) && sheetRoot.querySelector('.sheet') === sheet;
+    if (still) { sgSpringBack(sheet); return; }
+    sgClear(sheet);
+  }
+  function sgDown(ev) {
+    if (SG.id !== null) return;
+    if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+    var t = ev.target;
+    if (!t || !t.closest) return;
+    var bar = t.closest('#sheetRoot .sheet .sbar');
+    if (!bar) return;
+    if (document.getElementById('cfmDlg')) return;
+    var sheet = bar.closest('.sheet');
+    if (!sheet) return;
+    SG.id = ev.pointerId; SG.bar = bar; SG.sheet = sheet; SG.y0 = ev.clientY; SG.t0 = sgNow(); SG.dy = 0; SG.active = false;
+    SG.mouse = ev.pointerType === 'mouse'; SG.samples = [{ y: ev.clientY, t: SG.t0 }];
+  }
+  function sgStart(ev) {
+    SG.active = true;
+    clearTimeout(SG.timer);
+    SG.sheet.classList.remove('sg-settle');
+    SG.sheet.classList.add('sg-drag');
+    try { SG.bar.setPointerCapture(ev.pointerId); } catch (e) {}
+  }
+  function sgMove(ev) {
+    if (SG.id === null || ev.pointerId !== SG.id || !SG.sheet) return;
+    if (!SG.sheet.isConnected) { SG.id = null; SG.active = false; return; }
+    var dy = ev.clientY - SG.y0;
+    if (!SG.active) {
+      if (dy < SG_SLOP) return;
+      sgStart(ev);
+    }
+    if (ev.cancelable) ev.preventDefault();
+    SG.dy = Math.max(0, dy);
+    var now = sgNow();
+    SG.samples.push({ y: ev.clientY, t: now });
+    while (SG.samples.length > 2 && now - SG.samples[0].t > 120) SG.samples.shift();
+    SG.sheet.style.transform = SG.dy ? 'translate3d(0,' + SG.dy + 'px,0)' : '';
+  }
+  function sgUp(ev, cancelled) {
+    if (SG.id === null || ev.pointerId !== SG.id) return;
+    var sheet = SG.sheet, active = SG.active, dy = SG.dy;
+    try { SG.bar.releasePointerCapture(ev.pointerId); } catch (e) {}
+    SG.id = null; SG.active = false; SG.bar = null; SG.sheet = null;
+    if (!active || !sheet) return;
+    SG.suppressUntil = sgNow() + 450; // the click that follows a drag must not press the X / Back / grabber
+    if (cancelled || !sheet.isConnected) { sgSpringBack(sheet); return; }
+    var now = sgNow(), first = SG.samples[0] || { y: ev.clientY, t: now }, dt = Math.max(1, now - first.t);
+    var v = (ev.clientY - first.y) / dt; // px per ms, downward positive
+    var h = sheet.getBoundingClientRect().height || sheet.offsetHeight || 1;
+    if (dy > h / 3 || (dy >= SG_FLICK_MIN && v >= SG_FLICK_V)) sgClose(sheet);
+    else sgSpringBack(sheet);
+  }
+  document.addEventListener('pointerdown', sgDown);
+  document.addEventListener('pointermove', sgMove, { passive: false });
+  document.addEventListener('pointerup', function (ev) { sgUp(ev, false); });
+  document.addEventListener('pointercancel', function (ev) { sgUp(ev, true); });
+  // iOS can turn a downward pull into a native scroll / bounce; once our drag is under way, stop that.
+  document.addEventListener('touchmove', function (ev) { if (SG.active && ev.cancelable) ev.preventDefault(); }, { passive: false });
+  // Mouse: no text selection / image drag from the header strip.
+  document.addEventListener('dragstart', function (ev) { if (ev.target && ev.target.closest && ev.target.closest('#sheetRoot .sheet .sbar')) ev.preventDefault(); });
   document.addEventListener('touchstart', function (ev) {
     var tch = ev.touches && ev.touches[0];
     BODY_LOCK.touchY = tch ? tch.clientY : 0;
@@ -21534,6 +21632,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     ev.preventDefault(); A.msgOpen(row, ev);
   });
   document.addEventListener('click', function (ev) {
+    if (ev.isTrusted && SG.suppressUntil && sgNow() < SG.suppressUntil && ev.target.closest && ev.target.closest('#sheetRoot .sheet .sbar')) { SG.suppressUntil = 0; ev.preventDefault(); ev.stopPropagation(); return; } // r178: click after a header drag
     if (SW.suppressClick) { var same = SW.suppressRow && ev.target.closest && ev.target.closest('.swrow') === SW.suppressRow; SW.suppressClick = false; SW.suppressRow = null; if (same) { ev.preventDefault(); ev.stopPropagation(); return; } }
     if (ui.pdfOpen && !(ev.target.closest && ev.target.closest('#pdfWrap'))) pdfClose();
     var box = document.getElementById('lvOpts');
