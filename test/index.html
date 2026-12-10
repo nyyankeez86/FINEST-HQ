@@ -130,6 +130,10 @@ nav.tabs button[data-tab="overtime"] .tablbl{font-size:10px;font-weight:700;lett
 .otguidban{background:var(--warn-bg);color:var(--warn-fg);border:1px solid var(--warn-line);border-radius:12px;padding:10px 12px;margin:0 0 10px;font-size:13.5px}
 .otguidban b{display:block;margin:0 0 4px;color:var(--warn-fg)}
 .otguidban .otguidacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.ot-accrual .ot-range-nav b{white-space:nowrap}
+.otcapmon{font-size:13px;font-weight:700;color:var(--ink);margin-left:auto;white-space:nowrap}
+.otsyncnote{margin:8px 0 0;font-size:11.5px;color:var(--muted)}
+.otsyncnote.compact{margin:0;font-size:10.5px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46%}
 .otcapnote{margin:8px 0;padding:8px 10px;border-radius:10px;font-size:13px;border:1px solid var(--line);background:var(--soft);color:var(--ink)}
 .otcapnote.warn{background:var(--warn-bg);color:var(--warn-fg);border-color:var(--warn-line)}
 .otcapnote.block{background:var(--bad-bg);color:var(--bad-fg);border-color:#fecaca}
@@ -4633,6 +4637,18 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var end = fromYMD(q === 4 ? y + 1 : y, q === 4 ? 1 : startM + 3, 1) - 1;
     return { year: y, quarter: q, start: start, end: end, startIso: toISO(start), endIso: toISO(end) };
   }
+  // r176: one month-step helper for every month stepper. Month index math on y*12+(m-1), so Dec->Jan and Jan->Dec cross the year in both directions.
+  function shiftMonth(y, m, dir) { var i = (+y) * 12 + (+m - 1) + (+dir || 0), yy = Math.floor(i / 12); return { year: yy, month: i - yy * 12 + 1 }; }
+  // r176: which month the Cash OT caps card (2i) shows for the period chosen in card 2a. month -> that month; quarter/year -> the month
+  // containing today when today is inside the range, else the range's last month; OT period -> the month containing today.
+  function otCapMonthForScope(scope, y, m, q, ty, tm) {
+    function key(yy, mm) { return (+yy) + '-' + ('0' + (+mm)).slice(-2); }
+    y = +y; m = +m; q = +q; ty = +ty; tm = +tm;
+    if (scope === 'month' && y && m >= 1 && m <= 12) return key(y, m);
+    if (scope === 'quarter' && y && q >= 1 && q <= 4) { var a = (q - 1) * 3 + 1, z = a + 2; return y === ty && tm >= a && tm <= z ? key(ty, tm) : key(y, z); }
+    if (scope === 'year' && y) return key(y, y === ty ? tm : 12);
+    return key(ty, tm);
+  }
   function shiftQuarter(y, q, dir) {
     q = +q + (dir || 0);
     y = +y;
@@ -6388,7 +6404,115 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function usernameEmail(u, domain) { return normUsername(u) + '@' + String(domain || 'users.patrol-schedule.invalid').toLowerCase(); }
   function stableStr(v) { if (v === null || typeof v !== 'object') return JSON.stringify(v === undefined ? null : v); if (Array.isArray(v)) return '[' + v.map(stableStr).join(',') + ']'; return '{' + Object.keys(v).filter(function (k) { return v[k] !== undefined; }).sort().map(function (k) { return JSON.stringify(k) + ':' + stableStr(v[k]); }).join(',') + '}'; }
   function hashStr(s) { var h = 0x811c9dc5; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return ('0000000' + h.toString(16)).slice(-8) + '-' + s.length; }
-  function stripPrivate(kind, data) { if (!data || typeof data !== 'object' || !CLOUD_PRIVATE[kind]) return data; var o = copy(data); CLOUD_PRIVATE[kind].forEach(function (k) { delete o[k]; }); return o; }
+  function stripPrivate(kind, data) { if (!data || typeof data !== 'object' || !CLOUD_PRIVATE[kind]) return data; var o = copy(data); CLOUD_PRIVATE[kind].forEach(function (k) { delete o[k]; }); if (kind === 'settings') OT_SYNC_LOCAL.forEach(function (k) { delete o[k]; }); return o; }
+  // ---- r176: OT guidelines (per month), saved OT codes and the carried-over OT Type sync as their own records ----
+  // (kinds ot_caps / ot_codes / ot_type in public.user_records, own-row RLS; not inside settings/main any more, so a later edit of any
+  // other setting can no longer overwrite them). Each record carries u = the time the user last changed it; the newest u wins.
+  var OT_SYNC_LOCAL = ['otCaps', 'otCodes', 'otTypeByMonth', 'otSig', 'otAt'];
+  var OT_KINDS = { ot_caps: 1, ot_codes: 1, ot_type: 1 };
+  var OT_MKEY = /^\d{4}-\d{2}$/;
+  function otCapsRawMap(raw) {
+    var map = {};
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return map;
+    Object.keys(raw).forEach(function (k) { if ((OT_MKEY.test(k) || k === 'default') && raw[k] && typeof raw[k] === 'object') map[k] = raw[k]; });
+    var leg = otCapsLegacyDefault(raw); if (leg && !map.default) map.default = leg;
+    return map;
+  }
+  function cleanOtTypeRef(v) {
+    if (!v || typeof v !== 'object') return null;
+    var id = String(v.id || '').trim(), label = String(v.label || '').replace(/\s+/g, ' ').trim();
+    return id || label ? { id: id, label: label } : null;
+  }
+  function otTypeMap(raw) {
+    var m = {};
+    if (raw && typeof raw === 'object' && !Array.isArray(raw)) Object.keys(raw).forEach(function (k) { var v = cleanOtTypeRef(raw[k]); if (OT_MKEY.test(k) && v) m[k] = v; });
+    return m;
+  }
+  // The syncable OT items of a settings object: [{ kind, key, id, data, sig }] (data has no timestamp; sig = hash of data)
+  function otSyncItems(se) {
+    se = se || {}; var out = [];
+    var caps = otCapsRawMap(se.otCaps);
+    Object.keys(caps).sort().forEach(function (k) { out.push({ kind: 'ot_caps', key: k, id: 'caps|' + k, data: cleanOtCapMonth(caps[k]) }); });
+    var list = otCodeList(se.otCodes).map(function (c) { return { id: c.id, label: c.label, created: c.created || '', updated: c.updated || '' }; });
+    if (list.length || (se.otSig && se.otSig.codes !== undefined) || (se.otAt && se.otAt.codes)) out.push({ kind: 'ot_codes', key: 'main', id: 'codes', data: { list: list } });
+    var types = otTypeMap(se.otTypeByMonth);
+    Object.keys(types).sort().forEach(function (k) { out.push({ kind: 'ot_type', key: k, id: 'type|' + k, data: types[k] }); });
+    out.forEach(function (it) { it.sig = hashStr(stableStr(it.data)); });
+    return out;
+  }
+  // Called on every local save: an item whose content changed gets the current time as its "updated" stamp. The first call on a device
+  // (and anything that arrives from the cloud) only records a baseline, so existing local values keep an old stamp and migrate up
+  // without beating a newer cloud copy.
+  function otStamp(st, now) {
+    if (!st) return;
+    var se = st.settings = st.settings || {};
+    se.otSig = se.otSig || {}; se.otAt = se.otAt || {};
+    var init = !!se.otSig._init;
+    otSyncItems(se).forEach(function (it) {
+      var old = se.otSig[it.id];
+      if (old === it.sig) return;
+      se.otSig[it.id] = it.sig;
+      if (old !== undefined || init) se.otAt[it.id] = now;
+    });
+    se.otSig._init = 1;
+  }
+  function otApply(s, kind, key, data, deleted) {
+    if (deleted) data = null;
+    var se = s.settings = s.settings || {}; se.otSig = se.otSig || {}; se.otAt = se.otAt || {};
+    var u = data ? (+data.u || 0) : 0, id = '';
+    if (kind === 'ot_caps') {
+      if (!(OT_MKEY.test(key) || key === 'default')) return s;
+      var map = otCapsRawMap(se.otCaps); id = 'caps|' + key;
+      if (data) map[key] = cleanOtCapMonth(data); else delete map[key];
+      se.otCaps = map;
+    } else if (kind === 'ot_codes') {
+      id = 'codes'; se.otCodes = data ? otCodeList(data.list) : [];
+    } else if (kind === 'ot_type') {
+      if (!OT_MKEY.test(key)) return s;
+      var tm = otTypeMap(se.otTypeByMonth); id = 'type|' + key;
+      var ref = data ? cleanOtTypeRef(data) : null;
+      if (ref) tm[key] = ref; else delete tm[key];
+      se.otTypeByMonth = tm;
+    }
+    var f = otSyncItems(se).filter(function (it) { return it.id === id; })[0];
+    if (f) { se.otSig[id] = f.sig; se.otAt[id] = u; } else { delete se.otSig[id]; delete se.otAt[id]; }
+    return s;
+  }
+  // Older app versions (r172 and before) kept OT guidelines/codes inside the settings record. When such a record arrives, fill in what this
+  // device lacks (months it has no guidelines for; codes only if it has none). Never overwrites a local value.
+  function otLegacyImport(s, raw) {
+    if (!raw || typeof raw !== 'object') return;
+    var se = s.settings = s.settings || {}, did = false;
+    if (raw.otCaps && typeof raw.otCaps === 'object') {
+      var theirs = otCapsRawMap(raw.otCaps), mine = otCapsRawMap(se.otCaps);
+      Object.keys(theirs).forEach(function (k) { if (!mine[k]) { mine[k] = cleanOtCapMonth(theirs[k]); did = true; } });
+      if (did) se.otCaps = mine;
+    }
+    if (Array.isArray(raw.otCodes) && !otCodeList(se.otCodes).length) { var l = otCodeList(raw.otCodes); if (l.length) { se.otCodes = l; did = true; } }
+    if (did) {
+      se.otSig = se.otSig || {}; se.otAt = se.otAt || {};
+      otSyncItems(se).forEach(function (it) { if (se.otSig[it.id] === undefined) { se.otSig[it.id] = it.sig; se.otAt[it.id] = 0; } });
+    }
+  }
+  // r176 OT Type carry-over: the type for a month is the one saved for it (otTypeByMonth, synced) or else the type on its latest overtime
+  // entry; a month with none carries the most recent earlier month's type (else the latest month there is). Returns { id, from, own } or null.
+  function otTypeCarry(settings, entries, monthKey) {
+    if (!OT_MKEY.test(String(monthKey || ''))) return null;
+    var cand = {}, latest = {}, by = otTypeMap(settings && settings.otTypeByMonth);
+    (entries || []).forEach(function (e) {
+      if (!e || !e.type) return;
+      var mk = String(e.date || '').slice(0, 7); if (!OT_MKEY.test(mk)) return;
+      var w = String(e.updated || e.date || '');
+      if (!latest[mk] || w >= latest[mk].w) latest[mk] = { w: w, id: String(e.type) };
+    });
+    Object.keys(latest).forEach(function (k) { cand[k] = latest[k].id; });
+    Object.keys(by).forEach(function (k) { if (by[k].id) cand[k] = by[k].id; });
+    if (cand[monthKey]) return { id: cand[monthKey], from: monthKey, own: true };
+    var keys = Object.keys(cand).sort(), prev = keys.filter(function (k) { return k < monthKey; });
+    var pick = prev.length ? prev[prev.length - 1] : (keys.length ? keys[keys.length - 1] : '');
+    return pick ? { id: cand[pick], from: pick, own: false } : null;
+  }
+
   // The whole local state as a flat list of records { kind, key, data } (what gets synced)
   var SYNC_MAPS = ['tours', 'leave', 'assignments', 'extra15', 'slips'];
   function syncRecords(state) {
@@ -6397,6 +6521,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (st.settings) out.push({ kind: 'settings', key: 'main', data: stripPrivate('settings', st.settings) });
     if (st.sync && Object.keys(st.sync).length) out.push({ kind: 'calsync', key: 'main', data: copy(st.sync) });
     if (st.dirMine != null) out.push({ kind: 'dirMine', key: 'main', data: cleanDirMine(st.dirMine) });
+    otSyncItems(st.settings).forEach(function (it) { var d = copy(it.data); d.u = +((st.settings.otAt || {})[it.id]) || 0; out.push({ kind: it.kind, key: it.key, data: d }); });
     SYNC_MAPS.forEach(function (k) { var m = st[k] || {}; Object.keys(m).sort().forEach(function (key) { if (m[key] != null) out.push({ kind: k, key: key, data: copy(m[key]) }); }); });
     (st.overtime || []).forEach(function (e) { if (e && e.id != null) out.push({ kind: 'overtime', key: String(e.id), data: copy(e) }); });
     return out;
@@ -6406,7 +6531,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function applyRecord(state, kind, key, data, deleted) {
     var s = copy(state || {}); if (deleted) data = null;
     if (kind === 'profile') { if (!data) return s; var keep = {}; CLOUD_PRIVATE.profile.forEach(function (f) { keep[f] = s.profile && s.profile[f] != null ? s.profile[f] : ''; }); s.profile = Object.assign(stripPrivate('profile', data), keep); return s; }
-    if (kind === 'settings') { if (!data) return s; var ks = {}; CLOUD_PRIVATE.settings.forEach(function (f) { if (s.settings && s.settings[f] !== undefined) ks[f] = s.settings[f]; }); s.settings = Object.assign({}, s.settings || {}, stripPrivate('settings', data), ks); return s; }
+    if (kind === 'settings') { if (!data) return s; var ks = {}; CLOUD_PRIVATE.settings.forEach(function (f) { if (s.settings && s.settings[f] !== undefined) ks[f] = s.settings[f]; }); s.settings = Object.assign({}, s.settings || {}, stripPrivate('settings', data), ks); otLegacyImport(s, data); return s; }
+    if (OT_KINDS[kind]) return otApply(s, kind, key, data, deleted);
     if (kind === 'calsync') { s.sync = data ? copy(data) : {}; return s; }
     if (kind === 'dirMine') { s.dirMine = data ? cleanDirMine(data) : emptyDirMine(); return s; }
     if (SYNC_MAPS.indexOf(kind) >= 0) { s[kind] = Object.assign({}, s[kind] || {}); if (data) s[kind][key] = copy(data); else delete s[kind][key]; return s; }
@@ -6418,7 +6544,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function syncPlan(meta, state, now) {
     var m = copy(meta || {}); m.recs = m.recs || {}; var seen = {}, dirty = [];
     syncRecords(state).forEach(function (r) { var id = recId(r.kind, r.key), h = hashStr(stableStr(r.data)), cur = m.recs[id]; seen[id] = r;
-      if (!cur || cur.x || cur.h !== h) m.recs[id] = { h: h, t: Math.max(now, cur ? cur.t + 1 : 0), d: 1 }; });
+      if (!cur || cur.x || cur.h !== h) m.recs[id] = { h: h, t: Math.max(OT_KINDS[r.kind] ? (+r.data.u || 1) : now, cur ? cur.t + 1 : 0), d: 1 }; });
     Object.keys(m.recs).forEach(function (id) { var cur = m.recs[id]; if (!seen[id] && !cur.x) m.recs[id] = { h: '', t: Math.max(now, cur.t + 1), d: 1, x: 1 }; });
     Object.keys(m.recs).forEach(function (id) { var cur = m.recs[id]; if (!cur.d) return; var i = id.indexOf('|'), kind = id.slice(0, i), key = id.slice(i + 1);
       dirty.push({ kind: kind, key: key, data: cur.x ? null : seen[id].data, deleted: !!cur.x, client_ts: cur.t }); });
@@ -8688,7 +8814,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     travelEligible: travelEligible, travelSuggest: travelSuggest, travelMinutes: travelMinutes, cleanTravel: cleanTravel, travelPay: travelPay, precinctAt: precinctAt, precinctForAddress: precinctForAddress, inNycBox: inNycBox,
     finishTimeInput: finishTimeInput, otEntryPayBase: otEntryPayBase,
     cleanFuelFilter: cleanFuelFilter, visibleFuelFilter: visibleFuelFilter, effectiveFuelFilter: effectiveFuelFilter, fuelMatches: fuelMatches, fuelRmpIncompatible: fuelRmpIncompatible, haversineMiles: haversineMiles, nearestFuel: nearestFuel, FUEL_RMP_NOTE: FUEL_RMP_NOTE, FUEL_SOURCE_NOTE: FUEL_SOURCE_NOTE, FUEL_TYPES: FUEL_TYPES, pointInGeom: pointInGeom, firstContaining: firstContaining, nearestStation: nearestStation, coverAt: coverAt,
-    otTypeOf: otTypeOf, builtinOtTypes: builtinOtTypes, otCustomId: otCustomId, isBuiltinOtId: isBuiltinOtId, cleanOtCode: cleanOtCode, otCodeList: otCodeList, otTypes: otTypes, rememberOtCode: rememberOtCode, renameOtCode: renameOtCode, deleteOtCode: deleteOtCode, resolveOtType: resolveOtType, monthKeyOfOt: monthKeyOfOt, otEntryCashTime: otEntryCashTime, otGlanceMonthSummary: otGlanceMonthSummary, otTotalsByType: otTotalsByType, parseCapHours: parseCapHours, cleanOtCapLine: cleanOtCapLine, cleanOtCapMonth: cleanOtCapMonth, otCapMonthHasCaps: otCapMonthHasCaps, otCapsMap: otCapsMap, otCapsLegacyDefault: otCapsLegacyDefault, otCapsForMonth: otCapsForMonth, previousOtCapMonth: previousOtCapMonth, copyOtCaps: copyOtCaps, otCapPresets: otCapPresets, applyOtCapPreset: applyOtCapPreset, otHoursForCaps: otHoursForCaps, otCapUsage: otCapUsage, otCapCheck: otCapCheck, otCapRoundHours: otCapRoundHours, otCapFmtHours: otCapFmtHours, otCapSplitMessage: otCapSplitMessage, otCapSplitSuggest: otCapSplitSuggest,
+    otTypeOf: otTypeOf, otStamp: otStamp, otSyncItems: otSyncItems, otTypeCarry: otTypeCarry, otCapMonthForScope: otCapMonthForScope, shiftMonth: shiftMonth, builtinOtTypes: builtinOtTypes, otCustomId: otCustomId, isBuiltinOtId: isBuiltinOtId, cleanOtCode: cleanOtCode, otCodeList: otCodeList, otTypes: otTypes, rememberOtCode: rememberOtCode, renameOtCode: renameOtCode, deleteOtCode: deleteOtCode, resolveOtType: resolveOtType, monthKeyOfOt: monthKeyOfOt, otEntryCashTime: otEntryCashTime, otGlanceMonthSummary: otGlanceMonthSummary, otTotalsByType: otTotalsByType, parseCapHours: parseCapHours, cleanOtCapLine: cleanOtCapLine, cleanOtCapMonth: cleanOtCapMonth, otCapMonthHasCaps: otCapMonthHasCaps, otCapsMap: otCapsMap, otCapsLegacyDefault: otCapsLegacyDefault, otCapsForMonth: otCapsForMonth, previousOtCapMonth: previousOtCapMonth, copyOtCaps: copyOtCaps, otCapPresets: otCapPresets, applyOtCapPreset: applyOtCapPreset, otHoursForCaps: otHoursForCaps, otCapUsage: otCapUsage, otCapCheck: otCapCheck, otCapRoundHours: otCapRoundHours, otCapFmtHours: otCapFmtHours, otCapSplitMessage: otCapSplitMessage, otCapSplitSuggest: otCapSplitSuggest,
     pdfCalendarList: pdfCalendarList, pdfCalendarMonth: pdfCalendarMonth, pdfCalendarBytes: pdfCalendarBytes, pdfCalendarFileName: pdfCalendarFileName, pdfBuildDocument: pdfBuildDocument, pdfMonthContent: pdfMonthContent, pdfYearContent: pdfYearContent, pdfOtjLogoJpeg: pdfOtjLogoJpeg, pdfSlug: pdfSlug
   };
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -8819,9 +8945,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return m;
   }
   function load() { try { var r = localStorage.getItem(KEY); if (r) { var raw = JSON.parse(r), n = normalize(raw); if (n.profile && raw.profile && !(Array.isArray(raw.profile.assignHist) && raw.profile.assignHist.length)) localStorage.setItem(KEY, JSON.stringify(n)); return n; } } catch (e) {} return defaultState(); } // one-time history migration is written back on this device (no sync push)
-  function save(quiet) { if (!quiet) S.updatedAt = new Date().toISOString(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Could not save on this device'); } if (typeof PSM !== 'undefined' && PSM) shotPrune(); if (typeof touchPrivateProfile === 'function') touchPrivateProfile(); if (typeof scheduleSync === 'function') scheduleSync(); }
+  function save(quiet) { if (!quiet) S.updatedAt = new Date().toISOString(); try { E.otStamp(S, Date.now()); } catch (e) {} try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Could not save on this device'); } if (typeof PSM !== 'undefined' && PSM) shotPrune(); if (typeof touchPrivateProfile === 'function') touchPrivateProfile(); if (typeof scheduleSync === 'function') scheduleSync(); }
 
   var S = load();
+  try { E.otStamp(S, Date.now()); } catch (e) {} // r176: baseline for OT guideline sync (no timestamp change on an untouched install)
   var T = E.today(), tp = E.parts(T);
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, payOpen: {}, calPeek: null, calPeekPicker: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
@@ -8887,6 +9014,46 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function otType(id) { return E.otTypeOf(id, otCodesStored()); }
   function otCodesStored() { return (S.settings && S.settings.otCodes) || []; }
   function otCapsStored() { return (S.settings && S.settings.otCaps) || {}; }
+  // ---- r176: OT Type carry-over from month to month, and the "saved to your account" line for OT guidelines ----
+  function otTypeCarryFor(iso) {
+    var c = E.otTypeCarry(S.settings, S.overtime, currentOtMonthKey(iso));
+    if (!c) return null;
+    var t = otType(c.id); if (!t || t.missing) return null;
+    return { id: c.id, label: t.label, from: c.from, own: c.own };
+  }
+  function otRememberMonthType(iso, typeId) {
+    if (!typeId || !E.isISODate(iso)) return;
+    S.settings = S.settings || {};
+    if (!S.settings.otTypeByMonth || typeof S.settings.otTypeByMonth !== 'object') S.settings.otTypeByMonth = {};
+    S.settings.otTypeByMonth[iso.slice(0, 7)] = { id: typeId, label: otType(typeId).label };
+  }
+  function otTypeCarryNoteHtml() {
+    var c = ui.otTypeCarry; if (!c) return '';
+    var p = String(c.from).split('-');
+    return '<div class="hint" id="otTypeCarryNote">Carried over from ' + esc((MONTHS[+p[1] - 1] || '') + ' ' + p[0]) + '. Change it if this month is different.</div>';
+  }
+  function otTypeOnDateChange() {
+    var f = document.getElementById('otForm'), fld = document.getElementById('otTypeField');
+    if (!f || !fld || f.dataset.id || fld.dataset.touched === '1') return;
+    var cr = otTypeCarryFor(otTravDay());
+    var old = document.getElementById('otTypeCarryNote'); if (old) old.remove();
+    if (!cr) return;
+    otApplyType(otType(cr.id), true);
+    ui.otTypeCarry = cr.own ? null : cr;
+    var err = document.getElementById('otTypeErr');
+    if (err && ui.otTypeCarry) err.insertAdjacentHTML('beforebegin', otTypeCarryNoteHtml());
+  }
+  function otSyncNoteText() {
+    if (!CL.enabled) return '';
+    if (!cloudReady()) return 'Saved on this device';
+    var pend = 0; try { pend = E.syncPlan(SM, S, Date.now()).dirty.filter(function (r) { return /^ot_(caps|codes|type)$/.test(r.kind); }).length; } catch (e) {}
+    if (CL.status === 'offline' || !online()) return pend ? 'Offline \u00b7 will sync later' : 'Saved to your account';
+    if (CL.status === 'error') return 'Sync problem \u00b7 will retry';
+    if (pend || CL.status === 'syncing') return 'Syncing\u2026';
+    return 'Saved to your account';
+  }
+  function otSyncNoteCompactHtml() { var t = otSyncNoteText(); return t ? '<span class="otsyncnote compact" id="otCapSyncNote" role="status">' + esc(t) + '</span>' : ''; }
+  function otSyncNoteHtml() { var t = otSyncNoteText(); return t ? '<div class="otsyncnote" id="otCapSyncNote" role="status">' + esc(t) + '</div>' : ''; }
   function currentOtMonthKey(iso) {
     if (E.isISODate(iso)) return iso.slice(0, 7);
     return E.toISO(T).slice(0, 7);
@@ -8896,8 +9063,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var inp = document.getElementById('otTypeInput');
     return E.resolveOtType(hid ? hid.value : '', inp ? inp.value : '', otCodesStored());
   }
-  function otApplyType(t) {
+  function otApplyType(t, auto) {
     if (!t) return;
+    var fld = document.getElementById('otTypeField'); if (fld && !auto) fld.dataset.touched = '1';
+    var cnote = document.getElementById('otTypeCarryNote'); if (cnote) cnote.remove();
     var hid = document.getElementById('otType'), inp = document.getElementById('otTypeInput');
     if (hid) hid.value = t.id || '';
     if (inp) inp.value = t.label || '';
@@ -8984,7 +9153,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       (types.length ? '<button type="button" class="btn sm" data-act="otCodes" id="otCodesBtn">Saved codes</button>' : '') + '</div>' +
       '<input id="otTypeInput" value="' + esc(cur.label || '') + '" autocomplete="off" autocapitalize="words" placeholder="Type a code or pick a recent one"' + (used.length ? ' list="otRecentCodes"' : '') + ' aria-describedby="otTypeErr">' +
       '<input type="hidden" id="otType" value="' + esc(cur.id || '') + '">' +
-      dataHtml + chipHtml +
+      dataHtml + chipHtml + otTypeCarryNoteHtml() +
       '<div class="err" id="otTypeErr" role="alert"></div>' +
       '<div class="pdvpick" id="otTypePicker" hidden><div' + (types.length < 6 ? ' hidden' : '') + '><input id="otTypeQ" type="search" autocomplete="off" placeholder="Search codes"></div><div id="otTypeList"></div></div></div>';
   }
@@ -9022,17 +9191,17 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return '<div class="otcaprow' + cls + '"><div class="otcaphd"><b>' + esc(row.label) + (row.hard ? ' <span class="otcaphard">Hard cap</span>' : '') + '</b><span class="otcapmeta">' + hrs(row.used) + ' / ' + hrs(row.cap) + '</span></div><span class="otcaprem">' + remTxt + '</span><div class="otcapbar' + cls + '" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(pct) + '" aria-label="' + esc(row.label + ' ' + hrs(row.used) + ' of ' + hrs(row.cap)) + '"><span style="width:' + pct + '%"></span></div></div>';
   }
   function otCapMonthKey() {
-    if (ui.otCapMonth && /^\d{4}-\d{2}$/.test(ui.otCapMonth)) return ui.otCapMonth;
-    if (ui.otScope === 'month' && ui.otScopeY && ui.otScopeM) return ui.otScopeY + '-' + ('0' + ui.otScopeM).slice(-2);
-    return currentOtMonthKey();
+    // r176: the Cash OT caps card (2i) has no stepper of its own; it follows the period chosen in card 2a.
+    ensureOtScope();
+    return E.otCapMonthForScope(ui.otScope, ui.otScopeY, ui.otScopeM, ui.otScopeQ, tp.y, tp.m);
   }
   function otCapShiftMonth(mk, dir) {
-    var p = String(mk || '').split('-'), y = +p[0], m = +p[1] + (dir || 0);
-    if (!y || !m) return mk;
-    while (m < 1) { m += 12; y--; }
-    while (m > 12) { m -= 12; y++; }
-    if (y < 2000 || y > 2100) return mk;
-    return y + '-' + ('0' + m).slice(-2);
+    // r176: the old "if (!y || !m) return mk" treated month 0 (January minus one) as "no month" and refused to go back past January.
+    var p = String(mk || '').split('-'), y = +p[0], m = +p[1];
+    if (!y || !(m >= 1 && m <= 12)) return mk;
+    var n = E.shiftMonth(y, m, dir);
+    if (n.year < 2000 || n.year > 2100) return mk;
+    return n.year + '-' + ('0' + n.month).slice(-2);
   }
   function syncOtViewMonth(mk) {
     mk = String(mk || '');
@@ -9056,7 +9225,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var caps = E.otCapsForMonth(otCapsStored(), monthKey);
     var ym = monthKey.split('-');
     var title = 'Cash OT caps';
-    var html = '<div class="card otcapcard" data-sec="2i" id="otCapUsage"><div class="pdvendhd"><h3>' + esc(title) + '</h3>' + otCapMonthNavHtml(monthKey) + '<button type="button" class="btn sm" data-act="otCapsSetup" data-month="' + esc(monthKey) + '" id="otCapEditBtn">Edit</button></div>';
+    var html = '<div class="card otcapcard" data-sec="2i" id="otCapUsage"><div class="pdvendhd"><h3>' + esc(title) + '</h3>' + '<b class="otcapmon" id="otCapMonthLabel">' + esc((MONTHS[+ym[1] - 1] || '') + ' ' + ym[0]) + '</b>' + otSyncNoteCompactHtml() + '<button type="button" class="btn sm" data-act="otCapsSetup" data-month="' + esc(monthKey) + '" id="otCapEditBtn">Edit</button></div>';
     if (!E.otCapMonthHasCaps(caps)) {
       var prev = E.previousOtCapMonth(otCapsStored(), monthKey);
       html += '<p class="muted" id="otCapEmptyMonth" style="margin:8px 0 0;font-size:13px">No guidelines for ' + esc((MONTHS[+ym[1] - 1] || '') + ' ' + ym[0]) + '.</p>';
@@ -9133,12 +9302,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         '</select>') : '<div class="empty" id="otCapAddEmpty" style="margin:0 0 8px">No saved codes yet. Type a new code below.</div>') +
       '<div class="row" style="gap:8px;margin-top:6px"><input id="otCapAddNew" autocomplete="off" autocapitalize="words" placeholder="Or type a new code">' +
       '<button type="button" class="btn sm" data-act="otCapAddType" id="otCapAddBtn">Add</button></div></div>' +
-      '<button type="button" class="btn primary block" data-act="otCapSave" id="otCapSaveBtn">Save guidelines</button></form>';
+      otSyncNoteHtml() + '<button type="button" class="btn primary block" data-act="otCapSave" id="otCapSaveBtn">Save guidelines</button></form>';
     openSheet(title, body);
   }
   function otCodesManageSheet() {
     var codes = E.otCodeList(otCodesStored());
-    var html = '<div id="otCodeManage"><p class="muted" style="margin:0 0 10px;font-size:13px">OT codes are saved on this device with your other settings, and only for your account.</p>';
+    var html = '<div id="otCodeManage"><p class="muted" style="margin:0 0 10px;font-size:13px">OT codes are saved in your account, so a new phone has them when you sign in. They are also kept on this device, so they work offline.</p>';
     if (!codes.length) html += '<div class="empty">No OT codes yet. Type one when you log overtime or add one on the OT guidelines sheet.</div>';
     codes.forEach(function (c) {
       html += '<div class="item" style="display:block"><div class="main"><div class="t1">' + esc(c.label) + '</div></div>' +
@@ -10373,6 +10542,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       changed++;
     });
     if (!changed) return toast('Select at least one entry.');
+    (S.overtime || []).forEach(function (e) { if (set[e.id]) otRememberMonthType(e.date, t.id); });
     ui.otSel = false; ui.otSelIds = {};
     save();
     closeSheet();
@@ -10514,7 +10684,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       sub = 'expected ' + fmt(ppPay, 'md');
     } else if (scope === 'month') {
       range = { start: E.fromYMD(ui.otScopeY, ui.otScopeM, 1), end: E.fromYMD(ui.otScopeM === 12 ? ui.otScopeY + 1 : ui.otScopeY, ui.otScopeM === 12 ? 1 : ui.otScopeM + 1, 1) - 1 };
-      title = MONTHS[ui.otScopeM - 1].slice(0, 3) + ' ' + ui.otScopeY;
+      title = MONTHS[ui.otScopeM - 1] + ' ' + ui.otScopeY; // r176: full month name
     } else if (scope === 'year') {
       range = { start: E.fromYMD(ui.otScopeY, 1, 1), end: E.fromYMD(ui.otScopeY, 12, 31) };
       title = String(ui.otScopeY);
@@ -12919,7 +13089,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '</div>' +
       sectorFilterHtml() +
       '</div>' +
-      '<div class="map-legend" data-sec="4m"><p>Reference map only — it does not give turn-by-turn directions. Use Google, Apple, or Waze for that.</p><p class="build-tag muted" id="mapBuildTag">Build r175 · patrol-test-ba729e44c634</p></div>' +
+      '<div class="map-legend" data-sec="4m"><p>Reference map only — it does not give turn-by-turn directions. Use Google, Apple, or Waze for that.</p><p class="build-tag muted" id="mapBuildTag">Build r176 · patrol-test-a7bbeb0100cd</p></div>' +
       '</div>';
     var mapTools = '<div class="dir-map-chrome">' +
       '<div class="dir-map-search"><input id="dirQ" class="dirq acIn" data-ac="map" type="text" value="' + esc(q) + '" placeholder="Search an address or precinct" aria-label="Search an address or precinct" autocomplete="off"></div>' +
@@ -14997,7 +15167,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '<div class="field" data-sec="19c"><div class="row"><div class="field"><label for="pdStart">Start time</label><input id="pdStart" class="timeIn" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="HH:MM" value="' + esc(pd.start || '') + '"></div>' +
       '<div class="field"><label for="pdEnd">End time</label><input id="pdEnd" class="timeIn" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="HH:MM" value="' + esc(pd.end || '') + '"></div>' +
       '<div class="field otdur"><label for="pdDur">Hrs : Min</label><input id="pdDur" class="pddurout" inputmode="decimal" autocomplete="off" placeholder="auto" value="' + esc(pd.durationMin ? E.fmtHM(pd.durationMin) : '') + '"></div></div>' +
-      otOvernightHint() +
+      otOvernightHint('End time') +
       '<div class="hint" id="pdDurHint">From the time range (may cross midnight). :59 rounds up to the hour.</div></div>' +
       '<div class="field" data-sec="19d"><div class="pdvendhd"><label for="pdVendor">Vendor</label><button type="button" class="btn sm" data-act="pdVendors" id="pdVendorsBtn">Previous vendors</button></div>' +
       '<input id="pdVendor" value="' + esc(pd.vendor || '') + '" autocomplete="off" autocapitalize="words" placeholder="Please provide a vendor name">' +
@@ -15627,7 +15797,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var pend = Object.keys(SM.recs || {}).filter(function (k) { return SM.recs[k].d; }).length + Object.keys(SM.slipQ || {}).length + shotPending();
     return t + (pend && CL.status !== 'syncing' ? ' \u00b7 ' + pend + ' change' + (pend === 1 ? '' : 's') + ' waiting to upload' : '');
   }
-  function refreshSyncLine() { var e = document.getElementById('syncLine'); if (e) e.textContent = syncLine(); }
+  function refreshSyncLine() { var e = document.getElementById('syncLine'); if (e) e.textContent = syncLine(); Array.prototype.forEach.call(document.querySelectorAll('.otsyncnote'), function (on) { on.textContent = otSyncNoteText(); }); }
   function privacyCopyHtml() {
     return '<div class="privnote"><p>We never sell your data.</p>' +
       '<p>Your entries — schedule, overtime, leave, assignments, slips, and other records synced to your account — are tied to your account and protected so other users and app admins cannot view them.</p>' +
@@ -15645,7 +15815,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (!CL.enabled) return '';
     return '<h3 style="margin-top:0" id="acctHead" data-sec="9a">Account</h3><div class="acct"><div><b>' + esc(CS.username || '') + '</b>' + (CS.role === 'admin' ? ' <span class="betatag">admin</span>' : '') + '<div class="muted" id="syncLine" style="font-size:13px">' + esc(syncLine()) + '</div></div></div>' +
       '<div class="row" style="margin-bottom:6px"><button class="btn sm" data-act="syncNowBtn">Sync now</button>' + (canChangePassword() ? '<button class="btn sm" data-act="pwChangeOpen" id="pwChangeBtn">Change password</button>' : '') + (CS.role === 'admin' ? '<button class="btn sm" data-act="adminOpen" id="adminBtn">Admin: beta users</button>' + (isDirectoryAdmin() ? '<button class="btn sm" data-act="dirAccessAdminOpen" id="dirAccessAdminBtn">Verified Access<span class="vdir-badge" id="dirAccessBadge"' + (CL.dirPendingCount ? '' : ' hidden') + '>' + (CL.dirPendingCount ? CL.dirPendingCount : '') + '</span></button>' : '') : '') + '<button class="btn sm" data-act="authSignOut">Sign out</button></div>' +
-      '<div class="muted" id="syncWhat" data-sec="9a" style="font-size:12px;margin:2px 0 10px">Synced to your account: schedule, tours, overtime, leave and balances, assignments, paid details and their screenshots, slips, profile (incl. tax, reference and shield numbers, home address), settings, Maps key, appearance and navigation app. A new phone gets all of it when you sign in.</div>' +
+      '<div class="muted" id="syncWhat" data-sec="9a" style="font-size:12px;margin:2px 0 10px">Synced to your account: schedule, tours, overtime, leave and balances, assignments, paid details and their screenshots, slips, profile (incl. tax, reference and shield numbers, home address), settings, OT guidelines, saved OT codes and the OT Type carried from month to month, Maps key, appearance and navigation app. A new phone gets all of it when you sign in.</div>' +
       recoveryEmailRow();
   }
 
@@ -17601,7 +17771,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       return '<div class="sebox"' + (prefix === 'worked' ? ' id="seBox" data-d="' + d + '" data-sl="' + (regLen || '') + '" data-ss="' + esc(defStart) + '"' : '') + '><div class="row">' +
         '<div class="field">' + dateFrame(prefix + 'StartDate', startDate, 'Date from') + '<label for="' + startId + '">Tour start</label><input id="' + startId + '" class="timeIn" inputmode="numeric" enterkeyhint="next" maxlength="13" autocomplete="off" placeholder="HHMM" value="' + esc(startVal) + '"><div class="err" id="' + startId + '-err"></div>' +
         '<button type="button" class="btn sm schedfill" data-act="fillSched" data-for="' + prefix + '">Default Tour</button></div>' +
-        '<div class="field">' + dateFrame(prefix + 'EndDate', endDate, 'Date to') + '<label for="' + endId + '">Tour end</label><input id="' + endId + '" class="timeIn" inputmode="numeric" pattern="[0-9:]*" maxlength="5" autocomplete="off" placeholder="HHMM" value="' + esc(endVal) + '"><div class="err" id="' + endId + '-err"></div></div></div>' + otOvernightHint() + '</div>';
+        '<div class="field">' + dateFrame(prefix + 'EndDate', endDate, 'Date to') + '<label for="' + endId + '">Tour end</label><input id="' + endId + '" class="timeIn" inputmode="numeric" pattern="[0-9:]*" maxlength="5" autocomplete="off" placeholder="HHMM" value="' + esc(endVal) + '"><div class="err" id="' + endId + '-err"></div></div></div>' + otOvernightHint('Tour end') + '</div>';
     };
     var workedBlock = '<div id="workedBox" class="tourblock" style="border-top:0;padding-top:0;margin-top:8px"><h4>Time actually worked</h4>' +
       timePair('worked', 'dayStart', 'dayEnd', wStart, wEnd, wStartDate, wEndDate) +
@@ -18622,8 +18792,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
 
 
-  function otOvernightHint() {
-    return '<div class="hint otnight-hint">If Time to is past 2359, Date to moves to the next day automatically.</div>';
+  // r176: keep-hint opts this hint out of the app-wide ".hint{display:none !important}" rule (that is why it was never visible).
+  function otOvernightHint(endLabel) {
+    return '<div class="hint keep-hint otnight-hint">If ' + esc(endLabel || 'Time to') + ' is past 2359, Date to moves to the next day automatically.</div>';
   }
   function otLocPicker(e) {
     return cmdPicker('ot', (function () { var mine = myCommand(e.date || E.toISO(T)), existing = e.id && e.otCmd; if (existing) return e.otCmd; return (otUseMyCmdPref() && mine) ? mine : (e.otCmd || null); })(), { sec: '8c', label: 'Overtime location (command / precinct)', hint: 'Where the overtime was worked. Used to suggest travel time from your permanent command.', afterLabel: otUseMyCmdRow(e) });
@@ -18668,7 +18839,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     html += '<div id="ot8jHelp" class="ot8jhelp-src" aria-hidden="true"><div class="otrate" id="otRateLine"></div><div class="ot8jhelp-note">Worked time minus scheduled time. You can\'t edit this.</div></div>';
     html += otCompField(e) + travelField(e);
     html += otLocPicker(e);
-    html += otTypeFieldHtml(e.type ? otType(e.type) : { id: '', label: '' }, e.id);
+    var curT = e.type ? otType(e.type) : { id: '', label: '' }; ui.otTypeCarry = null;
+    if (!e.type && !e.id) { var cr = otTypeCarryFor(e.date || E.toISO(T)); if (cr) { curT = otType(cr.id); if (!cr.own) ui.otTypeCarry = cr; } } // r176: new entry starts on this month's / the last month's OT Type
+    html += otTypeFieldHtml(curT, e.id);
     html += '<div class="field" data-sec="8h"><label for="otNotes">Notes</label><textarea id="otNotes" placeholder="Case #, location, approving supervisor..." autocomplete="off">' + esc((e && e.id && !otSeedNote(e)) ? (e.notes || '') : '') + '</textarea></div>';
     html += otMarkPaidHtml(e, !!e.id);
     html += '<div id="otCapSplitSug" class="otcapnote warn" hidden role="status"><div id="otCapSplitMsg"></div><div class="row otcapsplitacts" id="otCapSplitActs"><button type="button" class="btn primary sm" data-act="otCapApplySplit" id="otCapApplySplit">Apply split</button><button type="button" class="btn sm" data-act="otCapKeepAsIs" id="otCapKeepAsIs">Keep as is</button></div></div>';
@@ -19049,7 +19222,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         '<button type="button" class="' + ((s.defaultCalendar || 'google') === 'apple' ? 'on' : '') + '" data-act="calDefault" data-v="apple">Apple</button></div>' +
       '<h3 style="margin-top:20px" data-sec="9m">Subscribe to calendar</h3>' + calendarSubscribeHtml() +
       '<button class="btn danger block" data-act="reset" data-sec="9k" style="margin-top:20px">Erase all data</button>' +
-      '<p class="build-tag muted" id="appBuildTag">Build r175 · patrol-test-ba729e44c634</p>');
+      '<p class="build-tag muted" id="appBuildTag">Build r176 · patrol-test-a7bbeb0100cd</p>');
     loadRecoveryEmail();
   }
 
@@ -19556,8 +19729,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       var px = t.dataset.px; document.getElementById(px + 'Cmd').dataset.id = ''; document.getElementById(px + 'CmdSel').innerHTML = ''; document.getElementById(px + 'CmdOther').hidden = true;
       var q = document.getElementById(px + 'CmdQ'); q.hidden = false; q.focus(); cmdChanged(px); if (px === 'ot') otUseMyCmdSyncFromPicker();
     },
-    calPrev: function () { ui.calM--; if (ui.calM < 1) { ui.calM = 12; ui.calY--; } render(); },
-    calNext: function () { ui.calM++; if (ui.calM > 12) { ui.calM = 1; ui.calY++; } render(); },
+    calPrev: function () { var n = E.shiftMonth(ui.calY, ui.calM, -1); ui.calY = n.year; ui.calM = n.month; render(); },
+    calNext: function () { var n = E.shiftMonth(ui.calY, ui.calM, 1); ui.calY = n.year; ui.calM = n.month; render(); },
     calToday: function () { ui.calY = tp.y; ui.calM = tp.m; render(); },
     calView: function (t) {
       var v = t.dataset.v;
@@ -20449,10 +20622,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       var next = otCapShiftMonth(from, dir);
       if (form) {
         ui.otCapMonth = next;
-        otCapsSheet(ui.otCapMonth);
-      } else {
-        syncOtViewMonth(next);
-        render();
+        otCapsSheet(next);
       }
     },
     otCapsSetup: function (t) {
@@ -20631,6 +20801,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       if (otCapGuardAndStamp(e)) return;
       var i = -1; S.overtime.forEach(function (o, k) { if (o.id === e.id) i = k; });
       if (i >= 0) { if (otIsPaid(S.overtime[i])) { e.paid = true; e.paidDate = otPaidDate(S.overtime[i]); } S.overtime[i] = e; } else S.overtime.push(e);
+      otRememberMonthType(e.date, e.type);
       var added = 0, skipped = [];
       extras.forEach(function (d) {
         var xx = otFormEntryForDate(d);
@@ -20641,7 +20812,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         if (e.execApproved) { extraE.execApproved = true; extraE.execApprovedAt = e.execApprovedAt; }
         else { delete extraE.execApproved; delete extraE.execApprovedAt; }
         if (otCapGuardAndStamp(extraE)) { skipped.push(E.fmtMDY(d) + ' (over a hard cap)'); return; }
-        S.overtime.push(extraE);
+        S.overtime.push(extraE); otRememberMonthType(extraE.date, extraE.type);
         added++;
       });
       if (skipped.length) notes.push('No overtime to log on ' + skipped.join(', ') + ' (within the scheduled tour).');
@@ -20660,7 +20831,6 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     otScope: function (t) {
       ui.otScope = t.dataset.v || 'month';
       ensureOtScope();
-      if (ui.otScope === 'month') ui.otCapMonth = ui.otScopeY + '-' + ('0' + ui.otScopeM).slice(-2);
       render();
     },
     otScopeStep: function (t) {
@@ -20670,11 +20840,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         n = E.shiftQuarter(ui.otScopeY, ui.otScopeQ, dir);
         if (n) { ui.otScopeY = n.year; ui.otScopeQ = n.quarter; }
       } else if (ui.otScope === 'month') {
-        m = ui.otScopeM + dir; y = ui.otScopeY;
-        while (m < 1) { m += 12; y--; }
-        while (m > 12) { m -= 12; y++; }
-        ui.otScopeM = m; ui.otScopeY = y;
-        ui.otCapMonth = y + '-' + ('0' + m).slice(-2);
+        n = E.shiftMonth(ui.otScopeY, ui.otScopeM, dir);
+        ui.otScopeM = n.month; ui.otScopeY = n.year;
       } else if (ui.otScope === 'year') ui.otScopeY += dir;
       render();
     },
@@ -20863,10 +21030,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       window.scrollTo(0, 0); render();
     },
     pdMonth: function (t) {
-      var m = (ui.pdM || tp.m) + (+t.dataset.dir), y = ui.pdY || tp.y;
-      while (m < 1) { m += 12; y--; }
-      while (m > 12) { m -= 12; y++; }
-      ui.pdY = y; ui.pdM = m; render();
+      var n = E.shiftMonth(ui.pdY || tp.y, ui.pdM || tp.m, +t.dataset.dir || 0);
+      ui.pdY = n.year; ui.pdM = n.month; render();
     },
 
     lkShift: function (t) { ui.lookup += +t.dataset.n; render(); },
@@ -21002,7 +21167,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       ui.tab = 'overtime';
       ui.otScope = 'month';
       var mk = currentOtMonthKey(), p = (mk || '').split('-');
-      if (p.length === 2) { ui.otScopeY = +p[0]; ui.otScopeM = +p[1]; ui.otCapMonth = mk; }
+      if (p.length === 2) { ui.otScopeY = +p[0]; ui.otScopeM = +p[1]; }
       if (typeof closeAll === 'function') closeAll();
       window.scrollTo(0, 0);
       render();
@@ -21618,6 +21783,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (/^otSched(Start|End)$/.test(ev.target.id)) { var sb = document.getElementById('otSchedBox'); if (sb) sb.dataset.user = '1'; otSchedError(''); }
     if (/^ot(Start|End|Hours|Date|CashH|SchedStart|SchedEnd|CashFrom|CashTo|TimeFrom|TimeTo|TimeDur|WorkedDur|Total)$/.test(ev.target.id)) otPreview();
     if (ev.target.id === 'otTypeInput') {
+      var tfld = document.getElementById('otTypeField'); if (tfld) tfld.dataset.touched = '1';
+      var tcn = document.getElementById('otTypeCarryNote'); if (tcn) tcn.remove();
       var hid = document.getElementById('otType');
       var resolved = E.resolveOtType('', ev.target.value, otCodesStored());
       if (hid) hid.value = resolved.isNew ? '' : (resolved.id || '');
@@ -21725,7 +21892,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }
     if (/^st(Rank|Hire|Promo|Override)$/.test(ev.target.id)) refreshPay();
     if (ev.target.id === 'heEff' || ev.target.id === 'heRank') { histDiffLine(); if (ev.target.id === 'heRank') heInvSync(); }
-    if (ev.target.id === 'otDate') { otSyncDateFrames(); otPreview(); otTravResolve(); moreDatesOnPrimaryChange(); otUseMyCmdOnDateChange(); }
+    if (ev.target.id === 'otDate') { otSyncDateFrames(); otPreview(); otTravResolve(); moreDatesOnPrimaryChange(); otUseMyCmdOnDateChange(); otTypeOnDateChange(); }
     if (ev.target.id === 'otUseMyCmd') otUseMyCmdToggle(true);
     if (/^(ot|he|onb)Cmd(UAddr|Addr)$/.test(ev.target.id)) cmdChanged(ev.target.id.replace(/Cmd(UAddr|Addr)$/, ''));
     if (ev.target.id === 'pdDur') { var dm = E.parseHM(ev.target.value); if (dm) ev.target.value = E.fmtHM(E.roundPaidMin(dm)); pdRemind(); } // :59 rounds up
