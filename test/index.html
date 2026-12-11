@@ -1549,6 +1549,41 @@ html.tabs-small nav.tabs button{padding-top:3px;gap:0}
 html.tabs-small nav.tabs button svg{width:17px;height:17px;flex-basis:17px}
 html.tabs-small nav.tabs .tablbl{font-size:10px;min-height:2.2em;line-height:1.1}
 html.tabs-small nav.tabs button[data-tab="overtime"] .tablbl{font-size:9px;line-height:1.1}
+/* r180e: compact page 6 (day page) entry boxes. Scoped to the page 6 sheet only (its header carries data-sec="6"). */
+.sheet:has(.shead[data-sec="6"]) .status-line{margin:2px 0 8px}
+.sheet:has(.shead[data-sec="6"]) .card{padding:8px 10px;margin-bottom:6px;border-radius:12px}
+.sheet:has(.shead[data-sec="6"]) .card>h3{margin-bottom:4px}
+.sheet:has(.shead[data-sec="6"]) .field{margin-bottom:6px}
+.sheet:has(.shead[data-sec="6"]) .field[style*="margin-top"]{margin-top:6px!important}
+.sheet:has(.shead[data-sec="6"]) .field label,.sheet:has(.shead[data-sec="6"]) .lblrow{margin-bottom:2px}
+.sheet:has(.shead[data-sec="6"]) .field input,.sheet:has(.shead[data-sec="6"]) .field select{min-height:38px;padding-top:5px;padding-bottom:5px}
+.sheet:has(.shead[data-sec="6"]) .field textarea{min-height:52px;padding-top:5px;padding-bottom:5px}
+.sheet:has(.shead[data-sec="6"]) .row{gap:8px}
+.sheet:has(.shead[data-sec="6"]) .daysel-btn,.sheet:has(.shead[data-sec="6"]) .asgddbtn{min-height:42px;padding-top:5px;padding-bottom:5px}
+.sheet:has(.shead[data-sec="6"]) .datecap{min-height:42px;padding:18px 10px 4px}
+.sheet:has(.shead[data-sec="6"]) .dateframe{margin-bottom:1px}
+.sheet:has(.shead[data-sec="6"]) .sebox{padding:7px 8px 4px;margin-bottom:6px;border-radius:10px}
+.sheet:has(.shead[data-sec="6"]) .tourblock{margin-top:4px!important}
+.sheet:has(.shead[data-sec="6"]) .tourblock h4{margin-bottom:3px}
+.sheet:has(.shead[data-sec="6"]) .schedfill{margin-top:3px}
+.sheet:has(.shead[data-sec="6"]) .lenline{margin:0 0 4px}
+.sheet:has(.shead[data-sec="6"]) .lbl2{margin:6px 0 4px}
+.sheet:has(.shead[data-sec="6"]) #slipBox{margin-top:8px}
+.sheet:has(.shead[data-sec="6"]) .pdsec{margin-top:8px}
+.sheet:has(.shead[data-sec="6"]) .pdsec .shead{margin-bottom:6px}
+.sheet:has(.shead[data-sec="6"]) #asgEntryList .item{padding:8px 2px;min-height:44px}
+.sheet:has(.shead[data-sec="6"]) #asgEntryList h3{margin-bottom:4px!important}
+.sheet:has(.shead[data-sec="6"]) [data-sec="6k"]{margin:6px 0 6px!important}
+.sheet:has(.shead[data-sec="6"]) h3[data-sec="6g"]{margin-top:12px!important}
+.sheet:has(.shead[data-sec="6"]) .calcompact{margin-top:6px}
+.sheet:has(.shead[data-sec="6"]) .daydel{margin-top:12px;padding-top:8px}
+.sheet:has(.shead[data-sec="6"]) .btn{min-height:36px}
+/* r180e: the 2359 note now sits directly under the "Time actually worked" heading */
+.sheet:has(.shead[data-sec="6"]) #workedBox>.otnight-hint{margin:0 0 5px;font-size:12px;line-height:1.3}
+/* r180e: 6d saved "Other" assignments + inline save prompt */
+.asgsaved{display:flex;align-items:stretch;gap:4px}.asgmenu .asgsaved>button[data-act="asgSavedPick"]{flex:1;min-width:0;min-height:36px}.asgmenu .asgsaved-del{flex:0 0 40px;min-height:36px;border:0;background:transparent;color:var(--muted,#64748b);font-size:20px;line-height:1;text-align:center;cursor:pointer;border-radius:8px}
+.asgsaveask{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:6px;padding:6px 8px;border:1px solid #c7d2fe;border-radius:10px;background:#eef2ff;font-size:13px}.asgsaveask[hidden]{display:none}.asgsaveask-t{flex:1 1 180px;font-weight:600}.asgsaveask-b{display:flex;gap:6px}.asgsaveask .btn{min-height:36px}
+html[data-theme="dark"] .asgsaveask{background:#1e293b;border-color:#334155}
 </style>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 </head>
@@ -9015,7 +9050,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   try { E.otStamp(S, Date.now()); } catch (e) {} // r176: baseline for OT guideline sync (no timestamp change on an untouched install)
   var T = E.today(), tp = E.parts(T);
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-test-4e191d2168f0'; }
+  function buildTag() { return 'Build r180 · patrol-test-6caa12d478d3'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, payOpen: {}, calPeek: null, calPeekPicker: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -14404,10 +14439,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (prev && prev.fn) { NAV.cur = { key: '' }; prev.node = null; sheetRoot.innerHTML = '<div></div>'; prev.fn(); syncNearestBtn(); return; }
     closeAll();
   }
-  function closeAll() { closeHelp(); abandonPasswordRecovery(); NAV.stack = []; NAV.cur = null; sheetRoot.innerHTML = ''; syncNearestBtn(); syncBodyScrollLock(); }
+  function closeAll() { asgAskAfterSave = null; closeHelp(); abandonPasswordRecovery(); NAV.stack = []; NAV.cur = null; sheetRoot.innerHTML = ''; syncNearestBtn(); syncBodyScrollLock(); }
 
   function daySheet(d, sheetOpts) {
     sheetOpts = sheetOpts || {};
+    asgAskAfterSave = null; // r180e
     var iso = E.toISO(d), u = U(), sq = mySquad(d), mine = E.isRDO(d, sq.id, u), lv = S.leave[iso] || {}, off = E.squadsOff(d, u), work = E.squadsWorking(d, u);
     if (sq.type === '12hr') { off = E.tour12SquadsOff(d); work = E.tour12SquadsWorking(d); }
     if (sq.type === '17hr') { off = E.tour17SquadsOff(d); work = E.tour17SquadsWorking(d); }
@@ -15379,7 +15415,52 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       prevDetailNameHtml(sel, a && a.detail) +
       prevMeetHtml(sel, a && a.detail, a && a.address) +
       '<label for="asgDetail" id="asgDetailLbl">' + esc(asgDetailCaption(t)) + '</label>' +
-      '<input id="asgDetail" list="asgSug" autocomplete="off" autocapitalize="words" placeholder="' + esc(t && t.detail ? t.detail.placeholder : '') + '" value="' + esc((a && a.detail) || '') + '"><datalist id="asgSug">' + asgSuggest(sel) + '</datalist><div class="err" id="asgDetail-err"></div></div>';
+      '<input id="asgDetail" list="asgSug" autocomplete="off" autocapitalize="words" placeholder="' + esc(t && t.detail ? t.detail.placeholder : '') + '" value="' + esc((a && a.detail) || '') + '"><datalist id="asgSug">' + asgSuggest(sel) + '</datalist><div class="err" id="asgDetail-err"></div><div class="asgsaveask" id="asgSaveAsk" role="status" aria-live="polite" hidden></div></div>';
+  }
+  // ---------- r180e: saved "Other" assignments (6d) ----------
+  // Stored in S.settings.savedAsgOther (inside localStorage 'patrolSchedule.v1'), which syncs with the settings record
+  // (public.user_records, kind 'settings', key 'main'), the same way saved Paid Detail vendors (settings.pdVendors) do.
+  var asgAskSkip = {}; // texts answered "Not now" while this page 6 is open
+  var asgAskAfterSave = null; // r180e: day whose Save day already saved and waits for the prompt answer before page 7 opens
+  function asgAskFinishSave() { var d = asgAskAfterSave; asgAskAfterSave = null; if (d != null && document.getElementById('lvOpts')) daySummary(d); }
+  function savedAsgKey(v) { return String(v || '').replace(/\s+/g, ' ').trim().toLowerCase(); }
+  function savedAsgList() {
+    var raw = (S.settings && S.settings.savedAsgOther) || [], out = [], seen = {};
+    (Array.isArray(raw) ? raw : []).forEach(function (v) { var t = String(v || '').replace(/\s+/g, ' ').trim(), k = savedAsgKey(t); if (!t || seen[k]) return; seen[k] = 1; out.push(t); });
+    return out;
+  }
+  function savedAsgHas(v) { var k = savedAsgKey(v); return !!k && savedAsgList().some(function (x) { return savedAsgKey(x) === k; }); }
+  function savedAsgInsert(opts, sel, detail) {
+    var list = savedAsgList(); if (!list.length) return opts;
+    var dk = savedAsgKey(detail);
+    var html = list.map(function (v, i) {
+      var on = sel === 'other' && dk && dk === savedAsgKey(v);
+      return '<div class="asgsaved"><button type="button" role="option" data-act="asgSavedPick" data-i="' + i + '" data-c="#57534E"' + (on ? ' class="on" style="background:#57534E" aria-selected="true"' : ' aria-selected="false"') + '>' + esc(v) + '</button>' +
+        '<button type="button" class="asgsaved-del" data-act="asgSavedDel" data-i="' + i + '" aria-label="Remove saved assignment ' + esc(v) + '">&times;</button></div>';
+    }).join('');
+    var at = opts.indexOf('<button type="button" data-act="asgPick" data-t="other"');
+    return at < 0 ? opts + html : opts.slice(0, at) + html + opts.slice(at);
+  }
+  function savedAsgRefreshMenu(keepOpen) {
+    var m = document.getElementById('asgMenu'), box = document.getElementById('asgBox'); if (!m || !box || box.dataset.sec !== '6d') return;
+    var wasOpen = !m.hidden;
+    Array.prototype.forEach.call(m.querySelectorAll('.asgsaved'), function (r) { r.remove(); });
+    var other = m.querySelector('[data-act="asgPick"][data-t="other"]');
+    var inp = document.getElementById('asgDetail');
+    var html = savedAsgInsert('', box.dataset.sel, inp ? inp.value : '');
+    if (other) other.insertAdjacentHTML('beforebegin', html); else m.insertAdjacentHTML('beforeend', html);
+    if (keepOpen && wasOpen) m.hidden = false;
+  }
+  function asgSaveAskHide() { var p = document.getElementById('asgSaveAsk'); if (p) { p.hidden = true; p.innerHTML = ''; delete p.dataset.v; } }
+  function asgSaveAskMaybe() {
+    var box = document.getElementById('asgBox'), inp = document.getElementById('asgDetail'), p = document.getElementById('asgSaveAsk');
+    if (!box || !inp || !p || box.dataset.sec !== '6d' || box.dataset.sel !== 'other') return;
+    var v = String(inp.value || '').replace(/\s+/g, ' ').trim();
+    if (!v || savedAsgHas(v) || asgAskSkip[savedAsgKey(v)]) { if (!p.hidden && savedAsgKey(p.dataset.v) !== savedAsgKey(v)) asgSaveAskHide(); return; }
+    if (!p.hidden && savedAsgKey(p.dataset.v) === savedAsgKey(v)) return;
+    p.dataset.v = v;
+    p.innerHTML = '<span class="asgsaveask-t">Save \u201c' + esc(v) + '\u201d to your assignments for next time?</span><span class="asgsaveask-b"><button type="button" class="btn sm primary" data-act="asgSaveAskYes">Save</button><button type="button" class="btn sm" data-act="asgSaveAskNo">Not now</button></span>';
+    p.hidden = false;
   }
   function asgDdSync(box, id) { // r180: label/swatch of the closed dropdown follow the picked type; the list closes
     var btn = document.getElementById('asgSelBtn'), m = document.getElementById('asgMenu'); if (!btn || !box || !box.contains(btn)) return;
@@ -15395,6 +15476,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var opts = [{ id: '', label: 'None', color: '#334155' }].concat(C.assignmentTypes.filter(function (x) { return !x.retired && !x.paid; })).map(function (x) {
       var on = sel === x.id; return '<button type="button" data-act="asgPick" data-t="' + x.id + '" data-c="' + x.color + '" class="' + (on ? 'on' : '') + '" style="' + (on ? 'background:' + x.color : '') + '">' + esc(x.label) + '</button>';
     }).join('');
+    opts = savedAsgInsert(opts, sel, a.detail); // r180e: saved "Other" assignments, listed above "Other"
     // r180: the six assignment types are one collapsed dropdown (same asgPick buttons inside the list) instead of a row of buttons.
     var selT = sel ? E.assignmentType(sel) : null, ddSel = selT && !selT.retired ? selT : { id: '', label: 'None', color: '#334155' };
     var ddHtml = '<div class="asgdd" id="asgOpts"><button type="button" class="asgddbtn" id="asgSelBtn" data-act="asgMenuToggle" aria-haspopup="listbox" aria-expanded="false" aria-controls="asgMenu" aria-label="Assignment type"><span class="asgdd-sw" style="background:' + ddSel.color + '"></span><span class="asgdd-label">' + esc(ddSel.label) + '</span><span class="asgdd-caret" aria-hidden="true">&#9662;</span></button>' +
@@ -18076,9 +18158,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       return '<div class="sebox"' + (prefix === 'worked' ? ' id="seBox" data-d="' + d + '" data-sl="' + (regLen || '') + '" data-ss="' + esc(defStart) + '"' : '') + '><div class="row">' +
         '<div class="field">' + dateFrame(prefix + 'StartDate', startDate, 'Date from') + '<label for="' + startId + '">Tour start</label><input id="' + startId + '" class="timeIn" inputmode="numeric" enterkeyhint="next" maxlength="13" autocomplete="off" placeholder="HHMM" value="' + esc(startVal) + '"><div class="err" id="' + startId + '-err"></div>' +
         '<button type="button" class="btn sm schedfill" data-act="fillSched" data-for="' + prefix + '">Default Tour</button></div>' +
-        '<div class="field">' + dateFrame(prefix + 'EndDate', endDate, 'Date to') + '<label for="' + endId + '">Tour end</label><input id="' + endId + '" class="timeIn" inputmode="numeric" pattern="[0-9:]*" maxlength="5" autocomplete="off" placeholder="HHMM" value="' + esc(endVal) + '"><div class="err" id="' + endId + '-err"></div></div></div>' + otOvernightHint('Tour end') + '</div>';
+        '<div class="field">' + dateFrame(prefix + 'EndDate', endDate, 'Date to') + '<label for="' + endId + '">Tour end</label><input id="' + endId + '" class="timeIn" inputmode="numeric" pattern="[0-9:]*" maxlength="5" autocomplete="off" placeholder="HHMM" value="' + esc(endVal) + '"><div class="err" id="' + endId + '-err"></div></div></div>' + '</div>';
     };
-    var workedBlock = '<div id="workedBox" class="tourblock" style="border-top:0;padding-top:0;margin-top:8px"><h4>Time actually worked</h4>' +
+    var workedBlock = '<div id="workedBox" class="tourblock" style="border-top:0;padding-top:0;margin-top:8px"><h4>Time actually worked</h4>' + otOvernightHint('Tour end') +
       timePair('worked', 'dayStart', 'dayEnd', wStart, wEnd, wStartDate, wEndDate) +
       '<div class="hint entryhint" id="tourTimeHint">Empty until you type a time or tap Default Tour (fills your default tour). 24-hour time: type digits (730 &rarr; 07:30, 2300 &rarr; 23:00).</div>' +
       '<div id="endPop" class="endpop" role="status" aria-live="polite" hidden></div>' +
@@ -20299,9 +20381,33 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       openSheet(asg ? 'Add assignment' : 'Leave, note or assignment', '<div class="field" data-sec="14a"><label for="lnDate">Date</label><input type="date" id="lnDate" value="' + E.toISO(asg ? T + 1 : T) + '"><div class="hint">Any date: past, today or ahead (training can be scheduled a year or more out).</div></div><button class="btn primary block" data-act="leaveGo">Continue</button>');
     },
     asgMarkReset: function (t) { var tx = document.getElementById(t.dataset.t), co = document.getElementById(t.dataset.c); if (tx) tx.value = ''; if (co) { co.dataset.custom = '0'; var b = document.getElementById('asgBox'), ty = E.assignmentType(b ? b.dataset.sel : ''); if (ty) co.value = ty.color; } },
+    asgSavedPick: function (t) {
+      var m = document.getElementById('asgMenu'), box = document.getElementById('asgBox'); if (!m || !box) return;
+      var v = savedAsgList()[+t.dataset.i]; if (v == null) return;
+      var other = m.querySelector('[data-act="asgPick"][data-t="other"]'); if (!other) return;
+      A.asgPick(other);
+      var inp = document.getElementById('asgDetail'); if (inp) inp.value = v;
+      var btn = document.getElementById('asgSelBtn'); if (btn) btn.querySelector('.asgdd-label').textContent = v;
+      Array.prototype.forEach.call(m.querySelectorAll('.asgsaved > button[data-act="asgSavedPick"]'), function (b) { var on = b === t; b.classList.toggle('on', on); b.style.background = on ? '#57534E' : ''; b.setAttribute('aria-selected', on ? 'true' : 'false'); });
+      other.classList.remove('on'); other.style.background = '';
+      asgSaveAskHide();
+    },
+    asgSavedDel: function (t) {
+      var list = savedAsgList(), v = list[+t.dataset.i]; if (v == null) return;
+      S.settings = S.settings || {}; S.settings.savedAsgOther = list.filter(function (x, i) { return i !== +t.dataset.i; });
+      save(); savedAsgRefreshMenu(true); toast('Removed "' + v + '" from your saved assignments');
+    },
+    asgSaveAskYes: function () {
+      var p = document.getElementById('asgSaveAsk'); if (!p) return;
+      var v = String(p.dataset.v || '').replace(/\s+/g, ' ').trim();
+      if (v && !savedAsgHas(v)) { S.settings = S.settings || {}; S.settings.savedAsgOther = savedAsgList().concat([v]).slice(0, 50); save(); savedAsgRefreshMenu(false); toast('Saved "' + v + '" to your assignments'); }
+      asgSaveAskHide(); asgAskFinishSave();
+    },
+    asgSaveAskNo: function () { var p = document.getElementById('asgSaveAsk'); if (p && p.dataset.v) asgAskSkip[savedAsgKey(p.dataset.v)] = 1; asgSaveAskHide(); asgAskFinishSave(); },
     asgMenuToggle: function (t) { var m = document.getElementById('asgMenu'); if (!m) return; var open = t.getAttribute('aria-expanded') !== 'true'; t.setAttribute('aria-expanded', open ? 'true' : 'false'); m.hidden = !open; if (open && m.scrollIntoView) m.scrollIntoView({ block: 'nearest' }); },
     asgPick: function (t) {
       var box = document.getElementById('asgBox'), id = t.dataset.t, ty = E.assignmentType(id); box.dataset.sel = id; var og = document.getElementById('asgOld'); if (og) og.hidden = true;
+      if (id !== 'other') asgSaveAskHide(); // r180e
       Array.prototype.forEach.call(t.parentNode.children, function (b) { var on = b === t; b.classList.toggle('on', on); b.style.background = on ? b.dataset.c : ''; });
       asgDdSync(box, id); // r180: dropdown shows the pick and closes
       Array.prototype.forEach.call(box.querySelectorAll('.asgmark'), function (mw) { mw.hidden = !id; var tx = mw.querySelector('input:not([type=color])'), co = mw.querySelector('input[type=color]'), df = mw.querySelector('.asgmark-def'); if (ty) { if (tx) tx.placeholder = ty.short; if (df) df.textContent = ty.short; if (co && co.dataset.custom !== '1') co.value = ty.color; } }); // r180
@@ -22182,6 +22288,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   });
   document.addEventListener('focusout', function (ev) {
     var inp = ev.target;
+    if (inp && inp.id === 'asgDetail') setTimeout(asgSaveAskMaybe, 0); // r180e: ask on blur, not on every keystroke
     if (inp && inp.id === 'pdVendor') {
       var names = E.vendorNameList(S.assignments, (S.settings && S.settings.pdVendors) || []);
       var next = E.canonicalLabel(inp.value, names);
