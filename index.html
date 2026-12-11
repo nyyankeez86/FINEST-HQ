@@ -4411,9 +4411,17 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function writeAssignmentEntries(tour, asgList) {
     return tourEntries(tour).concat((asgList || []).map(cleanAssignmentEntry).filter(Boolean));
   }
-  function assignmentTimeText(e) {
-    if (!e || !e.start) return '';
-    return e.end ? (e.start + '–' + e.end) : e.start;
+  function assignmentTimeText(e) { // plain times, e.g. "10:30–12:00" (reminders, calendar feed)
+    if (!e) return '';
+    if (e.start && e.end) return e.start + '–' + e.end;
+    return e.start || e.end || '';
+  }
+  function assignmentReportText(e) { // r179: row text "Report 07:00–15:00", "Report 07:00", or "End 15:00" when only the end is set
+    if (!e) return '';
+    if (e.start && e.end) return 'Report ' + e.start + '–' + e.end;
+    if (e.start) return 'Report ' + e.start;
+    if (e.end) return 'End ' + e.end;
+    return '';
   }
   function assignmentReminderText(e) {
     if (!e || !e.type) return '';
@@ -5505,6 +5513,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (r.type === 'training') r.place = String(a.place || '').trim(); // training location name, separate from the training text (detail)
     if (paid) r.pd = cleanPaidDetail(a.pd);
     if (!r.type && paid) r.type = 'paiddetail';
+    // r179 (Zee): optional Report time / End time on the day's assignment (informational only)
+    if (r.type && !(t && t.paid) && r.type !== 'paiddetail') {
+      var rs = normTime(a.start || '') || '', re = normTime(a.end || '') || '';
+      if (rs) r.start = rs;
+      if (re) r.end = re;
+    }
     return r;
   }
   // ---- Paid Detail ----
@@ -8802,7 +8816,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     flipKey: flipKey, validFlip: validFlip, isPayWeek: isPayWeek, flipTourIsDays: flipTourIsDays, flipStart: flipStart,
     nextDayOff: nextDayOff, chartDayBlock: chartDayBlock, nextWorkday: nextWorkday, countRDOs: countRDOs, isTourChange: isTourChange, countTourChanges: countTourChanges, isPayday: isPayday, otRuleDay: otRuleDay, otSameDay: otSameDay, otRuleApplies: otRuleApplies, otAnchorISO: otAnchorISO, otOnDay: otOnDay, tourCountsISO: tourCountsISO, repairLinkedOT: repairLinkedOT, nextPayday: nextPayday,
     periodsForPayday: periodsForPayday, regularPaydayFor: regularPaydayFor, overtimePaydayFor: overtimePaydayFor, regularPeriodFor: regularPeriodFor, overtimePeriodFor: overtimePeriodFor, payPeriodsInYear: payPeriodsInYear, otExpectedPayday: otExpectedPayday, hoursBetween: hoursBetween, entryHours: entryHours,
-    otPay: otPay, regularDaysWorked: regularDaysWorked, parseHM: parseHM, fmtHM: fmtHM, formatTourInput: formatTourInput, tourLenError: tourLenError, tourEnd: tourEnd, formatTimeInput: formatTimeInput, normTime: normTime, countsNextDay: countsNextDay, otDay: otDay, attrDay: attrDay, tourEndInfo: tourEndInfo, fmtMDY: fmtMDY, defaultTourWindow: defaultTourWindow, tourSpanMinutes: tourSpanMinutes, suggestEndDate: suggestEndDate, workedVsScheduled: workedVsScheduled, cleanTourEntry: cleanTourEntry, tourEntries: tourEntries, isAssignmentEntry: isAssignmentEntry, cleanAssignmentEntry: cleanAssignmentEntry, assignmentEntries: assignmentEntries, mergeTourEntries: mergeTourEntries, writeAssignmentEntries: writeAssignmentEntries, assignmentTimeText: assignmentTimeText, assignmentReminderText: assignmentReminderText, paidDetailBrief: paidDetailBrief, dayAssignments: dayAssignments, assignmentEventWindow: assignmentEventWindow, dayTour: dayTour, tourDisplay: tourDisplay, schedTour: schedTour, assignmentType: assignmentType, cleanAssignment: cleanAssignment, validateAssignment: validateAssignment, assignmentLabel: assignmentLabel, assignmentSuggestions: assignmentSuggestions, applySite: applySite, CLOUD_PRIVATE: CLOUD_PRIVATE, normUsername: normUsername, usernameIsReserved: usernameIsReserved, usernameError: usernameError, passwordError: passwordError, usernameEmail: usernameEmail, stableStr: stableStr, hashStr: hashStr, stripPrivate: stripPrivate, planPrivateProfile: planPrivateProfile, planPrivateAll: planPrivateAll, privPayload: privPayload, privSig: privSig, PRIV_FIELDS: PRIV_FIELDS, syncRecords: syncRecords, applyRecord: applyRecord, syncPlan: syncPlan, markPushed: markPushed, mergeRemote: mergeRemote, seedMeta: seedMeta, restampDirty: restampDirty, hasLocalData: hasLocalData, recId: recId, SLIP: SLIP, detectPaper: detectPaper, homography: homography, applyH: applyH, warpPerspective: warpPerspective, warpSize: warpSize, paperAspect: paperAspect, enhanceScan: enhanceScan, slipPdf: slipPdf, jpegSize: jpegSize, bytesToB64: bytesToB64, b64ToBytes: b64ToBytes, slipKind: slipKind, cleanSlipMeta: cleanSlipMeta, fmtBytes: fmtBytes, fullCorners: fullCorners, orderCorners: orderCorners, convexHull: convexHull, sameAddr: sameAddr, normAddr: normAddr, selectedCourts: selectedCourts, siteByName: siteByName, migrateAssignments: migrateAssignments, trainingLocations: trainingLocations, courtList: courtList, applyCourt: applyCourt, previousCourts: previousCourts, assignmentLocation: assignmentLocation, assignmentNavAddress: assignmentNavAddress, upcomingItems: upcomingItems, commandById: commandById, isPduCommand: isPduCommand, isFtuCommand: isFtuCommand, searchCommands: searchCommands, phoneDigits: phoneDigits, fmtPhone: fmtPhone, telHref: telHref, cleanDirMine: cleanDirMine, cleanDirPhone: cleanDirPhone, cleanDirCustom: cleanDirCustom, emptyDirMine: emptyDirMine, dirKindMatch: dirKindMatch, searchDirectory: searchDirectory, dirUnitCanon: dirUnitCanon, dirUnitCompact: dirUnitCompact, dirUnitAbbrevTable: dirUnitAbbrevTable, dirUnitInitialism: dirUnitInitialism, dirUnitExpandAbbrev: dirUnitExpandAbbrev, dirUnitAliases: dirUnitAliases, dirUnitExtraAliases: dirUnitExtraAliases, dirUnitSearchRecord: dirUnitSearchRecord, isDirPersonLine: isDirPersonLine, extractDirUnitLabel: extractDirUnitLabel, groupDirTextLines: groupDirTextLines, buildVerifiedDirectoryIndex: buildVerifiedDirectoryIndex, searchVerifiedDirectory: searchVerifiedDirectory, cleanCommand: cleanCommand, commandNeedsAddress: commandNeedsAddress, commandShort: commandShort, geoSuggest: geoSuggest, fmtGeoSearch: fmtGeoSearch, fmtPhoton: fmtPhoton, fmtGoogle: fmtGoogle, localAddrMatches: localAddrMatches, mergeSuggestions: mergeSuggestions, geoUrl: geoUrl, titleCase: titleCase, commandError: commandError, routeUrl: routeUrl, routeUrls: routeUrls, navPoint: navPoint, computeEta2: computeEta2, siteForAddress: siteForAddress, addressSuggestions: addressSuggestions, navUrls: navUrls, buildBackup: buildBackup, computeEta: computeEta, fmtClock: fmtClock, fmtDur: fmtDur, ETA_MSG: ETA_MSG, upcomingAssignments: upcomingAssignments, extra15Rule: extra15Rule, extra15On: extra15On, extra15Key: extra15Key, extra15Range: extra15Range, extra15RuleRange: extra15RuleRange, validateExtra15: validateExtra15, pduKey: pduKey, pduTeam: pduTeam, pduColor: pduColor, pduShift: pduShift, pduTeamsOn: pduTeamsOn, pduCycleDay: pduCycleDay, periodHours: periodHours, leaveLineLabel: leaveLineLabel, regularPeriodExcusals: regularPeriodExcusals, formatRegularPeriodExcusalLine: formatRegularPeriodExcusalLine, calendarQuarter: calendarQuarter, quarterRange: quarterRange, shiftQuarter: shiftQuarter, otHoursSplitFromResult: otHoursSplitFromResult, otHoursSplit: otHoursSplit, setDayForDay: setDayForDay, clearDayForDay: clearDayForDay, syncExtraOT: syncExtraOT, rdoOtSpan: rdoOtSpan, dayEntryOption: dayEntryOption, dayEntryOptions: dayEntryOptions, defaultDayEntry: defaultDayEntry, dayEntryOf: dayEntryOf, hasPaidDetail: hasPaidDetail, isISODate: isISODate, serviceLength: serviceLength, serviceInfo: serviceInfo, longevityBracket: longevityBracket, payRow: payRow, payPlacement: payPlacement, payNextChange: payNextChange, payInfo: payInfo, payStepLabel: payStepLabel, tourIsNight: tourIsNight, otEntryPay: otEntryPay, otPayList: otPayList, otCompOptions: otCompOptions, parsePaidDetail: parsePaidDetail, stripBoroSuffix: stripBoroSuffix, splitPaidAddress: splitPaidAddress, joinPaidAddress: joinPaidAddress, mergePaidVendors: mergePaidVendors, rememberPaidVendor: rememberPaidVendor, paidVendorKey: paidVendorKey, textMatchKey: textMatchKey, titleCaseName: titleCaseName, canonicalLabel: canonicalLabel, previousDetailNames: previousDetailNames, previousDetailLocations: previousDetailLocations, vendorNameList: vendorNameList, unifyDuplicateLabels: unifyDuplicateLabels, parseIntersection: parseIntersection, isIntersectionQuery: isIntersectionQuery, normalizeIntersectionQuery: normalizeIntersectionQuery, parsePaidAmount: parsePaidAmount, paidDetailAmount: paidDetailAmount, paidDetailTaxDate: paidDetailTaxDate, daysBetweenISO: daysBetweenISO, paidDetailTiming: paidDetailTiming, paidDetailTimingCaptions: paidDetailTimingCaptions, paidVendorNames: paidVendorNames, cleanVendorGroups: cleanVendorGroups, vendorReportName: vendorReportName, addVendorToGroup: addVendorToGroup, removeVendorFromGroup: removeVendorFromGroup, renameVendorGroup: renameVendorGroup, ungroupVendor: ungroupVendor, suggestVendorGroups: suggestVendorGroups, paidDetailTaxReport: paidDetailTaxReport, buildPaidDetailXlsx: buildPaidDetailXlsx, buildPaidDetailCsv: buildPaidDetailCsv, parseXlsx: parseXlsx, paidDetailRate: paidDetailRate, paidDetailMinutes: paidDetailMinutes, paidDetailPay: paidDetailPay, paidDetailTotals: paidDetailTotals, paidDetailWindow: paidDetailWindow, paidDetailConflict: paidDetailConflict, paidDetailNotes: paidDetailNotes, paidDetailDay: paidDetailDay, paidDetailDuration: paidDetailDuration, roundPaidMin: roundPaidMin, cleanPaidDetail: cleanPaidDetail, addMonthsISO: addMonthsISO, addYearsISO: addYearsISO, retirementDateOf: retirementDateOf, retirementRemain: retirementRemain, retirementCountdown: retirementCountdown, endCompare: endCompare, parseTourCross: parseTourCross, inferTourOT: inferTourOT, syncEndOT: syncEndOT, syncWorkedOT: syncWorkedOT, syncEntryOT: syncEntryOT, leaveBalances: leaveBalances, fmtBankMin: fmtBankMin, fmtBankFull: fmtBankFull, leaveBankNegatives: leaveBankNegatives, parseBalanceHM: parseBalanceHM, bankDayMinutes: bankDayMinutes, fmtDayEquiv: fmtDayEquiv, fmtChart: fmtChart, chartTimeFromTour: chartTimeFromTour, isDetectiveRank: isDetectiveRank, isSergeantRank: isSergeantRank, isLieutenantRank: isLieutenantRank, isPoliceOfficerRank: isPoliceOfficerRank, chartKind: chartKind, rankStartDate: rankStartDate, yearsInRankAtLeast: yearsInRankAtLeast, chartTimeEligibility: chartTimeEligibility, chartTimeForDay: chartTimeForDay, chartTimeRange: chartTimeRange, shortLeaveEntries: shortLeaveEntries, dayHasEntries: dayHasEntries, isFullDayExcusal: isFullDayExcusal, leaveRangeIsos: leaveRangeIsos, leaveRangeConflicts: leaveRangeConflicts, applyLeaveRange: applyLeaveRange, vacationRangeIsos: vacationRangeIsos, vacationRangeConflicts: vacationRangeConflicts, applyVacationRange: applyVacationRange, deleteDay: deleteDay,
+    otPay: otPay, regularDaysWorked: regularDaysWorked, parseHM: parseHM, fmtHM: fmtHM, formatTourInput: formatTourInput, tourLenError: tourLenError, tourEnd: tourEnd, formatTimeInput: formatTimeInput, normTime: normTime, countsNextDay: countsNextDay, otDay: otDay, attrDay: attrDay, tourEndInfo: tourEndInfo, fmtMDY: fmtMDY, defaultTourWindow: defaultTourWindow, tourSpanMinutes: tourSpanMinutes, suggestEndDate: suggestEndDate, workedVsScheduled: workedVsScheduled, cleanTourEntry: cleanTourEntry, tourEntries: tourEntries, isAssignmentEntry: isAssignmentEntry, cleanAssignmentEntry: cleanAssignmentEntry, assignmentEntries: assignmentEntries, mergeTourEntries: mergeTourEntries, writeAssignmentEntries: writeAssignmentEntries, assignmentTimeText: assignmentTimeText, assignmentReportText: assignmentReportText, assignmentReminderText: assignmentReminderText, paidDetailBrief: paidDetailBrief, dayAssignments: dayAssignments, assignmentEventWindow: assignmentEventWindow, dayTour: dayTour, tourDisplay: tourDisplay, schedTour: schedTour, assignmentType: assignmentType, cleanAssignment: cleanAssignment, validateAssignment: validateAssignment, assignmentLabel: assignmentLabel, assignmentSuggestions: assignmentSuggestions, applySite: applySite, CLOUD_PRIVATE: CLOUD_PRIVATE, normUsername: normUsername, usernameIsReserved: usernameIsReserved, usernameError: usernameError, passwordError: passwordError, usernameEmail: usernameEmail, stableStr: stableStr, hashStr: hashStr, stripPrivate: stripPrivate, planPrivateProfile: planPrivateProfile, planPrivateAll: planPrivateAll, privPayload: privPayload, privSig: privSig, PRIV_FIELDS: PRIV_FIELDS, syncRecords: syncRecords, applyRecord: applyRecord, syncPlan: syncPlan, markPushed: markPushed, mergeRemote: mergeRemote, seedMeta: seedMeta, restampDirty: restampDirty, hasLocalData: hasLocalData, recId: recId, SLIP: SLIP, detectPaper: detectPaper, homography: homography, applyH: applyH, warpPerspective: warpPerspective, warpSize: warpSize, paperAspect: paperAspect, enhanceScan: enhanceScan, slipPdf: slipPdf, jpegSize: jpegSize, bytesToB64: bytesToB64, b64ToBytes: b64ToBytes, slipKind: slipKind, cleanSlipMeta: cleanSlipMeta, fmtBytes: fmtBytes, fullCorners: fullCorners, orderCorners: orderCorners, convexHull: convexHull, sameAddr: sameAddr, normAddr: normAddr, selectedCourts: selectedCourts, siteByName: siteByName, migrateAssignments: migrateAssignments, trainingLocations: trainingLocations, courtList: courtList, applyCourt: applyCourt, previousCourts: previousCourts, assignmentLocation: assignmentLocation, assignmentNavAddress: assignmentNavAddress, upcomingItems: upcomingItems, commandById: commandById, isPduCommand: isPduCommand, isFtuCommand: isFtuCommand, searchCommands: searchCommands, phoneDigits: phoneDigits, fmtPhone: fmtPhone, telHref: telHref, cleanDirMine: cleanDirMine, cleanDirPhone: cleanDirPhone, cleanDirCustom: cleanDirCustom, emptyDirMine: emptyDirMine, dirKindMatch: dirKindMatch, searchDirectory: searchDirectory, dirUnitCanon: dirUnitCanon, dirUnitCompact: dirUnitCompact, dirUnitAbbrevTable: dirUnitAbbrevTable, dirUnitInitialism: dirUnitInitialism, dirUnitExpandAbbrev: dirUnitExpandAbbrev, dirUnitAliases: dirUnitAliases, dirUnitExtraAliases: dirUnitExtraAliases, dirUnitSearchRecord: dirUnitSearchRecord, isDirPersonLine: isDirPersonLine, extractDirUnitLabel: extractDirUnitLabel, groupDirTextLines: groupDirTextLines, buildVerifiedDirectoryIndex: buildVerifiedDirectoryIndex, searchVerifiedDirectory: searchVerifiedDirectory, cleanCommand: cleanCommand, commandNeedsAddress: commandNeedsAddress, commandShort: commandShort, geoSuggest: geoSuggest, fmtGeoSearch: fmtGeoSearch, fmtPhoton: fmtPhoton, fmtGoogle: fmtGoogle, localAddrMatches: localAddrMatches, mergeSuggestions: mergeSuggestions, geoUrl: geoUrl, titleCase: titleCase, commandError: commandError, routeUrl: routeUrl, routeUrls: routeUrls, navPoint: navPoint, computeEta2: computeEta2, siteForAddress: siteForAddress, addressSuggestions: addressSuggestions, navUrls: navUrls, buildBackup: buildBackup, computeEta: computeEta, fmtClock: fmtClock, fmtDur: fmtDur, ETA_MSG: ETA_MSG, upcomingAssignments: upcomingAssignments, extra15Rule: extra15Rule, extra15On: extra15On, extra15Key: extra15Key, extra15Range: extra15Range, extra15RuleRange: extra15RuleRange, validateExtra15: validateExtra15, pduKey: pduKey, pduTeam: pduTeam, pduColor: pduColor, pduShift: pduShift, pduTeamsOn: pduTeamsOn, pduCycleDay: pduCycleDay, periodHours: periodHours, leaveLineLabel: leaveLineLabel, regularPeriodExcusals: regularPeriodExcusals, formatRegularPeriodExcusalLine: formatRegularPeriodExcusalLine, calendarQuarter: calendarQuarter, quarterRange: quarterRange, shiftQuarter: shiftQuarter, otHoursSplitFromResult: otHoursSplitFromResult, otHoursSplit: otHoursSplit, setDayForDay: setDayForDay, clearDayForDay: clearDayForDay, syncExtraOT: syncExtraOT, rdoOtSpan: rdoOtSpan, dayEntryOption: dayEntryOption, dayEntryOptions: dayEntryOptions, defaultDayEntry: defaultDayEntry, dayEntryOf: dayEntryOf, hasPaidDetail: hasPaidDetail, isISODate: isISODate, serviceLength: serviceLength, serviceInfo: serviceInfo, longevityBracket: longevityBracket, payRow: payRow, payPlacement: payPlacement, payNextChange: payNextChange, payInfo: payInfo, payStepLabel: payStepLabel, tourIsNight: tourIsNight, otEntryPay: otEntryPay, otPayList: otPayList, otCompOptions: otCompOptions, parsePaidDetail: parsePaidDetail, stripBoroSuffix: stripBoroSuffix, splitPaidAddress: splitPaidAddress, joinPaidAddress: joinPaidAddress, mergePaidVendors: mergePaidVendors, rememberPaidVendor: rememberPaidVendor, paidVendorKey: paidVendorKey, textMatchKey: textMatchKey, titleCaseName: titleCaseName, canonicalLabel: canonicalLabel, previousDetailNames: previousDetailNames, previousDetailLocations: previousDetailLocations, vendorNameList: vendorNameList, unifyDuplicateLabels: unifyDuplicateLabels, parseIntersection: parseIntersection, isIntersectionQuery: isIntersectionQuery, normalizeIntersectionQuery: normalizeIntersectionQuery, parsePaidAmount: parsePaidAmount, paidDetailAmount: paidDetailAmount, paidDetailTaxDate: paidDetailTaxDate, daysBetweenISO: daysBetweenISO, paidDetailTiming: paidDetailTiming, paidDetailTimingCaptions: paidDetailTimingCaptions, paidVendorNames: paidVendorNames, cleanVendorGroups: cleanVendorGroups, vendorReportName: vendorReportName, addVendorToGroup: addVendorToGroup, removeVendorFromGroup: removeVendorFromGroup, renameVendorGroup: renameVendorGroup, ungroupVendor: ungroupVendor, suggestVendorGroups: suggestVendorGroups, paidDetailTaxReport: paidDetailTaxReport, buildPaidDetailXlsx: buildPaidDetailXlsx, buildPaidDetailCsv: buildPaidDetailCsv, parseXlsx: parseXlsx, paidDetailRate: paidDetailRate, paidDetailMinutes: paidDetailMinutes, paidDetailPay: paidDetailPay, paidDetailTotals: paidDetailTotals, paidDetailWindow: paidDetailWindow, paidDetailConflict: paidDetailConflict, paidDetailNotes: paidDetailNotes, paidDetailDay: paidDetailDay, paidDetailDuration: paidDetailDuration, roundPaidMin: roundPaidMin, cleanPaidDetail: cleanPaidDetail, addMonthsISO: addMonthsISO, addYearsISO: addYearsISO, retirementDateOf: retirementDateOf, retirementRemain: retirementRemain, retirementCountdown: retirementCountdown, endCompare: endCompare, parseTourCross: parseTourCross, inferTourOT: inferTourOT, syncEndOT: syncEndOT, syncWorkedOT: syncWorkedOT, syncEntryOT: syncEntryOT, leaveBalances: leaveBalances, fmtBankMin: fmtBankMin, fmtBankFull: fmtBankFull, leaveBankNegatives: leaveBankNegatives, parseBalanceHM: parseBalanceHM, bankDayMinutes: bankDayMinutes, fmtDayEquiv: fmtDayEquiv, fmtChart: fmtChart, chartTimeFromTour: chartTimeFromTour, isDetectiveRank: isDetectiveRank, isSergeantRank: isSergeantRank, isLieutenantRank: isLieutenantRank, isPoliceOfficerRank: isPoliceOfficerRank, chartKind: chartKind, rankStartDate: rankStartDate, yearsInRankAtLeast: yearsInRankAtLeast, chartTimeEligibility: chartTimeEligibility, chartTimeForDay: chartTimeForDay, chartTimeRange: chartTimeRange, shortLeaveEntries: shortLeaveEntries, dayHasEntries: dayHasEntries, isFullDayExcusal: isFullDayExcusal, leaveRangeIsos: leaveRangeIsos, leaveRangeConflicts: leaveRangeConflicts, applyLeaveRange: applyLeaveRange, vacationRangeIsos: vacationRangeIsos, vacationRangeConflicts: vacationRangeConflicts, applyVacationRange: applyVacationRange, deleteDay: deleteDay,
     steadyKey: steadyKey, parseChart: parseChart, validChartKey: validChartKey, chartInfo: chartInfo, sortCharts: sortCharts, chartAt: chartAt, chartChanges: chartChanges, nextOff: nextOff, nextOn: nextOn, reviewOverrides: reviewOverrides, DOW3: DOW3,
     stripAddrLabels: stripAddrLabels, paidAddressSuggestions: paidAddressSuggestions,
     rankAbbr: rankAbbr, rankLabel: rankLabel, displayName: displayName, formatFullName: formatFullName, normMiddleInitial: normMiddleInitial, migrateProfile: migrateProfile, validateProfile: validateProfile,
@@ -9922,7 +9936,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       rows.push('<div class="dlbl">Assignments</div>');
       asgs.forEach(function (ax) {
         var loc = E.assignmentLocation ? E.assignmentLocation(ax) : (ax.place || ax.address || '');
-        rows.push('<div class="drow">' + esc(E.assignmentLabel(ax) || E.assignmentReminderText(ax) || ax.type) + (E.assignmentTimeText(ax) ? ' · ' + esc(E.assignmentTimeText(ax)) : '') + '</div>');
+        rows.push('<div class="drow">' + esc(E.assignmentLabel(ax) || E.assignmentReminderText(ax) || ax.type) + (E.assignmentReportText(ax) ? ' · ' + esc(E.assignmentReportText(ax)) : '') + '</div>');
         if (ax.place && loc && loc.indexOf(ax.place) === -1) rows.push('<div class="dsub">' + esc(ax.place + (ax.boro ? ' (' + ax.boro + ')' : '')) + '</div>');
         else if (loc) rows.push('<div class="dsub">' + esc(loc) + '</div>');
         if (ax.address && ax.address !== loc) rows.push('<div class="dsub">' + esc(ax.address) + '</div>');
@@ -10106,7 +10120,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
   function asgChip(a, big) { var t = E.assignmentType(a.type) || { short: '?', color: '#64748b' }; return '<span class="sw" style="background:' + t.color + '">' + esc(t.short) + '</span>'; }
   function asgRow(x, showYear) {
-    var a = x.a, t = E.assignmentType(a.type), sm = S.slips[E.toISO(x.day)], sk = sm && E.slipKind(sm.kind), sub = [t && t.detail && a.detail && a.type !== 'other' ? t.label : '', a.notes, sk ? '\ud83d\udcce ' + sk.label : ''].filter(Boolean).map(esc).join(' &middot; ');
+    var a = x.a, t = E.assignmentType(a.type), sm = S.slips[E.toISO(x.day)], sk = sm && E.slipKind(sm.kind), sub = [E.assignmentReportText(a), t && t.detail && a.detail && a.type !== 'other' ? t.label : '', a.notes, sk ? '\ud83d\udcce ' + sk.label : ''].filter(Boolean).map(esc).join(' &middot; ');
     var loc = E.assignmentLocation(a), navAddr = E.assignmentNavAddress(a);
     var row = '<button class="item asgrow" data-act="day" data-d="' + x.day + '">' + asgChip(a) + '<div class="main"><div class="t1">' + esc(x.label) + '</div><div class="t2">' + fmt(x.day, showYear ? 'mdy' : undefined) + (x.day === T ? ' &middot; <b>today</b>' : '') + (sub ? ' &middot; ' + sub : '') + '</div>' + (loc ? '<div class="t2 addr">' + esc(loc) + '</div>' : '') + '</div></button>';
     return navAddr ? '<div class="asgwrap">' + row + navLinks(navAddr, 'inrow') + '</div>' : row;
@@ -13078,7 +13092,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '</div>' +
       sectorFilterHtml() +
       '</div>' +
-      '<div class="map-legend" data-sec="4m"><p>Reference map only — it does not give turn-by-turn directions. Use Google, Apple, or Waze for that.</p><p class="build-tag muted" id="mapBuildTag">Build r178 · patrol-81b5ec9bb4c1</p></div>' +
+      '<div class="map-legend" data-sec="4m"><p>Reference map only — it does not give turn-by-turn directions. Use Google, Apple, or Waze for that.</p><p class="build-tag muted" id="mapBuildTag">Build r179 · patrol-146449ee06e8</p></div>' +
       '</div>';
     var mapTools = '<div class="dir-map-chrome">' +
       '<div class="dir-map-search"><input id="dirQ" class="dirq acIn" data-ac="map" type="text" value="' + esc(q) + '" placeholder="Search an address or precinct" aria-label="Search an address or precinct" autocomplete="off"></div>' +
@@ -15244,6 +15258,22 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }).join('');
     return '<div id="prevDetailLocs">' + prevDropHtml('prevDetailLocs', 'Previous report locations', locs.length, chips) + '</div>';
   }
+  // r179: the optional Report time / End time pair, shared by page 6 (6d) and the Add another entry assignment form (6k)
+  function asgReportTimesHtml(a, sel, sid, eid, wrapId) {
+    var st = (a && a.start) || '', en = (a && a.end) || '';
+    return '<div class="sebox" id="' + wrapId + '"' + (sel ? '' : ' hidden') + '><div class="row"><div class="field"><label for="' + sid + '">Report time (optional)</label><input id="' + sid + '" class="timeIn" inputmode="numeric" pattern="[0-9:]*" maxlength="5" autocomplete="off" placeholder="HH:MM" value="' + esc(st) + '"><div class="err" id="' + sid + '-err"></div></div>' +
+      '<div class="field"><label for="' + eid + '">End time (optional)</label><input id="' + eid + '" class="timeIn" inputmode="numeric" pattern="[0-9:]*" maxlength="5" autocomplete="off" placeholder="HH:MM" value="' + esc(en) + '"><div class="err" id="' + eid + '-err"></div></div></div>' +
+      '<div class="hint">24-hour time: type digits (730 &rarr; 07:30, 1030 &rarr; 10:30). Both are optional. An end before the report time means the next day.</div></div>';
+  }
+  // Read + validate the pair. Returns { start, end } or { err }.
+  function readAsgReportTimes(sid, eid) {
+    var sEl = document.getElementById(sid), eEl = document.getElementById(eid);
+    var rawS = sEl ? String(sEl.value || '').trim() : '', rawE = eEl ? String(eEl.value || '').trim() : '';
+    var st = E.normTime(rawS) || '', en = E.normTime(rawE) || '';
+    if (rawS && !st) return { err: 'Report time: use HHMM, e.g. 0700' };
+    if (rawE && !en) return { err: 'End time: use HHMM, e.g. 1500' };
+    return { start: st, end: en };
+  }
   function asgDetailFieldHtml(a, sel) {
     var t = E.assignmentType(sel);
     return '<div class="field" id="asgDetailWrap" style="margin-top:10px"' + (t && t.detail ? '' : ' hidden') + '>' +
@@ -15271,6 +15301,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       addrBlock(a, sel, iso, st) +
       '<div id="asgSlipHost" data-iso="' + iso + '">' + (inPaidSlip ? '' : slipHtml(iso, sel)) + '</div>' +
       '<div class="field" id="asgNotesWrap" style="margin-top:10px"' + (sel ? '' : ' hidden') + '><label for="asgNotes">Assignment notes (optional)</label><textarea id="asgNotes" placeholder="e.g. report to 1 Police Plaza, bring vest">' + esc(a.notes || '') + '</textarea></div>' +
+      asgReportTimesHtml(a, sel, 'asgRepStart', 'asgRepEnd', 'asgRepTimes') +
       '<div class="hint" id="asgPlanHint">Assignments don\'t change hours. You can plan any date ahead, even a year or more out. Saved with "Save day" below.</div></div>' +
       paidSection(a, iso, inPaidSlip ? slipHtml(iso, 'paiddetail') : '');
   }
@@ -19211,7 +19242,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         '<button type="button" class="' + ((s.defaultCalendar || 'google') === 'apple' ? 'on' : '') + '" data-act="calDefault" data-v="apple">Apple</button></div>' +
       '<h3 style="margin-top:20px" data-sec="9m">Subscribe to calendar</h3>' + calendarSubscribeHtml() +
       '<button class="btn danger block" data-act="reset" data-sec="9k" style="margin-top:20px">Erase all data</button>' +
-      '<p class="build-tag muted" id="appBuildTag">Build r178 · patrol-81b5ec9bb4c1</p>');
+      '<p class="build-tag muted" id="appBuildTag">Build r179</p>');
     loadRecoveryEmail();
   }
 
@@ -19252,7 +19283,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var list = E.assignmentEntries((S.tours || {})[iso]);
     if (!list.length) return '';
     var rows = list.map(function (ent) {
-      var tm = E.assignmentTimeText(ent);
+      var tm = E.assignmentReportText(ent);
       return '<button type="button" class="item" data-act="asgEntryEdit" data-d="' + d + '" data-eid="' + esc(ent.id) + '"><div class="main"><div class="t1">' + esc(E.assignmentLabel(ent) || E.assignmentReminderText(ent) || 'Assignment') + '</div>' + (tm ? '<div class="t2">' + esc(tm) + '</div>' : '') + '</div><div class="right sumgo">View / edit &rsaquo;</div></button>';
     }).join('');
     return '<div class="card" id="asgEntryList" style="padding:10px 12px"><h3 style="font-size:15px;margin:0 0 8px">Additional assignments</h3><div class="list">' + rows + '</div></div>';
@@ -19262,6 +19293,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
   function asgEntrySheet(d, eid) {
     var iso = E.toISO(d), list = E.assignmentEntries((S.tours || {})[iso]), a = { type: '' }, i;
+    var nid = eid ? '' : uid(); // r179: a new entry's id is fixed when the form opens, so saving the same form again updates it instead of adding another
     if (eid) { for (i = 0; i < list.length; i++) if (list[i].id === eid) a = list[i]; }
     var sel = a.type || '', t = E.assignmentType(sel);
     var opts = C.assignmentTypes.filter(function (x) { return !x.retired && !x.paid; }).map(function (x) {
@@ -19269,33 +19301,28 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       return '<button type="button" data-act="asgPick" data-t="' + x.id + '" data-c="' + x.color + '" class="' + (on ? 'on' : '') + '" style="' + (on ? 'background:' + x.color : '') + '">' + esc(x.label) + '</button>';
     }).join('');
     var st = a.start || '', en = a.end || '';
-    var html = '<div class="card asgbox" id="asgBox" data-sec="6k" data-sel="' + esc(sel) + '" data-orig="' + esc(sel) + '" data-odetail="' + esc(a.detail || '') + '" data-d="' + d + '" data-eid="' + esc(eid || '') + '"><h3 style="font-size:15px;margin-top:0">' + (eid ? 'Edit assignment' : 'Assignment') + '</h3>' +
+    var html = '<div class="card asgbox" id="asgBox" data-sec="6k" data-sel="' + esc(sel) + '" data-orig="' + esc(sel) + '" data-odetail="' + esc(a.detail || '') + '" data-d="' + d + '" data-eid="' + esc(eid || '') + '" data-nid="' + esc(nid) + '"><h3 style="font-size:15px;margin-top:0">' + (eid ? 'Edit assignment' : 'Assignment') + '</h3>' +
       '<div class="hint">This is an assignment only — it does not add a tour or change hours, overtime, chart time, or the tour-change count.</div>' +
       '<div class="asgopts" id="asgOpts">' + opts + '</div>' +
       asgDetailFieldHtml(a, sel) +
       addrBlock(a, sel, iso, st) +
       '<div id="asgSlipHost" hidden data-iso="' + iso + '"></div>' +
       '<div class="field" id="asgNotesWrap" style="margin-top:10px"' + (sel ? '' : ' hidden') + '><label for="asgNotes">Assignment notes (optional)</label><textarea id="asgNotes" placeholder="e.g. report to 1 Police Plaza, bring vest">' + esc(a.notes || '') + '</textarea></div>' +
-      '<div class="sebox" id="asgEntTimes" data-sec="6k"><div class="row"><div class="field"><label for="asgEntStart">Scheduled start (optional)</label><input id="asgEntStart" class="timeIn" inputmode="numeric" pattern="[0-9:]*" maxlength="5" autocomplete="off" placeholder="HH:MM" value="' + esc(st) + '"><div class="err" id="asgEntStart-err"></div></div>' +
-      '<div class="field"><label for="asgEntEnd">Scheduled end (optional)</label><input id="asgEntEnd" class="timeIn" inputmode="numeric" pattern="[0-9:]*" maxlength="5" autocomplete="off" placeholder="HH:MM" value="' + esc(en) + '"><div class="err" id="asgEntEnd-err"></div></div></div>' +
-      '<div class="hint">24-hour time: type digits (730 &rarr; 07:30, 1030 &rarr; 10:30). End can be left blank, e.g. court at 10:30.</div></div>' +
-      '<button type="button" class="btn primary block" id="asgEntrySave" data-act="asgEntrySave" data-d="' + d + '" data-eid="' + esc(eid || '') + '" style="margin-top:12px">Save assignment</button>' +
+      asgReportTimesHtml(a, 'show', 'asgEntStart', 'asgEntEnd', 'asgEntTimes') +
+      '<button type="button" class="btn primary block" id="asgEntrySave" data-act="asgEntrySave" data-d="' + d + '" data-eid="' + esc(eid || '') + '" data-nid="' + esc(nid) + '" style="margin-top:12px">Save assignment</button>' +
       (eid ? '<button type="button" class="btn block delbtn" id="asgEntryDel" data-act="asgEntryDel" data-d="' + d + '" data-eid="' + esc(eid || '') + '" style="margin-top:8px">Delete this assignment</button>' : '') +
       '<button type="button" class="btn block" data-act="closeSheet" style="margin-top:8px">Cancel</button></div>';
     openSheet((eid ? 'Edit assignment' : 'Add assignment'), html, 'Assignment');
   }
-  function asgEntrySave(d, eid) {
+  function asgEntrySave(d, eid, nid) {
     var iso = E.toISO(d), prevT = S.tours[iso] || {};
     var fields = readAsgEntryFields();
     if (!fields.type) return toast('Pick an assignment type');
-    var startEl = document.getElementById('asgEntStart'), endEl = document.getElementById('asgEntEnd');
-    var rawS = startEl ? String(startEl.value || '').trim() : '', rawE = endEl ? String(endEl.value || '').trim() : '';
-    var st = E.normTime(rawS) || '', en = E.normTime(rawE) || '';
-    if (rawS && !st) return toast('Start time: use HHMM, e.g. 1030');
-    if (rawE && !en) return toast('End time: use HHMM, e.g. 1200');
-    if (en && !st) return toast('Enter a start time, or clear the end time');
+    var rt = readAsgReportTimes('asgEntStart', 'asgEntEnd'); // r179: both optional, end alone allowed
+    if (rt.err) return toast(rt.err);
+    var st = rt.start, en = rt.end;
     var rec = {
-      id: eid || uid(), kind: 'assignment', type: fields.type,
+      id: eid || nid || uid(), kind: 'assignment', type: fields.type,
       start: st, end: en, detail: fields.detail, notes: fields.notes,
       address: fields.address, place: fields.place, boro: fields.boro,
       updated: new Date().toISOString()
@@ -19314,6 +19341,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (!found) list.push(clean);
     S.tours[iso] = Object.assign({}, prevT, { entries: E.writeAssignmentEntries(prevT, list), updated: new Date().toISOString() });
     save();
+    render(); // r179: refresh the month calendar behind the sheet so the new entry's badge shows right away
+    // r179: the entry form is not a navable page, so go back to a clean top-level summary. Otherwise the form stayed on the Back stack and
+    // Done (which is Back) reopened it with its old values; saving that stale form again added a duplicate.
+    closeAll();
     daySummary(d, found ? 'Assignment updated' : 'Assignment saved');
   }
   function pruneEmptyTour(iso) {
@@ -19326,6 +19357,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     pruneEmptyTour(iso);
     save();
     render();
+    closeAll(); // r179: same as asgEntrySave, so Done never reopens the form of an entry that was just deleted
     if (E.dayHasEntries(S, iso)) daySummary(d, msg);
     else closeSheet();
   }
@@ -19397,7 +19429,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       rows.push('<div class="swrow" data-swipe="' + daySwipe + '" data-d="' + d + '" data-iso="' + iso + '" id="sumTourRow">' + dayRow + '</div>');
     }
     if (lv.note) rows.push('<div class="swrow" data-swipe="sumNote" data-d="' + d + '" data-iso="' + iso + '">' + item('note', sw('#475569', '&#9998;'), 'Note', esc(lv.note), 'sumNote') + '</div>');
-    if (a && a.type && !(E.assignmentType(a.type) || {}).paid) rows.push(sumNavWrap('<div class="swrow" data-swipe="sumDayAsg" data-d="' + d + '" data-iso="' + iso + '">' + item('asg', (function (t) { return sw(t.color, esc(t.short)); })(E.assignmentType(a.type) || { short: '?', color: '#64748b' }), esc(E.assignmentLabel(a)), esc(E.assignmentLocation(a) || ''), 'sumAsg') + '</div>', E.assignmentNavAddress(a)));
+    if (a && a.type && !(E.assignmentType(a.type) || {}).paid) rows.push(sumNavWrap('<div class="swrow" data-swipe="sumDayAsg" data-d="' + d + '" data-iso="' + iso + '">' + item('asg', (function (t) { return sw(t.color, esc(t.short)); })(E.assignmentType(a.type) || { short: '?', color: '#64748b' }), esc(E.assignmentLabel(a)), [E.assignmentReportText(a) ? esc(E.assignmentReportText(a)) : '', esc(E.assignmentLocation(a) || '')].filter(Boolean).join(' &middot; '), 'sumAsg') + '</div>', E.assignmentNavAddress(a)));
     if (E.hasPaidDetail(a)) {
       var pd = a.pd;
       var pPaid = pdIsPaid(pd), pPaidIso = E.isISODate(pd.paidDate) ? pd.paidDate : '';
@@ -19415,7 +19447,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     });
     E.assignmentEntries(ov).forEach(function (ent) {
       var sort = E.timeToMin(ent.start); if (sort === null) sort = 9999;
-      var tm = E.assignmentTimeText(ent);
+      var tm = E.assignmentReportText(ent);
       extras.push({ sort: sort, id: ent.id, navDest: E.assignmentNavAddress(ent), html: '<button type="button" class="item sumrow" data-act="asgEntryEdit" data-d="' + d + '" data-eid="' + esc(ent.id) + '" id="sumAsgEnt' + esc(ent.id) + '">' + sw((E.assignmentType(ent.type) || {}).color || '#1d4ed8', (E.assignmentType(ent.type) || {}).short || 'A') + '<div class="main"><div class="t1">' + esc(E.assignmentLabel(ent) || E.assignmentReminderText(ent) || 'Assignment') + '</div>' + (tm ? '<div class="t2">' + esc(tm) + '</div>' : '') + '</div><div class="right sumgo">View / edit &rsaquo;</div></button>' });
     });
     extras.sort(function (a, b) { return a.sort - b.sort || String(a.id || '').localeCompare(String(b.id || '')); });
@@ -19807,7 +19839,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         var _di = document.getElementById('asgDetail'); if (_di) _di.value = asgDet;
         var _ai = document.getElementById('asgAddr'); if (_ai) _ai.value = asgAddr;
       }
-      var asgIn = { pd: document.getElementById('pdForm') ? readPaid() : ((S.assignments[iso] || {}).pd || {}), type: asgSel, detail: asgDet, notes: document.getElementById('asgNotes').value, address: asgAddr, place: document.getElementById(asgSel === 'training' ? 'asgTrLoc' : 'asgPlace').value, boro: (function () { var be = document.getElementById('asgBoro').value; return (asgSel === 'court' && E.selectedCourts(asgAddr, document.getElementById('asgPlace').value, be).boro) || be; })() }, asgErr = E.validateAssignment(asgIn);
+      var asgIn = { pd: document.getElementById('pdForm') ? readPaid() : ((S.assignments[iso] || {}).pd || {}), type: asgSel, detail: asgDet, notes: document.getElementById('asgNotes').value, address: asgAddr, place: document.getElementById(asgSel === 'training' ? 'asgTrLoc' : 'asgPlace').value, boro: (function () { var be = document.getElementById('asgBoro').value; return (asgSel === 'court' && E.selectedCourts(asgAddr, document.getElementById('asgPlace').value, be).boro) || be; })() };
+      var dayRt = readAsgReportTimes('asgRepStart', 'asgRepEnd'); // r179: optional Report time / End time (6d)
+      if (dayRt.err) return toast(dayRt.err);
+      if (asgSel && dayRt.start) asgIn.start = dayRt.start;
+      if (asgSel && dayRt.end) asgIn.end = dayRt.end;
+      var asgErr = E.validateAssignment(asgIn);
       if (asgErr) { var ae = document.getElementById('asgDetail-err'); ae.textContent = asgErr; document.getElementById('asgDetail').classList.add('bad'); document.getElementById('asgDetail').focus(); return toast(asgErr); }
       var box = document.getElementById('tourBox'), status = box.dataset.status, orig = box.dataset.orig, lenTxt = document.getElementById('dayLen').value.trim(), len = lenTxt ? E.parseHM(lenTxt) : null, start = document.getElementById('dayStart').value.trim();
       var mine = box.dataset.rdo === '1', rdoOt = null, addEntry = box.dataset.add === '1';
@@ -19963,7 +20000,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         msg = typLabel + ' saved on ' + vacRange.length + ' days';
       }
       var hadAsg = !!S.assignments[iso], ca = E.cleanAssignment(asgIn);
-      if (ca) { var prevA = S.assignments[iso]; if (!prevA || prevA.type !== ca.type || prevA.detail !== ca.detail || prevA.notes !== ca.notes || (prevA.address || '') !== (ca.address || '') || (prevA.place || '') !== (ca.place || '') || (prevA.boro || '') !== (ca.boro || '')) { ca.updated = new Date().toISOString(); S.assignments[iso] = ca; if (!msg) msg = (hadAsg ? 'Assignment updated: ' : 'Assignment saved: ') + E.assignmentLabel(ca); } }
+      if (ca) { var prevA = S.assignments[iso]; if (!prevA || prevA.type !== ca.type || prevA.detail !== ca.detail || prevA.notes !== ca.notes || (prevA.address || '') !== (ca.address || '') || (prevA.place || '') !== (ca.place || '') || (prevA.boro || '') !== (ca.boro || '') || (prevA.start || '') !== (ca.start || '') || (prevA.end || '') !== (ca.end || '')) { ca.updated = new Date().toISOString(); S.assignments[iso] = ca; if (!msg) msg = (hadAsg ? 'Assignment updated: ' : 'Assignment saved: ') + E.assignmentLabel(ca); } }
       else if (hadAsg) { delete S.assignments[iso]; if (!msg) msg = 'Assignment removed'; }
       if (typeof otInlineActive === 'function' && otInlineActive()) { if (otCommitInlineDetails(iso) === false) return; }
       save(); closeSheet(); render(); var dm = msg || (type ? lvType(type).label + ' saved' : note ? 'Note saved' : 'Day saved'); var negWarn = leaveNegAlert(negBefore); if (negWarn) dm += ' \u00b7 ' + negWarn; var openOt = ui.openRdoOt; ui.openRdoOt = ''; if (openOt) { toast(dm, negWarn ? 7000 : 0); daySheet(E.toDay(openOt)); } else { if (E.dayHasEntries(S, iso)) daySummary(+t.dataset.d, dm); toast(dm, negWarn ? 7000 : 0); }
@@ -19977,6 +20014,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       Array.prototype.forEach.call(t.parentNode.children, function (b) { var on = b === t; b.classList.toggle('on', on); b.style.background = on ? b.dataset.c : ''; });
       var w = document.getElementById('asgDetailWrap'), inp = document.getElementById('asgDetail');
       w.hidden = !(ty && ty.detail); document.getElementById('asgNotesWrap').hidden = !id;
+      var rtw = document.getElementById('asgRepTimes'); if (rtw) rtw.hidden = !id; // r179: 6d only (6k has no None option, its times always show)
       if (ty && ty.detail) { document.getElementById('asgDetailLbl').textContent = asgDetailCaption(ty); inp.placeholder = ty.detail.placeholder || ''; document.getElementById('asgSug').innerHTML = asgSuggest(id); }
       inp.value = id === box.dataset.orig ? box.dataset.odetail : ''; inp.classList.remove('bad'); document.getElementById('asgDetail-err').textContent = '';
       var aw = document.getElementById('asgAddrWrap'), ai = document.getElementById('asgAddr');
@@ -21163,7 +21201,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     },
     asgEntryAdd: function (t) { asgEntrySheet(+t.dataset.d); },
     asgEntryEdit: function (t) { asgEntrySheet(+t.dataset.d, t.dataset.eid || ''); },
-    asgEntrySave: function (t) { asgEntrySave(+t.dataset.d, t.dataset.eid || ''); },
+    asgEntrySave: function (t) { asgEntrySave(+t.dataset.d, t.dataset.eid || '', t.dataset.nid || ''); },
     asgEntryDel: function (t) { asgEntryDel(+t.dataset.d, t.dataset.eid || ''); },
     fillSched: function (t) { fillScheduled(t.dataset.for); },
     otherSquads: function (t) {
