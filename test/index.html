@@ -1069,6 +1069,10 @@ body:has(#testBuildBanner) #app.tab-map main#view{padding-bottom:calc(var(--tabh
 .map-cover .cov-row{margin:3px 0}
 .map-cover .muted{font-size:11px;margin:6px 0 0}
 .map-cover .cov-close{float:right;border:0;background:transparent;font-size:18px;line-height:1;padding:0 2px;cursor:pointer}
+/* r180d: precinct / PSA phone beside the name in the address result card; tap to call */
+.map-cover .cov-tel{font-weight:700;color:#0b1f3a;text-decoration:none;white-space:nowrap;padding:4px 2px}
+.map-cover .cov-tel:active,.map-cover .cov-tel:hover{text-decoration:underline}
+.map-cover .cov-dot{margin:0 2px;color:#64748b}
 .pct-lab{background:rgba(255,255,255,.88);border:1px solid #16345f;border-radius:4px;color:#16345f;font-size:10px;font-weight:800;line-height:16px;text-align:center;box-shadow:0 1px 2px rgba(0,0,0,.18)}
 .cmd-shield-icon{background:transparent;border:0}
 .sector-switch-row{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:2px 2px 2px 4px}
@@ -9011,7 +9015,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   try { E.otStamp(S, Date.now()); } catch (e) {} // r176: baseline for OT guideline sync (no timestamp change on an untouched install)
   var T = E.today(), tp = E.parts(T);
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-test-91e93f80df22'; }
+  function buildTag() { return 'Build r180 · patrol-test-4e191d2168f0'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, payOpen: {}, calPeek: null, calPeekPicker: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -12687,6 +12691,20 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (dirMap && dirSearchMarker) { try { dirMap.removeLayer(dirSearchMarker); } catch (e) {} dirSearchMarker = null; }
     if (dirMap && dirCoverLayer) { try { dirMap.removeLayer(dirCoverLayer); } catch (e) {} dirCoverLayer = null; }
   }
+  // r180d: official phone from the Directory command list (CONFIG.commands, nyc.gov/site/nypd sourced).
+  // Returns '' when the command has no phone, so the card shows the name only.
+  function coverPhoneLabel(num) {
+    var d = String(num || '').replace(/\D/g, '');
+    if (d.length === 11 && d.charAt(0) === '1') d = d.slice(1);
+    return d.length === 10 ? '(' + d.slice(0, 3) + ') ' + d.slice(3, 6) + '-' + d.slice(6) : String(num || '').trim();
+  }
+  function covPhoneHtml(cmd, what) {
+    var num = cmd && cmd.phone ? String(cmd.phone).trim() : '';
+    if (!num) return '';
+    var href = E.telHref(num), label = coverPhoneLabel(num);
+    if (!href || !label) return '';
+    return '<span class="cov-dot" aria-hidden="true"> &middot; </span><a class="cov-tel" href="' + esc(href) + '" aria-label="Call ' + esc(what || 'command') + ' ' + esc(label) + '">' + esc(label) + '</a>';
+  }
   function psaCommand(n) {
     n = +n;
     var list = (C.commands || []);
@@ -12716,7 +12734,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (cov.precinct) {
       var pctId = commandIdFromPct(cov.precinct);
       var pctShort = cov.precinct + ' Pct';
-      lines.push('<div class="cov-row" data-sec="4j"><strong>Precinct:</strong> <button type="button" class="linkbtn" data-act="dirJump" data-id="' + esc(pctId) + '">' + esc(pctShort) + '</button></div>');
+      lines.push('<div class="cov-row" data-sec="4j"><strong>Precinct:</strong> <button type="button" class="linkbtn" data-act="dirJump" data-id="' + esc(pctId) + '">' + esc(pctShort) + '</button>' + covPhoneHtml(E.commandById(pctId), pctShort) + '</div>');
     } else {
       lines.push('<div class="cov-row" data-sec="4j"><strong>Precinct:</strong> N/A</div>');
     }
@@ -12727,6 +12745,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       var psaCmd = psaCommand(cov.psa);
       var psaLabel = 'PSA ' + cov.psa;
       var psaTxt = psaCmd ? ('<button type="button" class="linkbtn" data-act="dirJump" data-id="' + esc(psaCmd.id) + '">' + esc(psaLabel) + '</button>') : esc(psaLabel);
+      psaTxt += covPhoneHtml(psaCmd, psaLabel);
       lines.push('<div class="cov-row"><strong>Housing:</strong> ' + psaTxt + '</div>');
     } else {
       lines.push('<div class="cov-row"><strong>Housing:</strong> N/A</div>');
