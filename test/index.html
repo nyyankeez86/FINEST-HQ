@@ -950,7 +950,7 @@ a.vdir-pdf-link{position:absolute;display:block;z-index:2;background:rgba(37,99,
 
 /* r139: 5m–5o verified contact list (loaded at runtime from Supabase, never bundled or cached) */
 .vdir-btns{display:flex;flex-direction:column;gap:8px}
-.remme{border:0;margin:6px 0 8px;padding:0}.remme legend{font-size:13px;font-weight:800;padding:0;margin-bottom:2px}.remopt{display:flex;align-items:center;gap:8px;min-height:36px;font-size:14px}.remopt input{width:auto;margin:0}.bioBtn{margin:10px 0 4px}
+.remme{border:0;margin:6px 0 8px;padding:0}.remme legend{font-size:13px;font-weight:800;padding:0;margin-bottom:2px}.remopt{display:flex;align-items:center;gap:8px;min-height:36px;font-size:14px}.remopt input{width:20px;height:20px;margin:0;flex:0 0 auto;accent-color:var(--accent,#2563eb);cursor:pointer}.remopt input:disabled{cursor:default;opacity:.45}.remopt.remoff{opacity:.6}.remopt.remsub{padding-left:28px}.keepchk{align-items:flex-start;margin:8px 0}.keepchk input{margin-top:2px}.keepchk .keeptxt{flex:1;min-width:0}.bioBtn{margin:10px 0 4px}
 .keeprow{display:flex;align-items:center;gap:12px;margin:10px 0 4px;padding:8px 0 2px;border-top:1px solid rgba(0,0,0,.08)}.keeprow .keeptxt{flex:1 1 auto;font-size:14px}
 .vdirtog{display:block;margin:8px auto 0;padding:4px 10px;border:0;background:none;color:var(--muted,#64748b);font:inherit;font-size:12px;text-decoration:underline;cursor:pointer}
 #vlistWrap{position:fixed;inset:0;z-index:6000;background:var(--bg);color:var(--ink);display:flex;flex-direction:column}
@@ -9011,7 +9011,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   try { E.otStamp(S, Date.now()); } catch (e) {} // r176: baseline for OT guideline sync (no timestamp change on an untouched install)
   var T = E.today(), tp = E.parts(T);
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-test-60f9f78cffb5'; }
+  function buildTag() { return 'Build r180 · patrol-test-91e93f80df22'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, payOpen: {}, calPeek: null, calPeekPicker: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -15720,11 +15720,14 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       return P.setCredentials({ server: SEC_BIO, username: u, password: p, accessControl: 1 }).then(function () { remSet(BIO_KEY, '1'); remSet(BIO_ASKED_KEY, '1'); toast(nm + ' sign-in is on'); }, function (e) { if (!bioCancelled(e)) toast('Couldn\'t turn on ' + nm + ' sign-in'); });
     }).catch(function () {});
   }
-  function remOptionsHtml(idp, act) {
-    var m = remMode(), nat = !!secPlugin();
-    var opt = function (v, txt) { return '<label class="remopt"><input type="radio" name="' + idp + 'Mode" value="' + v + '" data-act="' + act + '" data-m="' + v + '"' + (m === v ? ' checked' : '') + '><span>' + txt + '</span></label>'; };
-    return opt('none', 'Remember nothing') + opt('user', 'Remember my username') + (nat ? opt('pass', 'Remember my username and password') : '') +
-      (nat ? '' : '<div class="muted" style="font-size:12px;margin-top:4px">Saving the password is only offered in the iPhone and Android app, where it is kept in the phone\'s secure storage.</div>');
+  // r180c: plain checkboxes instead of radios. 'Remember my username' unchecked = nothing remembered.
+  // Native only: 'Also remember my password' (secure storage), enabled only while the username box is checked.
+  // Stored modes are unchanged: REM_KEY 'user' | 'pass' | '' (none), so earlier choices carry over.
+  function remOptionsHtml(idp) {
+    var m = remMode(), nat = !!secPlugin(), userOn = m === 'user' || m === 'pass', passOn = nat && m === 'pass';
+    var h = '<label class="remopt"><input type="checkbox" id="' + idp + 'RemUser" data-rem="user"' + (userOn ? ' checked' : '') + '><span>Remember my username</span></label>';
+    if (nat) h += '<label class="remopt remsub' + (userOn ? '' : ' remoff') + '"><input type="checkbox" id="' + idp + 'RemPass" data-rem="pass"' + (passOn ? ' checked' : '') + (userOn ? '' : ' disabled') + '><span>Also remember my password (saved in the phone\'s secure storage)</span></label>';
+    return h + (nat ? '' : '<div class="muted" style="font-size:12px;margin-top:4px">Saving the password is only offered in the iPhone and Android app, where it is kept in the phone\'s secure storage.</div>');
   }
   // ---------- r180b: "Keep me signed in" (per device) ----------
   // ON: never signed out for inactivity. OFF (default): signed out after 10 minutes without a tap, key or scroll.
@@ -15746,10 +15749,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (!last) { idleTouch(); return; }
     if (Date.now() - last >= idleMs()) idleSignOut();
   }
-  function keepToggleHtml(where) {
-    var on = keepOn(), id = 'keepTog_' + where;
-    return '<div class="keeprow" id="keepRow_' + where + '"><div class="keeptxt"><b id="' + id + 'Lbl">Keep me signed in</b><div class="muted" style="font-size:12px">' + (on ? 'On: you stay signed in on this device until you sign out.' : 'Off: you are signed out after 10 minutes without tapping, typing or scrolling.') + '</div></div>' +
-      '<button type="button" id="' + id + '" class="switch' + (on ? ' on' : '') + '" data-act="keepToggle" role="switch" aria-checked="' + (on ? 'true' : 'false') + '" aria-labelledby="' + id + 'Lbl"><span class="switch-knob" aria-hidden="true"></span></button></div>';
+  function keepToggleHtml(where) { // r180c: checkbox (no switch). No data-act: handled on 'change', and the click delegation never preventDefaults it.
+    var on = keepOn(), id = 'keepChk_' + where;
+    return '<label class="remopt keepchk keeprow" id="keepRow_' + where + '" for="' + id + '"><input type="checkbox" id="' + id + '" data-keep="1"' + (on ? ' checked' : '') + '><span class="keeptxt"><b>Keep me signed in</b><div class="muted" style="font-size:12px">' + (on ? 'On: you stay signed in on this device until you sign out.' : 'Off: you are signed out after 10 minutes without tapping, typing or scrolling.') + '</div></span></label>';
+  }
+  function keepRefreshRows() {
+    ['si', 'st'].forEach(function (w) { var el = document.getElementById('keepRow_' + w); if (el) el.outerHTML = keepToggleHtml(w); });
   }
   (function idleInit() {
     var evs = ['pointerdown', 'touchstart', 'keydown', 'scroll', 'wheel', 'input'], lastW = 0;
@@ -15772,9 +15777,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function bioButtonHtml() { return bioOn() ? '<button type="button" class="btn block bioBtn" id="siBio" data-act="bioSignIn">&#128274; Sign in with Face ID / fingerprint</button><div class="err" id="siBio-err"></div><div class="muted" style="text-align:center;font-size:12px;margin:6px 0 10px">or use your password</div>' : ''; }
   function signInSettingsHtml() {
     var P = secPlugin(), on = bioOn();
-    return '<div class="signinopts remme" id="signInOpts" data-sec="9a2"><h4 style="margin:14px 0 4px">Sign-in on this device</h4><div class="remopts" role="radiogroup" aria-label="Remember me">' + remOptionsHtml('st', 'remPickSet') + '</div>' +
+    return '<div class="signinopts remme" id="signInOpts" data-sec="9a2"><h4 style="margin:14px 0 4px">Sign-in on this device</h4><div class="remopts" role="group" aria-label="Sign-in on this device">' + remOptionsHtml('st') + '</div>' +
       (P ? '<div class="row" style="margin-top:8px"><button type="button" class="btn sm" data-act="bioToggle" id="bioToggleBtn">' + (on ? 'Face ID / fingerprint sign-in: On &middot; turn off' : 'Turn on Face ID / fingerprint sign-in') + '</button></div>' +
         (on ? '' : '<div class="muted" id="bioHint" style="font-size:12px;margin-top:4px">You\'ll be asked next time you sign in with your password.</div>') : '') +
+      keepToggleHtml('si') +
       '<div class="row" style="margin-top:8px"><button type="button" class="btn sm danger" data-act="remForget" id="remForgetBtn">Forget saved sign-in on this device</button></div></div>';
   }
   function signInSectionNote() { return ''; }
@@ -15785,7 +15791,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '<div class="field"><label for="siPass">Password</label><input id="siPass" name="password" type="password" autocomplete="current-password"><div class="err" id="siPass-err"></div></div>' +
       (recoveryUiOn() ? '<div class="authforgot"><button type="button" class="linkbtn" data-act="pwForgotOpen" id="pwForgotLink">Forgot password?</button></div>' : '') +
       '<button type="submit" class="btn primary block" data-act="authSignIn" id="siBtn">Sign in</button></form>' +
-      signInSettingsHtml() + keepToggleHtml('si') +
+      signInSettingsHtml() +
       privacySectionHtml({ title: true, top: '16px' }) +
       '<div class="authfoot">No account yet? <button type="button" class="linkbtn" data-act="authTab" data-t="request">Request beta access</button></div></div>';
   }
@@ -20366,8 +20372,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     },
     remPick: function (t) { remSetMode(t.dataset.m); },
     keepToggle: function (t) {
-      var on = !keepOn(); remSet(KEEP_KEY, on ? '1' : ''); if (!on) idleTouch();
-      ['si', 'st'].forEach(function (w) { var el = document.getElementById('keepRow_' + w); if (el) el.outerHTML = keepToggleHtml(w); });
+      var on = (t && t.type === 'checkbox') ? !!t.checked : !keepOn(); remSet(KEEP_KEY, on ? '1' : ''); if (!on) idleTouch();
+      keepRefreshRows();
       toast(on ? 'Keep me signed in is on' : 'Keep me signed in is off: signed out after 10 minutes of inactivity');
     },
     remPickSet: function (t) { remSetMode(t.dataset.m); toast(t.dataset.m === 'none' ? 'Nothing will be remembered' : t.dataset.m === 'user' ? 'Your username will be remembered' : 'Your username and password will be remembered next time you sign in'); },
@@ -21987,7 +21993,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var t = ev.target.closest('[data-act]'); if (!t) return;
     if (t.dataset.act === 'otEditDetails' && Date.now() - otEditArmed < 1000) { ev.preventDefault(); ev.stopPropagation(); return; }
     var fn = A[t.dataset.act]; if (!fn) return;
-    if (t.dataset.act !== 'sheetBg') ev.preventDefault();
+    if (t.dataset.act !== 'sheetBg' && !(t.tagName === 'INPUT' && (t.type === 'checkbox' || t.type === 'radio'))) ev.preventDefault(); // r180c: cancelling a checkbox/radio click undoes its tick
     fn(t, ev);
   });
   document.addEventListener('submit', function (ev) {
@@ -22295,6 +22301,19 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       if (hit && (!ai.value.trim() || known.some(function (x) { return x.address && x.address.toLowerCase() === ai.value.trim().toLowerCase(); }))) { ai.value = hit.address; refreshNav(); }
     }
     if (/^(onbStart|stStart|heStart|dayStart)$/.test(ev.target.id)) { var ti = document.querySelector('.tourIn[data-start="' + ev.target.id + '"]'); if (ti) tourPrev(ti.id); }
+  });
+  // r180c: sign-in checkboxes act on 'change' (fires for a tap on the box or on its label), then the card is redrawn from the saved state.
+  document.addEventListener('change', function (ev) {
+    var t = ev.target; if (!t || t.tagName !== 'INPUT' || t.type !== 'checkbox') return;
+    if (t.dataset && t.dataset.keep) { A.keepToggle(t); return; }
+    var r = t.dataset && t.dataset.rem; if (!r) return;
+    var m;
+    if (r === 'user') m = t.checked ? ((secPlugin() && remMode() === 'pass') ? 'pass' : 'user') : 'none';
+    else m = remMode() === 'none' ? 'none' : (t.checked ? 'pass' : 'user');
+    remSetMode(m);
+    var card = document.getElementById('signInOpts'); if (card) card.outerHTML = signInSettingsHtml();
+    m = remMode();
+    toast(m === 'none' ? 'Nothing will be remembered' : m === 'user' ? 'Your username will be remembered' : 'Your username and password will be remembered next time you sign in');
   });
   document.addEventListener('change', function (ev) {
     if (ev.target.classList && ev.target.classList.contains('otSplitIn')) {
