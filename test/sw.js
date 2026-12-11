@@ -1,5 +1,5 @@
 // Offline cache for the home-screen app. The version changes with every build, so updates replace the old copy.
-const CACHE = 'patrol-test-81b5ec9bb4c1'; // TEST build: own cache, scope /FINEST-HQ/test/
+const CACHE = 'patrol-test-146449ee06e8'; // TEST build: own cache, scope /FINEST-HQ/test/
 const FILES = ["./","./index.html","./config.js","./manifest.webmanifest","./icons/favicon-16.png","./icons/favicon-32.png","./icons/apple-touch-icon.png","./icons/icon-192.png","./icons/icon-512.png","./icons/icon-maskable-512.png","./icons/shield-128.png","./icons/shield-verified.svg","./icons/finest-hq-in-shield.png","./vendor/leaflet/leaflet.js","./vendor/leaflet/leaflet.css","./vendor/data/command-sites.json","./vendor/data/mta-stations.json","./vendor/data/nyc-fleet-ev.json","./vendor/data/nyc-hospitals.json","./vendor/data/nycha-developments.json","./vendor/data/nypd-sectors.json","./vendor/icons/shield.png","./startup.mp4","./startup.webp"];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k.indexOf('patrol-test-') === 0).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
