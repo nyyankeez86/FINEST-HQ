@@ -325,6 +325,17 @@ h3{font-size:17px;margin:0 0 6px}
 .calfoot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;flex-wrap:wrap}.cfchanges{font-size:12px;font-weight:700;color:var(--muted,#5b6575);margin:4px 0 0}.cfcount{font-size:13.5px;font-weight:700;color:#2b3546;min-width:0}.cfbtns{display:flex;gap:6px;margin-left:auto}.legbtn .chev{display:inline-block;transition:transform .15s;font-size:11px}.legbtn.on .chev{transform:rotate(180deg)}.legbtn.on{background:#e8eefc;border-color:#9db4f0}.cfhint{color:var(--muted);font-size:12.5px;margin-top:6px}
 /* r151: Tour changes card (1j) and PDF calendars dropdown (1d) */
 .tcchcard{padding:10px 14px}.tcchcard .tcrow{display:flex;align-items:center;min-height:44px}.tcchcard .cfchanges{margin:0;font-size:13.5px;color:var(--ink,#0f172a)}
+.pdvenhd{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pdvenhd h3{margin:0}
+.pdvenx{min-width:36px;min-height:36px;border:0;background:transparent;font-size:24px;line-height:1;color:var(--muted,#64748b);cursor:pointer}
+.pdvenlist{display:grid;gap:6px}
+.pdvenrow{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:44px;padding:6px 12px;border:1.5px solid var(--line,#e2e8f0);border-radius:10px;background:#fff;color:var(--ink,#0f172a);font:inherit;font-size:14px;text-align:left;cursor:pointer}
+.pdvenrow.on{border-color:#0f172a;background:#f1f5f9;font-weight:700}
+.pdvenrow b{font-size:13px;color:var(--muted,#64748b)}
+.pdvenedit{margin-top:10px;display:grid;gap:6px}
+.pdvenedit label{font-size:13px;font-weight:700}
+.pdvenedit input{min-height:44px}
+.pdvenprev{font-size:13px;min-height:18px}
 /* r180o: paid detail Excel import preview */
 .pdimpdlg{max-width:420px;width:100%;max-height:calc(100vh - 32px);display:flex;flex-direction:column}
 .pdimpbody{overflow:auto;min-height:0;font-size:13.5px}
@@ -9300,7 +9311,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   try { E.otStamp(S, Date.now()); } catch (e) {} // r176: baseline for OT guideline sync (no timestamp change on an untouched install)
   var T = E.today(), tp = E.parts(T);
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-test-4ade1647d8c9'; }
+  function buildTag() { return 'Build r180 · patrol-test-99ba93dfc3a4'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, payOpen: {}, calPeek: null, calPeekPicker: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -11123,7 +11134,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function viewOvertime() {
     var html = suggestBar('Overtime') + otViewSeg();
     if (ui.otView === 'pd') return html + '<button type="button" class="btn primary block" data-act="pdNew" id="pdNewBtn" style="margin:0 0 8px">+ Paid detail</button>' +
-      '<button type="button" class="btn block" data-act="pdImportPick" id="pdImportBtn" style="margin:0 0 10px;min-height:44px">Import from Excel</button><input type="file" id="pdImportFile" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" hidden>' + viewPaidDetailLog(); /* r180o */
+      '<div class="pdtoolrow" style="display:flex;gap:8px;margin:0 0 10px"><button type="button" class="btn" data-act="pdImportPick" id="pdImportBtn" style="flex:1;min-height:44px;margin:0">Import from Excel</button><button type="button" class="btn" data-act="pdVendorEdit" id="pdVendorEditBtn" style="flex:1;min-height:44px;margin:0">Edit vendor names</button></div><input type="file" id="pdImportFile" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" hidden>' + viewPaidDetailLog(); /* r180o */
     html += otAccrualHtml();
     html += '<button class="btn primary block" data-act="otNew" data-sec="2b" style="margin-bottom:10px">+ Log overtime</button>';
     html += otTools();
@@ -15152,6 +15163,120 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   var pdImp = null; // { name, rows: [...], bad: [...], vendors: {}, includeDups: false }
   var PD_IMP_HEAD = { pds: ['pds #', 'pds#', 'pds', 'pds no', 'pds no.', 'pds number'], date: ['date'], start: ['start', 'start time'], end: ['end', 'end time'],
     vendor: ['vendor'], boro: ['boro', 'borough'], address: ['address'], rank: ['rank'], emergency: ['emergency'] };
+  // ---- r180p: Paid Detail "Edit vendor names" (mass rename one vendor across every saved paid detail) ----
+  var pdVen = null; // { sel: key|null, text: '' }
+  var pdVenUndo = null;
+  function pdVenKey(v) { return String(v == null ? '' : v).trim().toLowerCase(); }
+  function pdVenGroups() {
+    var g = {}, order = [];
+    Object.keys(S.assignments || {}).forEach(function (iso) {
+      var a = S.assignments[iso]; if (!a || !E.hasPaidDetail(a) || !a.pd) return;
+      var v = String(a.pd.vendor || '').trim(); if (!v) return;
+      var k = pdVenKey(v);
+      if (!g[k]) { g[k] = { key: k, names: {}, count: 0 }; order.push(k); }
+      g[k].count++; g[k].names[v] = (g[k].names[v] || 0) + 1;
+    });
+    return order.map(function (k) { var x = g[k], best = Object.keys(x.names).sort(function (p, q) { return x.names[q] - x.names[p] || (p < q ? -1 : 1); })[0]; return { key: k, name: best, count: x.count }; })
+      .sort(function (p, q) { return q.count - p.count || p.name.toLowerCase().localeCompare(q.name.toLowerCase()); });
+  }
+  function pdVenSuggest() {
+    var seen = {}, out = [];
+    pdVenGroups().map(function (x) { return x.name; }).concat(((S.settings && S.settings.pdVendors) || []).map(function (e) { return e && e.vendor ? String(e.vendor).trim() : ''; })).forEach(function (n) {
+      if (n && !seen[pdVenKey(n)]) { seen[pdVenKey(n)] = 1; out.push(n); }
+    });
+    return out.sort(function (a, b) { return a.toLowerCase().localeCompare(b.toLowerCase()); });
+  }
+  function pdVenPlan() {
+    var groups = pdVenGroups(), sel = pdVen && pdVen.sel ? groups.filter(function (x) { return x.key === pdVen.sel; })[0] : null;
+    var raw = pdVen ? String(pdVen.text || '').replace(/\s+/g, ' ').trim() : '';
+    if (!sel) return { ok: false, msg: '' };
+    if (!raw) return { ok: false, sel: sel, msg: 'Type the new vendor name.' };
+    var nk = pdVenKey(raw), target = groups.filter(function (x) { return x.key === nk; })[0];
+    if (nk === sel.key && raw === sel.name) return { ok: false, sel: sel, msg: 'That is already the vendor name. Nothing to change.' };
+    var finalName = raw, merge = null;
+    if (target && target.key !== sel.key) { finalName = target.name; merge = target; }
+    else if (target && target.key === sel.key) finalName = raw; // same vendor, different capitalization / spacing
+    return { ok: true, sel: sel, name: finalName, merge: merge, n: sel.count };
+  }
+  function pdVenHtml() {
+    var groups = pdVenGroups();
+    var h = '<div class="pdvenlist" id="pdVenList" role="listbox" aria-label="Vendors">';
+    if (!groups.length) h += '<div class="empty">No vendors in your saved paid details yet.</div>';
+    groups.forEach(function (x) {
+      var on = pdVen && pdVen.sel === x.key;
+      h += '<button type="button" class="pdvenrow' + (on ? ' on' : '') + '" role="option" aria-selected="' + (on ? 'true' : 'false') + '" data-act="pdVendorPick" data-k="' + esc(x.key) + '"><span>' + esc(x.name) + '</span><b>' + x.count + '</b></button>';
+    });
+    h += '</div>';
+    if (pdVen && pdVen.sel) {
+      var sel = groups.filter(function (x) { return x.key === pdVen.sel; })[0];
+      if (sel) {
+        var p = pdVenPlan();
+        h += '<div class="pdvenedit" id="pdVenEdit"><label for="pdVenNew">New name for &ldquo;' + esc(sel.name) + '&rdquo;</label>' +
+          '<input id="pdVenNew" list="pdVenNames" autocomplete="off" autocapitalize="words" value="' + esc(pdVen.text || '') + '" placeholder="Type or pick a vendor">' +
+          '<datalist id="pdVenNames">' + pdVenSuggest().map(function (n) { return '<option value="' + esc(n) + '"></option>'; }).join('') + '</datalist>' +
+          '<div class="pdvenprev" id="pdVenPreview">' + (p.ok
+            ? 'Change ' + p.n + ' detail' + (p.n === 1 ? '' : 's') + ' from &ldquo;' + esc(sel.name) + '&rdquo; to &ldquo;' + esc(p.name) + '&rdquo;.' + (p.merge ? ' This will merge into the existing vendor &ldquo;' + esc(p.merge.name) + '&rdquo;.' : '')
+            : esc(p.msg)) + '</div></div>';
+      }
+    }
+    return h;
+  }
+  function pdVenOpen() {
+    pdVen = { sel: null, text: '' };
+    var old = document.getElementById('pdVenDlg'); if (old) old.remove();
+    var w = document.createElement('div'); w.id = 'pdVenDlg'; w.className = 'cfmwrap';
+    w.innerHTML = '<div class="cfm pdimpdlg" role="dialog" aria-modal="true" aria-labelledby="pdVenT"><div class="pdvenhd"><h3 id="pdVenT">Edit vendor names</h3><button type="button" class="pdvenx" data-act="pdVendorClose" aria-label="Close">&times;</button></div>' +
+      '<div class="muted" style="font-size:12px;margin:-2px 0 6px">Tap a vendor to rename it on every paid detail that uses it.</div>' +
+      '<div class="cfmbody pdimpbody" id="pdVenBody">' + pdVenHtml() + '</div>' +
+      '<div class="cfmbtns"><button type="button" class="btn" data-act="pdVendorClose" id="pdVenCancel">Cancel</button><button type="button" class="btn primary" data-act="pdVendorApply" id="pdVenApply" disabled>Apply</button></div></div>';
+    document.body.appendChild(w);
+    syncBodyScrollLock();
+  }
+  function pdVenRefresh() {
+    var body = document.getElementById('pdVenBody'); if (!body || !pdVen) return;
+    var inp = document.getElementById('pdVenNew'), hadFocus = inp && document.activeElement === inp, pos = inp ? inp.selectionStart : null;
+    body.innerHTML = pdVenHtml();
+    var ap = document.getElementById('pdVenApply'); if (ap) ap.disabled = !pdVenPlan().ok;
+    if (hadFocus) { var n = document.getElementById('pdVenNew'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) {} } }
+  }
+  function pdVenClose() { var w = document.getElementById('pdVenDlg'); if (w) w.remove(); pdVen = null; syncBodyScrollLock(); }
+  function pdVenApply() {
+    var p = pdVenPlan();
+    if (!p.ok) { toast(p.msg || 'Pick a vendor first'); return; }
+    var snap = { assignments: JSON.parse(JSON.stringify(S.assignments || {})), pdVendors: JSON.parse(JSON.stringify((S.settings && S.settings.pdVendors) || [])), old: p.sel.name, neu: p.name };
+    var n = 0, now = new Date().toISOString();
+    S.assignments = Object.assign({}, S.assignments || {});
+    Object.keys(S.assignments).forEach(function (iso) {
+      var a = S.assignments[iso]; if (!a || !E.hasPaidDetail(a) || !a.pd) return;
+      if (pdVenKey(a.pd.vendor) !== p.sel.key) return;
+      var pd = E.cleanPaidDetail(Object.assign({}, a.pd, { vendor: p.name }));
+      pd.vendor = p.name;
+      var asg = E.cleanAssignment(Object.assign({}, a, { pd: pd }));
+      if (asg && asg.pd) { asg.pd.vendor = p.name; S.assignments[iso] = Object.assign(asg, { updated: now }); n++; }
+    });
+    // saved vendor suggestion list: rename the old vendor; merge into the target when it already exists
+    S.settings = Object.assign({}, S.settings || {});
+    var list = Array.isArray(S.settings.pdVendors) ? S.settings.pdVendors : [], outL = [], seen = {};
+    list.forEach(function (e) {
+      if (!e) return;
+      var k = pdVenKey(e.vendor), c = Object.assign({}, e);
+      if (k === p.sel.key) c.vendor = p.name;
+      var ck = pdVenKey(c.vendor);
+      if (ck && seen[ck]) return;
+      if (ck) seen[ck] = 1;
+      outL.push(c);
+    });
+    S.settings.pdVendors = outL;
+    pdVenClose();
+    save(); render();
+    pdVenUndo = snap;
+    toast('Renamed ' + n + ' detail' + (n === 1 ? '' : 's') + ' to ' + p.name, 7000, { label: 'Undo', onClick: function () {
+      if (!pdVenUndo) return;
+      S.assignments = pdVenUndo.assignments;
+      S.settings = Object.assign({}, S.settings || {}, { pdVendors: pdVenUndo.pdVendors });
+      pdVenUndo = null; save(); render(); toast('Vendor rename undone');
+    } });
+  }
   function pdImpLoadLib(cb) {
     if (window.XLSX) return cb(null);
     var s = document.createElement('script'); s.src = 'vendor/sheetjs/xlsx.full.min.js'; s.async = true;
@@ -21329,6 +21454,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       var rows = (list && list._rows) || [];
       pdApplyVendor(rows[+t.dataset.i]);
     },
+    pdVendorEdit: function () { pdVenOpen(); },
+    pdVendorClose: function () { pdVenClose(); },
+    pdVendorPick: function (el) { if (!pdVen) return; var k = el.getAttribute('data-k'); pdVen.sel = pdVen.sel === k ? null : k; pdVen.text = ''; pdVenRefresh(); var n = document.getElementById('pdVenNew'); if (n) n.focus(); },
+    pdVendorApply: function () { pdVenApply(); },
     pdImportPick: function () { var f = document.getElementById('pdImportFile'); if (f) { f.value = ''; f.click(); } },
     pdImportCancel: function () { pdImpClose(); pdImp = null; },
     pdImportGo: function () { pdImpCommit(); },
@@ -22902,8 +23031,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }
     if (timePairStartId(el.id)) { try { el.blur(); } catch (e) {} }
   }
-  document.addEventListener('input', function (ev) {
-    if (/^otSched(Start|End)$/.test(ev.target.id)) { var sb = document.getElementById('otSchedBox'); if (sb) sb.dataset.user = '1'; otSchedError(''); }
+  document.addEventListener('input', function (ev) { /* r180p */
+    if (ev.target.id === 'pdVenNew') { if (pdVen) { pdVen.text = ev.target.value; pdVenRefresh(); } return; }
+    if (/^otSched(Start|End)$/.test(ev.target.id))
+ { var sb = document.getElementById('otSchedBox'); if (sb) sb.dataset.user = '1'; otSchedError(''); }
     if (/^ot(Start|End|Hours|Date|CashH|SchedStart|SchedEnd|CashFrom|CashTo|TimeFrom|TimeTo|TimeDur|WorkedDur|Total)$/.test(ev.target.id)) otPreview();
     if (ev.target.id === 'otTypeInput') {
       var tfld = document.getElementById('otTypeField'); if (tfld) tfld.dataset.touched = '1';
