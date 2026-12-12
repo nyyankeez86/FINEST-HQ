@@ -924,7 +924,9 @@ html[data-theme="dark"] .endpop .nxtext,html[data-theme="dark"] .endpop .nxtext.
 .m-nx{background:#7c3aed;color:#fff}.nxtxt{color:#6d28d9;font-weight:700}.nxchip{background:#7c3aed!important;color:#fff!important;border-color:transparent!important}
 
 .dirq{width:100%;box-sizing:border-box;min-height:42px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font:inherit;font-size:16px}
-.dirfilter{margin:8px 0 6px}.dirfbtn{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:2px 12px;border-radius:999px;border:1.5px solid var(--line,#cbd5e1);background:#fff;color:var(--ink,#0f172a);font:inherit;font-size:13px;font-weight:800;cursor:pointer;width:auto}.dirfbtn.active{background:var(--navy,#0f2a56);color:#fff;border-color:var(--navy,#0f2a56)}.dirfbtn[aria-expanded="true"] span[aria-hidden]{transform:rotate(180deg)}.dirchips[hidden]{display:none}
+.dirfilter{margin:8px 0 6px}.dirfbtn{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:2px 12px;border-radius:999px;border:1.5px solid var(--line,#cbd5e1);background:#fff;color:var(--ink,#0f172a);font:inherit;font-size:13px;font-weight:800;cursor:pointer;width:auto}.dirfbtn.active{background:var(--navy,#0f2a56);color:#fff;border-color:var(--navy,#0f2a56)}.dirfbtn[aria-expanded="true"] span[aria-hidden]{transform:rotate(180deg)}.dirchips[hidden]{display:none}
+/* r180t: while typing in the 5f search only the 5h results show under it */
+#view.dir-searching .dirfilter,#view.dir-searching [data-sec="5i"],#view.dir-searching [data-sec="5i"] + p.muted,#view.dir-searching #vdirHost{display:none!important}
 html[data-theme="dark"] .dirfbtn.active{background:var(--navy,#0f2a56);color:#fff}
 html[data-theme="dark"] .dirfbtn{background:var(--chip-bg,var(--input-bg));color:var(--ink);border-color:var(--line)}
 .dirchips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 8px}
@@ -1723,6 +1725,8 @@ body.beta #otCompWrap[data-sec]{padding-top:20px}
 .pdanstats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:10px!important}.pdanstats .t{background:#f4f6fb;border-radius:10px;padding:10px 6px;text-align:center}.pdanstats b{display:block;font-size:17px}.pdanstats small{font-size:10.5px;color:#667}
 body.dark .otanmodal,html.dark .otanmodal{background:#0f1a2b;color:#e6ecf5}
 .otanpad{padding:0 2px}.otanpad .pdancard{margin:0 8px 10px!important}.anperiodnav{margin:0 10px 10px}.anperiodnav .navbtn{min-width:44px;min-height:44px}.anvtabs{margin:0 10px 8px}
+.dir-rot-wrap{position:absolute;left:0;top:0;width:100%;height:100%}#dirMap{touch-action:none}
+.dir-north-ctl{margin:10px 10px 0 0}.dir-north-btn{width:44px;height:44px;border-radius:50%;border:2px solid #0b1f3a;background:#fff;box-shadow:0 2px 8px #0004;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}.dir-north-btn[hidden]{display:none}.dir-north-btn svg{display:block;width:26px;height:26px}.dir-north-needle{transform-origin:12px 12px;transform-box:view-box}
 </style>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 </head>
@@ -7186,7 +7190,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     [/\bno\b/g, 'north'],
     [/\bso\b/g, 'south'],
     [/\bess\b/g, 'esu'],
-    [/special ops/g, 'special operations']
+    [/special ops/g, 'special operations'],
+    [/\bhwy\b/g, 'highway'] // r180t: "hwy" and "highway" are the same word
   ];
   function dirUnitCanon(s) {
     var t = String(s == null ? '' : s).toLowerCase();
@@ -7584,8 +7589,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     hits.sort(function (a, b) { return (b.score - a.score) || (a.page - b.page) || (b.y - a.y); });
     return hits;
   }
+  function hwyAlias(t) { return String(t || '').replace(/\bhwy\b\.?/gi, 'highway'); } // r180t: hwy = highway
   function searchCommands(q, limit) {
-    var s = String(q || '').toLowerCase().replace(/[.#]/g, ' ').replace(/\s+/g, ' ').trim(), n = (s.match(/\d+/) || [])[0], kind = /\bftu\b|field training/.test(s) ? 'ftu' : /detective|\bsquad\b|\bpds\b|\bpdu\b/.test(s) && /\d/.test(s) ? 'pds' : /\bpsa\b|^psa\d|housing ?\d/.test(s) ? 'psa' : /\btd\b|transit( district)? ?\d/.test(s) ? 'td' : /pct|precinct/.test(s) && !/detective/.test(s) ? 'pct' : '';
+    var s = hwyAlias(String(q || '')).toLowerCase().replace(/[.#]/g, ' ').replace(/\s+/g, ' ').trim(), n = (s.match(/\d+/) || [])[0], kind = /\bftu\b|field training/.test(s) ? 'ftu' : /detective|\bsquad\b|\bpds\b|\bpdu\b/.test(s) && /\d/.test(s) ? 'pds' : /\bpsa\b|^psa\d|housing ?\d/.test(s) ? 'psa' : /\btd\b|transit( district)? ?\d/.test(s) ? 'td' : /pct|precinct/.test(s) && !/detective/.test(s) ? 'pct' : '';
     var pure = /^(pct|precinct|psa|housing|td|transit( district)?|ftu|field training( unit)?)?\s*\d+(st|nd|rd|th)?\s*(pct|precinct|precinct detective squad|detective squad|detective|squad|pds|pdu|ftu|field training( unit)?)?$/.test(s);
     var words = s.replace(/\d+(st|nd|rd|th)?/g, ' ').replace(kind ? /\b(pct|precinct|psa|housing|td|transit|district|detective|squad|pds|pdu)\b/g : /\b(pct|precinct)\b/g, ' ').split(' ').filter(Boolean);
     var r = CONFIG.commands.filter(function (c) {
@@ -7596,7 +7602,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       var phDigits = String(c.phone || '').replace(/\D/g, ''), qDigits = s.replace(/\D/g, '');
       var phoneHit = !pure && qDigits.length >= 3 && phDigits.indexOf(qDigits) >= 0;
       if (n && num !== String(+n)) { if (pure || (!phoneHit && c.address.toLowerCase().indexOf(s) < 0)) return false; } // "75", "75th", "PSA 2", "TD 33" match the number only
-      var hay = (c.name + ' ' + (c.aka || '') + ' ' + c.boro + ' ' + c.address + ' ' + (c.phone || '') + ' ' + (CONFIG.commandGroups[c.kind] || '')).toLowerCase();
+      var hay = hwyAlias(c.name + ' ' + (c.aka || '') + ' ' + c.boro + ' ' + c.address + ' ' + (c.phone || '') + ' ' + (CONFIG.commandGroups[c.kind] || '')).toLowerCase();
       return phoneHit || words.every(function (w) { return hay.indexOf(w) >= 0; });
     });
     return limit ? r.slice(0, limit) : r;
@@ -7654,7 +7660,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function searchDirectory(q, opts) {
     opts = opts || {};
     var mine = cleanDirMine(opts.mine), chip = opts.kind || '', limit = opts.limit || 0;
-    var s = String(q || '').toLowerCase().replace(/\s+/g, ' ').trim();
+    var s = hwyAlias(String(q || '')).toLowerCase().replace(/\s+/g, ' ').trim();
     var qd = phoneDigits(s);
     var official = searchCommands(q, 0).filter(function (c) { return !isFtuCommand(c) && dirKindMatch(c, chip); });
     if (qd.length >= 4 || (!/^\d{1,3}$/.test(s) && qd.length >= 3 && /[-.() ]/.test(String(q || '')))) {
@@ -9349,7 +9355,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   try { E.otStamp(S, Date.now()); } catch (e) {} // r176: baseline for OT guideline sync (no timestamp change on an untouched install)
   var T = E.today(), tp = E.parts(T);
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-test-cc63c44530bd'; }
+  function buildTag() { return 'Build r180 · patrol-test-b8ced930815e'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, payOpen: {}, calPeek: null, calPeekPicker: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -11900,6 +11906,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function refreshDirList() {
     var el = document.getElementById('dirList');
     if (el) el.innerHTML = dirResultsHtml();
+    syncDirSearching();
+  }
+  // r180t: typing in 5f hides the filter (5g + its toggle), 5i and the verified card (5j/5k); clearing brings them back with 5g as the user left it.
+  function syncDirSearching() {
+    var v = document.getElementById('view'); if (!v) return;
+    var on = ui.tab === 'directory' && !!String(ui.dirQ || '').trim() && !!document.getElementById('dirSearchPin');
+    v.classList.toggle('dir-searching', on);
   }
   var sectorData = null, sectorLoad = null, dirSectorLayer = null, dirSectorLabels = null, dirSectorPolys = {};
   var dirMap = null, dirFuelLayer = null, dirHospLayer = null, hospitalData = null, dirPctLayer = null, dirWmLayer = null, dirWmMarkers = [], fuelOrigin = null, dirSearchMarker = null, dirCoverLayer = null, nychaData = null, mtaStationData = null, mapDataLoad = null, dirShieldLayer = null, dirShieldMarkers = [], dirLocateWatch = null, dirLocateMarker = null, dirLocateCircle = null, dirLocateFollowing = false, dirLocateLast = null, dirNearestLayer = null, nearestMode = false, nearestView = "map", nearestFocusId = null, nearestRows = [];
@@ -12470,8 +12483,31 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
   var SHIELD_SRC = "vendor/icons/shield.png";
   var SHIELD_ASPECT = 218 / 256;
+  // r180t: Highway Unit command markers (own shields, separate from the fuel pins) + the CPK PCT rename on the map page.
+  var HWY_MAP_UNITS = [
+    { id: 'highway-1', n: '1', title: 'Highway Unit 1, Manhattan & Bronx', covers: 'Manhattan & Bronx', addr: 'Birchall Avenue, Bronx, NY', lat: 40.848626, lon: -73.870110 },
+    { id: 'highway-2', n: '2', title: 'Highway Unit 2, Brooklyn', covers: 'Brooklyn', addr: '2900 Flatbush Avenue, Brooklyn, NY', fuel: 'fuel-hwy-2', lat: 40.59935, lon: -73.9117 },
+    { id: 'highway-3', n: '3', title: 'Highway Unit 3, Queens', covers: 'Queens', addr: '198-15 Grand Central Parkway, Queens, NY', fuel: 'fuel-hwy-3', lat: 40.72819, lon: -73.77251 },
+    // r180t: Highway Unit 5, 2330 Hylan Boulevard, Staten Island (confirmed by Zee). Building footprint centroid of OSM way 247747608
+    // (NYC BIN 5107581; NYC GeoSearch address 2330 Hylan Boulevard returns that BIN). The OSM node "NYPD Highway Patrol Unit 5" (12677429778) lies inside it.
+    { id: 'highway-5', n: '5', title: 'Highway Unit 5', covers: 'Staten Island', addr: '2330 Hylan Boulevard, Staten Island, NY', lat: 40.5736409, lon: -74.1056356 }
+  ];
+  var CPK_PCT_ID = 'pct-central-park', CPK_PCT_LONG = 'CPK PCT (22/Central Park Precinct)';
+  function hwyUnitById(id) { for (var i = 0; i < HWY_MAP_UNITS.length; i++) if (HWY_MAP_UNITS[i].id === id) return HWY_MAP_UNITS[i]; return null; }
+  function hwyUnitLL(u) {
+    if (u.fuel) { var f = (C.fuelLocations || []).filter(function (x) { return x.id === u.fuel; })[0]; if (f && f.lat != null && f.lon != null) return [+f.lat, +f.lon]; }
+    return [u.lat, u.lon];
+  }
+  function mapCmdTitle(cmd) {
+    if (!cmd) return '';
+    var u = hwyUnitById(cmd.id); if (u) return u.title;
+    if (cmd.id === CPK_PCT_ID) return CPK_PCT_LONG;
+    return cmd.name;
+  }
   function commandShieldLabel(cmd) {
     if (!cmd) return "";
+    var hu = hwyUnitById(cmd.id); if (hu) return "HWY " + hu.n;
+    if (cmd.id === CPK_PCT_ID) return "CPK PCT";
     if (cmd.kind === "psa") return "PSA " + String(cmd.id || "").replace("psa-", "");
     if (cmd.kind === "td") return "TD " + String(cmd.id || "").replace("td-", "");
     var n = E.pctNumFromId(cmd.id);
@@ -12553,8 +12589,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var siteMap = commandSiteById(), geo = loadPctBounds(), mine = userPctNum();
     var spec = shieldZoomSpec(dirMap.getZoom());
     (C.commands || []).forEach(function (cmd) {
-      if (cmd.kind !== "pct" && cmd.kind !== "psa" && cmd.kind !== "td") return;
-      var ll = commandLL(cmd, siteMap, geo);
+      var hwy = hwyUnitById(cmd.id);
+      if (cmd.kind !== "pct" && cmd.kind !== "psa" && cmd.kind !== "td" && !hwy) return;
+      var ll = hwy ? hwyUnitLL(hwy) : commandLL(cmd, siteMap, geo);
       if (!ll) return;
       var fuelOn = !!ui.dirFuelOn, evOn = evLayerOn(), facOn = !!ui.dirFacilitiesOn;
       var evHere = evOn && evLocsForCommandVisible(cmd).length;
@@ -12563,7 +12600,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       else if (evOn) { if (!evHere && !facOn) return; }
       else if (!facOn) return;
       var isMine = cmd.kind === "pct" && mine && E.pctNumFromId(cmd.id) === mine;
-      var m = L.marker(ll, { icon: shieldIconFor(cmd, spec, isMine), title: cmd.name, riseOnHover: true, keyboard: true, zIndexOffset: isMine ? 220 : 80 });
+      var m = L.marker(ll, { icon: shieldIconFor(cmd, spec, isMine), title: mapCmdTitle(cmd), riseOnHover: true, keyboard: true, zIndexOffset: isMine ? 220 : 80 });
       m.on("click", function (ev) { if (ev && ev.originalEvent) L.DomEvent.stop(ev.originalEvent); commandSheet(cmd.id); });
       m._cmd = cmd; m._isMine = isMine;
       dirShieldLayer.addLayer(m);
@@ -12613,6 +12650,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return { font: 21, mode: 'long', pad: 5 };
   }
   function watermarkText(n, mode) {
+    if (+n === 22) return mode === 'num' ? 'CPK' : 'CPK PCT';
     if (mode === 'long') return pctOrdinal(n) + ' Pct';
     if (mode === 'short') return n + ' Pct';
     return String(n);
@@ -12661,7 +12699,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     ((geo && geo.features) || []).forEach(function (feat) {
       var n = feat.properties && feat.properties.pct, ll = pctPole(feat);
       if (!n || !ll) return;
-      var m = L.marker(ll, { icon: watermarkIcon(n, String(n), 12, pctIsMineFeat(feat), pctIsFocusFeat(feat)), title: n + ' Precinct', riseOnHover: false, keyboard: true, zIndexOffset: 40, interactive: true });
+      var m = L.marker(ll, { icon: watermarkIcon(n, String(n), 12, pctIsMineFeat(feat), pctIsFocusFeat(feat)), title: (+n === 22 ? CPK_PCT_LONG : n + ' Precinct'), riseOnHover: false, keyboard: true, zIndexOffset: 40, interactive: true });
       m._pct = n; m._feat = feat;
       m.on('click', function (ev) { if (ev && ev.originalEvent) L.DomEvent.stop(ev.originalEvent); setPctFocus(n); precinctSheet(n); });
       dirWmLayer.addLayer(m);
@@ -12941,12 +12979,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var c = E.commandById(id);
     if (!c) return;
     if (c.kind === "pct") { precinctSheet(E.pctNumFromId(c.id)); return; }
-    var addr = c.address || "";
+    var hu = hwyUnitById(c.id), addr = c.address || (hu ? hu.addr : "");
     var pub = c.phone ? dirPhoneLink(c.phone, E.fmtPhone(c.phone), false) : '<p class="muted">No official phone on file.</p>';
-    var body = '<div data-sec="4j">' + pub + (addr ? '<p style="margin:8px 0">' + esc(addr) + "</p>" + navLinks(c) : "") +
+    var body = '<div data-sec="4j">' + (hu ? '<p style="margin:0 0 8px"><b>Covers:</b> ' + esc(hu.covers) + '</p>' : '') + pub + (addr ? '<p style="margin:8px 0">' + esc(addr) + "</p>" + navLinks(c) : "") +
       commandFuelHtml(c) + commandEvHtml(c) +
       '<div class="dir-actions"><button type="button" class="btn primary sm" data-act="dirJump" data-id="' + esc(id) + '">View in Directory</button></div></div>';
-    openSheet(c.name, body, ui.tab === 'directory' ? 'Directory' : 'Map');
+    openSheet(mapCmdTitle(c), body, ui.tab === 'directory' ? 'Directory' : 'Map');
   }
   var LOCATE_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.15" fill="currentColor"/><path d="M12 2.5 v3.2 M12 18.3 v3.2 M2.5 12 h3.2 M18.3 12 h3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
   function locateBtnEl() { return document.getElementById('dirLocateBtn'); }
@@ -13109,6 +13147,168 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     syncLocateFollowZoom();
     if (dirLocateFollowing && dirLocateMarker && dirMap) flyToLocate(dirLocateMarker.getLatLng());
   }
+  // r180t: two-finger map rotation. Original in-house code (no third-party rotation library).
+  // The Leaflet map pane is moved into a wrapper that CSS-rotates about the map centre. While the map is
+  // rotated the wrapper (and Leaflet's idea of the map size) grows to the container diagonal, so tiles
+  // cover the corners. Markers counter-rotate through a CSS variable so shields, labels and watermarks
+  // stay upright. Screen points are turned back into the unrotated frame for clicks, drags and pinches.
+  var DIR_ROT_START = 8, DIR_ROT_SNAP = 4;
+  (function patchMarkerRotation() {
+    if (typeof L === 'undefined' || !L.Marker || L.Marker.prototype._dirRotPatched) return;
+    var orig = L.Marker.prototype._setPos;
+    L.Marker.prototype._dirRotPatched = true;
+    L.Marker.prototype._setPos = function (pos) {
+      orig.call(this, pos);
+      var ic = this._icon;
+      if (ic && this._map && this._map._dirRot) {
+        ic.style.transform += ' rotate(var(--dir-mrot, 0deg))';
+        ic.style.transformOrigin = (-(parseFloat(ic.style.marginLeft) || 0)) + 'px ' + (-(parseFloat(ic.style.marginTop) || 0)) + 'px';
+      }
+    };
+  })();
+  function dirRotVec(v, deg) {
+    if (!deg) return v;
+    var a = deg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
+    return L.point(v.x * c - v.y * s, v.x * s + v.y * c);
+  }
+  function dirNormDeg(d) { d = ((d % 360) + 360) % 360; return d > 180 ? d - 360 : d; }
+  function enableDirRotation(map) {
+    if (!map || map._dirRot || !L.point) return;
+    var cont = map.getContainer(), pane = map.getPane('mapPane');
+    var wrap = L.DomUtil.create('div', 'dir-rot-wrap');
+    cont.insertBefore(wrap, pane); wrap.appendChild(pane);
+    var st = { deg: 0, big: false, want: false };
+    map._dirRot = st;
+    var origSize = map.getSize;
+    map.getSize = function () {
+      if (this._sizeChanged) st.big = st.want;
+      var s = origSize.call(this);
+      if (!st.big) return s;
+      var d = Math.ceil(Math.sqrt(s.x * s.x + s.y * s.y)) + 2;
+      return L.point(d, d);
+    };
+    function geom() {
+      var s = map.getSize();
+      return { s: s, cs: L.point(cont.clientWidth, cont.clientHeight).divideBy(2).round(), cl: s.divideBy(2).round() };
+    }
+    function layout() {
+      var g = geom();
+      wrap.style.left = (g.cs.x - g.cl.x) + 'px'; wrap.style.top = (g.cs.y - g.cl.y) + 'px';
+      wrap.style.width = g.s.x + 'px'; wrap.style.height = g.s.y + 'px';
+      wrap.style.transformOrigin = g.cl.x + 'px ' + g.cl.y + 'px';
+      wrap.style.transform = st.deg ? 'rotate(' + st.deg + 'deg)' : '';
+      cont.style.setProperty('--dir-mrot', (-st.deg) + 'deg');
+      L.DomUtil[st.deg ? 'addClass' : 'removeClass'](cont, 'dir-rotated');
+    }
+    function toLogical(p) { var g = geom(); return dirRotVec(p.subtract(g.cs), -st.deg).add(g.cl); }
+    map._dirToLogical = toLogical;
+    var origME = map.mouseEventToContainerPoint;
+    map.mouseEventToContainerPoint = function (e) { var p = origME.call(this, e); return (st.deg || st.big) ? toLogical(p) : p; };
+    map.getBearing = function () { return st.deg; };
+    map.setBearing = function (deg) {
+      deg = dirNormDeg(+deg || 0);
+      if (Math.abs(deg) < 0.01) deg = 0;
+      if (deg === st.deg) return this;
+      st.deg = deg;
+      var want = deg !== 0;
+      if (want !== st.want) { st.want = want; this.invalidateSize({ animate: false, pan: true }); }
+      layout();
+      this.fire('rotate', { bearing: deg });
+      return this;
+    };
+    map.on('resize', layout);
+    layout();
+    // One-finger pan: Leaflet moves the pane by the finger delta in screen space; turn it into the map's frame.
+    function hookDrag() {
+      var dr = map.dragging && map.dragging._draggable;
+      if (!dr || dr._dirRotHooked) return;
+      dr._dirRotHooked = true;
+      dr.on('predrag', function () {
+        if (!st.deg || !dr._newPos || !dr._startPos) return;
+        dr._newPos = dr._startPos.add(dirRotVec(dr._newPos.subtract(dr._startPos), -st.deg));
+      });
+    }
+    hookDrag(); map.on('dragstart', hookDrag);
+    // Two fingers: pinch zoom + twist rotate around the fingers' midpoint (replaces Leaflet's touch zoom).
+    if (map.touchZoom) { map.touchZoom.disable(); L.DomUtil.addClass(cont, 'leaflet-touch-zoom'); }
+    var g2 = null, raf = 0;
+    function tp(t) { var r = cont.getBoundingClientRect(); return L.point(t.clientX - r.left, t.clientY - r.top); }
+    function measure(e) {
+      var a = tp(e.touches[0]), b = tp(e.touches[1]);
+      return { mid: a.add(b).divideBy(2), dist: Math.max(1, a.distanceTo(b)), ang: Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI };
+    }
+    function apply() {
+      raf = 0;
+      if (!g2) return;
+      var m = g2.last, da = dirNormDeg(m.ang - g2.a0);
+      if (!g2.rot && Math.abs(da) >= DIR_ROT_START) { g2.rot = true; g2.a0 = m.ang; da = 0; }
+      if (g2.rot) map.setBearing(g2.b0 + da);
+      var z = Math.max(map.getMinZoom(), Math.min(map.getMaxZoom(), g2.z0 + Math.log(m.dist / g2.d0) / Math.LN2));
+      var ml = toLogical(m.mid), half = map.getSize().divideBy(2);
+      var cpx = map.project(g2.ll, z).subtract(ml.subtract(half));
+      map._move(map.unproject(cpx, z), z, { pinch: true, round: false });
+    }
+    function end() {
+      if (!g2) return;
+      if (raf) { L.Util.cancelAnimFrame(raf); apply(); }
+      var rot = g2.rot; g2 = null;
+      if (rot && Math.abs(st.deg) < DIR_ROT_SNAP) map.setBearing(0);
+      map._resetView(map.getCenter(), map._limitZoom(map.getZoom()));
+    }
+    function onStart(e) {
+      if (!e.touches || e.touches.length !== 2) { if (g2) end(); return; }
+      var dr = map.dragging && map.dragging._draggable;
+      if (dr && dr.finishDrag) { try { dr.finishDrag(true); } catch (x) {} }
+      if (map._stop) map._stop();
+      var m = measure(e);
+      g2 = { last: m, d0: m.dist, a0: m.ang, z0: map.getZoom(), b0: st.deg, rot: false, ll: map.containerPointToLatLng(toLogical(m.mid)) };
+      map._moveStart(true, false);
+      e.preventDefault();
+    }
+    function onMove(e) {
+      if (!g2 || !e.touches || e.touches.length < 2) return;
+      e.preventDefault();
+      g2.last = measure(e);
+      if (!raf) raf = L.Util.requestAnimFrame(apply);
+    }
+    function onEnd(e) { if (g2 && (!e.touches || e.touches.length < 2)) end(); }
+    var opt = { capture: true, passive: false };
+    cont.addEventListener('touchstart', onStart, opt);
+    cont.addEventListener('touchmove', onMove, opt);
+    cont.addEventListener('touchend', onEnd, opt);
+    cont.addEventListener('touchcancel', onEnd, opt);
+    map.on('unload', function () {
+      cont.removeEventListener('touchstart', onStart, opt); cont.removeEventListener('touchmove', onMove, opt);
+      cont.removeEventListener('touchend', onEnd, opt); cont.removeEventListener('touchcancel', onEnd, opt);
+      if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
+      cont.style.removeProperty('--dir-mrot'); L.DomUtil.removeClass(cont, 'dir-rotated');
+    });
+  }
+  var NORTH_ICON = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><g class="dir-north-needle"><path d="M12 2.5 16 12H8z" fill="#dc2626"/><path d="M12 21.5 8 12h8z" fill="#0b1f3a"/></g><circle cx="12" cy="12" r="1.6" fill="#fff" stroke="#0b1f3a" stroke-width="1"/></svg>';
+  function addNorthControl() {
+    if (!dirMap || typeof L === 'undefined' || !L.Control || !dirMap.setBearing || !dirMap._dirRot) return;
+    var Ctrl = L.Control.extend({
+      options: { position: 'topright' },
+      onAdd: function () {
+        var wrap = L.DomUtil.create('div', 'leaflet-control dir-north-ctl');
+        var btn = L.DomUtil.create('button', 'dir-north-btn', wrap);
+        btn.type = 'button'; btn.id = 'dirNorthBtn'; btn.hidden = true;
+        btn.title = 'Reset to north'; btn.setAttribute('aria-label', 'Reset map to north');
+        btn.innerHTML = NORTH_ICON;
+        L.DomEvent.disableClickPropagation(wrap);
+        L.DomEvent.on(btn, 'click', function (ev) { L.DomEvent.stop(ev); dirMap.setBearing(0); });
+        return wrap;
+      }
+    });
+    (new Ctrl()).addTo(dirMap);
+    var sync = function () {
+      var b = dirMap.getBearing(), btn = document.getElementById('dirNorthBtn'); if (!btn) return;
+      var off = Math.min(((b % 360) + 360) % 360, 360 - (((b % 360) + 360) % 360));
+      btn.hidden = off < 0.5;
+      var g = btn.querySelector('.dir-north-needle'); if (g) g.style.transform = 'rotate(' + b + 'deg)';
+    };
+    dirMap.on('rotate', sync); sync();
+  }
   function addLocateControl() {
     if (!dirMap || typeof L === 'undefined' || !L.Control) return;
     var Ctrl = L.Control.extend({
@@ -13187,7 +13387,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
   function sectorPctName(n) {
     var c = E.commandById(commandIdFromPct(n));
-    return (c && c.name) || (n + ' Precinct');
+    return (c && mapCmdTitle(c)) || (n + ' Precinct');
   }
   function sectorBoroName(code) {
     var m = { PBMS: 'Manhattan South', PBMN: 'Manhattan North', PBBS: 'Brooklyn South', PBBN: 'Brooklyn North', PBBX: 'Bronx', PBQS: 'Queens South', PBQN: 'Queens North', PBSI: 'Staten Island' };
@@ -13322,6 +13522,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (typeof L === 'undefined') { el.innerHTML = '<p class="muted" style="padding:16px">Map library could not load.</p>'; return; }
     teardownDirMap();
     dirMap = L.map(el, { zoomControl: true, attributionControl: true, maxZoom: 19, minZoom: 9 }); el._dirMap = dirMap;
+    enableDirRotation(dirMap); // r180t: two-finger rotate (in-house)
     // OSM tile usage policy: show the required copyright attribution, load only tiles
     // for the current view (no bulk prefetch), and use the browser's default caching
     // (no cache-buster on the tile URL). CARTO Voyager/light_all started returning
@@ -13360,6 +13561,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     refreshFuelMarkers(); refreshHospitalMarkers();
     refreshEvMarkers();
     addLocateControl();
+    addNorthControl();
     if (nearestMode) { renderNearestPanel(); paintNearestMarkers(); }
     dirMapSearch(true);
     loadMapCoverData();
@@ -13370,13 +13572,24 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     n = +n;
     var id = commandIdFromPct(n);
     var c = E.commandById(id);
-    var name = (c && c.name) || (n + ' Precinct');
+    var name = (c && mapCmdTitle(c)) || (n + ' Precinct');
     var addr = (c && c.address) || '';
     var pub = c && c.phone ? dirPhoneLink(c.phone, E.fmtPhone(c.phone), false) : '<p class="muted">No official phone on file.</p>';
     var body = '<div data-sec="4j">' + pub + (addr ? '<p style="margin:8px 0">' + esc(addr) + '</p>' + navLinks(c || addr) : '') +
       commandFuelHtml(c) + commandEvHtml(c) +
       '<div class="dir-actions"><button type="button" class="btn primary sm" data-act="dirJump" data-id="' + esc(id) + '">View in Directory</button></div></div>';
     openSheet(name, body, ui.tab === 'directory' ? 'Directory' : 'Map');
+  }
+  // r180t: map search for Highway commands ("hwy", "hwy 2", "highway unit 1", ...). Units 1/2/3/5 are at their map shield positions.
+  function highwayMapHits(q) {
+    var s = String(q || '').replace(/\bhwy\b\.?/gi, 'highway').toLowerCase().replace(/[.#]/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!/\bhighway\b/.test(s)) return [];
+    return E.searchCommands(s, 0).filter(function (c) { return /^highway/.test(c.id); }).map(function (c) {
+      var u = hwyUnitById(c.id), f = null;
+      if (!u) f = (C.fuelLocations || []).filter(function (x) { return x.id === 'fuel-' + c.id; })[0] || null;
+      var ll = u ? hwyUnitLL(u) : (f && f.lat != null ? [+f.lat, +f.lon] : null);
+      return ll ? { id: c.id, name: u ? u.title : c.name, lat: ll[0], lon: ll[1] } : null;
+    }).filter(Boolean);
   }
   function parsePctQuery(q) {
     q = String(q || '').trim().toLowerCase();
@@ -13385,7 +13598,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (m && E.isPrecinctNum(+m[1])) return +m[1];
     if (/midtown south/.test(q) || q === 'mts') return 14;
     if (/midtown north/.test(q) || q === 'mtn') return 18;
-    if (/central park/.test(q) || q === 'cpk') return 22;
+    if (/central park/.test(q) || q === 'cpk' || q === 'cpk pct' || q === 'cpkpct' || /^cpk pct \(22\//.test(q) || q === '22/central park') return 22;
     return null;
   }
   function readJsonScript(id) {
@@ -13526,6 +13739,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var q = String(ui.mapQ || '').trim();
     if (!q) { clearMapCover(); setPctFocus(null); return; }
     if (parsePctQuery(q)) { dirMapSearch(); return; }
+    var hh = highwayMapHits(q);
+    if (hh.length) { dirMap.setView([hh[0].lat, hh[0].lon], hh.length === 1 ? 15 : 11); return; }
     var ql = q.toLowerCase(), hits = fuelOrEvSearchHits(ql);
     if (hits.length === 1 && hits[0].lat != null) { showMapCover(hits[0].lat, hits[0].lon, hits[0].name); return; }
     applyMapSearchResult({ value: q });
@@ -13536,6 +13751,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (!q) return;
     var n = parsePctQuery(q);
     var geo = loadPctBounds();
+    var hh = !n && highwayMapHits(q);
+    if (hh && hh.length) { dirMap.setView([hh[0].lat, hh[0].lon], hh.length === 1 ? 15 : 11); return; }
     if (n) {
       setPctFocus(n);
       var feat = pctFeatByNum(n, geo);
@@ -14827,6 +15044,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       return '<button type="button" class="chip' + (chip === x.id ? ' on' : '') + '" data-act="dirChip" data-kind="' + esc(x.id) + '">' + esc(x.label) + '</button>';
     }).join('') + '</div></div>';
     if (dirAccessReady()) refreshDirAccess();
+    setTimeout(syncDirSearching, 0);
     return suggestBar('Directory') + '<div class="card search-pin" data-sec="5f" id="dirSearchPin"><h3>Directory</h3>' +
       '<input id="dirQ" class="dirq" type="search" value="' + esc(q) + '" placeholder="Name, number, category, or phone" aria-label="Search the directory" autocomplete="off">' +
       chips + '</div>' +
