@@ -9349,7 +9349,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   try { E.otStamp(S, Date.now()); } catch (e) {} // r176: baseline for OT guideline sync (no timestamp change on an untouched install)
   var T = E.today(), tp = E.parts(T);
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-test-14f5d53a97ff'; }
+  function buildTag() { return 'Build r180 · patrol-test-cc63c44530bd'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, payOpen: {}, calPeek: null, calPeekPicker: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -11182,14 +11182,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
 
   // r180q: Overtime Analysis popup (under 2B) + Pay Detail Analysis (under 2D). Self-contained SVG/CSS charts, no library.
+  // r180s: Analyze by keeps only Overtime type and Compensation (cash vs time).
   var OTAN_FIELDS = [
-    { k: 'type', l: 'Overtime type', src: 'ot', h: 'Overtime type' }, { k: 'loc', l: 'Location', src: 'ot', h: 'Location' },
-    { k: 'start', l: 'Start time', src: 'ot', h: 'Start time' }, { k: 'end', l: 'End time', src: 'ot', h: 'End time' },
-    { k: 'tour', l: 'Tour', src: 'ot', h: 'By tour' }, { k: 'dow', l: 'Day of week', src: 'ot', h: 'Day of week' },
-    { k: 'comp', l: 'Paid as', src: 'ot', h: 'Paid as' }, { k: 'travel', l: 'Travel time', src: 'ot', h: 'Travel time' },
-    { k: 'paid', l: 'Paid / unpaid', src: 'ot', h: 'Paid / unpaid' }, { k: 'exec', l: 'Exec approval', src: 'ot', h: 'Exec approval' },
-    { k: 'pdsNo', l: 'Detail #', src: 'pd', h: 'Detail #' }, { k: 'vendor', l: 'Vendor', src: 'pd', h: 'Vendor' },
-    { k: 'addr', l: 'Detail address', src: 'pd', h: 'Detail address' }
+    { k: 'type', l: 'Overtime type', s: 'Overtime type', src: 'ot', h: 'Overtime type' },
+    { k: 'comp', l: 'Compensation (cash vs time)', s: 'Compensation', src: 'ot', h: 'Compensation (cash vs time)' }
   ];
   var OTAN_PILL = { type: '#b45309', loc: '#1d4ed8', start: '#0369a1', end: '#0369a1', tour: '#6d28d9', dow: '#be185d', comp: '#0F766E', travel: '#4d7c0f', paid: '#15803d', exec: '#9A3412', pdsNo: '#475569', vendor: '#1f9d6b', addr: '#7c3aed' };
   var OTAN_COMP_C = { Cash: '#0F766E', Time: '#5B21B6', Split: '#9A3412' };
@@ -11227,7 +11223,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       var a = S.assignments[iso]; if (!E.hasPaidDetail(a)) return;
       var pd = E.cleanPaidDetail(a.pd || {}), work = E.paidDetailDay(a, iso) || iso, pay = E.paidDetailAmount(pd, profAt(work));
       items.push({ src: 'pd', iso: iso, date: work, pd: pd, min: pay.minutes || 0, pay: pay.amount || 0, paid: pdIsPaid(pd),
-        f: { pdsNo: pd.pdsNo || pd.id || 'No #', vendor: (pd.vendor || '').trim() || 'No vendor', addr: (pd.address || '').trim() || 'No address' } });
+        f: { pdsNo: pd.pdsNo || pd.id || 'No #', vendor: (pd.vendor || '').trim() || 'No vendor', addr: (pd.address || '').trim() || 'No address',
+          boro: (pd.boro || '').trim() || 'No borough', paid: pdIsPaid(pd) ? 'Paid' : 'Unpaid', dow: OTAN_DOW[new Date(work + 'T12:00:00').getDay()],
+          shift: pd.start ? hhmm(pd.start) + (pd.end ? '\u00d7' + hhmm(pd.end) : '') : 'No times' } });
     });
     return items;
   }
@@ -11239,7 +11237,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
   function otanPct(a, b) { return b > 0 ? Math.round(a / b * 100) : 0; }
   function otanState() {
-    if (!ui.otAn) ui.otAn = { year: tp.y, m: tp.m, view: 'year', open: false, sel: ['loc', 'tour', 'comp'], filter: null, metric: 'hours', bar: -1, all: false };
+    if (!ui.otAn) ui.otAn = { year: tp.y, m: tp.m, view: 'year', open: false, sel: ['type', 'comp'], filter: null, metric: 'hours', bar: -1, all: false };
     return ui.otAn;
   }
   function otanBody() {
@@ -11255,9 +11253,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var h = anPeriodNavHtml(vw, per, 'otAn') + '<div class="otanyr" role="group" aria-label="Year">' + [tp.y - 1, tp.y].map(function (yy) { return '<button type="button" data-act="otAnYear" data-y="' + yy + '" class="' + (yy === y ? 'on' : '') + '" aria-pressed="' + (yy === y) + '">' + yy + '</button>'; }).join('') + '</div>';
     var sel = st.sel.filter(otanField), open = !!st.open;
     h += '<div class="otancbx' + (open ? ' open' : '') + '" id="otAnBy"><button type="button" class="otancbh" data-act="otAnBy" id="otAnByHd" aria-expanded="' + open + '"><b>Analyze by</b><span>' + (open ? 'Done<span class="chev">\u2303</span>' : sel.length + ' checked<span class="chev">\u203a</span>') + '</span></button>';
-    if (!open) h += sel.length ? '<div class="otansum">' + sel.map(function (k) { return '<span>' + esc(otanField(k).l) + '</span>'; }).join('') + '</div>' : '<div class="otansum muted">Nothing checked \u2014 tap to pick fields</div>';
+    if (!open) h += sel.length ? '<div class="otansum">' + sel.map(function (k) { return '<span>' + esc(otanField(k).s) + '</span>'; }).join('') + '</div>' : '<div class="otansum muted">Nothing checked \u2014 tap to pick fields</div>';
     else {
-      ['ot', 'pd'].forEach(function (src) {
+      ['ot'].forEach(function (src) {
         h += '<div class="otancbg">' + (src === 'ot' ? 'Overtime' : 'Paid detail') + '</div><div class="otancbgrid">';
         OTAN_FIELDS.filter(function (f) { return f.src === src; }).forEach(function (f) { var on = sel.indexOf(f.k) >= 0; h += '<button type="button" role="checkbox" aria-checked="' + on + '" class="otancb' + (on ? ' on' : '') + '" data-act="otAnField" data-k="' + f.k + '"><i>' + (on ? '\u2713' : '') + '</i>' + esc(f.l) + '</button>'; });
         h += '</div>';
@@ -11270,7 +11268,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     ['ot', 'pd'].forEach(function (src) {
       var ks = sel.filter(function (k) { return otanField(k).src === src; }); if (ks.length < 2) return;
       var recs = src === 'ot' ? ot : pdAll, g = otanGroup(recs, ks), lim = st.all ? 50 : 5;
-      h += '<div class="card otancard" id="otAnCombo' + src + '"><h3>' + (src === 'ot' ? 'Combined breakdown' : 'Paid detail combinations') + '</h3><div class="otansub">' + ks.map(function (k) { return esc(otanField(k).l); }).join(' \u00d7 ') + ' \u00b7 top combinations \u00b7 tap a row to filter</div>';
+      h += '<div class="card otancard" id="otAnCombo' + src + '"><h3>' + (src === 'ot' ? 'Combined breakdown' : 'Paid detail combinations') + '</h3><div class="otansub">' + ks.map(function (k) { return esc(otanField(k).s); }).join(' \u00d7 ') + ' \u00b7 top combinations \u00b7 tap a row to filter</div>';
       if (!g.rows.length) h += '<div class="otanempty">No ' + (src === 'ot' ? 'overtime' : 'paid details') + ' in ' + y + '.</div>';
       else {
         h += '<table class="otantbl"><tr><th>Combination</th><th>Hours</th><th>Share</th></tr>';
@@ -11290,7 +11288,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           g.rows.map(function (r) { return '<button type="button" data-act="otAnFilter" data-k="comp" data-v="' + esc(r.vals[0]) + '"><i style="background:' + (OTAN_COMP_C[r.vals[0]] || '#8a94a6') + '"></i>' + esc(r.vals[0]) + ' ' + E.fmtHM(r.min) + '</button>'; }).join('') + '</div></div>';
         return;
       }
-      h += '<div class="otansub">' + y + ' \u00b7 ' + (k === 'loc' ? 'where the overtime was performed (8C)' : k === 'tour' ? 'tour worked that day' : 'hours') + ' \u00b7 tap a row to filter every chart</div>';
+      h += '<div class="otansub">' + y + ' \u00b7 ' + (k === 'type' ? 'hours by type' : 'hours') + ' \u00b7 tap a row to filter every chart</div>';
       var rows = g.rows.slice(0, 4), rest = g.rows.slice(4), mx = 0;
       if (rest.length) rows.push({ vals: ['Other (' + rest.length + ')'], min: rest.reduce(function (a, r) { return a + r.min; }, 0), other: true });
       rows.forEach(function (r) { if (r.min > mx) mx = r.min; });
@@ -11428,12 +11426,79 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function pdAnItems() {
     return otanPdItems().map(function (r) { r.f.paid = r.paid ? 'Paid' : 'Unpaid'; return r; });
   }
+  // r180s: Paid Detail Analysis "Analyze by" card. Only fields that exist on the paid detail record.
+  var PDAN_FIELDS = [
+    { k: 'vendor', l: 'Vendor', h: 'Vendor' }, { k: 'boro', l: 'Borough', h: 'Borough' },
+    { k: 'paid', l: 'Paid / unpaid', h: 'Paid / unpaid' }, { k: 'dow', l: 'Day of week', h: 'Day of week' },
+    { k: 'shift', l: 'Shift (start \u00d7 end)', s: 'Shift', h: 'Shift (start \u00d7 end)' }, { k: 'addr', l: 'Detail address', h: 'Detail address' }
+  ];
+  var PDAN_PILL = { vendor: '#1f9d6b', boro: '#0369a1', paid: '#15803d', dow: '#be185d', shift: '#6d28d9', addr: '#7c3aed' };
+  function pdanField(k) { for (var i = 0; i < PDAN_FIELDS.length; i++) if (PDAN_FIELDS[i].k === k) return PDAN_FIELDS[i]; return null; }
+  function pdanState() { if (!ui.pdAn) ui.pdAn = { open: false, sel: ['vendor', 'paid'], filter: null, all: false }; return ui.pdAn; }
+  function pdanFields(all) {
+    var hasBoro = all.some(function (r) { return r.f.boro !== 'No borough'; });
+    return PDAN_FIELDS.filter(function (f) { return f.k !== 'boro' || hasBoro; });
+  }
+  function pdanByHtml(all, st, sel) {
+    var open = !!st.open, flds = pdanFields(all);
+    var h = '<div class="otancbx' + (open ? ' open' : '') + '" id="pdAnByCard"><button type="button" class="otancbh" data-act="pdAnBy" id="pdAnByHd" aria-expanded="' + open + '"><b>Analyze by</b><span>' + (open ? 'Done<span class="chev">\u2303</span>' : sel.length + ' checked<span class="chev">\u203a</span>') + '</span></button>';
+    if (!open) h += sel.length ? '<div class="otansum">' + sel.map(function (k) { var f = pdanField(k); return '<span>' + esc(f.s || f.l) + '</span>'; }).join('') + '</div>' : '<div class="otansum muted">Nothing checked \u2014 tap to pick fields</div>';
+    else {
+      h += '<div class="otancbg">Paid detail</div><div class="otancbgrid">';
+      flds.forEach(function (f) { var on = sel.indexOf(f.k) >= 0; h += '<button type="button" role="checkbox" aria-checked="' + on + '" class="otancb' + (on ? ' on' : '') + '" data-act="pdAnFld" data-k="' + f.k + '"><i>' + (on ? '\u2713' : '') + '</i>' + esc(f.l) + '</button>'; });
+      h += '</div><div class="otancbft"><button type="button" class="btn" data-act="pdAnClr" id="pdAnClr"' + (sel.length ? '' : ' disabled') + '>Clear</button></div>';
+    }
+    return h + '</div>';
+  }
+  function pdanCardsHtml(items, sel, st, y) {
+    var h = '';
+    var ks = sel.filter(function (k) { return k !== 'paid' || true; });
+    if (ks.length >= 2) {
+      var g = otanGroup(items, ks), lim = st.all ? 50 : 5;
+      h += '<div class="card pdancard" id="pdAnCombo"><h3>Combined breakdown</h3><div class="otansub">' + ks.map(function (k) { var f = pdanField(k); return esc(f.s || f.l); }).join(' \u00d7 ') + ' \u00b7 top combinations \u00b7 tap a row to filter</div>';
+      if (!g.rows.length) h += '<div class="otanempty">No paid details in this period.</div>';
+      else {
+        h += '<table class="otantbl"><tr><th>Combination</th><th>Details</th><th>Hours</th><th>Share</th></tr>';
+        g.rows.slice(0, lim).forEach(function (r) { h += '<tr data-act="pdAnFil" data-k="' + ks[0] + '" data-v="' + esc(r.vals[0]) + '"><td>' + r.vals.map(function (v, i) { var c = PDAN_PILL[ks[i]]; return '<span class="otanpill" style="background:' + c + '22;color:' + c + '">' + esc(v) + '</span>'; }).join('') + '</td><td>' + r.n + '</td><td>' + E.fmtHM(r.min) + '</td><td>' + otanPct(r.min, g.total) + '%</td></tr>'; });
+        h += '</table>';
+        if (g.rows.length > 5) h += '<button type="button" class="otanmore" data-act="pdAnAllToggle">' + (st.all ? 'Show top 5' : '+ ' + (g.rows.length - 5) + ' more combinations \u00b7 Show all') + '</button>';
+      }
+      h += '</div>';
+    }
+    sel.forEach(function (k) {
+      var f = pdanField(k), g = otanGroup(items, [k]);
+      h += '<div class="card pdancard" id="pdAnF-' + k + '"><h3>' + esc(f.h) + '</h3>';
+      if (!g.rows.length) { h += '<div class="otanempty">No paid details in this period.</div></div>'; return; }
+      if (k === 'paid') {
+        var C = { Paid: '#0f7a55', Unpaid: '#f59e0b' };
+        h += '<div class="otansplit">' + g.rows.map(function (r) { return '<i style="width:' + (g.total ? r.min / g.total * 100 : 100 / g.rows.length) + '%;background:' + (C[r.vals[0]] || '#8a94a6') + '"></i>'; }).join('') + '</div><div class="otanlgd">' +
+          g.rows.map(function (r) { return '<button type="button" data-act="pdAnFil" data-k="paid" data-v="' + esc(r.vals[0]) + '"><i style="background:' + (C[r.vals[0]] || '#8a94a6') + '"></i>' + esc(r.vals[0]) + ' ' + r.n + ' \u00b7 ' + E.fmtHM(r.min) + '</button>'; }).join('') + '</div></div>';
+        return;
+      }
+      h += '<div class="otansub">' + esc(y) + ' \u00b7 hours worked \u00b7 tap a row to filter every chart</div>';
+      var rows = g.rows.slice(0, 4), rest = g.rows.slice(4), mx = 0;
+      if (rest.length) rows.push({ vals: ['Other (' + rest.length + ')'], min: rest.reduce(function (a, r) { return a + r.min; }, 0), other: true });
+      rows.forEach(function (r) { if (r.min > mx) mx = r.min; });
+      rows.forEach(function (r) {
+        var inner = '<span class="nm">' + esc(r.vals[0]) + '</span><span class="tr"><i style="width:' + (mx ? Math.max(3, r.min / mx * 100) : 0) + '%;background:#1f9d6b"></i></span><span class="v">' + E.fmtHM(r.min) + ' \u00b7 ' + otanPct(r.min, g.total) + '%</span>';
+        h += r.other ? '<div class="otanhb">' + inner + '<span class="go"></span></div>' : '<button type="button" class="otanhb" data-act="pdAnFil" data-k="' + k + '" data-v="' + esc(r.vals[0]) + '">' + inner + '<span class="go">\u203a</span></button>';
+      });
+      h += '</div>';
+    });
+    return h;
+  }
   function pdAnBody() {
     if (!ui.pdAnView) ui.pdAnView = 'year';
     if (!ui.pdAnY) { ui.pdAnY = ui.pdY || tp.y; ui.pdAnM = ui.pdM || tp.m; }
-    var v = ui.pdAnView, p = anPeriod(v, ui.pdAnY, ui.pdAnM), all = pdAnItems(), items = all.filter(function (r) { return anInPeriod(r, p); });
-    var h = anPeriodNavHtml(v, p, 'pdAn');
+    var v = ui.pdAnView, p = anPeriod(v, ui.pdAnY, ui.pdAnM), every = pdAnItems(), st = pdanState();
+    var avail = pdanFields(every).map(function (f) { return f.k; }), sel = st.sel.filter(function (k) { return avail.indexOf(k) >= 0; });
+    if (st.filter && avail.indexOf(st.filter.k) < 0) st.filter = null;
+    var fil = st.filter, all = fil ? every.filter(function (r) { return r.f[fil.k] === fil.v; }) : every;
+    var items = all.filter(function (r) { return anInPeriod(r, p); });
+    var h = anPeriodNavHtml(v, p, 'pdAn') + pdanByHtml(every, st, sel);
+    if (fil) h += '<div class="otanfiltrow"><button type="button" class="otanfilt" data-act="pdAnUnfil" id="pdAnUnfil">Filter: ' + esc(fil.v) + ' ✕</button></div>';
     h += '<div class="pdanwrap" id="pdAnWrap"><div class="card pdancard" id="pdAnalysis" data-sec="2d">' + pdVendorDonutHtml(items, p.lbl) + '</div>';
+    h += pdanCardsHtml(items, sel, st, p.lbl);
     h += anPaidBlockHtml(items, all, p, { pre: 'pdAn', who: 'vendor', monthTitle: 'Details by month', noun: 'paid details', unit: 'detail', byHours: false });
     return h + '</div>';
   }
@@ -11446,6 +11511,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
   function pdAnOpen() {
     ui.pdAnY = ui.pdY || tp.y; ui.pdAnM = ui.pdM || tp.m;
+    var pst = pdanState(); pst.open = false; pst.filter = null; pst.all = false;
     var old = document.getElementById('pdAnDlg'); if (old) old.remove();
     var w = document.createElement('div'); w.id = 'pdAnDlg'; w.className = 'cfmwrap otanwrap'; w.setAttribute('data-act', 'pdAnBg');
     w.innerHTML = '<div class="otanmodal" role="dialog" aria-modal="true" aria-labelledby="pdAnT"><div class="otanmh" id="pdAnHd"><b id="pdAnT">\ud83d\udcca Paid Detail Analysis</b><button type="button" class="otanx" data-act="pdAnClose" id="pdAnX" aria-label="Close">\u2715</button></div><div class="otanbody" id="pdAnBody">' + pdAnBody() + '</div></div>';
@@ -21785,6 +21851,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     otAnBar: function (el) { var st = otanState(), i = +el.dataset.i; st.bar = st.bar === i ? -1 : i; otanRefresh(); },
     pdAnView: function (el) { ui.pdAnView = el.dataset.v; pdAnRefresh(); },
     pdAnOpen: function () { pdAnOpen(); },
+    pdAnBy: function () { var st = pdanState(); st.open = !st.open; pdAnRefresh(); },
+    pdAnFld: function (el) { var st = pdanState(), k = el.dataset.k, i = st.sel.indexOf(k); if (i >= 0) st.sel.splice(i, 1); else st.sel.push(k); st.sel.sort(function (a, b) { return PDAN_FIELDS.indexOf(pdanField(a)) - PDAN_FIELDS.indexOf(pdanField(b)); }); if (st.filter && st.sel.indexOf(st.filter.k) < 0) st.filter = null; pdAnRefresh(); },
+    pdAnClr: function () { var st = pdanState(); st.sel = []; st.filter = null; pdAnRefresh(); },
+    pdAnFil: function (el) { var st = pdanState(); st.filter = (st.filter && st.filter.k === el.dataset.k && st.filter.v === el.dataset.v) ? null : { k: el.dataset.k, v: el.dataset.v }; pdAnRefresh(); },
+    pdAnUnfil: function () { pdanState().filter = null; pdAnRefresh(); },
+    pdAnAllToggle: function () { var st = pdanState(); st.all = !st.all; pdAnRefresh(); },
     pdAnClose: function () { pdAnClose(); },
     pdAnBg: function (el, ev) { if (ev && ev.target === el) pdAnClose(); },
     pdAnNav: function (el) { anStep({ get view() { return ui.pdAnView; }, get y() { return ui.pdAnY; }, set y(v) { ui.pdAnY = v; }, get m() { return ui.pdAnM; }, set m(v) { ui.pdAnM = v; } }, +el.dataset.dir); pdAnRefresh(); },
