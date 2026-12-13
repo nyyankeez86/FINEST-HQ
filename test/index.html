@@ -9370,7 +9370,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   try { E.otStamp(S, Date.now()); } catch (e) {} // r176: baseline for OT guideline sync (no timestamp change on an untouched install)
   var T = E.today(), tp = E.parts(T);
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-test-48e5b0111a8f'; }
+  function buildTag() { return 'Build r180 · patrol-test-65113baee8d0'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, payOpen: {}, calPeek: null, calPeekPicker: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -16989,7 +16989,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   // Saved on this device only. Web / PWA: only the username (localStorage); a raw password is never stored in the browser.
   // Native app (Capacitor): username + password go to the iOS Keychain / Android Keystore through the NativeBiometric plugin
   // (@capgo/capacitor-native-biometric). Face ID / fingerprint sign-in keeps its own copy behind a biometric check.
-  var REM_KEY = 'patrolSchedule.remember', REM_USER_KEY = 'patrolSchedule.rememberUser', BIO_KEY = 'patrolSchedule.bio', BIO_ASKED_KEY = 'patrolSchedule.bioAsked';
+  var REM_KEY = 'patrolSchedule.remember', REM_USER_KEY = 'patrolSchedule.rememberUser', BIO_KEY = 'patrolSchedule.bio', BIO_ASKED_KEY = 'patrolSchedule.bioAsked', BIO_PENDING_KEY = 'patrolSchedule.bioPending';
   var SEC_REM = 'com.onthejobapps.app.remember', SEC_BIO = 'com.onthejobapps.app.biometric';
   function secPlugin() { var c = window.Capacitor; try { if (c && typeof c.isNativePlatform === 'function' && c.isNativePlatform() && c.Plugins && c.Plugins.NativeBiometric) return c.Plugins.NativeBiometric; } catch (e) {} return null; }
   function remGet(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
@@ -16999,7 +16999,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function bioErrCode(e) { return String((e && (e.code != null ? e.code : e.message)) || e || ''); }
   function bioCancelled(e) { var c = bioErrCode(e), m = String((e && e.message) || ''); return /^(10|13|16)$/.test(c) || /cancel|user_cancel|negative/i.test(c + ' ' + m); }
   function remForget() { // forget everything saved for sign-in on this device
-    remSet(REM_KEY, ''); remSet(REM_USER_KEY, ''); remSet(BIO_KEY, ''); remSet(BIO_ASKED_KEY, '');
+    remSet(REM_KEY, ''); remSet(REM_USER_KEY, ''); remSet(BIO_KEY, ''); remSet(BIO_ASKED_KEY, ''); remSet(BIO_PENDING_KEY, '');
     var P = secPlugin(); if (!P) return Promise.resolve();
     return Promise.all([SEC_REM, SEC_BIO].map(function (sv) { return Promise.resolve().then(function () { return P.deleteCredentials({ server: sv }); }).catch(function () {}); }));
   }
@@ -17021,6 +17021,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return Promise.resolve().then(function () { return P.isAvailable(); }).then(function (r) {
       if (!r || !r.isAvailable) return;
       var nm = bioLabel(r);
+      if (bioPending()) { // r180w: the user ticked the Face ID checkbox while signed out with no saved password
+        remSet(BIO_PENDING_KEY, '');
+        return P.setCredentials({ server: SEC_BIO, username: u, password: p, accessControl: 1 }).then(function () { remSet(BIO_KEY, '1'); remSet(BIO_ASKED_KEY, '1'); toast(nm + ' sign-in is on'); }, function (e) { if (!bioCancelled(e)) toast('Couldn\'t turn on ' + nm + ' sign-in'); });
+      }
       if (!confirm('Use ' + nm + ' to sign in next time?\n\nYour sign-in is kept in this device\'s secure storage and only opens with ' + nm + '. You can turn this off later on the sign-in page.')) { remSet(BIO_ASKED_KEY, '1'); return; }
       return P.setCredentials({ server: SEC_BIO, username: u, password: p, accessControl: 1 }).then(function () { remSet(BIO_KEY, '1'); remSet(BIO_ASKED_KEY, '1'); toast(nm + ' sign-in is on'); }, function (e) { if (!bioCancelled(e)) toast('Couldn\'t turn on ' + nm + ' sign-in'); });
     }).catch(function () {});
@@ -17082,12 +17086,34 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function bioButtonHtml() { return bioOn() ? '<button type="button" class="btn block bioBtn" id="siBio" data-act="bioSignIn">&#128274; Sign in with Face ID / fingerprint</button><div class="err" id="siBio-err"></div><div class="muted" style="text-align:center;font-size:12px;margin:6px 0 10px">or use your password</div>' : ''; }
   // r180w: the Face ID / fingerprint control is a checkbox like the other sign-in checkboxes.
   // Checked = biometric sign-in is on (BIO_KEY). Checking asks for it the way "Turn on" did: the offer comes after the next password sign-in.
+  function bioPending() { return remGet(BIO_PENDING_KEY) === '1' && !!secPlugin() && !bioOn(); }
+  var bioMsg = '';
   function bioCheckHtml() {
-    var on = bioOn();
-    return '<label class="remopt keepchk biochk" id="bioRow" for="bioChk"><input type="checkbox" id="bioChk" data-bio="1"' + (on ? ' checked' : '') + '><span class="keeptxt"><span>Sign in with Face ID / fingerprint</span>' +
-      (on ? '' : '<div class="muted" id="bioHint" style="font-size:12px">You\'ll be asked next time you sign in with your password.</div>') + '</span></label>';
+    var on = bioOn(), pend = bioPending();
+    var hint = on ? '' : pend ? 'Face ID will be turned on after your next sign-in with your password.' : 'You\'ll be asked next time you sign in with your password.';
+    return '<label class="remopt keepchk biochk" id="bioRow" for="bioChk"><input type="checkbox" id="bioChk" data-bio="1"' + (on || pend ? ' checked' : '') + '><span class="keeptxt"><span>Sign in with Face ID / fingerprint</span>' +
+      (hint ? '<div class="muted" id="bioHint" style="font-size:12px">' + hint + '</div>' : '') +
+      (bioMsg ? '<div class="err" id="bioChk-err">' + esc(bioMsg) + '</div>' : '') + '</span></label>';
   }
   function bioCheckSync() { var row = document.getElementById('bioRow'); if (row) row.outerHTML = bioCheckHtml(); }
+  function bioTopSync() { // show or hide the top "Sign in with Face ID / fingerprint" button without a redraw
+    var b = document.getElementById('siBio');
+    if (bioOn() && !b) { var f = document.getElementById('siForm'); if (f) f.insertAdjacentHTML('beforebegin', bioButtonHtml()); }
+    else if (!bioOn() && b) { var n = b.nextElementSibling, n2 = n && n.nextElementSibling; if (n2 && n2.classList.contains('muted')) n2.remove(); if (n && n.id === 'siBio-err') n.remove(); b.remove(); }
+  }
+  function bioRedraw() { var el = document.getElementById('signInOpts'); if (el) el.outerHTML = signInSettingsHtml(); else bioCheckSync(); bioTopSync(); }
+  function bioEnableSaved() { // r180w: turn on now from the saved username + password (same secure write as the post-sign-in offer)
+    var P = secPlugin(); if (!P) return Promise.resolve(false);
+    return Promise.resolve().then(function () { return P.getCredentials({ server: SEC_REM }); }).then(function (c) {
+      if (!c || !c.username || !c.password) return false;
+      return Promise.resolve().then(function () { return P.isAvailable(); }).then(function (r) {
+        if (!r || !r.isAvailable) { bioMsg = 'Face ID / fingerprint isn\'t available on this phone.'; return false; }
+        return Promise.resolve().then(function () { return P.setCredentials({ server: SEC_BIO, username: c.username, password: c.password, accessControl: 1 }); }).then(function () {
+          remSet(BIO_KEY, '1'); remSet(BIO_ASKED_KEY, '1'); remSet(BIO_PENDING_KEY, ''); toast(bioLabel(r) + ' sign-in is on'); return true;
+        }, function (e) { bioMsg = bioCancelled(e) ? '' : 'Couldn\'t turn on ' + bioLabel(r) + ' sign-in.'; return false; });
+      });
+    }).catch(function () { return false; });
+  }
   function signInSettingsHtml() {
     var P = secPlugin();
     return '<div class="signinopts remme" id="signInOpts" data-sec="9a2"><h4 style="margin:14px 0 4px">Sign-in on this device</h4><div class="remopts" role="group" aria-label="Sign-in on this device">' + remOptionsHtml('st') + '</div>' +
@@ -21731,12 +21757,21 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     remPickSet: function (t) { remSetMode(t.dataset.m); toast(t.dataset.m === 'none' ? 'Nothing will be remembered' : t.dataset.m === 'user' ? 'Your username will be remembered' : 'Your username and password will be remembered next time you sign in'); },
     bioToggle: function (t) {
       var want = (t && t.type === 'checkbox') ? !!t.checked : !bioOn();
-      try {
-        if (!want) { var P = secPlugin(); remSet(BIO_KEY, ''); if (P) Promise.resolve().then(function () { return P.deleteCredentials({ server: SEC_BIO }); }).catch(function () {}); toast('Face ID / fingerprint sign-in is off'); }
-        else if (!bioOn()) { remSet(BIO_ASKED_KEY, ''); toast('You\'ll be asked next time you sign in with your password'); }
-      } catch (e) {}
-      // redraw from the saved state: if it isn't on, the box goes back to unchecked
-      var el = document.getElementById('signInOpts'); if (el) el.outerHTML = signInSettingsHtml(); else bioCheckSync();
+      bioMsg = '';
+      if (!want) {
+        try {
+          if (bioOn()) { var P = secPlugin(); remSet(BIO_KEY, ''); if (P) Promise.resolve().then(function () { return P.deleteCredentials({ server: SEC_BIO }); }).catch(function () {}); toast('Face ID / fingerprint sign-in is off'); }
+          remSet(BIO_PENDING_KEY, '');
+        } catch (e) {}
+        bioRedraw(); return;
+      }
+      if (bioOn()) { bioRedraw(); return; }
+      if (remMode() === 'pass' && secPlugin()) {
+        bioEnableSaved().then(function () { bioRedraw(); });
+        return;
+      }
+      remSet(BIO_PENDING_KEY, '1'); remSet(BIO_ASKED_KEY, '');
+      bioRedraw();
     },
     remForget: function () { if (!confirm('Forget the saved username, password and Face ID / fingerprint sign-in on this device?')) return; remForget().then(function () { var el = document.getElementById('signInOpts'); if (el) el.outerHTML = signInSettingsHtml(); toast('Saved sign-in forgotten'); }); },
     authRequest: function () {
