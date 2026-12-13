@@ -8029,6 +8029,16 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     lon = lon != null && isFinite(+lon) ? +lon : null;
     return { address: String(addr || '').trim(), lat: lat, lon: lon };
   }
+  // r180v: Highway Unit 1 Google Maps links open Zee's pin (NYPD Highway Patrol Unit 1, Bronx, NY 10462; his short link
+  // https://maps.app.goo.gl/U6CdYdz7UoB5hLxM7 resolves to this place). Only the Google link changes; addresses shown stay as they are.
+  var HWY1_GOOGLE_PIN = 'https://maps.app.goo.gl/U6CdYdz7UoB5hLxM7';
+  function hwy1GoogleOverride(dest, p) {
+    var id = dest && typeof dest === 'object' ? String(dest.id || '') : '';
+    if (id === 'fuel-hwy-1' || id === 'highway-1' || id === 'unit-highway-unit-1') return true;
+    if (id) return false;
+    var a = String((p && p.address) || '').toLowerCase().replace(/\s+/g, ' ');
+    return /^unionport rd\.? & bx\.? river pk(y|wy)\.?, bronx(,? ny)?( 10462)?$/.test(a.trim()) || /^birchall ave(nue)?\.?\s*,? (the )?bronx(, ny)?$/.test(a.trim()) || /^highway unit 1\b/.test(a.trim());
+  }
   function navUrls(dest, coords) {
     var p = navPoint(dest, coords), hasLL = p.lat != null && p.lon != null;
     var ll = hasLL ? (p.lat + ',' + p.lon) : '';
@@ -8036,7 +8046,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var destQ = hasLL ? ll : e;
     if (!destQ) return { google: '', apple: '', waze: '' };
     return {
-      google: 'https://www.google.com/maps/dir/?api=1&destination=' + destQ + '&travelmode=driving',
+      google: hwy1GoogleOverride(dest, p) ? HWY1_GOOGLE_PIN : 'https://www.google.com/maps/dir/?api=1&destination=' + destQ + '&travelmode=driving',
       apple: 'https://maps.apple.com/?daddr=' + destQ + '&dirflg=d',
       waze: hasLL ? ('https://waze.com/ul?ll=' + ll + '&navigate=yes') : ('https://waze.com/ul?q=' + e + '&navigate=yes')
     };
@@ -9357,7 +9367,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   try { E.otStamp(S, Date.now()); } catch (e) {} // r176: baseline for OT guideline sync (no timestamp change on an untouched install)
   var T = E.today(), tp = E.parts(T);
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-3f8e5f0ddae9'; }
+  function buildTag() { return 'Build r180 · patrol-0311bf8b6faa'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, payOpen: {}, calPeek: null, calPeekPicker: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -12983,7 +12993,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (c.kind === "pct") { precinctSheet(E.pctNumFromId(c.id)); return; }
     var hu = hwyUnitById(c.id), addr = c.address || (hu ? hu.addr : "");
     var pub = c.phone ? dirPhoneLink(c.phone, E.fmtPhone(c.phone), false) : '<p class="muted">No official phone on file.</p>';
-    var body = '<div data-sec="4j">' + (hu ? '<p style="margin:0 0 8px"><b>Covers:</b> ' + esc(hu.covers) + '</p>' : '') + pub + (addr ? '<p style="margin:8px 0">' + esc(addr) + "</p>" + navLinks(c) : "") +
+    var body = '<div data-sec="4j">' + (hu ? '<p style="margin:0 0 8px"><b>Covers:</b> ' + esc(hu.covers) + '</p>' : '') + pub + (addr ? '<p style="margin:8px 0">' + esc(addr) + "</p>" + navLinks(hu && !c.address && c.id === 'highway-1' ? { id: c.id, address: addr } : c) : "") +
       commandFuelHtml(c) + commandEvHtml(c) +
       '<div class="dir-actions"><button type="button" class="btn primary sm" data-act="dirJump" data-id="' + esc(id) + '">View in Directory</button></div></div>';
     openSheet(mapCmdTitle(c), body, ui.tab === 'directory' ? 'Directory' : 'Map');
@@ -14482,7 +14492,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (isDesk && !chips.some(function (c) { return c.name.toLowerCase() === 'desk'; })) flag = '<div class="vl-flag">No desk number found in the directory</div>';
     var addr = '', email = '';
     rows.forEach(function (r) { if (!addr && String(r.address || '').trim()) addr = String(r.address).trim(); if (!email && r.email) email = r.email; });
-    var nav = addr && vlistAddrNavigable(addr) ? navLinksHtml(E.navUrls({ address: addr }), 'vlist-nav') : '';
+    var nav = addr && vlistAddrNavigable(addr) ? navLinksHtml(E.navUrls({ address: addr, id: first.id }), 'vlist-nav') : '';
     return '<div class="vlist-card" data-id="' + esc(first.id) + '"><div class="t1">' + esc(title) + '</div>' +
       (sub ? '<div class="t2">' + esc(sub) + '</div>' : '') + vlistChipsHtml(chips) + flag +
       (addr ? '<div class="vlist-addr">' + esc(addr) + '</div>' + nav : '') +
