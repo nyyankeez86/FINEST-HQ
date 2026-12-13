@@ -227,6 +227,8 @@ main#view{transition:padding-bottom .22s ease}
 .namerow{display:flex;gap:8px;align-items:stretch}.namerow>*{flex:1;min-width:0}.namerow .field{display:flex;flex-direction:column;margin-bottom:var(--field-mb)}.namerow .field label{min-height:18px;line-height:18px;white-space:nowrap}.namerow .field input,.namerow .field select{height:var(--input-min-h);min-height:var(--input-min-h);width:100%}
 .namerow .field.rankfld{flex:1.2;min-width:6.2em}
 .namerow .field.mi{flex:0 0 3.4em}
+/* r180u: Request beta access first/last name side by side; stack on very narrow screens */
+@media (max-width:340px){.rqnamerow{flex-direction:column}}
 .sfold{margin-top:20px}.sfoldbtn{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:44px;margin:0;padding:6px 0;border:0;background:transparent;font:inherit;font-size:17px;font-weight:800;color:inherit;text-align:left;cursor:pointer}.sfoldbtn .sfoldttl{flex:1;min-width:0}.sfoldchev{flex-shrink:0;font-size:16px;color:#4b5a70;width:24px;text-align:center}.sfoldbody{margin-top:6px}
 .stat .lbl{font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);font-weight:700}
 .stat .big{font-size:24px;font-weight:800;margin-top:2px;line-height:1.15}
@@ -9357,7 +9359,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   try { E.otStamp(S, Date.now()); } catch (e) {} // r176: baseline for OT guideline sync (no timestamp change on an untouched install)
   var T = E.today(), tp = E.parts(T);
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-test-3c204583153e'; }
+  function buildTag() { return 'Build r180 · patrol-test-3f8e5f0ddae9'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, payOpen: {}, calPeek: null, calPeekPicker: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -17093,7 +17095,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '<div class="field"><label for="rqUser">Username <span class="req">*</span></label><input id="rqUser" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="24" placeholder="e.g. jsmith"><div class="hint">3&ndash;24 letters, numbers, dot, dash or underscore. Not your email. Names like admin are reserved.</div><div class="err" id="rqUser-err"></div></div>' +
       '<div class="field"><label for="rqPass">Password <span class="req">*</span></label><input id="rqPass" type="password" autocomplete="new-password" maxlength="72" placeholder="At least 8 characters"><div class="err" id="rqPass-err"></div></div>' +
       '<div class="field"><label for="rqPass2">Confirm password <span class="req">*</span></label><input id="rqPass2" type="password" autocomplete="new-password" maxlength="72"><div class="err" id="rqPass2-err"></div></div>' +
-      '<div class="field"><label for="rqName">Name <span class="req">*</span></label><input id="rqName" autocomplete="name" maxlength="80" placeholder="So the admin knows who you are"><div class="err" id="rqName-err"></div></div>' +
+      '<div class="namerow rqnamerow"><div class="field"><label for="rqFirst">First name <span class="req">*</span></label><input id="rqFirst" autocomplete="given-name" maxlength="40"><div class="err" id="rqFirst-err"></div></div><div class="field"><label for="rqLast">Last name <span class="req">*</span></label><input id="rqLast" autocomplete="family-name" maxlength="39"><div class="err" id="rqLast-err"></div></div></div>' +
       (recoveryUiOn() ? '<div class="field"><label for="rqEmail">Recovery email <span class="req">*</span></label><input id="rqEmail" type="email" autocomplete="email" maxlength="200" placeholder="So you can reset your password" autocapitalize="none" autocorrect="off" spellcheck="false"><div class="hint">We’ll send a confirmation link. You still sign in with your username, not this email.</div><div class="err" id="rqEmail-err"></div></div>' : '') +
       cmdPicker('req', null) +
       privacySectionHtml({ title: true, top: '16px' }) +
@@ -21716,8 +21718,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     },
     remForget: function () { if (!confirm('Forget the saved username, password and Face ID / fingerprint sign-in on this device?')) return; remForget().then(function () { var el = document.getElementById('signInOpts'); if (el) el.outerHTML = signInSettingsHtml(); toast('Saved sign-in forgotten'); }); },
     authRequest: function () {
-      var u = document.getElementById('rqUser').value, p = document.getElementById('rqPass').value, p2 = document.getElementById('rqPass2').value, nm = document.getElementById('rqName').value.trim(), em = document.getElementById('rqEmail') ? document.getElementById('rqEmail').value : '', cmd = readCommand('req');
-      var bad = fieldErr('rqUser', E.usernameError(u)) | fieldErr('rqPass', E.passwordError(p)) | fieldErr('rqPass2', p2 === p ? '' : 'Passwords don\'t match') | fieldErr('rqName', nm ? '' : 'Enter your name') | (document.getElementById('rqEmail') ? fieldErr('rqEmail', recoveryEmailError(em, true)) : 0) | !checkCommand('req'); // r180u: name + recovery email required
+      var u = document.getElementById('rqUser').value, p = document.getElementById('rqPass').value, p2 = document.getElementById('rqPass2').value, nm = (document.getElementById('rqFirst').value.trim() + ' ' + document.getElementById('rqLast').value.trim()).trim(), fn = document.getElementById('rqFirst').value.trim(), ln2 = document.getElementById('rqLast').value.trim(), em = document.getElementById('rqEmail') ? document.getElementById('rqEmail').value : '', cmd = readCommand('req');
+      var bad = fieldErr('rqUser', E.usernameError(u)) | fieldErr('rqPass', E.passwordError(p)) | fieldErr('rqPass2', p2 === p ? '' : 'Passwords don\'t match') | fieldErr('rqFirst', fn ? '' : 'Enter your first name') | fieldErr('rqLast', ln2 ? '' : 'Enter your last name') | (document.getElementById('rqEmail') ? fieldErr('rqEmail', recoveryEmailError(em, true)) : 0) | !checkCommand('req'); // r180u: name + recovery email required
       if (bad) return; if (!online()) return toast('No connection. Try again when you\'re online.');
       var un = E.normUsername(u); busy('rqBtn', true, 'Sending\u2026');
       Promise.resolve(cloudClient().auth.signUp({ email: E.usernameEmail(un, CL.cfg.USERNAME_EMAIL_DOMAIN), password: p, options: { data: { username: un, full_name: nm, command: cmd ? (E.cleanCommand(cmd) || {}).name || '' : '' } } })).then(q).then(function (d) {
