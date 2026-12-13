@@ -994,6 +994,7 @@ a.vdir-pdf-link{position:absolute;display:block;z-index:2;background:rgba(37,99,
 /* r139: 5m–5o verified contact list (loaded at runtime from Supabase, never bundled or cached) */
 .vdir-btns{display:flex;flex-direction:column;gap:8px}
 .remme{border:0;margin:6px 0 8px;padding:0}.remme legend{font-size:13px;font-weight:800;padding:0;margin-bottom:2px}.remopt{display:flex;align-items:center;gap:8px;min-height:36px;font-size:14px}.remopt input{width:20px;height:20px;margin:0;flex:0 0 auto;accent-color:var(--accent,#2563eb);cursor:pointer}.remopt input:disabled{cursor:default;opacity:.45}.remopt.remoff{opacity:.6}.remopt.remsub{padding-left:28px}.keepchk{align-items:flex-start;margin:8px 0}.keepchk input{margin-top:2px}.keepchk .keeptxt{flex:1;min-width:0}.bioBtn{margin:10px 0 4px}
+.biochk{align-items:flex-start;margin:8px 0 4px}.biochk input{margin-top:2px}.biochk .keeptxt{flex:1;min-width:0}
 .keeprow{display:flex;align-items:center;gap:12px;margin:10px 0 4px;padding:8px 0 2px;border-top:1px solid rgba(0,0,0,.08)}.keeprow .keeptxt{flex:1 1 auto;font-size:14px}
 .vdirtog{display:block;margin:8px auto 0;padding:4px 10px;border:0;background:none;color:var(--muted,#64748b);font:inherit;font-size:12px;text-decoration:underline;cursor:pointer}
 #vlistWrap{position:fixed;inset:0;z-index:6000;background:var(--bg);color:var(--ink);display:flex;flex-direction:column}
@@ -9369,7 +9370,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   try { E.otStamp(S, Date.now()); } catch (e) {} // r176: baseline for OT guideline sync (no timestamp change on an untouched install)
   var T = E.today(), tp = E.parts(T);
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-test-0311bf8b6faa'; }
+  function buildTag() { return 'Build r180 · patrol-test-48e5b0111a8f'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, payOpen: {}, calPeek: null, calPeekPicker: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -17079,11 +17080,18 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (bioOn() && !ui.bioTried && online()) { ui.bioTried = true; setTimeout(function () { if (document.getElementById('siBio')) A.bioSignIn(); }, 450); }
   }
   function bioButtonHtml() { return bioOn() ? '<button type="button" class="btn block bioBtn" id="siBio" data-act="bioSignIn">&#128274; Sign in with Face ID / fingerprint</button><div class="err" id="siBio-err"></div><div class="muted" style="text-align:center;font-size:12px;margin:6px 0 10px">or use your password</div>' : ''; }
+  // r180w: the Face ID / fingerprint control is a checkbox like the other sign-in checkboxes.
+  // Checked = biometric sign-in is on (BIO_KEY). Checking asks for it the way "Turn on" did: the offer comes after the next password sign-in.
+  function bioCheckHtml() {
+    var on = bioOn();
+    return '<label class="remopt keepchk biochk" id="bioRow" for="bioChk"><input type="checkbox" id="bioChk" data-bio="1"' + (on ? ' checked' : '') + '><span class="keeptxt"><span>Sign in with Face ID / fingerprint</span>' +
+      (on ? '' : '<div class="muted" id="bioHint" style="font-size:12px">You\'ll be asked next time you sign in with your password.</div>') + '</span></label>';
+  }
+  function bioCheckSync() { var row = document.getElementById('bioRow'); if (row) row.outerHTML = bioCheckHtml(); }
   function signInSettingsHtml() {
-    var P = secPlugin(), on = bioOn();
+    var P = secPlugin();
     return '<div class="signinopts remme" id="signInOpts" data-sec="9a2"><h4 style="margin:14px 0 4px">Sign-in on this device</h4><div class="remopts" role="group" aria-label="Sign-in on this device">' + remOptionsHtml('st') + '</div>' +
-      (P ? '<div class="row" style="margin-top:8px"><button type="button" class="btn sm" data-act="bioToggle" id="bioToggleBtn">' + (on ? 'Face ID / fingerprint sign-in: On &middot; turn off' : 'Turn on Face ID / fingerprint sign-in') + '</button></div>' +
-        (on ? '' : '<div class="muted" id="bioHint" style="font-size:12px;margin-top:4px">You\'ll be asked next time you sign in with your password.</div>') : '') +
+      (P ? bioCheckHtml() : '') +
       keepToggleHtml('si') +
       '<div class="row" style="margin-top:8px"><button type="button" class="btn sm danger" data-act="remForget" id="remForgetBtn">Forget saved sign-in on this device</button></div></div>';
   }
@@ -21721,10 +21729,14 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       toast(on ? 'Keep me signed in is on' : 'Keep me signed in is off: signed out after 10 minutes of inactivity');
     },
     remPickSet: function (t) { remSetMode(t.dataset.m); toast(t.dataset.m === 'none' ? 'Nothing will be remembered' : t.dataset.m === 'user' ? 'Your username will be remembered' : 'Your username and password will be remembered next time you sign in'); },
-    bioToggle: function () {
-      if (bioOn()) { var P = secPlugin(); remSet(BIO_KEY, ''); if (P) Promise.resolve().then(function () { return P.deleteCredentials({ server: SEC_BIO }); }).catch(function () {}); toast('Face ID / fingerprint sign-in is off'); }
-      else { remSet(BIO_ASKED_KEY, ''); toast('You\'ll be asked next time you sign in with your password'); }
-      var el = document.getElementById('signInOpts'); if (el) el.outerHTML = signInSettingsHtml();
+    bioToggle: function (t) {
+      var want = (t && t.type === 'checkbox') ? !!t.checked : !bioOn();
+      try {
+        if (!want) { var P = secPlugin(); remSet(BIO_KEY, ''); if (P) Promise.resolve().then(function () { return P.deleteCredentials({ server: SEC_BIO }); }).catch(function () {}); toast('Face ID / fingerprint sign-in is off'); }
+        else if (!bioOn()) { remSet(BIO_ASKED_KEY, ''); toast('You\'ll be asked next time you sign in with your password'); }
+      } catch (e) {}
+      // redraw from the saved state: if it isn't on, the box goes back to unchecked
+      var el = document.getElementById('signInOpts'); if (el) el.outerHTML = signInSettingsHtml(); else bioCheckSync();
     },
     remForget: function () { if (!confirm('Forget the saved username, password and Face ID / fingerprint sign-in on this device?')) return; remForget().then(function () { var el = document.getElementById('signInOpts'); if (el) el.outerHTML = signInSettingsHtml(); toast('Saved sign-in forgotten'); }); },
     authRequest: function () {
@@ -23770,6 +23782,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   document.addEventListener('change', function (ev) {
     var t = ev.target; if (!t || t.tagName !== 'INPUT' || t.type !== 'checkbox') return;
     if (t.dataset && t.dataset.keep) { A.keepToggle(t); return; }
+    if (t.dataset && t.dataset.bio) { A.bioToggle(t); return; }
     var r = t.dataset && t.dataset.rem; if (!r) return;
     var m;
     if (r === 'user') m = t.checked ? ((secPlugin() && remMode() === 'pass') ? 'pass' : 'user') : 'none';
