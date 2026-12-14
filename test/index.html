@@ -7981,7 +7981,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   // Presets + history whose text contains every typed word (case-insensitive)
   function localAddrMatches(q, list) {
     var w = String(q || '').toLowerCase().split(/[\s,]+/).filter(Boolean);
-    return (list || []).filter(function (x) { var h = (x.value + ' ' + (x.label || '')).toLowerCase(); return w.length && w.every(function (t) { return h.indexOf(t) >= 0; }); })
+    return (list || []).filter(function (x) { if (x && x.alias) return true; var h = (x.value + ' ' + (x.label || '')).toLowerCase(); return w.length && w.every(function (t) { return h.indexOf(t) >= 0; }); }) // r182c: alias suggestions are already matched by midtownAliasId
       .map(function (x) { return { value: x.value, label: x.label || '', source: 'saved', nyc: true }; });
   }
   function mergeSuggestions(groups, max) {
@@ -9392,7 +9392,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   try { E.otStamp(S, Date.now()); } catch (e) {} // r176: baseline for OT guideline sync (no timestamp change on an untouched install)
   var T = E.today(), tp = E.parts(T);
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-test-be4927c83007'; }
+  function buildTag() { return 'Build r180 · patrol-test-b35db5362086'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, payOpen: {}, calPeek: null, calPeekPicker: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -12244,7 +12244,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (/midtown\s+north|\bMTN\b/i.test(t)) return 'pct-midtown-north';
     if (/central\s+park/i.test(t)) return 'pct-central-park';
     var m = t.match(/(?:nypd\s+)?(\d{1,3})(?:st|nd|rd|th)?\s*(?:police\s+)?(?:precinct|pct)\b/i) || t.match(/\b(?:pct|precinct)\s*#?\s*(\d{1,3})\b/i);
-    if (m) return 'pct-' + (+m[1]);
+    if (m) { var mn = +m[1]; return (mn === 18 || mn === 14) ? (mn === 18 ? 'pct-midtown-north' : 'pct-midtown-south') : 'pct-' + mn; } // r182c: 18 / 14 pct = Midtown North / South
     m = t.match(/\bhousing\s+psa\s*#?\s*(\d{1,2})\b|\bpsa\s*#?\s*(\d{1,2})\b/i);
     if (m) return 'psa-' + (+(m[1] || m[2]));
     m = t.match(/\btransit\s+district\s*#?\s*(\d{1,2})\b|\btd\s*#?\s*(\d{1,2})\b/i);
@@ -12508,7 +12508,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       if (site.lat == null || site.lon == null) return;
       if (fuelIsMerged(site)) return;
       if (!E.fuelMatches(site, types)) return;
-      var m = L.marker([site.lat, site.lon], { icon: fuelIcon(site), title: site.name, riseOnHover: true, keyboard: true });
+      var m = L.marker([site.lat, site.lon], { icon: fuelIcon(site), title: site.id === 'fuel-mtn' ? 'MTN Precinct' : site.id === 'fuel-mts' ? 'MTS Precinct' : site.name, riseOnHover: true, keyboard: true });
       m.on('click', function () { fuelSiteSheet(site); });
       dirFuelLayer.addLayer(m);
     });
@@ -12519,7 +12519,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var body = '<div data-sec="4j"><p style="margin:0 0 6px">' + esc(site.address) + '</p>' +
       '<p style="margin:0 0 6px"><strong>Fuel:</strong> ' + esc(fuelTypeLabels(site)) + '</p>' +
       fuelRmpHtml(site) + auto + navLinks(site) + fuelSourceHtml() + '</div>';
-    openSheet(site.name, body, 'Fuel site');
+    openSheet((site.id === 'fuel-mtn' || site.id === 'fuel-mts') ? (site.id === 'fuel-mtn' ? 'MTN Precinct' : 'MTS Precinct') : site.name, body, 'Fuel site'); // r182c map label
   }
   function hospitalList() {
     if (!hospitalData) hospitalData = readJsonScript('nyc-hospitals');
@@ -12598,8 +12598,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (u.fuel) { var f = (C.fuelLocations || []).filter(function (x) { return x.id === u.fuel; })[0]; if (f && f.lat != null && f.lon != null) return [+f.lat, +f.lon]; }
     return [u.lat, u.lon];
   }
+  // r182c: map-only names for the two Midtown precincts
+  function midtownMapLabel(id) { return id === 'pct-midtown-north' ? 'MTN Precinct' : id === 'pct-midtown-south' ? 'MTS Precinct' : ''; }
   function mapCmdTitle(cmd) {
     if (!cmd) return '';
+    if (midtownMapLabel(cmd.id)) return midtownMapLabel(cmd.id);
     var u = hwyUnitById(cmd.id); if (u) return u.title;
     if (cmd.id === CPK_PCT_ID) return CPK_PCT_LONG;
     return cmd.name;
@@ -12608,6 +12611,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (!cmd) return "";
     var hu = hwyUnitById(cmd.id); if (hu) return "HWY " + hu.n;
     if (cmd.id === CPK_PCT_ID) return "CPK PCT";
+    if (midtownMapLabel(cmd.id)) return midtownMapLabel(cmd.id).replace(' Precinct', ''); // r182c: "MTN" / "MTS" on the shield
     if (cmd.kind === "psa") return "PSA " + String(cmd.id || "").replace("psa-", "");
     if (cmd.kind === "td") return "TD " + String(cmd.id || "").replace("td-", "");
     var n = E.pctNumFromId(cmd.id);
@@ -12751,6 +12755,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
   function watermarkText(n, mode) {
     if (+n === 22) return mode === 'num' ? 'CPK' : 'CPK PCT';
+    if (+n === 14 || +n === 18) { var mt = +n === 18 ? 'MTN' : 'MTS'; return mode === 'num' ? mt : mt + (mode === 'long' ? ' Precinct' : ' Pct'); } // r182c
     if (mode === 'long') return pctOrdinal(n) + ' Pct';
     if (mode === 'short') return n + ' Pct';
     return String(n);
@@ -12799,7 +12804,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     ((geo && geo.features) || []).forEach(function (feat) {
       var n = feat.properties && feat.properties.pct, ll = pctPole(feat);
       if (!n || !ll) return;
-      var m = L.marker(ll, { icon: watermarkIcon(n, String(n), 12, pctIsMineFeat(feat), pctIsFocusFeat(feat)), title: (+n === 22 ? CPK_PCT_LONG : n + ' Precinct'), riseOnHover: false, keyboard: true, zIndexOffset: 40, interactive: true });
+      var m = L.marker(ll, { icon: watermarkIcon(n, String(n), 12, pctIsMineFeat(feat), pctIsFocusFeat(feat)), title: (+n === 22 ? CPK_PCT_LONG : (+n === 18 ? 'MTN Precinct' : +n === 14 ? 'MTS Precinct' : n + ' Precinct')), riseOnHover: false, keyboard: true, zIndexOffset: 40, interactive: true });
       m._pct = n; m._feat = feat;
       m.on('click', function (ev) { if (ev && ev.originalEvent) L.DomEvent.stop(ev.originalEvent); setPctFocus(n); precinctSheet(n); });
       dirWmLayer.addLayer(m);
@@ -13778,7 +13783,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     lines.push('<h4>' + esc(label || 'Selected point') + '</h4>');
     if (cov.precinct) {
       var pctId = commandIdFromPct(cov.precinct);
-      var pctShort = cov.precinct + ' Pct';
+      var pctShort = cov.precinct === 18 ? 'MTN Precinct' : cov.precinct === 14 ? 'MTS Precinct' : cov.precinct + ' Pct'; // r182c
       lines.push('<div class="cov-row" data-sec="4j"><strong>Precinct:</strong> <button type="button" class="linkbtn" data-act="dirJump" data-id="' + esc(pctId) + '">' + esc(pctShort) + '</button>' + covPhoneHtml(E.commandById(pctId), pctShort) + '</div>');
     } else {
       lines.push('<div class="cov-row" data-sec="4j"><strong>Precinct:</strong> N/A</div>');
@@ -13845,7 +13850,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var hh = highwayMapHits(q);
     if (hh.length) { dirMap.setView([hh[0].lat, hh[0].lon], hh.length === 1 ? 15 : 11); return; }
     var ql = q.toLowerCase(), hits = fuelOrEvSearchHits(ql);
-    if (hits.length === 1 && hits[0].lat != null) { showMapCover(hits[0].lat, hits[0].lon, hits[0].name); return; }
+    if (hits.length === 1 && hits[0].lat != null) { showMapCover(hits[0].lat, hits[0].lon, hits[0].id === 'fuel-mtn' ? 'MTN Precinct' : hits[0].id === 'fuel-mts' ? 'MTS Precinct' : hits[0].name); return; }
     applyMapSearchResult({ value: q });
   }
   function dirMapSearch(fromInit) {
@@ -14433,16 +14438,21 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
   function vlistIsDesk(r) { return String((r && r.id) || '').indexOf('desk-') === 0; }
   // r141: search over a base list of rows with the same rules as the 5l roster search.
+  // r182c: verified-directory search (contact list and roster PDF search) through the shared Midtown alias matcher
+  function vdirSearchAliased(index, qs) {
+    var hits = E.searchVerifiedDirectory(index, qs);
+    var mtId = E.midtownAliasId ? E.midtownAliasId(qs) : '';
+    if (mtId) {
+      var mq = mtId === 'pct-midtown-north' ? ['M.T. North', 'midtown north'] : ['M.T. South', 'midtown south'];
+      mq.forEach(function (x) { E.searchVerifiedDirectory(index, x).forEach(function (h) { if (hits.indexOf(h) < 0 && !hits.some(function (y) { return y.index === h.index; })) hits.push(h); }); });
+    }
+    return hits;
+  }
   function vlistSearchRows(rows, raw) {
     var qs = String(raw || '').replace(/\s+/g, ' ').trim(), index, hits, out = [], seen = {}, qd, phoneLike;
     if (!qs) return rows;
     index = rows.map(vlistSearchRecord);
-    hits = E.searchVerifiedDirectory(index, qs);
-    var mtId = E.midtownAliasId ? E.midtownAliasId(qs) : ''; // r180z: MTN / 18 pct = M.T. North, MTS / 14 pct = M.T. South (same shared alias)
-    if (mtId) {
-      var mq = mtId === 'pct-midtown-north' ? ['M.T. North', 'midtown north'] : ['M.T. South', 'midtown south'];
-      mq.forEach(function (x) { E.searchVerifiedDirectory(index, x).forEach(function (h) { if (hits.indexOf(h) < 0) hits.push(h); }); });
-    }
+    hits = vdirSearchAliased(index, qs); // r182c
     hits.forEach(function (h) {
       var rec = index[h.index], r = rec && rec.row;
       if (!r || seen[r.id]) return;
@@ -14996,7 +15006,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
   function applyVerifiedPdfQuery(q, keepList) {
     CL.dirPdfQuery = String(q || '');
-    CL.dirPdfHits = E.searchVerifiedDirectory(CL.dirPdfIndex || [], CL.dirPdfQuery);
+    CL.dirPdfHits = vdirSearchAliased(CL.dirPdfIndex || [], CL.dirPdfQuery); // r182c: MTN / 18 pct etc.
     CL.dirPdfHitAt = -1;
     if (!keepList && !String(q || '').trim()) clearVerifiedPdfHighlight();
     renderVerifiedPdfHits();
@@ -20979,6 +20989,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var addr = addrEl ? addrEl.value : '', place = placeEl ? placeEl.value : '', boro = boroEl ? boroEl.value : '';
     if (typ === 'court') boro = (E.selectedCourts(addr, place, boro).boro) || boro;
     if (typ === 'detail') {
+      addr = detailAliasAddress(addr); // r182c
       addr = E.canonicalLabel(addr, E.previousDetailLocations(S.assignments, S.tours));
     }
     var det = (document.getElementById('asgDetail') || {}).value || '';
@@ -21553,6 +21564,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       var type = (rawType && rawType !== 'working' && rawType !== 'rdo') ? rawType : '';
       var asgSel = document.getElementById('asgBox').dataset.sel, asgDet = document.getElementById('asgDetail').value, asgAddr = document.getElementById('asgAddr').value;
       if (asgSel === 'detail') {
+        asgAddr = detailAliasAddress(asgAddr); // r182c
         asgDet = E.canonicalLabel(asgDet, E.previousDetailNames(S.assignments, S.tours));
         asgAddr = E.canonicalLabel(asgAddr, E.previousDetailLocations(S.assignments, S.tours));
         var _di = document.getElementById('asgDetail'); if (_di) _di.value = asgDet;
@@ -23620,13 +23632,24 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   })();
   // ---- Address autocomplete dropdown (all address fields: class acIn, data-ac = asg | pd | cmd | home) --------------------
   var AC = { t: null, ctrl: null, inp: null, items: [], idx: -1, seq: 0 };
+  // r182c: a typed Midtown alias (MTN, 18 pct, MTS, 14 pct ...) in a Paid Detail report location becomes that precinct's existing directory address
+  function detailAliasAddress(v) {
+    var id = E.midtownAliasId ? E.midtownAliasId(v) : '', c = id && E.commandById(id);
+    return (c && c.address) ? c.address : v;
+  }
   function acLocal(inp) {
     var kind = inp.dataset.ac, out = [], add = function (v, l) { if (v) out.push({ value: v, label: l || '' }); };
     if (kind === 'asg') {
       var bx = document.getElementById('asgBox'), ty = bx ? bx.dataset.sel : '';
       E.addressSuggestions(S.assignments, ty, S.tours).forEach(function (x) { add(x.value, x.label); });
       if (ty === 'court') C.boroughs.forEach(function (b) { E.courtList(b).forEach(function (c) { add(c.address, c.name); }); });
-      if (ty === 'detail') return out; // previously used report locations only; no home/command/court presets
+      if (ty === 'detail') {
+        // r182c: MTN / 18 pct = Midtown North Precinct, MTS / 14 pct = Midtown South Precinct (shared matcher); fills the precinct's existing directory address
+        var mtId = inp.id === 'asgAddr' && E.midtownAliasId ? E.midtownAliasId(inp.value) : '';
+        var mtCmd = mtId && E.commandById(mtId);
+        if (mtCmd && mtCmd.address) out.unshift({ value: mtCmd.address, label: mtCmd.name + ' (' + String(inp.value || '').replace(/\s+/g, ' ').trim() + ')', alias: true });
+        return out; // previously used report locations only; no home/command/court presets
+      }
     } else if (kind === 'pd') {
       E.paidAddressSuggestions(S.assignments).forEach(function (x) { add(x.value, x.label); });
     } else if (kind === 'cmd') {
