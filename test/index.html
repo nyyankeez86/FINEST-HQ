@@ -83,7 +83,7 @@ button.sugthumb-btn:focus-visible{outline:3px solid #3b82f6;outline-offset:2px}
 .pushhint{font-size:12.5px;color:var(--muted);margin:6px 0 10px}
 .chkline{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:700}
 main{flex:1;padding:14px 14px calc(var(--tabh) + 24px + env(safe-area-inset-bottom))}
-nav.tabs[hidden],#headActs[hidden],#btnSettings[hidden],#btnInbox[hidden],#inboxBadge[hidden],#inboxBadgeSheet[hidden],#sugPop[hidden],#sugPreview[hidden],#sugClear[hidden]{display:none!important}nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:20;background:var(--tab-bg,#fff);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs[hidden],#headActs[hidden],#btnMenu[hidden],#btnInbox[hidden],#inboxBadge[hidden],#inboxBadgeSheet[hidden],#sugPop[hidden],#sugPreview[hidden],#sugClear[hidden]{display:none!important}nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:20;background:var(--tab-bg,#fff);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
 nav.tabs .wrap{display:flex;width:100%;max-width:560px}
 nav.tabs button{flex:1;height:var(--tabh);border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:1px;font-size:12px;font-weight:600;color:var(--tab-fg,#5b6678);cursor:pointer;padding:5px 2px 2px;position:relative}
 nav.tabs button svg{width:22px;height:22px;flex:0 0 22px;display:block}
@@ -475,6 +475,32 @@ html[data-theme="dark"] .tcchcard .cfchanges{color:var(--ink)}
 /* r181b: floating Save button on Settings and Edit / New entry (rank & assignment): sticks to the bottom of the sheet at every scroll position, above the iPhone home indicator (safe-area inset). */
 .savefoot{position:sticky;bottom:calc(var(--kb, 0px) - 18px - var(--safe-bottom, env(safe-area-inset-bottom, 0px)));z-index:7;margin:14px -16px calc(-18px - var(--safe-bottom, env(safe-area-inset-bottom, 0px)));padding:10px 16px calc(10px + var(--safe-bottom, env(safe-area-inset-bottom, 0px)));background:var(--sheet-bg,#fff);border-top:1px solid var(--line,#cfd6e2);box-shadow:0 -6px 16px rgba(5,15,30,.10)}
 .savefoot .btn{min-height:44px;margin:0}
+/* r182d: right-side menu drawer (hamburger, top right) */
+#drawerRoot .dwdim{position:fixed;left:0;right:0;bottom:0;background:rgba(5,15,30,.55);z-index:60}
+#drawerRoot .drawer{position:fixed;right:0;bottom:0;width:82%;max-width:380px;background:var(--bg);color:var(--ink);z-index:61;box-shadow:-8px 0 24px rgba(0,0,0,.3);border-radius:18px 0 0 18px;display:flex;flex-direction:column;overflow:hidden;animation:drin .18s ease-out}
+@keyframes drin{from{transform:translateX(24px);opacity:.4}to{transform:none;opacity:1}}
+#drawerRoot .dhead{background:var(--navy);color:#fff;padding:8px 12px 8px 16px;display:flex;align-items:center;justify-content:space-between;flex:none}
+#drawerRoot .dhead .mt{display:flex;align-items:baseline;gap:8px}#drawerRoot .dhead b{font-size:19px}
+#drawerRoot .vtop{font-size:12px;color:#aab4c3;font-weight:500}
+#drawerRoot .dx{width:40px;height:40px;min-height:40px;border-radius:10px;background:rgba(255,255,255,.14);border:0;color:#fff;font-size:24px;line-height:1;cursor:pointer;display:grid;place-items:center}
+#drawerRoot .dscroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:10px 12px calc(16px + env(safe-area-inset-bottom,0px))}
+#drawerRoot .drsec{margin:14px 2px 6px;display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+#drawerRoot .drsec svg{width:16px;height:16px;flex:none}
+#drawerRoot .drgrp{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 1px 2px rgba(15,23,42,.08)}
+#drawerRoot .drow{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:6px 12px;border:0;border-top:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:15px;font-weight:600;text-align:left;cursor:pointer;text-decoration:none;box-sizing:border-box}
+#drawerRoot .drgrp>:first-child{border-top:0}
+#drawerRoot .drt{flex:1;min-width:0}#drawerRoot .drt small{display:block;font-weight:500;font-size:12px;color:var(--muted);margin-top:1px;white-space:normal}
+#drawerRoot .drchev{color:#94a3b8;font-size:22px;font-weight:400;line-height:1}
+#drawerRoot .drow.red,#drawerRoot .drow.red .drt{color:var(--danger)}
+#drawerRoot .drbadge{font-size:10.5px;font-weight:800;border-radius:6px;padding:2px 6px;background:#ede9fe;color:#5b21b6;border:1px solid #ddd6fe;margin-left:6px}
+#drawerRoot .drprof{min-height:64px;gap:12px}
+#drawerRoot .drav{width:46px;height:46px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:800;font-size:16px;flex:none}
+#drawerRoot .drnm{font-weight:800;font-size:16px}#drawerRoot .drsub{font-size:13px;color:var(--muted);font-weight:600}
+#drawerRoot .drfields{padding:0 12px 10px;font-size:12px;color:var(--muted);line-height:1.5}
+#drawerRoot .drgrp label.keeprow{margin:0;padding:6px 12px;min-height:46px;border-top:1px solid var(--line);box-sizing:border-box}
+#drawerRoot .drgrp .drow.about{min-height:44px;font-size:14px}
+html[data-theme="dark"] #drawerRoot .drawer{background:var(--bg)}
+.stpart[hidden]{display:none!important}
 .sheet:has(.savefoot){scroll-padding-bottom:calc(84px + var(--kb, 0px));padding-bottom:calc(18px + var(--safe-bottom, env(safe-area-inset-bottom, 0px)) + var(--kb, 0px))}
 body.scroll-lock{position:fixed;left:0;right:0;width:100%;overflow:hidden;overscroll-behavior:none}
 .cfm,.sugpop .sugcard,.mcal{overscroll-behavior:contain;touch-action:pan-y}
@@ -1754,9 +1780,7 @@ body.dark .otanmodal,html.dark .otanmodal{background:#0f1a2b;color:#e6ecf5}
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v12H4z"/><path d="m4 8 8 6 8-6"/></svg>
         <span class="inbadge" id="inboxBadge" hidden title="Unread"></span>
       </button>
-      <button class="iconbtn" id="btnSettings" data-act="settings" aria-label="Settings">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-      </button>
+      <button class="iconbtn" id="btnMenu" data-act="menuOpen" aria-label="Menu" aria-haspopup="dialog" aria-expanded="false"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     </div>
   </header>
   <div id="payBannerHost" class="payban-host" hidden></div>
@@ -1771,6 +1795,7 @@ body.dark .otanmodal,html.dark .otanmodal{background:#0f1a2b;color:#e6ecf5}
   <button data-act="tab" data-tab="directory"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M8 7h8M8 11h8M8 15h5"/></svg><span class="tablbl">Directory</span></button>
 </div></nav>
 <div id="sheetRoot"></div>
+<div id="drawerRoot"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="sugPop" class="sugpop" hidden role="dialog" aria-label="New suggestion"></div>
 
@@ -9392,7 +9417,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   try { E.otStamp(S, Date.now()); } catch (e) {} // r176: baseline for OT guideline sync (no timestamp change on an untouched install)
   var T = E.today(), tp = E.parts(T);
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-test-b35db5362086'; }
+  function buildTag() { return 'Build r180 · patrol-test-0f94b7de4d89'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, payOpen: {}, calPeek: null, calPeekPicker: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -9959,7 +9984,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       var payBanEl = document.getElementById('payBanner');
       if (payBanEl) { payHost.appendChild(payBanEl); payHost.hidden = false; }
     }
-    if (CL.enabled && S.profile && !S.profile.taxNumber && !ui.privDismiss) view.insertAdjacentHTML('afterbegin', '<div class="privbanner" id="privBanner">&#128274; Add your tax and reference numbers in Settings. They\'re stored in your account and visible only to you, so they come back on a new device. <button class="btn sm" data-act="settings">Settings</button> <button class="linkbtn" data-act="privDismiss">Later</button></div>');
+    if (CL.enabled && S.profile && !S.profile.taxNumber && !ui.privDismiss) view.insertAdjacentHTML('afterbegin', '<div class="privbanner" id="privBanner">&#128274; Add your tax and reference numbers in your Profile. They\'re stored in your account and visible only to you, so they come back on a new device. <button class="btn sm" data-act="settings">Profile</button> <button class="linkbtn" data-act="privDismiss">Later</button></div>');
     if (ui.tab === 'pay') {
       syncPayBannerSticky();
       if (ui.scrollPay != null) {
@@ -10605,8 +10630,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function retireCard() {
     var r = E.retirementCountdown(S.profile, new Date());
     if (r.source === 'none') {
-      return '<div class="card retire need" id="retireCard" data-sec="1f"><h3>Retirement</h3><p>Add your hire date in Settings to see a countdown to 20 years, or enter a scheduled retirement date.</p>' +
-        '<button type="button" class="btn sm" data-act="settings">Settings</button></div>';
+      return '<div class="card retire need" id="retireCard" data-sec="1f"><h3>Retirement</h3><p>Add your hire date in your Profile to see a countdown to 20 years, or enter a scheduled retirement date.</p>' +
+        '<button type="button" class="btn sm" data-act="settings">Profile</button></div>';
     }
     var when = fmt(E.toDay(r.iso), 'mdy');
     var sub = r.source === 'manual' ? 'Scheduled retirement date' : '20 years from your hire date';
@@ -15274,6 +15299,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function overlayOpenCount() {
     var n = 0;
     if (sheetRoot && sheetRoot.querySelector('.sheet')) n++;
+    if (typeof drawerIsOpen === 'function' && drawerIsOpen()) n++; // r182d
     if (document.querySelector('.cfmwrap')) n++;
     if (document.querySelector('.sugpop:not([hidden])')) n++;
     var mc = document.getElementById('miniCalWrap');
@@ -17176,7 +17202,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return '<label class="remopt keepchk keeprow" id="keepRow_' + where + '" for="' + id + '"><input type="checkbox" id="' + id + '" data-keep="1"' + (on ? ' checked' : '') + '><span class="keeptxt"><b>Keep me signed in</b><div class="muted" style="font-size:12px">' + (on ? 'On: you stay signed in on this device until you sign out.' : 'Off: you are signed out after 10 minutes without tapping, typing or scrolling.') + '</div></span></label>';
   }
   function keepRefreshRows() {
-    ['si', 'st'].forEach(function (w) { var el = document.getElementById('keepRow_' + w); if (el) el.outerHTML = keepToggleHtml(w); });
+    ['si', 'st', 'dr'].forEach(function (w) { var el = document.getElementById('keepRow_' + w); if (el) el.outerHTML = keepToggleHtml(w); });
   }
   (function idleInit() {
     var evs = ['pointerdown', 'touchstart', 'keydown', 'scroll', 'wheel', 'input'], lastW = 0;
@@ -17474,7 +17500,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var pend = Object.keys(SM.recs || {}).filter(function (k) { return SM.recs[k].d; }).length + Object.keys(SM.slipQ || {}).length + shotPending();
     return t + (pend && CL.status !== 'syncing' ? ' \u00b7 ' + pend + ' change' + (pend === 1 ? '' : 's') + ' waiting to upload' : '');
   }
-  function refreshSyncLine() { var e = document.getElementById('syncLine'); if (e) e.textContent = syncLine(); Array.prototype.forEach.call(document.querySelectorAll('.otsyncnote'), function (on) { on.textContent = otSyncNoteText(); }); }
+  function refreshSyncLine() { var e = document.getElementById('syncLine'); if (e) e.textContent = syncLine(); var de = document.getElementById('drSyncLine'); if (de) de.textContent = syncLine(); Array.prototype.forEach.call(document.querySelectorAll('.otsyncnote'), function (on) { on.textContent = otSyncNoteText(); }); }
   function privacyCopyHtml() {
     return '<div class="privnote"><p>We never sell your data.</p>' +
       '<p>Your entries — schedule, overtime, leave, assignments, slips, and other records synced to your account — are tied to your account and protected so other users and app admins cannot view them.</p>' +
@@ -17488,13 +17514,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       (opts.title ? '<h3 style="margin-top:' + (opts.top || '20px') + '">Privacy &amp; Security</h3>' : '') +
       privacyCopyHtml() + del + '</div>';
   }
-  function accountPanel() {
-    if (!CL.enabled) return '';
-    return '<h3 style="margin-top:0" id="acctHead" data-sec="9a">Account</h3><div class="acct"><div><b>' + esc(CS.username || '') + '</b>' + (CS.role === 'admin' ? ' <span class="betatag">admin</span>' : '') + '<div class="muted" id="syncLine" style="font-size:13px">' + esc(syncLine()) + '</div></div></div>' +
-      '<div class="row" style="margin-bottom:6px"><button class="btn sm" data-act="syncNowBtn">Sync now</button>' + (canChangePassword() ? '<button class="btn sm" data-act="pwChangeOpen" id="pwChangeBtn">Change password</button>' : '') + (CS.role === 'admin' ? '<button class="btn sm" data-act="adminOpen" id="adminBtn">Admin: beta users</button>' + (isDirectoryAdmin() ? '<button class="btn sm" data-act="dirAccessAdminOpen" id="dirAccessAdminBtn" style="position:relative;overflow:visible">Verified Access<span class="vdir-badge" id="dirAccessBadge"' + (CL.dirPendingCount ? '' : ' hidden') + '>' + (CL.dirPendingCount ? CL.dirPendingCount : '') + '</span></button>' : '') : '') + '<button class="btn sm" data-act="authSignOut">Sign out</button></div>' +
-      '<div class="muted" id="syncWhat" data-sec="9a" style="font-size:12px;margin:2px 0 10px">Synced to your account: schedule, tours, overtime, leave and balances, assignments, paid details and their screenshots, slips, profile (incl. tax, reference and shield numbers, home address), settings, OT guidelines, saved OT codes and the OT Type carried from month to month, Maps key, appearance and navigation app. A new phone gets all of it when you sign in.</div>' +
-      keepToggleHtml('st') + recoveryEmailRow(); // r180b: the 9a2 "Sign-in on this device" card now lives on the sign-in page
+  // r182d: the old Account block of Settings now lives in the menu drawer (Account) and on the 'Sync to your account' screen (9a / 9n).
+  function syncWhatHtml() { return '<div class="muted" id="syncWhat" data-sec="9a" style="font-size:12px;margin:2px 0 10px">Synced to your account: schedule, tours, overtime, leave and balances, assignments, paid details and their screenshots, slips, profile (incl. tax, reference and shield numbers, home address), settings, OT guidelines, saved OT codes and the OT Type carried from month to month, Maps key, appearance and navigation app. A new phone gets all of it when you sign in.</div>'; }
+  function syncInfoSheet() {
+    openSheet('Sync to your account', '<h3 style="margin-top:6px" data-sec="9a">Schedule &amp; chores</h3>' + syncWhatHtml() + (CL.enabled ? privacySectionHtml({ title: true, deleteBtn: false, sec: '9n', top: '18px' }) : ''));
   }
+  function appearanceSheet() { openSheet('Appearance', appearanceHtml()); }
 
   // ---------- Beta suggestions (send to the admin) ----------
   function sectionName(explicit) {
@@ -20915,13 +20940,94 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     (NAV.stack || []).forEach(function (n) { if (n && n.node) { var el = n.node.querySelector('#x15Sec'); if (el && nodes.indexOf(el) < 0) nodes.push(el); } });
     nodes.forEach(function (el) { el.hidden = !show; });
   }
-  function reopenMaps() { ui.fold9f = true; settingsSheet(); var h = document.getElementById('mapsHead'); if (h && h.scrollIntoView) h.scrollIntoView({ block: 'start' }); }
-  function settingsSheet() {
+
+  // ---------- r182d: right-side menu drawer (top-right hamburger) ----------
+  var APP_VERSION_TXT = 'Version 1.0';
+  var PRIVACY_POLICY_URL = 'https://nyyankeez86.github.io/FINEST-HQ/privacy-policy.html';
+  var DR_ICON = {
+    profile: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>',
+    account: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>',
+    privacy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>',
+    settings: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+    about: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>'
+  };
+  function drawerIsOpen() { var d = document.getElementById('drawerRoot'); return !!(d && d.firstElementChild); }
+  function drSec(key, title, first) { return '<div class="drsec" data-drsec="' + key + '"' + (first ? ' style="margin-top:2px"' : '') + '>' + DR_ICON[key] + title + '</div>'; }
+  function drRow(act, id, label, o) {
+    o = o || {};
+    return '<button type="button" class="drow' + (o.red ? ' red' : '') + (o.cls ? ' ' + o.cls : '') + '" data-act="' + act + '" id="' + id + '"' + (o.attrs || '') + '><span class="drt">' + label +
+      (o.small ? '<small' + (o.smallId ? ' id="' + o.smallId + '"' : '') + '>' + o.small + '</small>' : '') + '</span>' + (o.badge || '') + '<span class="drchev" aria-hidden="true">&rsaquo;</span></button>';
+  }
+  function drawerHtml() {
+    var p = S.profile || {}, nm = String(p.name || '').trim() || 'Your profile';
+    var ini = nm.split(/\s+/).filter(Boolean).slice(0, 2).map(function (w) { return w.charAt(0).toUpperCase(); }).join('') || '?';
+    var sub = [E.rankLabel(p), p.command && p.command.name ? p.command.name : ''].filter(Boolean).join(' \u00b7 ');
+    var h = '<div class="dwdim" data-act="menuClose"></div><aside class="drawer" role="dialog" aria-modal="true" aria-label="Menu">' +
+      '<div class="dhead"><div class="mt"><b>Menu</b><span class="vtop" id="drVersion">' + APP_VERSION_TXT + '</span></div><button type="button" class="dx" data-act="menuClose" id="drClose" aria-label="Close menu">&times;</button></div>' +
+      '<div class="dscroll" id="drScroll">';
+    h += drSec('profile', 'Profile', true) +
+      '<div class="drgrp"><button type="button" class="drow drprof" data-act="menuProfile" id="drProfile"><span class="drav" aria-hidden="true">' + esc(ini) + '</span><span class="drt"><span class="drnm">' + esc(nm) + '</span><br><span class="drsub">' + esc(sub || 'Rank, assignment and pay') + '</span></span><span class="drchev" aria-hidden="true">&rsaquo;</span></button>' +
+      '<div class="drfields">Rank, first and last name, tax / reference / shield numbers, home address, rank &amp; assignment, pay and balances</div></div>';
+    if (CL.enabled) {
+      h += drSec('account', 'Account') + '<div class="drgrp" id="drAccount">' +
+        drRow('syncNowBtn', 'drSync', 'Sync now', { small: esc(syncLine()), smallId: 'drSyncLine' }) +
+        (canChangePassword() ? drRow('pwChangeOpen', 'drPw', 'Change password') + drRow('recoveryEmailOpen', 'drRec', 'Recovery email') : '') +
+        drRow('menuVerified', 'drVerified', 'Verified access', { badge: (isDirectoryAdmin() ? '<span class="vdir-badge" id="dirAccessBadge"' + (CL.dirPendingCount ? '' : ' hidden') + '>' + (CL.dirPendingCount ? CL.dirPendingCount : '') + '</span>' : '') }) +
+        (CS.role === 'admin' ? drRow('adminOpen', 'drAdmin', 'Admin: Beta users', { badge: '<span class="drbadge">Admin</span>' }) : '') +
+        keepToggleHtml('dr') +
+        drRow('authSignOut', 'drSignOut', 'Sign out', { red: true }) + '</div>';
+      h += drSec('privacy', 'Privacy &amp; security') + '<div class="drgrp" id="drPrivacy">' +
+        drRow('menuSyncInfo', 'drSyncInfo', 'Sync to your account', { small: 'Schedule &amp; chores' }) +
+        (CS.uid ? drRow('deleteMyData', 'drDelete', 'Delete my account &amp; cloud data', { red: true }) : '') + '</div>';
+    }
+    h += drSec('settings', 'Settings') + '<div class="drgrp" id="drSettings">' +
+      drRow('menuAppearance', 'drAppearance', 'Appearance') + drRow('menuMore', 'drMore', 'Calendar, Backup, Maps key &amp; more') + '</div>';
+    h += drSec('about', 'About &amp; help') + '<div class="drgrp" id="drAbout">' +
+      '<a class="drow about" id="drPolicy" href="' + PRIVACY_POLICY_URL + '" target="_blank" rel="noopener"><span class="drt">Privacy policy</span><span class="drchev" aria-hidden="true">&rsaquo;</span></a>' +
+      drRow('suggestOpen', 'drFeedback', 'Send feedback', { cls: 'about', attrs: ' data-section="Menu"' }) + '</div>';
+    return h + '</div></aside>';
+  }
+  function openDrawer() {
+    var d = document.getElementById('drawerRoot'); if (!d) return;
+    closeHelp();
+    d.innerHTML = drawerHtml();
+    syncBodyScrollLock();
+    var ts = document.getElementById('topStack'), top = ts ? Math.max(0, Math.round(ts.getBoundingClientRect().bottom)) : 0;
+    var dim = d.querySelector('.dwdim'), dr = d.querySelector('.drawer');
+    if (dim) dim.style.top = top + 'px'; if (dr) dr.style.top = top + 'px';
+    var b = document.getElementById('btnMenu'); if (b) b.setAttribute('aria-expanded', 'true');
+    var x = document.getElementById('drClose'); if (x) { try { x.focus({ preventScroll: true }); } catch (e) {} }
+    if (CL.enabled && CS.uid) refreshDirAccess(false);
+  }
+  function closeDrawer() {
+    var d = document.getElementById('drawerRoot'); if (!d || !d.firstElementChild) return;
+    d.innerHTML = '';
+    var b = document.getElementById('btnMenu'); if (b) b.setAttribute('aria-expanded', 'false');
+    syncBodyScrollLock();
+  }
+  // Verified access: admins review requests (existing sheet); everyone else goes to the existing request / status card in Directory.
+  function goVerifiedAccess() {
+    ui.tab = 'directory'; render();
+    setTimeout(function () { var c = document.getElementById('vdirCard') || document.querySelector('.card.vdir'); if (c && c.scrollIntoView) c.scrollIntoView({ block: 'center' }); }, 120);
+  }
+  function reopenMaps() { ui.fold9f = true; settingsSheet('more'); var h = document.getElementById('mapsHead'); if (h && h.scrollIntoView) h.scrollIntoView({ block: 'start' }); }
+  function settingsSheet(mode) {
     var p = S.profile, s = S.settings;
-    openSheet('Settings',
-      '<div class="settings-build" id="settingsBuildTop" data-sec="9z"><span class="sb-l">App version</span><b class="sb-v">' + esc(buildTag()) + '</b></div>' + // r180: current build, at the very top
-      accountPanel() + (CL.enabled ? privacySectionHtml({ title: true, deleteBtn: !!CS.uid, sec: '9n', top: '18px' }) : '') + appearanceHtml() + '<h3 data-sec="9b" style="margin-top:18px">Profile</h3>' + profileFields('st', p, 'row') + homeField('st', p) +
+    // r182d: one sheet, two screens. 'profile' = Profile (name, rank & assignment, pay, balances); 'more' = Settings: Calendar, Backup, Maps key & more.
+    // Both parts stay in the page (one hidden), so the one Save settings (stSave) still reads every field exactly as before.
+    mode = mode === 'more' ? 'more' : mode === 'profile' ? 'profile' : (ui.stMode === 'more' ? 'more' : 'profile'); ui.stMode = mode;
+    var stHid = function (n) { return mode === n ? '' : ' hidden'; };
+    openSheet(mode === 'more' ? 'Settings' : 'Profile',
+      '<div class="stpart" data-part="profile"' + stHid('profile') + '>' +
+      '<h3 data-sec="9b" style="margin-top:6px">Profile</h3>' + profileFields('st', p, 'row') + homeField('st', p) +
       '<h3 id="histHead" data-sec="9c">Rank &amp; assignment</h3><div id="histWrap">' + histPanel() + '</div>' +
+      '<h3 id="payHead" data-sec="9d" style="margin-top:18px">Pay</h3><div class="paycard" id="payCard">' + payCardHtml(profNow()) + '</div>' +
+      '<label class="chk ovchk"><input type="checkbox" id="stOverride"' + (p.rateOverride ? ' checked' : '') + '> Use my own hourly rate instead of the pay chart</label>' +
+      '<div class="row" id="stOvWrap"' + (p.rateOverride || !E.payPlacement(profNow()).ok || !(E.payPlacement(profNow()).cashOT || E.payPlacement(profNow()).ceaOT) ? '' : ' hidden') + '><div class="field"><label for="stRate">Own hourly rate ($)</label><input id="stRate" type="number" inputmode="decimal" min="0" step="0.01" value="' + esc(p.rate) + '"></div>' +
+      '<div class="field"><label for="stMult">OT multiplier</label><input id="stMult" type="number" inputmode="decimal" min="1" step="0.05" value="' + esc(s.multiplier) + '"><div class="hint">Only used with your own rate.</div></div></div>' +
+      balancesHtml() +
+      '</div><div class="stpart" data-part="more"' + stHid('more') + '>' +
+      '<div class="settings-build" id="settingsBuildTop" data-sec="9z"><span class="sb-l">App version</span><b class="sb-v">' + esc(buildTag()) + '</b></div>' +
       '<h3 style="margin-top:20px" data-sec="9o">Default navigation app</h3>' +
       '<div class="muted" style="font-size:13px;margin-bottom:8px">Used when you tap a navigate button. Saved to your account when you\'re signed in. You can still pick a different app for one trip.</div>' +
       '<div class="navdefchips" id="stNavSeg" role="radiogroup" aria-label="Default navigation app">' +
@@ -20935,11 +21041,6 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         if (saved) return '<div class="hint">Current default: <b>' + esc(saved === 'ask' ? 'Ask every time' : (NAV_LABELS[saved] || saved)) + '</b>.</div>';
         return '<div class="hint">No choice saved yet. Using <b>' + esc(NAV_LABELS[platformNavDefault()]) + '</b> on this device (Apple Maps on iPhone and iPad, Google Maps otherwise).</div>';
       })() +
-      '<h3 id="payHead" data-sec="9d" style="margin-top:18px">Pay</h3><div class="paycard" id="payCard">' + payCardHtml(profNow()) + '</div>' +
-      '<label class="chk ovchk"><input type="checkbox" id="stOverride"' + (p.rateOverride ? ' checked' : '') + '> Use my own hourly rate instead of the pay chart</label>' +
-      '<div class="row" id="stOvWrap"' + (p.rateOverride || !E.payPlacement(profNow()).ok || !(E.payPlacement(profNow()).cashOT || E.payPlacement(profNow()).ceaOT) ? '' : ' hidden') + '><div class="field"><label for="stRate">Own hourly rate ($)</label><input id="stRate" type="number" inputmode="decimal" min="0" step="0.01" value="' + esc(p.rate) + '"></div>' +
-      '<div class="field"><label for="stMult">OT multiplier</label><input id="stMult" type="number" inputmode="decimal" min="1" step="0.05" value="' + esc(s.multiplier) + '"><div class="hint">Only used with your own rate.</div></div></div>' +
-      balancesHtml() +
       settingsFold('mapsHead', '9f', 'Google Maps API key (optional)',
         '<div class="muted" style="font-size:13px;margin-bottom:8px">Navigate buttons and address suggestions work without a key. Add your own key to get Google Places suggestions. The key needs the Maps JavaScript API and Places API enabled; restrict it to this site in Google Cloud.</div>' +
         '<div class="field"><label for="stMapsKey">Google Maps API key (optional)</label><input id="stMapsKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste your key" value="' + esc(mapsKey()) + '"><div class="hint">Stored on this device and, when you\'re signed in, privately in your account (only you can read it). Never in the app code.' + (mapsKey() ? ' A key is saved.' : ' No key saved.') + '</div></div>' +
@@ -20965,8 +21066,15 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '<h3 style="margin-top:20px" data-sec="9m">Subscribe to calendar</h3>' + calendarSubscribeHtml() +
       '<button class="btn danger block" data-act="reset" data-sec="9k" style="margin-top:20px">Erase all data</button>' +
       '<p class="build-tag muted" id="appBuildTag">' + buildTag() + '</p>' +
+      '</div>' +
       '<div class="savefoot" id="stSaveFoot"><button class="btn primary block" data-act="stSave">Save settings</button></div>');
-    loadRecoveryEmail();
+  }
+  // r182d: a Save from the Settings screen that fails on a Profile field must show that field: reveal the Profile part in place.
+  function stRevealProfile() {
+    ui.stMode = 'profile';
+    Array.prototype.forEach.call(document.querySelectorAll('.stpart'), function (n) { n.hidden = n.dataset.part !== 'profile'; });
+    var h = document.querySelector('#sheetRoot .sheet .shead h3'); if (h) h.textContent = 'Profile';
+    var sh = document.querySelector('#sheetRoot .sheet'); if (sh) sh.setAttribute('aria-label', 'Profile');
   }
 
   // ---------- Day summary: what's saved on a date; tap an entry to view or change it ----------
@@ -21221,7 +21329,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       rv.map(function (r) { return '<div style="border-top:1px solid #f3d9a4;padding:8px 0;margin-top:6px"><b>' + fmt(E.toDay(r.iso)) + '</b><div style="font-size:13.5px">' + esc(r.problem) + '</div><div class="row" style="margin-top:6px"><button class="btn sm" data-act="day" data-d="' + E.toDay(r.iso) + '">Open day</button><button class="btn sm danger" data-act="reviewClear" data-iso="' + r.iso + '">Remove change</button></div></div>'; }).join('') + '</div>';
     return h;
   }
-  function openHist() { settingsSheet(); var h = document.getElementById('histHead'); if (h && h.scrollIntoView) h.scrollIntoView({ block: 'start' }); }
+  function openHist() { settingsSheet('profile'); var h = document.getElementById('histHead'); if (h && h.scrollIntoView) h.scrollIntoView({ block: 'start' }); }
   // New entry: a new screen prefilled with the latest entry; Edit: that entry. Effective date is always required.
   function histEditor(rec) {
     var l = E.sortHist(S.profile.assignHist), last = l[l.length - 1] || recAt(T), base = rec || last, isNew = !rec, isFirst = rec && l[0] && l[0].id === rec.id;
@@ -21386,7 +21494,14 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     helpOpen: function (t) { openHelp(t); },
     helpClose: function () { closeHelp(); },
     tab: function (t) { ui.tab = t.dataset.tab; ui.scrollCurrent = ui.tab === 'pay'; if (ui.tab === 'pay') { var ny = payDayYear(E.nextPayday(T, payOpts())); if (payYearHasPeriods(ny)) ui.payYear = ny; ui.payFocus = null; } closeAll(); window.scrollTo(0, 0); render(); }, // r182a: open Pay on the year of the next payday
-    settings: settingsSheet,
+    menuOpen: function () { openDrawer(); },
+    menuClose: function () { closeDrawer(); },
+    menuProfile: function () { settingsSheet('profile'); },
+    menuMore: function () { settingsSheet('more'); },
+    menuAppearance: function () { appearanceSheet(); },
+    menuSyncInfo: function () { syncInfoSheet(); },
+    menuVerified: function () { if (isDirectoryAdmin()) dirAccessAdminSheet(); else goVerifiedAccess(); },
+    settings: function () { settingsSheet('profile'); }, // r182d: the in-page 'Settings' buttons (finish your profile / hire date) open the Profile screen
     settingsFold: function (t) {
       var id = t.dataset.id, body = document.getElementById(id + 'Body'), chev = t.querySelector('.sfoldchev');
       var open = !(body && !body.hidden);
@@ -22910,7 +23025,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     leaveYear: function (t) { ui.leaveYear += +t.dataset.dir; render(); },
     leaveBalToggle: function () { ui.leaveOpen = !ui.leaveOpen; render(); },
     tcToggle: function () { var kb = document.activeElement && document.activeElement.id === 'tcToggle'; ui.tcOpen = !ui.tcOpen; render(); if (kb) { var t = document.getElementById('tcToggle'); if (t) t.focus({ preventScroll: true }); } }, /* r180n: keep keyboard focus so Enter/Space can toggle again */
-    leaveBalSettings: function () { settingsSheet(); setTimeout(function () { var hd = document.getElementById('balHead'); if (hd && hd.scrollIntoView) hd.scrollIntoView({ block: 'start' }); }, 60); },
+    leaveBalSettings: function () { settingsSheet('profile'); setTimeout(function () { var hd = document.getElementById('balHead'); if (hd && hd.scrollIntoView) hd.scrollIntoView({ block: 'start' }); }, 60); },
     leaveBalOpen: function (t) {
       ui.tab = 'schedule'; ui.leaveOpen = true;
       ui.scrollLeave = (t && t.dataset && t.dataset.scroll) || 'leaveBalCard';
@@ -22925,27 +23040,28 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     lkToday: function () { ui.lookup = T; render(); },
     lkSet: function (t) { ui.lookup = +t.dataset.d; render(); },
     stSave: function () {
+      var hiddenProf = !!document.querySelector('.stpart[data-part="profile"][hidden]'), fail = function (msg) { if (hiddenProf) stRevealProfile(); return toast(msg); };
       var pf = readProfile('st'), r = parseFloat(document.getElementById('stRate').value), m = parseFloat(document.getElementById('stMult').value);
       if (document.getElementById('stRank')) {
         // Linked to the Rank & assignment record in effect today — not a second rank field.
-        if (!showProfileErrors('st', E.validateProfile(pf))) return toast('Please fix the highlighted fields');
+        if (!showProfileErrors('st', E.validateProfile(pf))) return fail('Please fix the highlighted fields');
         var rec = E.histAt(S.profile.assignHist, E.toISO(T));
         if (rec) { rec.rank = pf.rank; rec.rankOther = pf.rank === 'other' ? (pf.rankOther || '') : ''; }
         S.profile.rank = pf.rank; S.profile.rankOther = pf.rank === 'other' ? (pf.rankOther || '') : '';
         E.syncHist(S.profile);
       } else {
         pf.rank = S.profile.rank; pf.rankOther = S.profile.rankOther;
-        if (!showProfileErrors('st', E.validateProfile(pf))) return toast('Please fix the highlighted fields');
+        if (!showProfileErrors('st', E.validateProfile(pf))) return fail('Please fix the highlighted fields');
       }
       var ov = document.getElementById('stOverride').checked; if (!(r >= 0)) r = 0;
-      if (ov && !(r > 0)) { document.getElementById('stOvWrap').hidden = false; document.getElementById('stRate').focus(); return toast('Enter your own hourly rate, or untick "Use my own hourly rate"'); }
-      if (!(m >= 1)) return toast('Multiplier must be at least 1');
+      if (ov && !(r > 0)) { if (hiddenProf) stRevealProfile(); document.getElementById('stOvWrap').hidden = false; document.getElementById('stRate').focus(); return fail('Enter your own hourly rate, or untick "Use my own hourly rate"'); }
+      if (!(m >= 1)) return fail('Multiplier must be at least 1');
       Object.assign(S.profile, { firstName: pf.firstName, middleInitial: pf.middleInitial, lastName: pf.lastName, name: E.formatFullName(pf), taxNumber: pf.taxNumber, refNumber: pf.refNumber, shieldNumber: pf.shieldNumber, hireDate: pf.hireDate, promotionDate: pf.promotionDate, retirementDate: pf.retirementDate, homeAddress: (document.getElementById('stHome') || { value: '' }).value.trim() }); S.profile.rate = r; S.profile.rateOverride = ov;
       S.settings.multiplier = m;
       var dcEl = document.querySelector('#stCalSeg button.on'), dc = dcEl && dcEl.dataset.v;
       if (dc === 'google' || dc === 'apple') S.settings.defaultCalendar = dc;
       var lb = {}, lbBad = ''; C.shortLeaveTypes.forEach(function (k) { var el = document.getElementById('lb-' + k); var v = el ? el.value.trim() : ''; if (!v) return; var mn = E.parseBalanceHM(v); if (mn === null) lbBad = C.shortLeaveLabels[k]; else lb[k] = mn; });
-      if (lbBad) return toast(lbBad + ' balance: use H:MM (e.g. 40:00)');
+      if (lbBad) return fail(lbBad + ' balance: use H:MM (e.g. 40:00)');
       var negBeforeSet = leaveNegSnap();
       S.settings.leaveBalances = lb;
       save(); closeSheet(); render(); var negWarnSet = leaveNegAlert(negBeforeSet); toast(negWarnSet ? 'Settings saved \u00b7 ' + negWarnSet : 'Settings saved', negWarnSet ? 7000 : 0);
@@ -23158,7 +23274,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     },
     calToken: function (t) {
       if (t) { t.disabled = true; t.textContent = 'Getting URL…'; }
-      fetchCalendarToken(false).then(function () { settingsSheet(); toast('Private calendar URL is ready'); }, function (e) { if (t) { t.disabled = false; t.textContent = 'Get my private calendar URL'; } toast('Couldn\'t get a feed URL: ' + errText(e)); });
+      fetchCalendarToken(false).then(function () { settingsSheet('more'); toast('Private calendar URL is ready'); }, function (e) { if (t) { t.disabled = false; t.textContent = 'Get my private calendar URL'; } toast('Couldn\'t get a feed URL: ' + errText(e)); });
     },
     calCopy: function () {
       var inp = document.getElementById('calFeedUrl'), url = (inp && inp.value) || (CS.calToken ? calendarFeedUrl(CS.calToken, false) : '');
@@ -23168,7 +23284,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     },
     calRotate: function () {
       if (!confirm('Regenerate the feed URL? Your current subscription URL will stop working. You will need to subscribe again with the new URL.')) return;
-      fetchCalendarToken(true).then(function () { settingsSheet(); toast('New feed URL created. The old one no longer works.'); }, function (e) { toast('Couldn\'t regenerate: ' + errText(e)); });
+      fetchCalendarToken(true).then(function () { settingsSheet('more'); toast('New feed URL created. The old one no longer works.'); }, function (e) { toast('Couldn\'t regenerate: ' + errText(e)); });
     },
     calIcsOne: function (t) {
       var d = +t.dataset.d, i = +t.dataset.i;
@@ -23541,6 +23657,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var t = ev.target.closest('[data-act]'); if (!t) return;
     if (t.dataset.act === 'otEditDetails' && Date.now() - otEditArmed < 1000) { ev.preventDefault(); ev.stopPropagation(); return; }
     var fn = A[t.dataset.act]; if (!fn) return;
+    if (t.closest && t.closest('#drawerRoot') && t.dataset.act !== 'syncNowBtn' && t.dataset.act !== 'menuClose') closeDrawer(); // r182d: every menu item closes the drawer, then does its existing action
     if (t.dataset.act !== 'sheetBg' && !(t.tagName === 'INPUT' && (t.type === 'checkbox' || t.type === 'radio'))) ev.preventDefault(); // r180c: cancelling a checkbox/radio click undoes its tick
     fn(t, ev);
   });
@@ -24015,6 +24132,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (box && box.classList.contains('open')) { closeDaySel(); ev.preventDefault(); return; }
     if (document.body.classList.contains('sugpick')) { ev.preventDefault(); sugPickCancel(); return; }
     if (document.getElementById('cfmDlg')) return; // the confirm box handles its own Escape
+    if (drawerIsOpen()) { closeDrawer(); ev.preventDefault(); return; } // r182d
     if (document.querySelector('.admopts-menu:not([hidden])')) { closeAdminOpts(); ev.preventDefault(); return; }
     var pick = document.getElementById('payPickList');
     if (pick && !pick.hidden) { closePayPick(); ev.preventDefault(); return; }
