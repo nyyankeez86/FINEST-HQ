@@ -9392,7 +9392,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   try { E.otStamp(S, Date.now()); } catch (e) {} // r176: baseline for OT guideline sync (no timestamp change on an untouched install)
   var T = E.today(), tp = E.parts(T);
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-test-c3ec948c51b2'; }
+  function buildTag() { return 'Build r180 · patrol-test-be4927c83007'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, payOpen: {}, calPeek: null, calPeekPicker: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -9967,7 +9967,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         payScrollTo(pdJump, true);
       } else if (ui.scrollCurrent) {
         ui.scrollCurrent = false;
-        var c = document.getElementById('curPeriod');
+        // r182a: land on the next upcoming payday (today or later), not on the current regular-period payday (#curPeriod),
+        // which can be a later payday or fall in next year (then the card is missing and the page stayed at the top).
+        var nx = E.nextPayday(T, payOpts()), nc = document.querySelector('.period[data-payday="' + nx + '"]');
+        if (nc) { payScrollTo(nx, false, 'auto'); paySyncPickLabel(nx); }
+        var c = nc ? null : document.getElementById('curPeriod');
         if (c && c.dataset.payday) payScrollTo(+c.dataset.payday, false, 'auto');
         else if (c) {
           var yOff = window.scrollY + c.getBoundingClientRect().top - payBannerOffset();
@@ -11785,6 +11789,15 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (!card) return false;
     if (open) payApplyOpen(card, true);
     var y = window.scrollY + card.getBoundingClientRect().top - payBannerOffset();
+    // r182a: a payday near the end of the list cannot reach the top unless there is room below it: add a spacer so it can
+    var sp = document.getElementById('payScrollPad'), de = document.documentElement;
+    if (sp) sp.style.height = '0px';
+    var need = y - (de.scrollHeight - window.innerHeight);
+    if (need > 0) {
+      if (!sp) { sp = document.createElement('div'); sp.id = 'payScrollPad'; sp.setAttribute('aria-hidden', 'true'); }
+      card.parentNode.appendChild(sp);
+      sp.style.height = Math.ceil(need + 8) + 'px';
+    }
     window.scrollTo({ top: Math.max(0, y), behavior: behavior || 'smooth' });
     return true;
   }
@@ -21361,7 +21374,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   var A = {
     helpOpen: function (t) { openHelp(t); },
     helpClose: function () { closeHelp(); },
-    tab: function (t) { ui.tab = t.dataset.tab; ui.scrollCurrent = ui.tab === 'pay'; closeAll(); window.scrollTo(0, 0); render(); },
+    tab: function (t) { ui.tab = t.dataset.tab; ui.scrollCurrent = ui.tab === 'pay'; if (ui.tab === 'pay') { var ny = payDayYear(E.nextPayday(T, payOpts())); if (payYearHasPeriods(ny)) ui.payYear = ny; ui.payFocus = null; } closeAll(); window.scrollTo(0, 0); render(); }, // r182a: open Pay on the year of the next payday
     settings: settingsSheet,
     settingsFold: function (t) {
       var id = t.dataset.id, body = document.getElementById(id + 'Body'), chev = t.querySelector('.sfoldchev');
