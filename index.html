@@ -82,7 +82,7 @@ button.sugthumb-btn:focus-visible{outline:3px solid #3b82f6;outline-offset:2px}
 .pushhint{font-size:12.5px;color:var(--muted);margin:6px 0 10px}
 .chkline{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:700}
 main{flex:1;padding:14px 14px calc(var(--tabh) + 24px + env(safe-area-inset-bottom))}
-nav.tabs[hidden],#headActs[hidden],#btnSettings[hidden],#btnInbox[hidden],#inboxBadge[hidden],#inboxBadgeSheet[hidden],#sugPop[hidden],#sugPreview[hidden],#sugClear[hidden]{display:none!important}nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:20;background:var(--tab-bg,#fff);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs[hidden],#headActs[hidden],#btnMenu[hidden],#btnInbox[hidden],#inboxBadge[hidden],#inboxBadgeSheet[hidden],#sugPop[hidden],#sugPreview[hidden],#sugClear[hidden]{display:none!important}nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:20;background:var(--tab-bg,#fff);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
 nav.tabs .wrap{display:flex;width:100%;max-width:560px}
 nav.tabs button{flex:1;height:var(--tabh);border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:1px;font-size:12px;font-weight:600;color:var(--tab-fg,#5b6678);cursor:pointer;padding:5px 2px 2px;position:relative}
 nav.tabs button svg{width:22px;height:22px;flex:0 0 22px;display:block}
@@ -471,6 +471,36 @@ html[data-theme="dark"] .tcchcard .cfchanges{color:var(--ink)}
 .otstartmode .pick{flex:1 1 calc(50% - 4px);justify-content:center;text-align:center}
 .sheet-bg{position:fixed;inset:0;background:rgba(5,15,30,.55);z-index:50;display:flex;align-items:flex-end;justify-content:center;padding-top:var(--safe-top, env(safe-area-inset-top, 0px));animation:fade .15s}.sheet-bg::before{content:"";position:absolute;top:0;left:0;right:0;height:var(--safe-top, env(safe-area-inset-top, 0px));background:var(--navy);background-image:none;pointer-events:none}
 .sheet{background:var(--sheet-bg,#fff);color:var(--ink);width:100%;max-width:560px;max-height:calc(100dvh - var(--safe-top, env(safe-area-inset-top, 0px)) - 8px);overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;border-radius:18px 18px 0 0;padding:0 16px calc(18px + env(safe-area-inset-bottom));scroll-padding-top:96px;animation:up .18s ease-out}
+/* r181b: floating Save button on Settings and Edit / New entry (rank & assignment): sticks to the bottom of the sheet at every scroll position, above the iPhone home indicator (safe-area inset). */
+.savefoot{position:sticky;bottom:calc(var(--kb, 0px) - 18px - var(--safe-bottom, env(safe-area-inset-bottom, 0px)));z-index:7;margin:14px -16px calc(-18px - var(--safe-bottom, env(safe-area-inset-bottom, 0px)));padding:10px 16px calc(10px + var(--safe-bottom, env(safe-area-inset-bottom, 0px)));background:var(--sheet-bg,#fff);border-top:1px solid var(--line,#cfd6e2);box-shadow:0 -6px 16px rgba(5,15,30,.10)}
+.savefoot .btn{min-height:44px;margin:0}
+/* r182d: right-side menu drawer (hamburger, top right) */
+#drawerRoot .dwdim{position:fixed;left:0;right:0;bottom:0;background:rgba(5,15,30,.55);z-index:60}
+#drawerRoot .drawer{position:fixed;right:0;bottom:0;width:82%;max-width:380px;background:var(--bg);color:var(--ink);z-index:61;box-shadow:-8px 0 24px rgba(0,0,0,.3);border-radius:18px 0 0 18px;display:flex;flex-direction:column;overflow:hidden;animation:drin .18s ease-out}
+@keyframes drin{from{transform:translateX(24px);opacity:.4}to{transform:none;opacity:1}}
+#drawerRoot .dhead{background:var(--navy);color:#fff;padding:8px 12px 8px 16px;display:flex;align-items:center;justify-content:space-between;flex:none}
+#drawerRoot .dhead .mt{display:flex;align-items:baseline;gap:8px}#drawerRoot .dhead b{font-size:19px}
+#drawerRoot .vtop{font-size:12px;color:#aab4c3;font-weight:500}
+#drawerRoot .dx{width:40px;height:40px;min-height:40px;border-radius:10px;background:rgba(255,255,255,.14);border:0;color:#fff;font-size:24px;line-height:1;cursor:pointer;display:grid;place-items:center}
+#drawerRoot .dscroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:10px 12px calc(16px + env(safe-area-inset-bottom,0px))}
+#drawerRoot .drsec{margin:14px 2px 6px;display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+#drawerRoot .drsec svg{width:16px;height:16px;flex:none}
+#drawerRoot .drgrp{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 1px 2px rgba(15,23,42,.08)}
+#drawerRoot .drow{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:6px 12px;border:0;border-top:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:15px;font-weight:600;text-align:left;cursor:pointer;text-decoration:none;box-sizing:border-box}
+#drawerRoot .drgrp>:first-child{border-top:0}
+#drawerRoot .drt{flex:1;min-width:0}#drawerRoot .drt small{display:block;font-weight:500;font-size:12px;color:var(--muted);margin-top:1px;white-space:normal}
+#drawerRoot .drchev{color:#94a3b8;font-size:22px;font-weight:400;line-height:1}
+#drawerRoot .drow.red,#drawerRoot .drow.red .drt{color:var(--danger)}
+#drawerRoot .drbadge{font-size:10.5px;font-weight:800;border-radius:6px;padding:2px 6px;background:#ede9fe;color:#5b21b6;border:1px solid #ddd6fe;margin-left:6px}
+#drawerRoot .drprof{min-height:64px;gap:12px}
+#drawerRoot .drav{width:46px;height:46px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:800;font-size:16px;flex:none}
+#drawerRoot .drnm{font-weight:800;font-size:16px}#drawerRoot .drsub{font-size:13px;color:var(--muted);font-weight:600}
+#drawerRoot .drfields{padding:0 12px 10px;font-size:12px;color:var(--muted);line-height:1.5}
+#drawerRoot .drgrp label.keeprow{margin:0;padding:6px 12px;min-height:46px;border-top:1px solid var(--line);box-sizing:border-box}
+#drawerRoot .drgrp .drow.about{min-height:44px;font-size:14px}
+html[data-theme="dark"] #drawerRoot .drawer{background:var(--bg)}
+.stpart[hidden]{display:none!important}
+.sheet:has(.savefoot){scroll-padding-bottom:calc(84px + var(--kb, 0px));padding-bottom:calc(18px + var(--safe-bottom, env(safe-area-inset-bottom, 0px)) + var(--kb, 0px))}
 body.scroll-lock{position:fixed;left:0;right:0;width:100%;overflow:hidden;overscroll-behavior:none}
 .cfm,.sugpop .sugcard,.mcal{overscroll-behavior:contain;touch-action:pan-y}
 .sheet .swrow,.swrow{touch-action:pan-x pan-y}
@@ -642,7 +672,8 @@ html[data-theme="dark"] .asgddbtn{background:var(--chip-bg,var(--input-bg));colo
 .sqpick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .sqpick button{min-height:64px;border-radius:12px;border:3px solid transparent;font-weight:900;font-size:16px;cursor:pointer}
 .sqpick .steadybtn,.sqpick .t12btn,.sqpick .t17btn,.sqpick .flipbtn{grid-column:1/-1;min-height:52px}
-.steadypanel{margin-top:10px;padding:10px;border:2px solid #00C8B8;border-radius:12px;background:#e8fffb}.flippanel{margin-top:10px;padding:10px;border:2px solid #6D28D9;border-radius:12px;background:#f5f3ff}html[data-theme="dark"] .flippanel{background:#2a2150;border-color:#6D28D9;color:var(--ink)}.flippanel .pick{background:var(--card,#fff);color:var(--ink,#0f172a);border:1.5px solid var(--line,#cfd6e2);box-shadow:none}.flippanel .pick.on{background:#6D28D9;border-color:#6D28D9;color:#fff}.flippanel .pick.on::before{content:"\2713\00a0";font-weight:900}.flippanel .seg{background:var(--soft,#eef1f6);padding:3px;border-radius:12px;gap:4px}.flippanel .seg button{background:var(--card,#fff);color:var(--ink,#0f172a);border:1.5px solid var(--line,#cfd6e2);box-shadow:none}.flippanel .seg button.on{background:#6D28D9;color:#fff;border-color:#6D28D9;box-shadow:none}.flippanel .seg button.on::before{content:"\2713\00a0";font-weight:900}html[data-theme="dark"] .flippanel .pick,html[data-theme="dark"] .flippanel .seg button{background:var(--input-bg,#121821);color:var(--ink);border-color:var(--line,#2c394c);box-shadow:none}html[data-theme="dark"] .flippanel .pick.on,html[data-theme="dark"] .flippanel .seg button.on{background:var(--chip-on,#6D28D9);color:var(--chip-on-fg,#fff);border-color:var(--chip-on,#6D28D9)}
+.steadypanel{margin-top:10px;padding:10px;border:2px solid #00C8B8;border-radius:12px;background:#e8fffb}.flippanel{margin-top:10px;padding:10px;border:2px solid #6D28D9;border-radius:12px;background:#f5f3ff}
+.flippanel .pick,.flippanel .seg button{min-height:36px}html[data-theme="dark"] .flippanel{background:#2a2150;border-color:#6D28D9;color:var(--ink)}.flippanel .pick{background:var(--card,#fff);color:var(--ink,#0f172a);border:1.5px solid var(--line,#cfd6e2);box-shadow:none}.flippanel .pick.on{background:#6D28D9;border-color:#6D28D9;color:#fff}.flippanel .pick.on::before{content:"\2713\00a0";font-weight:900}.flippanel .seg{background:var(--soft,#eef1f6);padding:3px;border-radius:12px;gap:4px}.flippanel .seg button{background:var(--card,#fff);color:var(--ink,#0f172a);border:1.5px solid var(--line,#cfd6e2);box-shadow:none}.flippanel .seg button.on{background:#6D28D9;color:#fff;border-color:#6D28D9;box-shadow:none}.flippanel .seg button.on::before{content:"\2713\00a0";font-weight:900}html[data-theme="dark"] .flippanel .pick,html[data-theme="dark"] .flippanel .seg button{background:var(--input-bg,#121821);color:var(--ink);border-color:var(--line,#2c394c);box-shadow:none}html[data-theme="dark"] .flippanel .pick.on,html[data-theme="dark"] .flippanel .seg button.on{background:var(--chip-on,#6D28D9);color:var(--chip-on-fg,#fff);border-color:var(--chip-on,#6D28D9)}
 html[data-theme="dark"] .steadypanel,html[data-theme="dark"] .pdupanel,html[data-theme="dark"] .t12panel,html[data-theme="dark"] .t17panel,html[data-theme="dark"] .flippanel{background:var(--soft,#151c27);color:var(--ink)}
 html[data-theme="dark"] .steadypanel{border-color:#00C8B8}
 html[data-theme="dark"] .pdupanel{border-color:#7c5cbf}
@@ -1747,9 +1778,7 @@ body.dark .otanmodal,html.dark .otanmodal{background:#0f1a2b;color:#e6ecf5}
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v12H4z"/><path d="m4 8 8 6 8-6"/></svg>
         <span class="inbadge" id="inboxBadge" hidden title="Unread"></span>
       </button>
-      <button class="iconbtn" id="btnSettings" data-act="settings" aria-label="Settings">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-      </button>
+      <button class="iconbtn" id="btnMenu" data-act="menuOpen" aria-label="Menu" aria-haspopup="dialog" aria-expanded="false"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     </div>
   </header>
   <div id="payBannerHost" class="payban-host" hidden></div>
@@ -1764,6 +1793,7 @@ body.dark .otanmodal,html.dark .otanmodal{background:#0f1a2b;color:#e6ecf5}
   <button data-act="tab" data-tab="directory"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M8 7h8M8 11h8M8 15h5"/></svg><span class="tablbl">Directory</span></button>
 </div></nav>
 <div id="sheetRoot"></div>
+<div id="drawerRoot"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="sugPop" class="sugpop" hidden role="dialog" aria-label="New suggestion"></div>
 
@@ -7593,7 +7623,24 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return hits;
   }
   function hwyAlias(t) { return String(t || '').replace(/\bhwy\b\.?/gi, 'highway'); } // r180t: hwy = highway
+  // r180z: MTN / 18 pct = Midtown North Precinct, MTS / 14 pct = Midtown South Precinct (shared by every command search).
+  function midtownAliasId(q) {
+    var s = String(q || '').toLowerCase().replace(/[.,#]/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!s) return '';
+    var c = s.replace(/\s+/g, '');
+    if (/^mtn(pct|precinct)?$/.test(c)) return 'pct-midtown-north';
+    if (/^mts(pct|precinct)?$/.test(c)) return 'pct-midtown-south';
+    var m = c.match(/^(?:(pct|precinct))?(\d{1,3})(?:st|nd|rd|th)?(?:(pct|precinct))?$/);
+    if (!m) return '';
+    var pre = m[1], num = m[2], post = m[3];
+    if (!pre && !post && !/^0\d/.test(num)) return ''; // a bare number stays a normal number search unless written with a leading zero (018)
+    if (+num === 18) return 'pct-midtown-north';
+    if (+num === 14) return 'pct-midtown-south';
+    return '';
+  }
   function searchCommands(q, limit) {
+    var aliasId = midtownAliasId(q);
+    if (aliasId) { var ac = CONFIG.commands.filter(function (x) { return x.id === aliasId; }); if (ac.length) return ac; }
     var s = hwyAlias(String(q || '')).toLowerCase().replace(/[.#]/g, ' ').replace(/\s+/g, ' ').trim(), n = (s.match(/\d+/) || [])[0], kind = /\bftu\b|field training/.test(s) ? 'ftu' : /detective|\bsquad\b|\bpds\b|\bpdu\b/.test(s) && /\d/.test(s) ? 'pds' : /\bpsa\b|^psa\d|housing ?\d/.test(s) ? 'psa' : /\btd\b|transit( district)? ?\d/.test(s) ? 'td' : /pct|precinct/.test(s) && !/detective/.test(s) ? 'pct' : '';
     var pure = /^(pct|precinct|psa|housing|td|transit( district)?|ftu|field training( unit)?)?\s*\d+(st|nd|rd|th)?\s*(pct|precinct|precinct detective squad|detective squad|detective|squad|pds|pdu|ftu|field training( unit)?)?$/.test(s);
     var words = s.replace(/\d+(st|nd|rd|th)?/g, ' ').replace(kind ? /\b(pct|precinct|psa|housing|td|transit|district|detective|squad|pds|pdu)\b/g : /\b(pct|precinct)\b/g, ' ').split(' ').filter(Boolean);
@@ -7957,7 +8004,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   // Presets + history whose text contains every typed word (case-insensitive)
   function localAddrMatches(q, list) {
     var w = String(q || '').toLowerCase().split(/[\s,]+/).filter(Boolean);
-    return (list || []).filter(function (x) { var h = (x.value + ' ' + (x.label || '')).toLowerCase(); return w.length && w.every(function (t) { return h.indexOf(t) >= 0; }); })
+    return (list || []).filter(function (x) { if (x && x.alias) return true; var h = (x.value + ' ' + (x.label || '')).toLowerCase(); return w.length && w.every(function (t) { return h.indexOf(t) >= 0; }); }) // r182c: alias suggestions are already matched by midtownAliasId
       .map(function (x) { return { value: x.value, label: x.label || '', source: 'saved', nyc: true }; });
   }
   function mergeSuggestions(groups, max) {
@@ -9221,7 +9268,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     flipKey: flipKey, validFlip: validFlip, isPayWeek: isPayWeek, flipTourIsDays: flipTourIsDays, flipStart: flipStart,
     nextDayOff: nextDayOff, chartDayBlock: chartDayBlock, nextWorkday: nextWorkday, countRDOs: countRDOs, isTourChange: isTourChange, countTourChanges: countTourChanges, isPayday: isPayday, otRuleDay: otRuleDay, otSameDay: otSameDay, otRuleApplies: otRuleApplies, otAnchorISO: otAnchorISO, otOnDay: otOnDay, tourCountsISO: tourCountsISO, repairLinkedOT: repairLinkedOT, nextPayday: nextPayday,
     periodsForPayday: periodsForPayday, regularPaydayFor: regularPaydayFor, overtimePaydayFor: overtimePaydayFor, regularPeriodFor: regularPeriodFor, overtimePeriodFor: overtimePeriodFor, payPeriodsInYear: payPeriodsInYear, otExpectedPayday: otExpectedPayday, hoursBetween: hoursBetween, entryHours: entryHours,
-    intersectionLookup: intersectionLookup, ixParse: ixParse, ixStreetLabels: ixStreetLabels, ixMeet: ixMeet, otPay: otPay, regularDaysWorked: regularDaysWorked, parseHM: parseHM, fmtHM: fmtHM, formatTourInput: formatTourInput, tourLenError: tourLenError, tourEnd: tourEnd, formatTimeInput: formatTimeInput, normTime: normTime, countsNextDay: countsNextDay, otDay: otDay, attrDay: attrDay, tourEndInfo: tourEndInfo, fmtMDY: fmtMDY, defaultTourWindow: defaultTourWindow, tourSpanMinutes: tourSpanMinutes, suggestEndDate: suggestEndDate, workedVsScheduled: workedVsScheduled, cleanTourEntry: cleanTourEntry, tourEntries: tourEntries, isAssignmentEntry: isAssignmentEntry, cleanAssignmentEntry: cleanAssignmentEntry, assignmentEntries: assignmentEntries, mergeTourEntries: mergeTourEntries, writeAssignmentEntries: writeAssignmentEntries, assignmentTimeText: assignmentTimeText, assignmentReportText: assignmentReportText, assignmentReminderText: assignmentReminderText, paidDetailBrief: paidDetailBrief, dayAssignments: dayAssignments, assignmentEventWindow: assignmentEventWindow, dayTour: dayTour, tourDisplay: tourDisplay, schedTour: schedTour, assignmentType: assignmentType, cleanAssignment: cleanAssignment, validateAssignment: validateAssignment, assignmentLabel: assignmentLabel, assignmentSuggestions: assignmentSuggestions, applySite: applySite, CLOUD_PRIVATE: CLOUD_PRIVATE, normUsername: normUsername, usernameIsReserved: usernameIsReserved, usernameError: usernameError, passwordError: passwordError, usernameEmail: usernameEmail, stableStr: stableStr, hashStr: hashStr, stripPrivate: stripPrivate, planPrivateProfile: planPrivateProfile, planPrivateAll: planPrivateAll, privPayload: privPayload, privSig: privSig, PRIV_FIELDS: PRIV_FIELDS, syncRecords: syncRecords, applyRecord: applyRecord, syncPlan: syncPlan, markPushed: markPushed, mergeRemote: mergeRemote, seedMeta: seedMeta, restampDirty: restampDirty, hasLocalData: hasLocalData, recId: recId, SLIP: SLIP, detectPaper: detectPaper, homography: homography, applyH: applyH, warpPerspective: warpPerspective, warpSize: warpSize, paperAspect: paperAspect, enhanceScan: enhanceScan, slipPdf: slipPdf, slipPdfJpeg: slipPdfJpeg, jpegSize: jpegSize, bytesToB64: bytesToB64, b64ToBytes: b64ToBytes, slipKind: slipKind, cleanSlipMeta: cleanSlipMeta, fmtBytes: fmtBytes, fullCorners: fullCorners, orderCorners: orderCorners, convexHull: convexHull, sameAddr: sameAddr, normAddr: normAddr, selectedCourts: selectedCourts, siteByName: siteByName, migrateAssignments: migrateAssignments, trainingLocations: trainingLocations, courtList: courtList, applyCourt: applyCourt, previousCourts: previousCourts, assignmentLocation: assignmentLocation, assignmentNavAddress: assignmentNavAddress, upcomingItems: upcomingItems, commandById: commandById, isPduCommand: isPduCommand, isFtuCommand: isFtuCommand, searchCommands: searchCommands, phoneDigits: phoneDigits, fmtPhone: fmtPhone, telHref: telHref, cleanDirMine: cleanDirMine, cleanDirPhone: cleanDirPhone, cleanDirCustom: cleanDirCustom, emptyDirMine: emptyDirMine, dirKindMatch: dirKindMatch, searchDirectory: searchDirectory, dirUnitCanon: dirUnitCanon, dirUnitCompact: dirUnitCompact, dirUnitAbbrevTable: dirUnitAbbrevTable, dirUnitInitialism: dirUnitInitialism, dirUnitExpandAbbrev: dirUnitExpandAbbrev, dirUnitAliases: dirUnitAliases, dirUnitExtraAliases: dirUnitExtraAliases, dirUnitSearchRecord: dirUnitSearchRecord, isDirPersonLine: isDirPersonLine, extractDirUnitLabel: extractDirUnitLabel, groupDirTextLines: groupDirTextLines, buildVerifiedDirectoryIndex: buildVerifiedDirectoryIndex, searchVerifiedDirectory: searchVerifiedDirectory, cleanCommand: cleanCommand, commandNeedsAddress: commandNeedsAddress, commandShort: commandShort, geoSuggest: geoSuggest, fmtGeoSearch: fmtGeoSearch, fmtPhoton: fmtPhoton, fmtGoogle: fmtGoogle, localAddrMatches: localAddrMatches, mergeSuggestions: mergeSuggestions, geoUrl: geoUrl, titleCase: titleCase, commandError: commandError, routeUrl: routeUrl, routeUrls: routeUrls, navPoint: navPoint, computeEta2: computeEta2, siteForAddress: siteForAddress, addressSuggestions: addressSuggestions, navUrls: navUrls, buildBackup: buildBackup, computeEta: computeEta, fmtClock: fmtClock, fmtDur: fmtDur, ETA_MSG: ETA_MSG, upcomingAssignments: upcomingAssignments, extra15Rule: extra15Rule, extra15On: extra15On, extra15Key: extra15Key, extra15Range: extra15Range, extra15RuleRange: extra15RuleRange, validateExtra15: validateExtra15, pduKey: pduKey, pduTeam: pduTeam, pduColor: pduColor, pduShift: pduShift, pduTeamsOn: pduTeamsOn, pduCycleDay: pduCycleDay, periodHours: periodHours, leaveLineLabel: leaveLineLabel, regularPeriodExcusals: regularPeriodExcusals, formatRegularPeriodExcusalLine: formatRegularPeriodExcusalLine, calendarQuarter: calendarQuarter, quarterRange: quarterRange, shiftQuarter: shiftQuarter, otHoursSplitFromResult: otHoursSplitFromResult, otHoursSplit: otHoursSplit, setDayForDay: setDayForDay, clearDayForDay: clearDayForDay, syncExtraOT: syncExtraOT, rdoOtSpan: rdoOtSpan, dayEntryOption: dayEntryOption, dayEntryOptions: dayEntryOptions, defaultDayEntry: defaultDayEntry, dayEntryOf: dayEntryOf, hasPaidDetail: hasPaidDetail, isISODate: isISODate, serviceLength: serviceLength, serviceInfo: serviceInfo, longevityBracket: longevityBracket, payRow: payRow, payPlacement: payPlacement, payNextChange: payNextChange, payInfo: payInfo, payStepLabel: payStepLabel, tourIsNight: tourIsNight, otEntryPay: otEntryPay, otPayList: otPayList, otCompOptions: otCompOptions, parsePaidDetail: parsePaidDetail, stripBoroSuffix: stripBoroSuffix, splitPaidAddress: splitPaidAddress, joinPaidAddress: joinPaidAddress, mergePaidVendors: mergePaidVendors, rememberPaidVendor: rememberPaidVendor, paidVendorKey: paidVendorKey, textMatchKey: textMatchKey, titleCaseName: titleCaseName, canonicalLabel: canonicalLabel, previousDetailNames: previousDetailNames, previousDetailLocations: previousDetailLocations, vendorNameList: vendorNameList, unifyDuplicateLabels: unifyDuplicateLabels, parseIntersection: parseIntersection, isIntersectionQuery: isIntersectionQuery, normalizeIntersectionQuery: normalizeIntersectionQuery, parsePaidAmount: parsePaidAmount, paidDetailAmount: paidDetailAmount, paidDetailTaxDate: paidDetailTaxDate, daysBetweenISO: daysBetweenISO, paidDetailTiming: paidDetailTiming, paidDetailTimingCaptions: paidDetailTimingCaptions, paidVendorNames: paidVendorNames, cleanVendorGroups: cleanVendorGroups, vendorReportName: vendorReportName, addVendorToGroup: addVendorToGroup, removeVendorFromGroup: removeVendorFromGroup, renameVendorGroup: renameVendorGroup, ungroupVendor: ungroupVendor, suggestVendorGroups: suggestVendorGroups, paidDetailTaxReport: paidDetailTaxReport, buildPaidDetailXlsx: buildPaidDetailXlsx, buildPaidDetailCsv: buildPaidDetailCsv, parseXlsx: parseXlsx, paidDetailRate: paidDetailRate, paidDetailMinutes: paidDetailMinutes, paidDetailPay: paidDetailPay, paidDetailTotals: paidDetailTotals, paidDetailWindow: paidDetailWindow, paidDetailConflict: paidDetailConflict, paidDetailNotes: paidDetailNotes, paidDetailDay: paidDetailDay, paidDetailDuration: paidDetailDuration, roundPaidMin: roundPaidMin, cleanPaidDetail: cleanPaidDetail, pdBoroName: pdBoroName, addMonthsISO: addMonthsISO, addYearsISO: addYearsISO, retirementDateOf: retirementDateOf, retirementRemain: retirementRemain, retirementCountdown: retirementCountdown, endCompare: endCompare, parseTourCross: parseTourCross, inferTourOT: inferTourOT, syncEndOT: syncEndOT, syncWorkedOT: syncWorkedOT, syncEntryOT: syncEntryOT, leaveBalances: leaveBalances, fmtBankMin: fmtBankMin, fmtBankFull: fmtBankFull, leaveBankNegatives: leaveBankNegatives, parseBalanceHM: parseBalanceHM, bankDayMinutes: bankDayMinutes, fmtDayEquiv: fmtDayEquiv, fmtChart: fmtChart, chartTimeFromTour: chartTimeFromTour, isDetectiveRank: isDetectiveRank, isSergeantRank: isSergeantRank, isLieutenantRank: isLieutenantRank, isPoliceOfficerRank: isPoliceOfficerRank, chartKind: chartKind, rankStartDate: rankStartDate, yearsInRankAtLeast: yearsInRankAtLeast, chartTimeEligibility: chartTimeEligibility, chartTimeForDay: chartTimeForDay, chartTimeRange: chartTimeRange, shortLeaveEntries: shortLeaveEntries, dayHasEntries: dayHasEntries, isFullDayExcusal: isFullDayExcusal, leaveRangeIsos: leaveRangeIsos, leaveRangeConflicts: leaveRangeConflicts, applyLeaveRange: applyLeaveRange, vacationRangeIsos: vacationRangeIsos, vacationRangeConflicts: vacationRangeConflicts, applyVacationRange: applyVacationRange, deleteDay: deleteDay, dayOnlyPaidDetail: dayOnlyPaidDetail, assignmentMark: assignmentMark, cleanMarker: cleanMarker, cleanMarkerColor: cleanMarkerColor, markerInk: markerInk,
+    intersectionLookup: intersectionLookup, ixParse: ixParse, ixStreetLabels: ixStreetLabels, ixMeet: ixMeet, otPay: otPay, regularDaysWorked: regularDaysWorked, parseHM: parseHM, fmtHM: fmtHM, formatTourInput: formatTourInput, tourLenError: tourLenError, tourEnd: tourEnd, formatTimeInput: formatTimeInput, normTime: normTime, countsNextDay: countsNextDay, otDay: otDay, attrDay: attrDay, tourEndInfo: tourEndInfo, fmtMDY: fmtMDY, defaultTourWindow: defaultTourWindow, tourSpanMinutes: tourSpanMinutes, suggestEndDate: suggestEndDate, workedVsScheduled: workedVsScheduled, cleanTourEntry: cleanTourEntry, tourEntries: tourEntries, isAssignmentEntry: isAssignmentEntry, cleanAssignmentEntry: cleanAssignmentEntry, assignmentEntries: assignmentEntries, mergeTourEntries: mergeTourEntries, writeAssignmentEntries: writeAssignmentEntries, assignmentTimeText: assignmentTimeText, assignmentReportText: assignmentReportText, assignmentReminderText: assignmentReminderText, paidDetailBrief: paidDetailBrief, dayAssignments: dayAssignments, assignmentEventWindow: assignmentEventWindow, dayTour: dayTour, tourDisplay: tourDisplay, schedTour: schedTour, assignmentType: assignmentType, cleanAssignment: cleanAssignment, validateAssignment: validateAssignment, assignmentLabel: assignmentLabel, assignmentSuggestions: assignmentSuggestions, applySite: applySite, CLOUD_PRIVATE: CLOUD_PRIVATE, normUsername: normUsername, usernameIsReserved: usernameIsReserved, usernameError: usernameError, passwordError: passwordError, usernameEmail: usernameEmail, stableStr: stableStr, hashStr: hashStr, stripPrivate: stripPrivate, planPrivateProfile: planPrivateProfile, planPrivateAll: planPrivateAll, privPayload: privPayload, privSig: privSig, PRIV_FIELDS: PRIV_FIELDS, syncRecords: syncRecords, applyRecord: applyRecord, syncPlan: syncPlan, markPushed: markPushed, mergeRemote: mergeRemote, seedMeta: seedMeta, restampDirty: restampDirty, hasLocalData: hasLocalData, recId: recId, SLIP: SLIP, detectPaper: detectPaper, homography: homography, applyH: applyH, warpPerspective: warpPerspective, warpSize: warpSize, paperAspect: paperAspect, enhanceScan: enhanceScan, slipPdf: slipPdf, slipPdfJpeg: slipPdfJpeg, jpegSize: jpegSize, bytesToB64: bytesToB64, b64ToBytes: b64ToBytes, slipKind: slipKind, cleanSlipMeta: cleanSlipMeta, fmtBytes: fmtBytes, fullCorners: fullCorners, orderCorners: orderCorners, convexHull: convexHull, sameAddr: sameAddr, normAddr: normAddr, selectedCourts: selectedCourts, siteByName: siteByName, migrateAssignments: migrateAssignments, trainingLocations: trainingLocations, courtList: courtList, applyCourt: applyCourt, previousCourts: previousCourts, assignmentLocation: assignmentLocation, assignmentNavAddress: assignmentNavAddress, upcomingItems: upcomingItems, commandById: commandById, isPduCommand: isPduCommand, isFtuCommand: isFtuCommand, searchCommands: searchCommands, midtownAliasId: midtownAliasId, phoneDigits: phoneDigits, fmtPhone: fmtPhone, telHref: telHref, cleanDirMine: cleanDirMine, cleanDirPhone: cleanDirPhone, cleanDirCustom: cleanDirCustom, emptyDirMine: emptyDirMine, dirKindMatch: dirKindMatch, searchDirectory: searchDirectory, dirUnitCanon: dirUnitCanon, dirUnitCompact: dirUnitCompact, dirUnitAbbrevTable: dirUnitAbbrevTable, dirUnitInitialism: dirUnitInitialism, dirUnitExpandAbbrev: dirUnitExpandAbbrev, dirUnitAliases: dirUnitAliases, dirUnitExtraAliases: dirUnitExtraAliases, dirUnitSearchRecord: dirUnitSearchRecord, isDirPersonLine: isDirPersonLine, extractDirUnitLabel: extractDirUnitLabel, groupDirTextLines: groupDirTextLines, buildVerifiedDirectoryIndex: buildVerifiedDirectoryIndex, searchVerifiedDirectory: searchVerifiedDirectory, cleanCommand: cleanCommand, commandNeedsAddress: commandNeedsAddress, commandShort: commandShort, geoSuggest: geoSuggest, fmtGeoSearch: fmtGeoSearch, fmtPhoton: fmtPhoton, fmtGoogle: fmtGoogle, localAddrMatches: localAddrMatches, mergeSuggestions: mergeSuggestions, geoUrl: geoUrl, titleCase: titleCase, commandError: commandError, routeUrl: routeUrl, routeUrls: routeUrls, navPoint: navPoint, computeEta2: computeEta2, siteForAddress: siteForAddress, addressSuggestions: addressSuggestions, navUrls: navUrls, buildBackup: buildBackup, computeEta: computeEta, fmtClock: fmtClock, fmtDur: fmtDur, ETA_MSG: ETA_MSG, upcomingAssignments: upcomingAssignments, extra15Rule: extra15Rule, extra15On: extra15On, extra15Key: extra15Key, extra15Range: extra15Range, extra15RuleRange: extra15RuleRange, validateExtra15: validateExtra15, pduKey: pduKey, pduTeam: pduTeam, pduColor: pduColor, pduShift: pduShift, pduTeamsOn: pduTeamsOn, pduCycleDay: pduCycleDay, periodHours: periodHours, leaveLineLabel: leaveLineLabel, regularPeriodExcusals: regularPeriodExcusals, formatRegularPeriodExcusalLine: formatRegularPeriodExcusalLine, calendarQuarter: calendarQuarter, quarterRange: quarterRange, shiftQuarter: shiftQuarter, otHoursSplitFromResult: otHoursSplitFromResult, otHoursSplit: otHoursSplit, setDayForDay: setDayForDay, clearDayForDay: clearDayForDay, syncExtraOT: syncExtraOT, rdoOtSpan: rdoOtSpan, dayEntryOption: dayEntryOption, dayEntryOptions: dayEntryOptions, defaultDayEntry: defaultDayEntry, dayEntryOf: dayEntryOf, hasPaidDetail: hasPaidDetail, isISODate: isISODate, serviceLength: serviceLength, serviceInfo: serviceInfo, longevityBracket: longevityBracket, payRow: payRow, payPlacement: payPlacement, payNextChange: payNextChange, payInfo: payInfo, payStepLabel: payStepLabel, tourIsNight: tourIsNight, otEntryPay: otEntryPay, otPayList: otPayList, otCompOptions: otCompOptions, parsePaidDetail: parsePaidDetail, stripBoroSuffix: stripBoroSuffix, splitPaidAddress: splitPaidAddress, joinPaidAddress: joinPaidAddress, mergePaidVendors: mergePaidVendors, rememberPaidVendor: rememberPaidVendor, paidVendorKey: paidVendorKey, textMatchKey: textMatchKey, titleCaseName: titleCaseName, canonicalLabel: canonicalLabel, previousDetailNames: previousDetailNames, previousDetailLocations: previousDetailLocations, vendorNameList: vendorNameList, unifyDuplicateLabels: unifyDuplicateLabels, parseIntersection: parseIntersection, isIntersectionQuery: isIntersectionQuery, normalizeIntersectionQuery: normalizeIntersectionQuery, parsePaidAmount: parsePaidAmount, paidDetailAmount: paidDetailAmount, paidDetailTaxDate: paidDetailTaxDate, daysBetweenISO: daysBetweenISO, paidDetailTiming: paidDetailTiming, paidDetailTimingCaptions: paidDetailTimingCaptions, paidVendorNames: paidVendorNames, cleanVendorGroups: cleanVendorGroups, vendorReportName: vendorReportName, addVendorToGroup: addVendorToGroup, removeVendorFromGroup: removeVendorFromGroup, renameVendorGroup: renameVendorGroup, ungroupVendor: ungroupVendor, suggestVendorGroups: suggestVendorGroups, paidDetailTaxReport: paidDetailTaxReport, buildPaidDetailXlsx: buildPaidDetailXlsx, buildPaidDetailCsv: buildPaidDetailCsv, parseXlsx: parseXlsx, paidDetailRate: paidDetailRate, paidDetailMinutes: paidDetailMinutes, paidDetailPay: paidDetailPay, paidDetailTotals: paidDetailTotals, paidDetailWindow: paidDetailWindow, paidDetailConflict: paidDetailConflict, paidDetailNotes: paidDetailNotes, paidDetailDay: paidDetailDay, paidDetailDuration: paidDetailDuration, roundPaidMin: roundPaidMin, cleanPaidDetail: cleanPaidDetail, pdBoroName: pdBoroName, addMonthsISO: addMonthsISO, addYearsISO: addYearsISO, retirementDateOf: retirementDateOf, retirementRemain: retirementRemain, retirementCountdown: retirementCountdown, endCompare: endCompare, parseTourCross: parseTourCross, inferTourOT: inferTourOT, syncEndOT: syncEndOT, syncWorkedOT: syncWorkedOT, syncEntryOT: syncEntryOT, leaveBalances: leaveBalances, fmtBankMin: fmtBankMin, fmtBankFull: fmtBankFull, leaveBankNegatives: leaveBankNegatives, parseBalanceHM: parseBalanceHM, bankDayMinutes: bankDayMinutes, fmtDayEquiv: fmtDayEquiv, fmtChart: fmtChart, chartTimeFromTour: chartTimeFromTour, isDetectiveRank: isDetectiveRank, isSergeantRank: isSergeantRank, isLieutenantRank: isLieutenantRank, isPoliceOfficerRank: isPoliceOfficerRank, chartKind: chartKind, rankStartDate: rankStartDate, yearsInRankAtLeast: yearsInRankAtLeast, chartTimeEligibility: chartTimeEligibility, chartTimeForDay: chartTimeForDay, chartTimeRange: chartTimeRange, shortLeaveEntries: shortLeaveEntries, dayHasEntries: dayHasEntries, isFullDayExcusal: isFullDayExcusal, leaveRangeIsos: leaveRangeIsos, leaveRangeConflicts: leaveRangeConflicts, applyLeaveRange: applyLeaveRange, vacationRangeIsos: vacationRangeIsos, vacationRangeConflicts: vacationRangeConflicts, applyVacationRange: applyVacationRange, deleteDay: deleteDay, dayOnlyPaidDetail: dayOnlyPaidDetail, assignmentMark: assignmentMark, cleanMarker: cleanMarker, cleanMarkerColor: cleanMarkerColor, markerInk: markerInk,
     steadyKey: steadyKey, parseChart: parseChart, validChartKey: validChartKey, chartInfo: chartInfo, sortCharts: sortCharts, chartAt: chartAt, chartChanges: chartChanges, nextOff: nextOff, nextOn: nextOn, reviewOverrides: reviewOverrides, DOW3: DOW3,
     stripAddrLabels: stripAddrLabels, paidAddressSuggestions: paidAddressSuggestions,
     rankAbbr: rankAbbr, rankLabel: rankLabel, displayName: displayName, formatFullName: formatFullName, normMiddleInitial: normMiddleInitial, migrateProfile: migrateProfile, validateProfile: validateProfile,
@@ -9368,7 +9415,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   try { E.otStamp(S, Date.now()); } catch (e) {} // r176: baseline for OT guideline sync (no timestamp change on an untouched install)
   var T = E.today(), tp = E.parts(T);
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-d378df071152'; }
+  function buildTag() { return 'Build r180 · patrol-bbaf3b0be8fe'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, payOpen: {}, calPeek: null, calPeekPicker: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -9935,7 +9982,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       var payBanEl = document.getElementById('payBanner');
       if (payBanEl) { payHost.appendChild(payBanEl); payHost.hidden = false; }
     }
-    if (CL.enabled && S.profile && !S.profile.taxNumber && !ui.privDismiss) view.insertAdjacentHTML('afterbegin', '<div class="privbanner" id="privBanner">&#128274; Add your tax and reference numbers in Settings. They\'re stored in your account and visible only to you, so they come back on a new device. <button class="btn sm" data-act="settings">Settings</button> <button class="linkbtn" data-act="privDismiss">Later</button></div>');
+    if (CL.enabled && S.profile && !S.profile.taxNumber && !ui.privDismiss) view.insertAdjacentHTML('afterbegin', '<div class="privbanner" id="privBanner">&#128274; Add your tax and reference numbers in your Profile. They\'re stored in your account and visible only to you, so they come back on a new device. <button class="btn sm" data-act="settings">Profile</button> <button class="linkbtn" data-act="privDismiss">Later</button></div>');
     if (ui.tab === 'pay') {
       syncPayBannerSticky();
       if (ui.scrollPay != null) {
@@ -9943,7 +9990,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         payScrollTo(pdJump, true);
       } else if (ui.scrollCurrent) {
         ui.scrollCurrent = false;
-        var c = document.getElementById('curPeriod');
+        // r182a: land on the next upcoming payday (today or later), not on the current regular-period payday (#curPeriod),
+        // which can be a later payday or fall in next year (then the card is missing and the page stayed at the top).
+        var nx = E.nextPayday(T, payOpts()), nc = document.querySelector('.period[data-payday="' + nx + '"]');
+        if (nc) { payScrollTo(nx, false, 'auto'); paySyncPickLabel(nx); }
+        var c = nc ? null : document.getElementById('curPeriod');
         if (c && c.dataset.payday) payScrollTo(+c.dataset.payday, false, 'auto');
         else if (c) {
           var yOff = window.scrollY + c.getBoundingClientRect().top - payBannerOffset();
@@ -10149,10 +10200,15 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       b.setAttribute('aria-pressed', b.classList.contains('on') ? 'true' : 'false');
     });
   }
+  function flipBtnOn(px) { var b = document.querySelector('#' + px + 'ChartBox .flipbtn'); return !!(b && b.classList.contains('on')); }
   function syncFlipChips(px) {
     var flipP = document.getElementById(px + 'Flip'); if (!flipP) return;
     var inp = document.getElementById(px + 'Chart');
     var c = inp && inp.value ? E.parseChart(inp.value) : null;
+    // r180y: an unfinished Flip-Flop choice (tour or RDO days not both picked yet) leaves the hidden input empty.
+    // Don't wipe the partial selection in that case; only sync when there is a saved key or Flip-Flop isn't selected.
+    var flipBtn = document.querySelector('#' + px + 'ChartBox .flipbtn');
+    if (inp && !inp.value && flipBtn && flipBtn.classList.contains('on')) return;
     var tour = (c && c.type === 'flip') ? c.payTour : '';
     var rdos = (c && c.type === 'flip') ? c.days : [];
     Array.prototype.forEach.call(flipP.querySelectorAll('[data-flip-tour]'), function (b) {
@@ -10572,8 +10628,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function retireCard() {
     var r = E.retirementCountdown(S.profile, new Date());
     if (r.source === 'none') {
-      return '<div class="card retire need" id="retireCard" data-sec="1f"><h3>Retirement</h3><p>Add your hire date in Settings to see a countdown to 20 years, or enter a scheduled retirement date.</p>' +
-        '<button type="button" class="btn sm" data-act="settings">Settings</button></div>';
+      return '<div class="card retire need" id="retireCard" data-sec="1f"><h3>Retirement</h3><p>Add your hire date in your Profile to see a countdown to 20 years, or enter a scheduled retirement date.</p>' +
+        '<button type="button" class="btn sm" data-act="settings">Profile</button></div>';
     }
     var when = fmt(E.toDay(r.iso), 'mdy');
     var sub = r.source === 'manual' ? 'Scheduled retirement date' : '20 years from your hire date';
@@ -11756,6 +11812,15 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (!card) return false;
     if (open) payApplyOpen(card, true);
     var y = window.scrollY + card.getBoundingClientRect().top - payBannerOffset();
+    // r182a: a payday near the end of the list cannot reach the top unless there is room below it: add a spacer so it can
+    var sp = document.getElementById('payScrollPad'), de = document.documentElement;
+    if (sp) sp.style.height = '0px';
+    var need = y - (de.scrollHeight - window.innerHeight);
+    if (need > 0) {
+      if (!sp) { sp = document.createElement('div'); sp.id = 'payScrollPad'; sp.setAttribute('aria-hidden', 'true'); }
+      card.parentNode.appendChild(sp);
+      sp.style.height = Math.ceil(need + 8) + 'px';
+    }
     window.scrollTo({ top: Math.max(0, y), behavior: behavior || 'smooth' });
     return true;
   }
@@ -12202,7 +12267,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (/midtown\s+north|\bMTN\b/i.test(t)) return 'pct-midtown-north';
     if (/central\s+park/i.test(t)) return 'pct-central-park';
     var m = t.match(/(?:nypd\s+)?(\d{1,3})(?:st|nd|rd|th)?\s*(?:police\s+)?(?:precinct|pct)\b/i) || t.match(/\b(?:pct|precinct)\s*#?\s*(\d{1,3})\b/i);
-    if (m) return 'pct-' + (+m[1]);
+    if (m) { var mn = +m[1]; return (mn === 18 || mn === 14) ? (mn === 18 ? 'pct-midtown-north' : 'pct-midtown-south') : 'pct-' + mn; } // r182c: 18 / 14 pct = Midtown North / South
     m = t.match(/\bhousing\s+psa\s*#?\s*(\d{1,2})\b|\bpsa\s*#?\s*(\d{1,2})\b/i);
     if (m) return 'psa-' + (+(m[1] || m[2]));
     m = t.match(/\btransit\s+district\s*#?\s*(\d{1,2})\b|\btd\s*#?\s*(\d{1,2})\b/i);
@@ -12466,7 +12531,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       if (site.lat == null || site.lon == null) return;
       if (fuelIsMerged(site)) return;
       if (!E.fuelMatches(site, types)) return;
-      var m = L.marker([site.lat, site.lon], { icon: fuelIcon(site), title: site.name, riseOnHover: true, keyboard: true });
+      var m = L.marker([site.lat, site.lon], { icon: fuelIcon(site), title: site.id === 'fuel-mtn' ? 'MTN Precinct' : site.id === 'fuel-mts' ? 'MTS Precinct' : site.name, riseOnHover: true, keyboard: true });
       m.on('click', function () { fuelSiteSheet(site); });
       dirFuelLayer.addLayer(m);
     });
@@ -12477,7 +12542,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var body = '<div data-sec="4j"><p style="margin:0 0 6px">' + esc(site.address) + '</p>' +
       '<p style="margin:0 0 6px"><strong>Fuel:</strong> ' + esc(fuelTypeLabels(site)) + '</p>' +
       fuelRmpHtml(site) + auto + navLinks(site) + fuelSourceHtml() + '</div>';
-    openSheet(site.name, body, 'Fuel site');
+    openSheet((site.id === 'fuel-mtn' || site.id === 'fuel-mts') ? (site.id === 'fuel-mtn' ? 'MTN Precinct' : 'MTS Precinct') : site.name, body, 'Fuel site'); // r182c map label
   }
   function hospitalList() {
     if (!hospitalData) hospitalData = readJsonScript('nyc-hospitals');
@@ -12556,8 +12621,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (u.fuel) { var f = (C.fuelLocations || []).filter(function (x) { return x.id === u.fuel; })[0]; if (f && f.lat != null && f.lon != null) return [+f.lat, +f.lon]; }
     return [u.lat, u.lon];
   }
+  // r182c: map-only names for the two Midtown precincts
+  function midtownMapLabel(id) { return id === 'pct-midtown-north' ? 'MTN Precinct' : id === 'pct-midtown-south' ? 'MTS Precinct' : ''; }
   function mapCmdTitle(cmd) {
     if (!cmd) return '';
+    if (midtownMapLabel(cmd.id)) return midtownMapLabel(cmd.id);
     var u = hwyUnitById(cmd.id); if (u) return u.title;
     if (cmd.id === CPK_PCT_ID) return CPK_PCT_LONG;
     return cmd.name;
@@ -12566,6 +12634,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (!cmd) return "";
     var hu = hwyUnitById(cmd.id); if (hu) return "HWY " + hu.n;
     if (cmd.id === CPK_PCT_ID) return "CPK PCT";
+    if (midtownMapLabel(cmd.id)) return midtownMapLabel(cmd.id).replace(' Precinct', ''); // r182c: "MTN" / "MTS" on the shield
     if (cmd.kind === "psa") return "PSA " + String(cmd.id || "").replace("psa-", "");
     if (cmd.kind === "td") return "TD " + String(cmd.id || "").replace("td-", "");
     var n = E.pctNumFromId(cmd.id);
@@ -12709,6 +12778,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
   function watermarkText(n, mode) {
     if (+n === 22) return mode === 'num' ? 'CPK' : 'CPK PCT';
+    if (+n === 14 || +n === 18) { var mt = +n === 18 ? 'MTN' : 'MTS'; return mode === 'num' ? mt : mt + (mode === 'long' ? ' Precinct' : ' Pct'); } // r182c
     if (mode === 'long') return pctOrdinal(n) + ' Pct';
     if (mode === 'short') return n + ' Pct';
     return String(n);
@@ -12757,7 +12827,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     ((geo && geo.features) || []).forEach(function (feat) {
       var n = feat.properties && feat.properties.pct, ll = pctPole(feat);
       if (!n || !ll) return;
-      var m = L.marker(ll, { icon: watermarkIcon(n, String(n), 12, pctIsMineFeat(feat), pctIsFocusFeat(feat)), title: (+n === 22 ? CPK_PCT_LONG : n + ' Precinct'), riseOnHover: false, keyboard: true, zIndexOffset: 40, interactive: true });
+      var m = L.marker(ll, { icon: watermarkIcon(n, String(n), 12, pctIsMineFeat(feat), pctIsFocusFeat(feat)), title: (+n === 22 ? CPK_PCT_LONG : (+n === 18 ? 'MTN Precinct' : +n === 14 ? 'MTS Precinct' : n + ' Precinct')), riseOnHover: false, keyboard: true, zIndexOffset: 40, interactive: true });
       m._pct = n; m._feat = feat;
       m.on('click', function (ev) { if (ev && ev.originalEvent) L.DomEvent.stop(ev.originalEvent); setPctFocus(n); precinctSheet(n); });
       dirWmLayer.addLayer(m);
@@ -13654,6 +13724,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (!q) return null;
     var m = q.match(/^0*(\d+)(?:st|nd|rd|th)?(?:\s+precinct)?$/);
     if (m && E.isPrecinctNum(+m[1])) return +m[1];
+    var mt = E.midtownAliasId ? E.midtownAliasId(q) : ''; // r180z: MTN / 18 pct, MTS / 14 pct and their variants
+    if (mt === 'pct-midtown-south') return 14;
+    if (mt === 'pct-midtown-north') return 18;
     if (/midtown south/.test(q) || q === 'mts') return 14;
     if (/midtown north/.test(q) || q === 'mtn') return 18;
     if (/central park/.test(q) || q === 'cpk' || q === 'cpk pct' || q === 'cpkpct' || /^cpk pct \(22\//.test(q) || q === '22/central park') return 22;
@@ -13733,7 +13806,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     lines.push('<h4>' + esc(label || 'Selected point') + '</h4>');
     if (cov.precinct) {
       var pctId = commandIdFromPct(cov.precinct);
-      var pctShort = cov.precinct + ' Pct';
+      var pctShort = cov.precinct === 18 ? 'MTN Precinct' : cov.precinct === 14 ? 'MTS Precinct' : cov.precinct + ' Pct'; // r182c
       lines.push('<div class="cov-row" data-sec="4j"><strong>Precinct:</strong> <button type="button" class="linkbtn" data-act="dirJump" data-id="' + esc(pctId) + '">' + esc(pctShort) + '</button>' + covPhoneHtml(E.commandById(pctId), pctShort) + '</div>');
     } else {
       lines.push('<div class="cov-row" data-sec="4j"><strong>Precinct:</strong> N/A</div>');
@@ -13800,7 +13873,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var hh = highwayMapHits(q);
     if (hh.length) { dirMap.setView([hh[0].lat, hh[0].lon], hh.length === 1 ? 15 : 11); return; }
     var ql = q.toLowerCase(), hits = fuelOrEvSearchHits(ql);
-    if (hits.length === 1 && hits[0].lat != null) { showMapCover(hits[0].lat, hits[0].lon, hits[0].name); return; }
+    if (hits.length === 1 && hits[0].lat != null) { showMapCover(hits[0].lat, hits[0].lon, hits[0].id === 'fuel-mtn' ? 'MTN Precinct' : hits[0].id === 'fuel-mts' ? 'MTS Precinct' : hits[0].name); return; }
     applyMapSearchResult({ value: q });
   }
   function dirMapSearch(fromInit) {
@@ -14206,21 +14279,24 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (CL.dirAccessLoaded && !force) return Promise.resolve();
     var c = cloudClient();
     var jobs = [];
+    // r181a: a failed check (offline, network blip) answers null, not false: it must neither lock a verified member out nor mark the answer as loaded
     jobs.push(Promise.resolve(c.rpc('is_directory_verified')).then(q).then(function (v) {
       return v === true || !!(v && (v.is_directory_verified === true || v === 'true'));
-    }).catch(function () { return false; }));
+    }).catch(function () { return null; }));
     jobs.push(Promise.resolve(c.from('directory_access_requests').select('id,status,created_at,decided_at,note').order('created_at', { ascending: false }).limit(8)).then(q).catch(function () { return []; }));
     if (isDirectoryAdmin()) {
       jobs.push(Promise.resolve(c.from('directory_access_requests').select('id').eq('status', 'pending')).then(q).catch(function () { return []; }));
     }
     CL.dirAccessLoading = Promise.all(jobs).then(function (parts) {
-      var verified = !!parts[0] || isDirectoryAdmin();
+      var failed = parts[0] === null && !isDirectoryAdmin();
+      var verified = failed ? !!CL.dirVerified : (!!parts[0] || isDirectoryAdmin());
       var reqs = parts[1] || [];
       CL.dirVerified = verified;
+      CL.dirAccessAt = Date.now();
       CL.dirReq = latestDirRequest(reqs);
       CL.dirPendingCount = isDirectoryAdmin() ? ((parts[2] || []).length) : 0;
-      CL.dirAccessLoaded = true;
-      if (!verified) { closeVerifiedDirectoryPdf(); closeVerifiedContacts(); }
+      CL.dirAccessLoaded = !failed;
+      if (!verified && !failed) { closeVerifiedDirectoryPdf(); closeVerifiedContacts(); }
       refreshDirVerifiedUi();
       var badge = document.getElementById('dirAccessBadge');
       if (badge) { badge.hidden = !CL.dirPendingCount; badge.textContent = CL.dirPendingCount ? String(CL.dirPendingCount) : ''; }
@@ -14228,6 +14304,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       refreshDirVerifiedUi();
     }).then(function () { CL.dirAccessLoading = null; });
     return CL.dirAccessLoading;
+  }
+  // r181a: verified access was granted (an admin grant with no request, or the server says "already verified"): turn it on here right away.
+  function dirAccessActivate() {
+    CL.dirVerified = true; CL.dirAccessLoaded = true; CL.dirAccessAt = Date.now();
+    if (CL.dirReq && CL.dirReq.status === 'pending') CL.dirReq = Object.assign({}, CL.dirReq, { status: 'approved' });
+    refreshDirVerifiedUi();
+    return refreshDirAccess(true);
   }
   function vdirGateHtml() {
     if (!CL.enabled) return '';
@@ -14378,11 +14461,21 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
   function vlistIsDesk(r) { return String((r && r.id) || '').indexOf('desk-') === 0; }
   // r141: search over a base list of rows with the same rules as the 5l roster search.
+  // r182c: verified-directory search (contact list and roster PDF search) through the shared Midtown alias matcher
+  function vdirSearchAliased(index, qs) {
+    var hits = E.searchVerifiedDirectory(index, qs);
+    var mtId = E.midtownAliasId ? E.midtownAliasId(qs) : '';
+    if (mtId) {
+      var mq = mtId === 'pct-midtown-north' ? ['M.T. North', 'midtown north'] : ['M.T. South', 'midtown south'];
+      mq.forEach(function (x) { E.searchVerifiedDirectory(index, x).forEach(function (h) { if (hits.indexOf(h) < 0 && !hits.some(function (y) { return y.index === h.index; })) hits.push(h); }); });
+    }
+    return hits;
+  }
   function vlistSearchRows(rows, raw) {
     var qs = String(raw || '').replace(/\s+/g, ' ').trim(), index, hits, out = [], seen = {}, qd, phoneLike;
     if (!qs) return rows;
     index = rows.map(vlistSearchRecord);
-    hits = E.searchVerifiedDirectory(index, qs);
+    hits = vdirSearchAliased(index, qs); // r182c
     hits.forEach(function (h) {
       var rec = index[h.index], r = rec && rec.row;
       if (!r || seen[r.id]) return;
@@ -14936,7 +15029,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
   function applyVerifiedPdfQuery(q, keepList) {
     CL.dirPdfQuery = String(q || '');
-    CL.dirPdfHits = E.searchVerifiedDirectory(CL.dirPdfIndex || [], CL.dirPdfQuery);
+    CL.dirPdfHits = vdirSearchAliased(CL.dirPdfIndex || [], CL.dirPdfQuery); // r182c: MTN / 18 pct etc.
     CL.dirPdfHitAt = -1;
     if (!keepList && !String(q || '').trim()) clearVerifiedPdfHighlight();
     renderVerifiedPdfHits();
@@ -15101,7 +15194,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var chips = '<div class="dirfilter">' + dirFilterBtnHtml() + '<div class="dirchips" data-sec="5g" id="dirChips"' + (ui.dirFilterOpen ? '' : ' hidden') + '>' + DIR_CHIPS.map(function (x) {
       return '<button type="button" class="chip' + (chip === x.id ? ' on' : '') + '" data-act="dirChip" data-kind="' + esc(x.id) + '">' + esc(x.label) + '</button>';
     }).join('') + '</div></div>';
-    if (dirAccessReady()) refreshDirAccess();
+    if (dirAccessReady()) refreshDirAccess(!CL.dirVerified && !isDirectoryAdmin() && Date.now() - (CL.dirAccessAt || 0) > 15000); // r181a: an old "not verified" answer is re-checked on each visit
     setTimeout(syncDirSearching, 0);
     return suggestBar('Directory') + '<div class="card search-pin" data-sec="5f" id="dirSearchPin"><h3>Directory</h3>' +
       '<input id="dirQ" class="dirq" type="search" value="' + esc(q) + '" placeholder="Name, number, category, or phone" aria-label="Search the directory" autocomplete="off">' +
@@ -15204,6 +15297,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function overlayOpenCount() {
     var n = 0;
     if (sheetRoot && sheetRoot.querySelector('.sheet')) n++;
+    if (typeof drawerIsOpen === 'function' && drawerIsOpen()) n++; // r182d
     if (document.querySelector('.cfmwrap')) n++;
     if (document.querySelector('.sugpop:not([hidden])')) n++;
     var mc = document.getElementById('miniCalWrap');
@@ -15264,7 +15358,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   } catch (e) {}
   function overlayScrollable(el) {
     if (!el || !el.closest) return null;
-    var node = el.closest('.sheet, .cfm, .sugcard, .mcal, .acdrop, .daysel-list, .otanbody'); // r180r: the Overtime Analysis popup body scrolls
+    var node = el.closest('.sheet, .cfm, .sugcard, .mcal, .acdrop, .daysel-list, .otanbody, .dscroll'); // r182e: the Menu drawer list scrolls by touch while the page behind is locked // r180r: the Overtime Analysis popup body scrolls
     if (!node) return null;
     if (node.scrollHeight > node.clientHeight + 1) return node;
     return node;
@@ -17106,7 +17200,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return '<label class="remopt keepchk keeprow" id="keepRow_' + where + '" for="' + id + '"><input type="checkbox" id="' + id + '" data-keep="1"' + (on ? ' checked' : '') + '><span class="keeptxt"><b>Keep me signed in</b><div class="muted" style="font-size:12px">' + (on ? 'On: you stay signed in on this device until you sign out.' : 'Off: you are signed out after 10 minutes without tapping, typing or scrolling.') + '</div></span></label>';
   }
   function keepRefreshRows() {
-    ['si', 'st'].forEach(function (w) { var el = document.getElementById('keepRow_' + w); if (el) el.outerHTML = keepToggleHtml(w); });
+    ['si', 'st', 'dr'].forEach(function (w) { var el = document.getElementById('keepRow_' + w); if (el) el.outerHTML = keepToggleHtml(w); });
   }
   (function idleInit() {
     var evs = ['pointerdown', 'touchstart', 'keydown', 'scroll', 'wheel', 'input'], lastW = 0;
@@ -17404,7 +17498,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var pend = Object.keys(SM.recs || {}).filter(function (k) { return SM.recs[k].d; }).length + Object.keys(SM.slipQ || {}).length + shotPending();
     return t + (pend && CL.status !== 'syncing' ? ' \u00b7 ' + pend + ' change' + (pend === 1 ? '' : 's') + ' waiting to upload' : '');
   }
-  function refreshSyncLine() { var e = document.getElementById('syncLine'); if (e) e.textContent = syncLine(); Array.prototype.forEach.call(document.querySelectorAll('.otsyncnote'), function (on) { on.textContent = otSyncNoteText(); }); }
+  function refreshSyncLine() { var e = document.getElementById('syncLine'); if (e) e.textContent = syncLine(); var de = document.getElementById('drSyncLine'); if (de) de.textContent = syncLine(); Array.prototype.forEach.call(document.querySelectorAll('.otsyncnote'), function (on) { on.textContent = otSyncNoteText(); }); }
   function privacyCopyHtml() {
     return '<div class="privnote"><p>We never sell your data.</p>' +
       '<p>Your entries — schedule, overtime, leave, assignments, slips, and other records synced to your account — are tied to your account and protected so other users and app admins cannot view them.</p>' +
@@ -17418,13 +17512,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       (opts.title ? '<h3 style="margin-top:' + (opts.top || '20px') + '">Privacy &amp; Security</h3>' : '') +
       privacyCopyHtml() + del + '</div>';
   }
-  function accountPanel() {
-    if (!CL.enabled) return '';
-    return '<h3 style="margin-top:0" id="acctHead" data-sec="9a">Account</h3><div class="acct"><div><b>' + esc(CS.username || '') + '</b>' + (CS.role === 'admin' ? ' <span class="betatag">admin</span>' : '') + '<div class="muted" id="syncLine" style="font-size:13px">' + esc(syncLine()) + '</div></div></div>' +
-      '<div class="row" style="margin-bottom:6px"><button class="btn sm" data-act="syncNowBtn">Sync now</button>' + (canChangePassword() ? '<button class="btn sm" data-act="pwChangeOpen" id="pwChangeBtn">Change password</button>' : '') + (CS.role === 'admin' ? '<button class="btn sm" data-act="adminOpen" id="adminBtn">Admin: beta users</button>' + (isDirectoryAdmin() ? '<button class="btn sm" data-act="dirAccessAdminOpen" id="dirAccessAdminBtn" style="position:relative;overflow:visible">Verified Access<span class="vdir-badge" id="dirAccessBadge"' + (CL.dirPendingCount ? '' : ' hidden') + '>' + (CL.dirPendingCount ? CL.dirPendingCount : '') + '</span></button>' : '') : '') + '<button class="btn sm" data-act="authSignOut">Sign out</button></div>' +
-      '<div class="muted" id="syncWhat" data-sec="9a" style="font-size:12px;margin:2px 0 10px">Synced to your account: schedule, tours, overtime, leave and balances, assignments, paid details and their screenshots, slips, profile (incl. tax, reference and shield numbers, home address), settings, OT guidelines, saved OT codes and the OT Type carried from month to month, Maps key, appearance and navigation app. A new phone gets all of it when you sign in.</div>' +
-      keepToggleHtml('st') + recoveryEmailRow(); // r180b: the 9a2 "Sign-in on this device" card now lives on the sign-in page
+  // r182d: the old Account block of Settings now lives in the menu drawer (Account) and on the 'Sync to your account' screen (9a / 9n).
+  function syncWhatHtml() { return '<div class="muted" id="syncWhat" data-sec="9a" style="font-size:12px;margin:2px 0 10px">Synced to your account: schedule, tours, overtime, leave and balances, assignments, paid details and their screenshots, slips, profile (incl. tax, reference and shield numbers, home address), settings, OT guidelines, saved OT codes and the OT Type carried from month to month, Maps key, appearance and navigation app. A new phone gets all of it when you sign in.</div>'; }
+  function syncInfoSheet() {
+    openSheet('Sync to your account', '<h3 style="margin-top:6px" data-sec="9a">Schedule &amp; chores</h3>' + syncWhatHtml() + (CL.enabled ? privacySectionHtml({ title: true, deleteBtn: false, sec: '9n', top: '18px' }) : ''));
   }
+  function appearanceSheet() { openSheet('Appearance', appearanceHtml()); }
 
   // ---------- Beta suggestions (send to the admin) ----------
   function sectionName(explicit) {
@@ -17778,6 +17871,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         try {
           CL.msgChan = cloudClient().channel('user-messages')
             .on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, function () {
+              if (!CL.dirVerified && dirAccessReady()) refreshDirAccess(true); // r181a: a grant sends a notice, so a member who is waiting sees access appear right away
               inboxCount();
               if (document.getElementById('inboxList')) inboxSheet();
               else if (document.getElementById('msgList')) userInboxSheet(ui.msgOpenKey);
@@ -20844,13 +20938,94 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     (NAV.stack || []).forEach(function (n) { if (n && n.node) { var el = n.node.querySelector('#x15Sec'); if (el && nodes.indexOf(el) < 0) nodes.push(el); } });
     nodes.forEach(function (el) { el.hidden = !show; });
   }
-  function reopenMaps() { ui.fold9f = true; settingsSheet(); var h = document.getElementById('mapsHead'); if (h && h.scrollIntoView) h.scrollIntoView({ block: 'start' }); }
-  function settingsSheet() {
+
+  // ---------- r182d: right-side menu drawer (top-right hamburger) ----------
+  var APP_VERSION_TXT = 'Version 1.0';
+  var PRIVACY_POLICY_URL = 'https://otjapp.com/privacy.html';
+  var DR_ICON = {
+    profile: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>',
+    account: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>',
+    privacy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>',
+    settings: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+    about: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>'
+  };
+  function drawerIsOpen() { var d = document.getElementById('drawerRoot'); return !!(d && d.firstElementChild); }
+  function drSec(key, title, first) { return '<div class="drsec" data-drsec="' + key + '"' + (first ? ' style="margin-top:2px"' : '') + '>' + DR_ICON[key] + title + '</div>'; }
+  function drRow(act, id, label, o) {
+    o = o || {};
+    return '<button type="button" class="drow' + (o.red ? ' red' : '') + (o.cls ? ' ' + o.cls : '') + '" data-act="' + act + '" id="' + id + '"' + (o.attrs || '') + '><span class="drt">' + label +
+      (o.small ? '<small' + (o.smallId ? ' id="' + o.smallId + '"' : '') + '>' + o.small + '</small>' : '') + '</span>' + (o.badge || '') + '<span class="drchev" aria-hidden="true">&rsaquo;</span></button>';
+  }
+  function drawerHtml() {
+    var p = S.profile || {}, nm = String(p.name || '').trim() || 'Your profile';
+    var ini = nm.split(/\s+/).filter(Boolean).slice(0, 2).map(function (w) { return w.charAt(0).toUpperCase(); }).join('') || '?';
+    var sub = [E.rankLabel(p), p.command && p.command.name ? p.command.name : ''].filter(Boolean).join(' \u00b7 ');
+    var h = '<div class="dwdim" data-act="menuClose"></div><aside class="drawer" role="dialog" aria-modal="true" aria-label="Menu">' +
+      '<div class="dhead"><div class="mt"><b>Menu</b><span class="vtop" id="drVersion">' + APP_VERSION_TXT + '</span></div><button type="button" class="dx" data-act="menuClose" id="drClose" aria-label="Close menu">&times;</button></div>' +
+      '<div class="dscroll" id="drScroll">';
+    h += drSec('profile', 'Profile', true) +
+      '<div class="drgrp"><button type="button" class="drow drprof" data-act="menuProfile" id="drProfile"><span class="drav" aria-hidden="true">' + esc(ini) + '</span><span class="drt"><span class="drnm">' + esc(nm) + '</span><br><span class="drsub">' + esc(sub || 'Rank, assignment and pay') + '</span></span><span class="drchev" aria-hidden="true">&rsaquo;</span></button>' +
+      '<div class="drfields">Rank, first and last name, tax / reference / shield numbers, home address, rank &amp; assignment, pay and balances</div></div>';
+    if (CL.enabled) {
+      h += drSec('account', 'Account') + '<div class="drgrp" id="drAccount">' +
+        drRow('syncNowBtn', 'drSync', 'Sync now', { small: esc(syncLine()), smallId: 'drSyncLine' }) +
+        (canChangePassword() ? drRow('pwChangeOpen', 'drPw', 'Change password') + drRow('recoveryEmailOpen', 'drRec', 'Recovery email') : '') +
+        drRow('menuVerified', 'drVerified', 'Verified access', { badge: (isDirectoryAdmin() ? '<span class="vdir-badge" id="dirAccessBadge"' + (CL.dirPendingCount ? '' : ' hidden') + '>' + (CL.dirPendingCount ? CL.dirPendingCount : '') + '</span>' : '') }) +
+        (CS.role === 'admin' ? drRow('adminOpen', 'drAdmin', 'Admin: Beta users', { badge: '<span class="drbadge">Admin</span>' }) : '') +
+        keepToggleHtml('dr') +
+        drRow('authSignOut', 'drSignOut', 'Sign out', { red: true }) + '</div>';
+      h += drSec('privacy', 'Privacy &amp; security') + '<div class="drgrp" id="drPrivacy">' +
+        drRow('menuSyncInfo', 'drSyncInfo', 'Sync to your account', { small: 'Schedule &amp; chores' }) +
+        (CS.uid ? drRow('deleteMyData', 'drDelete', 'Delete my account &amp; cloud data', { red: true }) : '') + '</div>';
+    }
+    h += drSec('settings', 'Settings') + '<div class="drgrp" id="drSettings">' +
+      drRow('menuAppearance', 'drAppearance', 'Appearance') + drRow('menuMore', 'drMore', 'Calendar, Backup, Maps key &amp; more') + '</div>';
+    h += drSec('about', 'About &amp; help') + '<div class="drgrp" id="drAbout">' +
+      '<a class="drow about" id="drPolicy" href="' + PRIVACY_POLICY_URL + '" target="_blank" rel="noopener"><span class="drt">Privacy policy</span><span class="drchev" aria-hidden="true">&rsaquo;</span></a>' +
+      drRow('suggestOpen', 'drFeedback', 'Send feedback', { cls: 'about', attrs: ' data-section="Menu"' }) + '</div>';
+    return h + '</div></aside>';
+  }
+  function openDrawer() {
+    var d = document.getElementById('drawerRoot'); if (!d) return;
+    closeHelp();
+    d.innerHTML = drawerHtml();
+    syncBodyScrollLock();
+    var ts = document.getElementById('topStack'), top = ts ? Math.max(0, Math.round(ts.getBoundingClientRect().bottom)) : 0;
+    var dim = d.querySelector('.dwdim'), dr = d.querySelector('.drawer');
+    if (dim) dim.style.top = top + 'px'; if (dr) dr.style.top = top + 'px';
+    var b = document.getElementById('btnMenu'); if (b) b.setAttribute('aria-expanded', 'true');
+    var x = document.getElementById('drClose'); if (x) { try { x.focus({ preventScroll: true }); } catch (e) {} }
+    if (CL.enabled && CS.uid) refreshDirAccess(false);
+  }
+  function closeDrawer() {
+    var d = document.getElementById('drawerRoot'); if (!d || !d.firstElementChild) return;
+    d.innerHTML = '';
+    var b = document.getElementById('btnMenu'); if (b) b.setAttribute('aria-expanded', 'false');
+    syncBodyScrollLock();
+  }
+  // Verified access: admins review requests (existing sheet); everyone else goes to the existing request / status card in Directory.
+  function goVerifiedAccess() {
+    ui.tab = 'directory'; render();
+    setTimeout(function () { var c = document.getElementById('vdirCard') || document.querySelector('.card.vdir'); if (c && c.scrollIntoView) c.scrollIntoView({ block: 'center' }); }, 120);
+  }
+  function reopenMaps() { ui.fold9f = true; settingsSheet('more'); var h = document.getElementById('mapsHead'); if (h && h.scrollIntoView) h.scrollIntoView({ block: 'start' }); }
+  function settingsSheet(mode) {
     var p = S.profile, s = S.settings;
-    openSheet('Settings',
-      '<div class="settings-build" id="settingsBuildTop" data-sec="9z"><span class="sb-l">App version</span><b class="sb-v">' + esc(buildTag()) + '</b></div>' + // r180: current build, at the very top
-      accountPanel() + (CL.enabled ? privacySectionHtml({ title: true, deleteBtn: !!CS.uid, sec: '9n', top: '18px' }) : '') + appearanceHtml() + '<h3 data-sec="9b" style="margin-top:18px">Profile</h3>' + profileFields('st', p, 'row') + homeField('st', p) +
+    // r182d: one sheet, two screens. 'profile' = Profile (name, rank & assignment, pay, balances); 'more' = Settings: Calendar, Backup, Maps key & more.
+    // Both parts stay in the page (one hidden), so the one Save settings (stSave) still reads every field exactly as before.
+    mode = mode === 'more' ? 'more' : mode === 'profile' ? 'profile' : (ui.stMode === 'more' ? 'more' : 'profile'); ui.stMode = mode;
+    var stHid = function (n) { return mode === n ? '' : ' hidden'; };
+    openSheet(mode === 'more' ? 'Settings' : 'Profile',
+      '<div class="stpart" data-part="profile"' + stHid('profile') + '>' +
+      '<h3 data-sec="9b" style="margin-top:6px">Profile</h3>' + profileFields('st', p, 'row') + homeField('st', p) +
       '<h3 id="histHead" data-sec="9c">Rank &amp; assignment</h3><div id="histWrap">' + histPanel() + '</div>' +
+      '<h3 id="payHead" data-sec="9d" style="margin-top:18px">Pay</h3><div class="paycard" id="payCard">' + payCardHtml(profNow()) + '</div>' +
+      '<label class="chk ovchk"><input type="checkbox" id="stOverride"' + (p.rateOverride ? ' checked' : '') + '> Use my own hourly rate instead of the pay chart</label>' +
+      '<div class="row" id="stOvWrap"' + (p.rateOverride || !E.payPlacement(profNow()).ok || !(E.payPlacement(profNow()).cashOT || E.payPlacement(profNow()).ceaOT) ? '' : ' hidden') + '><div class="field"><label for="stRate">Own hourly rate ($)</label><input id="stRate" type="number" inputmode="decimal" min="0" step="0.01" value="' + esc(p.rate) + '"></div>' +
+      '<div class="field"><label for="stMult">OT multiplier</label><input id="stMult" type="number" inputmode="decimal" min="1" step="0.05" value="' + esc(s.multiplier) + '"><div class="hint">Only used with your own rate.</div></div></div>' +
+      balancesHtml() +
+      '</div><div class="stpart" data-part="more"' + stHid('more') + '>' +
+      '<div class="settings-build" id="settingsBuildTop" data-sec="9z"><span class="sb-l">App version</span><b class="sb-v">' + esc(buildTag()) + '</b></div>' +
       '<h3 style="margin-top:20px" data-sec="9o">Default navigation app</h3>' +
       '<div class="muted" style="font-size:13px;margin-bottom:8px">Used when you tap a navigate button. Saved to your account when you\'re signed in. You can still pick a different app for one trip.</div>' +
       '<div class="navdefchips" id="stNavSeg" role="radiogroup" aria-label="Default navigation app">' +
@@ -20864,12 +21039,6 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         if (saved) return '<div class="hint">Current default: <b>' + esc(saved === 'ask' ? 'Ask every time' : (NAV_LABELS[saved] || saved)) + '</b>.</div>';
         return '<div class="hint">No choice saved yet. Using <b>' + esc(NAV_LABELS[platformNavDefault()]) + '</b> on this device (Apple Maps on iPhone and iPad, Google Maps otherwise).</div>';
       })() +
-      '<h3 id="payHead" data-sec="9d" style="margin-top:18px">Pay</h3><div class="paycard" id="payCard">' + payCardHtml(profNow()) + '</div>' +
-      '<label class="chk ovchk"><input type="checkbox" id="stOverride"' + (p.rateOverride ? ' checked' : '') + '> Use my own hourly rate instead of the pay chart</label>' +
-      '<div class="row" id="stOvWrap"' + (p.rateOverride || !E.payPlacement(profNow()).ok || !(E.payPlacement(profNow()).cashOT || E.payPlacement(profNow()).ceaOT) ? '' : ' hidden') + '><div class="field"><label for="stRate">Own hourly rate ($)</label><input id="stRate" type="number" inputmode="decimal" min="0" step="0.01" value="' + esc(p.rate) + '"></div>' +
-      '<div class="field"><label for="stMult">OT multiplier</label><input id="stMult" type="number" inputmode="decimal" min="1" step="0.05" value="' + esc(s.multiplier) + '"><div class="hint">Only used with your own rate.</div></div></div>' +
-      balancesHtml() +
-      '<button class="btn primary block" data-act="stSave">Save settings</button>' +
       settingsFold('mapsHead', '9f', 'Google Maps API key (optional)',
         '<div class="muted" style="font-size:13px;margin-bottom:8px">Navigate buttons and address suggestions work without a key. Add your own key to get Google Places suggestions. The key needs the Maps JavaScript API and Places API enabled; restrict it to this site in Google Cloud.</div>' +
         '<div class="field"><label for="stMapsKey">Google Maps API key (optional)</label><input id="stMapsKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste your key" value="' + esc(mapsKey()) + '"><div class="hint">Stored on this device and, when you\'re signed in, privately in your account (only you can read it). Never in the app code.' + (mapsKey() ? ' A key is saved.' : ' No key saved.') + '</div></div>' +
@@ -20894,8 +21063,16 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         '<button type="button" class="' + ((s.defaultCalendar || 'google') === 'apple' ? 'on' : '') + '" data-act="calDefault" data-v="apple">Apple</button></div>' +
       '<h3 style="margin-top:20px" data-sec="9m">Subscribe to calendar</h3>' + calendarSubscribeHtml() +
       '<button class="btn danger block" data-act="reset" data-sec="9k" style="margin-top:20px">Erase all data</button>' +
-      '<p class="build-tag muted" id="appBuildTag">' + buildTag() + '</p>');
-    loadRecoveryEmail();
+      '<p class="build-tag muted" id="appBuildTag">' + buildTag() + '</p>' +
+      '</div>' +
+      '<div class="savefoot" id="stSaveFoot"><button class="btn primary block" data-act="stSave">Save settings</button></div>');
+  }
+  // r182d: a Save from the Settings screen that fails on a Profile field must show that field: reveal the Profile part in place.
+  function stRevealProfile() {
+    ui.stMode = 'profile';
+    Array.prototype.forEach.call(document.querySelectorAll('.stpart'), function (n) { n.hidden = n.dataset.part !== 'profile'; });
+    var h = document.querySelector('#sheetRoot .sheet .shead h3'); if (h) h.textContent = 'Profile';
+    var sh = document.querySelector('#sheetRoot .sheet'); if (sh) sh.setAttribute('aria-label', 'Profile');
   }
 
   // ---------- Day summary: what's saved on a date; tap an entry to view or change it ----------
@@ -20918,6 +21095,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var addr = addrEl ? addrEl.value : '', place = placeEl ? placeEl.value : '', boro = boroEl ? boroEl.value : '';
     if (typ === 'court') boro = (E.selectedCourts(addr, place, boro).boro) || boro;
     if (typ === 'detail') {
+      addr = detailAliasAddress(addr); // r182c
       addr = E.canonicalLabel(addr, E.previousDetailLocations(S.assignments, S.tours));
     }
     var det = (document.getElementById('asgDetail') || {}).value || '';
@@ -21149,7 +21327,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       rv.map(function (r) { return '<div style="border-top:1px solid #f3d9a4;padding:8px 0;margin-top:6px"><b>' + fmt(E.toDay(r.iso)) + '</b><div style="font-size:13.5px">' + esc(r.problem) + '</div><div class="row" style="margin-top:6px"><button class="btn sm" data-act="day" data-d="' + E.toDay(r.iso) + '">Open day</button><button class="btn sm danger" data-act="reviewClear" data-iso="' + r.iso + '">Remove change</button></div></div>'; }).join('') + '</div>';
     return h;
   }
-  function openHist() { settingsSheet(); var h = document.getElementById('histHead'); if (h && h.scrollIntoView) h.scrollIntoView({ block: 'start' }); }
+  function openHist() { settingsSheet('profile'); var h = document.getElementById('histHead'); if (h && h.scrollIntoView) h.scrollIntoView({ block: 'start' }); }
   // New entry: a new screen prefilled with the latest entry; Edit: that entry. Effective date is always required.
   function histEditor(rec) {
     var l = E.sortHist(S.profile.assignHist), last = l[l.length - 1] || recAt(T), base = rec || last, isNew = !rec, isFirst = rec && l[0] && l[0].id === rec.id;
@@ -21173,8 +21351,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '<div id="heTourWrap" data-sec="10f"' + (pduNow ? ' hidden' : '') + '>' + tourField('heTour', E.fmtHM(base.tourLen || 480), 'Default tour length', 'heStart') +
       '<div class="field"><label for="heStart">Tour start time (optional)</label><input id="heStart" class="timeIn" inputmode="numeric" pattern="[0-9:]*" maxlength="5" autocomplete="off" placeholder="HH:MM" value="' + esc(base.tourStart || '') + '"><div class="hint">Used for every day of this entry. You can still change one day from the calendar.</div></div></div>' +
       '<div class="hdiff" id="heDiff" role="status" aria-live="polite"></div>' +
-      '<button class="btn primary block" data-act="histSave" data-id="' + esc(rec ? rec.id : '') + '" id="heSave">' + (isNew ? 'Save new entry' : 'Save changes') + '</button>' +
-      '<button class="btn block" data-act="histBack" style="margin-top:8px">Back to Settings</button></div>', 'Rank & assignment');
+      '<button class="btn block" data-act="histBack" style="margin-top:8px">Back to Settings</button></div>' +
+      '<div class="savefoot" id="heSaveFoot">' + '<button class="btn primary block" data-act="histSave" data-id="' + esc(rec ? rec.id : '') + '" id="heSave">' + (isNew ? 'Save new entry' : 'Save changes') + '</button>' + '</div>', 'Rank & assignment');
     chartHint('he'); syncFlipChips('he'); syncPickerPressed('he'); tourPrev('heTour'); histDiffLine(); cmdChanged('he'); heInvSync();
   }
   function heInvSync() { var r = ((document.getElementById('heRank') || {}).value || ''), w = document.getElementById('heInvWrap'); if (w) w.hidden = !E.isDetectiveRank(r); }
@@ -21313,8 +21491,15 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   var A = {
     helpOpen: function (t) { openHelp(t); },
     helpClose: function () { closeHelp(); },
-    tab: function (t) { ui.tab = t.dataset.tab; ui.scrollCurrent = ui.tab === 'pay'; closeAll(); window.scrollTo(0, 0); render(); },
-    settings: settingsSheet,
+    tab: function (t) { ui.tab = t.dataset.tab; ui.scrollCurrent = ui.tab === 'pay'; if (ui.tab === 'pay') { var ny = payDayYear(E.nextPayday(T, payOpts())); if (payYearHasPeriods(ny)) ui.payYear = ny; ui.payFocus = null; } closeAll(); window.scrollTo(0, 0); render(); }, // r182a: open Pay on the year of the next payday
+    menuOpen: function () { openDrawer(); },
+    menuClose: function () { closeDrawer(); },
+    menuProfile: function () { settingsSheet('profile'); },
+    menuMore: function () { settingsSheet('more'); },
+    menuAppearance: function () { appearanceSheet(); },
+    menuSyncInfo: function () { syncInfoSheet(); },
+    menuVerified: function () { if (isDirectoryAdmin()) dirAccessAdminSheet(); else goVerifiedAccess(); },
+    settings: function () { settingsSheet('profile'); }, // r182d: the in-page 'Settings' buttons (finish your profile / hire date) open the Profile screen
     settingsFold: function (t) {
       var id = t.dataset.id, body = document.getElementById(id + 'Body'), chev = t.querySelector('.sfoldchev');
       var open = !(body && !body.hidden);
@@ -21333,7 +21518,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           inp.value = flipKeyFromPanel(px);
         }
       } else if (k === 'steady' || k === 'pdu' || k === '12hr' || k === '17hr' || k === 'flip') {
-        if (k === 'flip') { if (inp.value.indexOf('flip:') !== 0) inp.value = ''; }
+        if (k === 'flip') {
+          if (inp.value.indexOf('flip:') !== 0) inp.value = '';
+          // r180y: coming back to Flip-Flop from another chart starts with nothing picked
+          if (!/^flip:/.test(inp.value) && flipP && !(flipBtnOn(px))) Array.prototype.forEach.call(flipP.querySelectorAll('[data-flip-tour], [data-flip-rdo]'), function (b) { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); });
+        }
         else if (inp.value.indexOf(k + ':') !== 0) inp.value = '';
       } else inp.value = k;
       panel.hidden = !(k === 'steady' || /^steady:/.test(inp.value)); pp.hidden = !(k === 'pdu' || /^pdu:/.test(inp.value)); if (t12p) t12p.hidden = !(k === '12hr' || /^12hr:/.test(inp.value)); if (t17p) t17p.hidden = !(k === '17hr' || /^17hr:/.test(inp.value));
@@ -21488,6 +21677,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       var type = (rawType && rawType !== 'working' && rawType !== 'rdo') ? rawType : '';
       var asgSel = document.getElementById('asgBox').dataset.sel, asgDet = document.getElementById('asgDetail').value, asgAddr = document.getElementById('asgAddr').value;
       if (asgSel === 'detail') {
+        asgAddr = detailAliasAddress(asgAddr); // r182c
         asgDet = E.canonicalLabel(asgDet, E.previousDetailNames(S.assignments, S.tours));
         asgAddr = E.canonicalLabel(asgAddr, E.previousDetailLocations(S.assignments, S.tours));
         var _di = document.getElementById('asgDetail'); if (_di) _di.value = asgDet;
@@ -21923,7 +22113,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         toast('Request sent');
         CL.dirAccessLoaded = false;
         return refreshDirAccess(true);
-      }, function (e) { if (t) t.disabled = false; toast(errText(e)); });
+      }, function (e) {
+        if (/already verified/i.test(errText(e))) { toast('You already have verified access'); dirAccessActivate(); return; } // r181a
+        if (t) t.disabled = false; toast(errText(e));
+      });
     },
     dirOpenPdf: function (t) {
       if (t) t.disabled = true;
@@ -22830,7 +23023,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     leaveYear: function (t) { ui.leaveYear += +t.dataset.dir; render(); },
     leaveBalToggle: function () { ui.leaveOpen = !ui.leaveOpen; render(); },
     tcToggle: function () { var kb = document.activeElement && document.activeElement.id === 'tcToggle'; ui.tcOpen = !ui.tcOpen; render(); if (kb) { var t = document.getElementById('tcToggle'); if (t) t.focus({ preventScroll: true }); } }, /* r180n: keep keyboard focus so Enter/Space can toggle again */
-    leaveBalSettings: function () { settingsSheet(); setTimeout(function () { var hd = document.getElementById('balHead'); if (hd && hd.scrollIntoView) hd.scrollIntoView({ block: 'start' }); }, 60); },
+    leaveBalSettings: function () { settingsSheet('profile'); setTimeout(function () { var hd = document.getElementById('balHead'); if (hd && hd.scrollIntoView) hd.scrollIntoView({ block: 'start' }); }, 60); },
     leaveBalOpen: function (t) {
       ui.tab = 'schedule'; ui.leaveOpen = true;
       ui.scrollLeave = (t && t.dataset && t.dataset.scroll) || 'leaveBalCard';
@@ -22845,27 +23038,28 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     lkToday: function () { ui.lookup = T; render(); },
     lkSet: function (t) { ui.lookup = +t.dataset.d; render(); },
     stSave: function () {
+      var hiddenProf = !!document.querySelector('.stpart[data-part="profile"][hidden]'), fail = function (msg) { if (hiddenProf) stRevealProfile(); return toast(msg); };
       var pf = readProfile('st'), r = parseFloat(document.getElementById('stRate').value), m = parseFloat(document.getElementById('stMult').value);
       if (document.getElementById('stRank')) {
         // Linked to the Rank & assignment record in effect today — not a second rank field.
-        if (!showProfileErrors('st', E.validateProfile(pf))) return toast('Please fix the highlighted fields');
+        if (!showProfileErrors('st', E.validateProfile(pf))) return fail('Please fix the highlighted fields');
         var rec = E.histAt(S.profile.assignHist, E.toISO(T));
         if (rec) { rec.rank = pf.rank; rec.rankOther = pf.rank === 'other' ? (pf.rankOther || '') : ''; }
         S.profile.rank = pf.rank; S.profile.rankOther = pf.rank === 'other' ? (pf.rankOther || '') : '';
         E.syncHist(S.profile);
       } else {
         pf.rank = S.profile.rank; pf.rankOther = S.profile.rankOther;
-        if (!showProfileErrors('st', E.validateProfile(pf))) return toast('Please fix the highlighted fields');
+        if (!showProfileErrors('st', E.validateProfile(pf))) return fail('Please fix the highlighted fields');
       }
       var ov = document.getElementById('stOverride').checked; if (!(r >= 0)) r = 0;
-      if (ov && !(r > 0)) { document.getElementById('stOvWrap').hidden = false; document.getElementById('stRate').focus(); return toast('Enter your own hourly rate, or untick "Use my own hourly rate"'); }
-      if (!(m >= 1)) return toast('Multiplier must be at least 1');
+      if (ov && !(r > 0)) { if (hiddenProf) stRevealProfile(); document.getElementById('stOvWrap').hidden = false; document.getElementById('stRate').focus(); return fail('Enter your own hourly rate, or untick "Use my own hourly rate"'); }
+      if (!(m >= 1)) return fail('Multiplier must be at least 1');
       Object.assign(S.profile, { firstName: pf.firstName, middleInitial: pf.middleInitial, lastName: pf.lastName, name: E.formatFullName(pf), taxNumber: pf.taxNumber, refNumber: pf.refNumber, shieldNumber: pf.shieldNumber, hireDate: pf.hireDate, promotionDate: pf.promotionDate, retirementDate: pf.retirementDate, homeAddress: (document.getElementById('stHome') || { value: '' }).value.trim() }); S.profile.rate = r; S.profile.rateOverride = ov;
       S.settings.multiplier = m;
       var dcEl = document.querySelector('#stCalSeg button.on'), dc = dcEl && dcEl.dataset.v;
       if (dc === 'google' || dc === 'apple') S.settings.defaultCalendar = dc;
       var lb = {}, lbBad = ''; C.shortLeaveTypes.forEach(function (k) { var el = document.getElementById('lb-' + k); var v = el ? el.value.trim() : ''; if (!v) return; var mn = E.parseBalanceHM(v); if (mn === null) lbBad = C.shortLeaveLabels[k]; else lb[k] = mn; });
-      if (lbBad) return toast(lbBad + ' balance: use H:MM (e.g. 40:00)');
+      if (lbBad) return fail(lbBad + ' balance: use H:MM (e.g. 40:00)');
       var negBeforeSet = leaveNegSnap();
       S.settings.leaveBalances = lb;
       save(); closeSheet(); render(); var negWarnSet = leaveNegAlert(negBeforeSet); toast(negWarnSet ? 'Settings saved \u00b7 ' + negWarnSet : 'Settings saved', negWarnSet ? 7000 : 0);
@@ -23078,7 +23272,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     },
     calToken: function (t) {
       if (t) { t.disabled = true; t.textContent = 'Getting URL…'; }
-      fetchCalendarToken(false).then(function () { settingsSheet(); toast('Private calendar URL is ready'); }, function (e) { if (t) { t.disabled = false; t.textContent = 'Get my private calendar URL'; } toast('Couldn\'t get a feed URL: ' + errText(e)); });
+      fetchCalendarToken(false).then(function () { settingsSheet('more'); toast('Private calendar URL is ready'); }, function (e) { if (t) { t.disabled = false; t.textContent = 'Get my private calendar URL'; } toast('Couldn\'t get a feed URL: ' + errText(e)); });
     },
     calCopy: function () {
       var inp = document.getElementById('calFeedUrl'), url = (inp && inp.value) || (CS.calToken ? calendarFeedUrl(CS.calToken, false) : '');
@@ -23088,7 +23282,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     },
     calRotate: function () {
       if (!confirm('Regenerate the feed URL? Your current subscription URL will stop working. You will need to subscribe again with the new URL.')) return;
-      fetchCalendarToken(true).then(function () { settingsSheet(); toast('New feed URL created. The old one no longer works.'); }, function (e) { toast('Couldn\'t regenerate: ' + errText(e)); });
+      fetchCalendarToken(true).then(function () { settingsSheet('more'); toast('New feed URL created. The old one no longer works.'); }, function (e) { toast('Couldn\'t regenerate: ' + errText(e)); });
     },
     calIcsOne: function (t) {
       var d = +t.dataset.d, i = +t.dataset.i;
@@ -23461,6 +23655,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var t = ev.target.closest('[data-act]'); if (!t) return;
     if (t.dataset.act === 'otEditDetails' && Date.now() - otEditArmed < 1000) { ev.preventDefault(); ev.stopPropagation(); return; }
     var fn = A[t.dataset.act]; if (!fn) return;
+    if (t.closest && t.closest('#drawerRoot') && t.dataset.act !== 'syncNowBtn' && t.dataset.act !== 'menuClose') closeDrawer(); // r182d: every menu item closes the drawer, then does its existing action
     if (t.dataset.act !== 'sheetBg' && !(t.tagName === 'INPUT' && (t.type === 'checkbox' || t.type === 'radio'))) ev.preventDefault(); // r180c: cancelling a checkbox/radio click undoes its tick
     fn(t, ev);
   });
@@ -23552,13 +23747,24 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   })();
   // ---- Address autocomplete dropdown (all address fields: class acIn, data-ac = asg | pd | cmd | home) --------------------
   var AC = { t: null, ctrl: null, inp: null, items: [], idx: -1, seq: 0 };
+  // r182c: a typed Midtown alias (MTN, 18 pct, MTS, 14 pct ...) in a Paid Detail report location becomes that precinct's existing directory address
+  function detailAliasAddress(v) {
+    var id = E.midtownAliasId ? E.midtownAliasId(v) : '', c = id && E.commandById(id);
+    return (c && c.address) ? c.address : v;
+  }
   function acLocal(inp) {
     var kind = inp.dataset.ac, out = [], add = function (v, l) { if (v) out.push({ value: v, label: l || '' }); };
     if (kind === 'asg') {
       var bx = document.getElementById('asgBox'), ty = bx ? bx.dataset.sel : '';
       E.addressSuggestions(S.assignments, ty, S.tours).forEach(function (x) { add(x.value, x.label); });
       if (ty === 'court') C.boroughs.forEach(function (b) { E.courtList(b).forEach(function (c) { add(c.address, c.name); }); });
-      if (ty === 'detail') return out; // previously used report locations only; no home/command/court presets
+      if (ty === 'detail') {
+        // r182c: MTN / 18 pct = Midtown North Precinct, MTS / 14 pct = Midtown South Precinct (shared matcher); fills the precinct's existing directory address
+        var mtId = inp.id === 'asgAddr' && E.midtownAliasId ? E.midtownAliasId(inp.value) : '';
+        var mtCmd = mtId && E.commandById(mtId);
+        if (mtCmd && mtCmd.address) out.unshift({ value: mtCmd.address, label: mtCmd.name + ' (' + String(inp.value || '').replace(/\s+/g, ' ').trim() + ')', alias: true });
+        return out; // previously used report locations only; no home/command/court presets
+      }
     } else if (kind === 'pd') {
       E.paidAddressSuggestions(S.assignments).forEach(function (x) { add(x.value, x.label); });
     } else if (kind === 'cmd') {
@@ -23924,6 +24130,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (box && box.classList.contains('open')) { closeDaySel(); ev.preventDefault(); return; }
     if (document.body.classList.contains('sugpick')) { ev.preventDefault(); sugPickCancel(); return; }
     if (document.getElementById('cfmDlg')) return; // the confirm box handles its own Escape
+    if (drawerIsOpen()) { closeDrawer(); ev.preventDefault(); return; } // r182d
     if (document.querySelector('.admopts-menu:not([hidden])')) { closeAdminOpts(); ev.preventDefault(); return; }
     var pick = document.getElementById('payPickList');
     if (pick && !pick.hidden) { closePayPick(); ev.preventDefault(); return; }
@@ -23995,7 +24202,18 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }
     window.addEventListener('scroll', onScroll, { passive: true });
     if (window.visualViewport) { window.visualViewport.addEventListener('scroll', onScroll, { passive: true }); window.visualViewport.addEventListener('resize', onVvResize, { passive: true }); }
-    // keyboard opening / closing re-positions the page on iPhone: let it settle before counting scroll again
+    // r181b: on-screen keyboard height -> --kb, so the floating Save footer stays above the keyboard
+  (function () {
+    var vv = window.visualViewport; if (!vv) return;
+    function kbSync() {
+      var kb = Math.max(0, Math.round(window.innerHeight - vv.height - (vv.offsetTop || 0)));
+      if (vv.scale && vv.scale > 1.01) kb = 0;
+      document.documentElement.style.setProperty('--kb', (kb > 80 ? kb : 0) + 'px');
+    }
+    vv.addEventListener('resize', kbSync, { passive: true }); vv.addEventListener('scroll', kbSync, { passive: true });
+    kbSync();
+  })();
+  // keyboard opening / closing re-positions the page on iPhone: let it settle before counting scroll again
     function onFieldFocus(ev) { var t = ev.target; if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName || '')) { settle(); rebase(); } }
     document.addEventListener('focusin', onFieldFocus, true);
     document.addEventListener('focusout', onFieldFocus, true);
