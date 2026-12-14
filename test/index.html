@@ -9388,7 +9388,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   try { E.otStamp(S, Date.now()); } catch (e) {} // r176: baseline for OT guideline sync (no timestamp change on an untouched install)
   var T = E.today(), tp = E.parts(T);
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-test-f3b2650b2b26'; }
+  function buildTag() { return 'Build r180 · patrol-test-b2c5f2c7d09b'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, payOpen: {}, calPeek: null, calPeekPicker: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -14234,21 +14234,24 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (CL.dirAccessLoaded && !force) return Promise.resolve();
     var c = cloudClient();
     var jobs = [];
+    // r181a: a failed check (offline, network blip) answers null, not false: it must neither lock a verified member out nor mark the answer as loaded
     jobs.push(Promise.resolve(c.rpc('is_directory_verified')).then(q).then(function (v) {
       return v === true || !!(v && (v.is_directory_verified === true || v === 'true'));
-    }).catch(function () { return false; }));
+    }).catch(function () { return null; }));
     jobs.push(Promise.resolve(c.from('directory_access_requests').select('id,status,created_at,decided_at,note').order('created_at', { ascending: false }).limit(8)).then(q).catch(function () { return []; }));
     if (isDirectoryAdmin()) {
       jobs.push(Promise.resolve(c.from('directory_access_requests').select('id').eq('status', 'pending')).then(q).catch(function () { return []; }));
     }
     CL.dirAccessLoading = Promise.all(jobs).then(function (parts) {
-      var verified = !!parts[0] || isDirectoryAdmin();
+      var failed = parts[0] === null && !isDirectoryAdmin();
+      var verified = failed ? !!CL.dirVerified : (!!parts[0] || isDirectoryAdmin());
       var reqs = parts[1] || [];
       CL.dirVerified = verified;
+      CL.dirAccessAt = Date.now();
       CL.dirReq = latestDirRequest(reqs);
       CL.dirPendingCount = isDirectoryAdmin() ? ((parts[2] || []).length) : 0;
-      CL.dirAccessLoaded = true;
-      if (!verified) { closeVerifiedDirectoryPdf(); closeVerifiedContacts(); }
+      CL.dirAccessLoaded = !failed;
+      if (!verified && !failed) { closeVerifiedDirectoryPdf(); closeVerifiedContacts(); }
       refreshDirVerifiedUi();
       var badge = document.getElementById('dirAccessBadge');
       if (badge) { badge.hidden = !CL.dirPendingCount; badge.textContent = CL.dirPendingCount ? String(CL.dirPendingCount) : ''; }
@@ -14256,6 +14259,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       refreshDirVerifiedUi();
     }).then(function () { CL.dirAccessLoading = null; });
     return CL.dirAccessLoading;
+  }
+  // r181a: verified access was granted (an admin grant with no request, or the server says "already verified"): turn it on here right away.
+  function dirAccessActivate() {
+    CL.dirVerified = true; CL.dirAccessLoaded = true; CL.dirAccessAt = Date.now();
+    if (CL.dirReq && CL.dirReq.status === 'pending') CL.dirReq = Object.assign({}, CL.dirReq, { status: 'approved' });
+    refreshDirVerifiedUi();
+    return refreshDirAccess(true);
   }
   function vdirGateHtml() {
     if (!CL.enabled) return '';
@@ -15134,7 +15144,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var chips = '<div class="dirfilter">' + dirFilterBtnHtml() + '<div class="dirchips" data-sec="5g" id="dirChips"' + (ui.dirFilterOpen ? '' : ' hidden') + '>' + DIR_CHIPS.map(function (x) {
       return '<button type="button" class="chip' + (chip === x.id ? ' on' : '') + '" data-act="dirChip" data-kind="' + esc(x.id) + '">' + esc(x.label) + '</button>';
     }).join('') + '</div></div>';
-    if (dirAccessReady()) refreshDirAccess();
+    if (dirAccessReady()) refreshDirAccess(!CL.dirVerified && !isDirectoryAdmin() && Date.now() - (CL.dirAccessAt || 0) > 15000); // r181a: an old "not verified" answer is re-checked on each visit
     setTimeout(syncDirSearching, 0);
     return suggestBar('Directory') + '<div class="card search-pin" data-sec="5f" id="dirSearchPin"><h3>Directory</h3>' +
       '<input id="dirQ" class="dirq" type="search" value="' + esc(q) + '" placeholder="Name, number, category, or phone" aria-label="Search the directory" autocomplete="off">' +
@@ -17811,6 +17821,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         try {
           CL.msgChan = cloudClient().channel('user-messages')
             .on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, function () {
+              if (!CL.dirVerified && dirAccessReady()) refreshDirAccess(true); // r181a: a grant sends a notice, so a member who is waiting sees access appear right away
               inboxCount();
               if (document.getElementById('inboxList')) inboxSheet();
               else if (document.getElementById('msgList')) userInboxSheet(ui.msgOpenKey);
@@ -21960,7 +21971,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         toast('Request sent');
         CL.dirAccessLoaded = false;
         return refreshDirAccess(true);
-      }, function (e) { if (t) t.disabled = false; toast(errText(e)); });
+      }, function (e) {
+        if (/already verified/i.test(errText(e))) { toast('You already have verified access'); dirAccessActivate(); return; } // r181a
+        if (t) t.disabled = false; toast(errText(e));
+      });
     },
     dirOpenPdf: function (t) {
       if (t) t.disabled = true;
