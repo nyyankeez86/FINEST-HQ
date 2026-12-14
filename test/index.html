@@ -472,6 +472,10 @@ html[data-theme="dark"] .tcchcard .cfchanges{color:var(--ink)}
 .otstartmode .pick{flex:1 1 calc(50% - 4px);justify-content:center;text-align:center}
 .sheet-bg{position:fixed;inset:0;background:rgba(5,15,30,.55);z-index:50;display:flex;align-items:flex-end;justify-content:center;padding-top:var(--safe-top, env(safe-area-inset-top, 0px));animation:fade .15s}.sheet-bg::before{content:"";position:absolute;top:0;left:0;right:0;height:var(--safe-top, env(safe-area-inset-top, 0px));background:var(--navy);background-image:none;pointer-events:none}
 .sheet{background:var(--sheet-bg,#fff);color:var(--ink);width:100%;max-width:560px;max-height:calc(100dvh - var(--safe-top, env(safe-area-inset-top, 0px)) - 8px);overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;border-radius:18px 18px 0 0;padding:0 16px calc(18px + env(safe-area-inset-bottom));scroll-padding-top:96px;animation:up .18s ease-out}
+/* r181b: floating Save button on Settings and Edit / New entry (rank & assignment): sticks to the bottom of the sheet at every scroll position, above the iPhone home indicator (safe-area inset). */
+.savefoot{position:sticky;bottom:calc(var(--kb, 0px) - 18px - var(--safe-bottom, env(safe-area-inset-bottom, 0px)));z-index:7;margin:14px -16px calc(-18px - var(--safe-bottom, env(safe-area-inset-bottom, 0px)));padding:10px 16px calc(10px + var(--safe-bottom, env(safe-area-inset-bottom, 0px)));background:var(--sheet-bg,#fff);border-top:1px solid var(--line,#cfd6e2);box-shadow:0 -6px 16px rgba(5,15,30,.10)}
+.savefoot .btn{min-height:44px;margin:0}
+.sheet:has(.savefoot){scroll-padding-bottom:calc(84px + var(--kb, 0px));padding-bottom:calc(18px + var(--safe-bottom, env(safe-area-inset-bottom, 0px)) + var(--kb, 0px))}
 body.scroll-lock{position:fixed;left:0;right:0;width:100%;overflow:hidden;overscroll-behavior:none}
 .cfm,.sugpop .sugcard,.mcal{overscroll-behavior:contain;touch-action:pan-y}
 .sheet .swrow,.swrow{touch-action:pan-x pan-y}
@@ -9388,7 +9392,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   try { E.otStamp(S, Date.now()); } catch (e) {} // r176: baseline for OT guideline sync (no timestamp change on an untouched install)
   var T = E.today(), tp = E.parts(T);
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-test-b2c5f2c7d09b'; }
+  function buildTag() { return 'Build r180 · patrol-test-c3ec948c51b2'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, payOpen: {}, calPeek: null, calPeekPicker: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -20913,7 +20917,6 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '<div class="row" id="stOvWrap"' + (p.rateOverride || !E.payPlacement(profNow()).ok || !(E.payPlacement(profNow()).cashOT || E.payPlacement(profNow()).ceaOT) ? '' : ' hidden') + '><div class="field"><label for="stRate">Own hourly rate ($)</label><input id="stRate" type="number" inputmode="decimal" min="0" step="0.01" value="' + esc(p.rate) + '"></div>' +
       '<div class="field"><label for="stMult">OT multiplier</label><input id="stMult" type="number" inputmode="decimal" min="1" step="0.05" value="' + esc(s.multiplier) + '"><div class="hint">Only used with your own rate.</div></div></div>' +
       balancesHtml() +
-      '<button class="btn primary block" data-act="stSave">Save settings</button>' +
       settingsFold('mapsHead', '9f', 'Google Maps API key (optional)',
         '<div class="muted" style="font-size:13px;margin-bottom:8px">Navigate buttons and address suggestions work without a key. Add your own key to get Google Places suggestions. The key needs the Maps JavaScript API and Places API enabled; restrict it to this site in Google Cloud.</div>' +
         '<div class="field"><label for="stMapsKey">Google Maps API key (optional)</label><input id="stMapsKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste your key" value="' + esc(mapsKey()) + '"><div class="hint">Stored on this device and, when you\'re signed in, privately in your account (only you can read it). Never in the app code.' + (mapsKey() ? ' A key is saved.' : ' No key saved.') + '</div></div>' +
@@ -20938,7 +20941,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         '<button type="button" class="' + ((s.defaultCalendar || 'google') === 'apple' ? 'on' : '') + '" data-act="calDefault" data-v="apple">Apple</button></div>' +
       '<h3 style="margin-top:20px" data-sec="9m">Subscribe to calendar</h3>' + calendarSubscribeHtml() +
       '<button class="btn danger block" data-act="reset" data-sec="9k" style="margin-top:20px">Erase all data</button>' +
-      '<p class="build-tag muted" id="appBuildTag">' + buildTag() + '</p>');
+      '<p class="build-tag muted" id="appBuildTag">' + buildTag() + '</p>' +
+      '<div class="savefoot" id="stSaveFoot"><button class="btn primary block" data-act="stSave">Save settings</button></div>');
     loadRecoveryEmail();
   }
 
@@ -21217,8 +21221,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '<div id="heTourWrap" data-sec="10f"' + (pduNow ? ' hidden' : '') + '>' + tourField('heTour', E.fmtHM(base.tourLen || 480), 'Default tour length', 'heStart') +
       '<div class="field"><label for="heStart">Tour start time (optional)</label><input id="heStart" class="timeIn" inputmode="numeric" pattern="[0-9:]*" maxlength="5" autocomplete="off" placeholder="HH:MM" value="' + esc(base.tourStart || '') + '"><div class="hint">Used for every day of this entry. You can still change one day from the calendar.</div></div></div>' +
       '<div class="hdiff" id="heDiff" role="status" aria-live="polite"></div>' +
-      '<button class="btn primary block" data-act="histSave" data-id="' + esc(rec ? rec.id : '') + '" id="heSave">' + (isNew ? 'Save new entry' : 'Save changes') + '</button>' +
-      '<button class="btn block" data-act="histBack" style="margin-top:8px">Back to Settings</button></div>', 'Rank & assignment');
+      '<button class="btn block" data-act="histBack" style="margin-top:8px">Back to Settings</button></div>' +
+      '<div class="savefoot" id="heSaveFoot">' + '<button class="btn primary block" data-act="histSave" data-id="' + esc(rec ? rec.id : '') + '" id="heSave">' + (isNew ? 'Save new entry' : 'Save changes') + '</button>' + '</div>', 'Rank & assignment');
     chartHint('he'); syncFlipChips('he'); syncPickerPressed('he'); tourPrev('heTour'); histDiffLine(); cmdChanged('he'); heInvSync();
   }
   function heInvSync() { var r = ((document.getElementById('heRank') || {}).value || ''), w = document.getElementById('heInvWrap'); if (w) w.hidden = !E.isDetectiveRank(r); }
@@ -24046,7 +24050,18 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }
     window.addEventListener('scroll', onScroll, { passive: true });
     if (window.visualViewport) { window.visualViewport.addEventListener('scroll', onScroll, { passive: true }); window.visualViewport.addEventListener('resize', onVvResize, { passive: true }); }
-    // keyboard opening / closing re-positions the page on iPhone: let it settle before counting scroll again
+    // r181b: on-screen keyboard height -> --kb, so the floating Save footer stays above the keyboard
+  (function () {
+    var vv = window.visualViewport; if (!vv) return;
+    function kbSync() {
+      var kb = Math.max(0, Math.round(window.innerHeight - vv.height - (vv.offsetTop || 0)));
+      if (vv.scale && vv.scale > 1.01) kb = 0;
+      document.documentElement.style.setProperty('--kb', (kb > 80 ? kb : 0) + 'px');
+    }
+    vv.addEventListener('resize', kbSync, { passive: true }); vv.addEventListener('scroll', kbSync, { passive: true });
+    kbSync();
+  })();
+  // keyboard opening / closing re-positions the page on iPhone: let it settle before counting scroll again
     function onFieldFocus(ev) { var t = ev.target; if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName || '')) { settle(); rebase(); } }
     document.addEventListener('focusin', onFieldFocus, true);
     document.addEventListener('focusout', onFieldFocus, true);
