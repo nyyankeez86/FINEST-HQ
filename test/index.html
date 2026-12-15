@@ -496,6 +496,7 @@ html[data-theme="dark"] .tcchcard .cfchanges{color:var(--ink)}
 #drawerRoot .drprof{min-height:64px;gap:12px}
 #drawerRoot .drav{width:46px;height:46px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:800;font-size:16px;flex:none}
 #drawerRoot .drnm{font-weight:800;font-size:16px}#drawerRoot .drsub{font-size:13px;color:var(--muted);font-weight:600}
+.pedgrp{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 #sheetRoot .drpedact{display:flex;align-items:center;gap:10px;width:100%;padding:6px 12px;border:0;background:transparent;font:inherit;font-size:15px;font-weight:600;text-align:left;cursor:pointer}
 #sheetRoot .drpedact .drt{flex:1}
 #sheetRoot .drpedact small{display:block;font-weight:400;color:var(--muted);font-size:12px}
@@ -503,12 +504,22 @@ html[data-theme="dark"] .tcchcard .cfchanges{color:var(--ink)}
 .pedform .pedfld{display:flex;align-items:center;gap:10px;padding:4px 0}
 .pedform .pedfld label{flex:0 0 42%;font-size:14px;color:var(--muted);font-weight:600}
 .pedform .pedfld input,.pedform .pedfld select{flex:1;min-width:0;min-height:40px;height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font:inherit;font-size:15px;background:var(--input-bg,#fff);color:var(--ink)}
-#drawerRoot .drline{display:block;font-size:14px;line-height:1.25}
+#drawerRoot .drline{display:block;font-size:12.5px;line-height:1.25;white-space:nowrap}
 .drpedact{color:var(--accent,#1d4ed8)}
 #drawerRoot .drpedbtn{display:block;padding:0}
 #drawerRoot .drpedact{color:var(--accent,#1d4ed8)}
 .pedsum{border-top:1px solid var(--line)}
 .pedsum .pedsumt{font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;padding:8px 12px 4px}
+.pedsrow>button.pedsmain{display:flex;align-items:center;gap:8px;flex:1;min-width:0;min-height:40px;border:0;background:transparent;color:inherit;font:inherit;text-align:left;padding:0;cursor:pointer}
+.pedsmain .pedsrt{font-weight:700;flex:0 0 auto}
+.pedsmain{flex-wrap:wrap}
+.pedsmain .pedscmd{flex:1 1 auto;min-width:0}
+.pedsmain .pedsdate{color:var(--muted);flex:0 0 auto}
+.pedrb{min-height:36px !important;min-width:44px;padding:0 8px}
+.pedrb[disabled]{opacity:.4}
+.pedsum .pedsumt{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pednew{min-height:36px !important;text-transform:none;letter-spacing:0;white-space:nowrap;flex:0 0 auto}
+.pedsum .pedsumt>span{flex:1}
 .pedsrow{display:flex;align-items:center;gap:8px;width:100%;min-height:40px;padding:4px 12px;border:0;border-top:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:13px;text-align:left;cursor:pointer}
 .pedsrow>span:not(.drchev):not(.pedcur){flex:1;min-width:0}
 .pedsrow .drchev{margin-left:auto;color:var(--muted);font-size:20px}
@@ -9454,7 +9465,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   try { E.otStamp(S, Date.now()); } catch (e) {} // r176: baseline for OT guideline sync (no timestamp change on an untouched install)
   var T = E.today(), tp = E.parts(T);
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-test-941eda158328'; }
+  function buildTag() { return 'Build r180 · patrol-test-1163ffa6e640'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, payOpen: {}, calPeek: null, calPeekPicker: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -21062,10 +21073,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return l.map(function (r, i) { if (i !== 0) return r; var c = Object.assign({}, r, pedSnap(p, r.effective)); c.id = r.id; c.supervisorRankName = r.supervisorRankName; c.supervisorCommand = r.supervisorCommand; c.authorizingExecutive = r.authorizingExecutive; c.current = true; return c; });
   }
   function pedSyncCurrent() { var l = pedSorted(); if (!l.length) return; var c = l[0], n = pedSnap(S.profile || {}, c.effective); ['rank', 'firstName', 'lastName', 'middleInitial', 'shieldNumber', 'taxNumber', 'refNumber', 'command'].forEach(function (k) { c[k] = n[k]; }); }
-  function pedSummaryHtml() {
+  function pedSummaryHtml() { // r183c v3: rows show rank, command, effective date, with Edit / Delete; New record on the caption line
     var l = pedRecords();
-    return '<div class="pedsum" id="pedSummary"><div class="pedsumt">Pedigree records &middot; newest = current</div>' + l.map(function (r) {
-      return '<button type="button" class="pedsrow" data-act="pedOpen" data-id="' + esc(r.id) + '"><b>' + esc(pedFmt(r.effective) || 'No date') + '</b><span>' + esc([r.rank, r.command].filter(Boolean).join(' \u00b7 ') || 'Not set') + '</span>' + (r.current ? '<span class="pedcur">Current</span>' : '') + '<span class="drchev" aria-hidden="true">&rsaquo;</span></button>';
+    return '<div class="pedsum" id="pedSummary"><div class="pedsumt"><span>Pedigree records &middot; newest = current</span><button type="button" class="btn sm pednew" data-act="pedCopy" id="pedNewRec">+ New record</button></div>' + l.map(function (r) {
+      var canDel = l.length > 1 && !r.current;
+      return '<div class="pedsrow" data-id="' + esc(r.id) + '"><button type="button" class="pedsmain" data-act="pedOpen" data-id="' + esc(r.id) + '"><span class="pedsrt">' + esc(r.rank || 'Not set') + '</span><span class="pedscmd">' + esc(r.command || 'Not set') + '</span><span class="pedsdate">' + esc(pedFmt(r.effective) || 'No date') + '</span>' + (r.current ? '<span class="pedcur">Current</span>' : '') + '</button>' +
+        '<button type="button" class="btn sm pedrb" data-act="pedEditRec" data-id="' + esc(r.id) + '" aria-label="Edit record">Edit</button>' +
+        '<button type="button" class="btn sm danger pedrb" data-act="pedDelRec" data-id="' + esc(r.id) + '" aria-label="Delete record"' + (canDel ? '' : ' disabled aria-disabled="true" title="' + (l.length === 1 ? 'The only record cannot be deleted' : 'The current record cannot be deleted') + '"') + '>Delete</button></div>';
     }).join('') + '</div>';
   }
   function pedFieldsHtml(r) {
@@ -21094,8 +21108,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       inp('pgExec', 'Authorizing executive', cur.authorizingExecutive) +
       '<div class="pedfld"><label for="pgEff">Effective date</label><input id="pgEff" type="date" class="dateIn" value="' + esc(cur.effective || '') + '"></div>' +
       '<button type="button" class="btn primary block" data-act="pedSave" id="pedSave" style="min-height:44px;margin-top:8px">Save</button></div>' +
-      '<div class="grp" style="margin-top:12px"><button type="button" class="drow drpedact" data-act="pedCopy" id="pedCopyPage" style="min-height:46px;border-top:0"><span class="drt">+ Copy to new pedigree<small>Starts a new pedigree page; earlier pages stay in history</small></span><span class="drchev" aria-hidden="true">&rsaquo;</span></button>' +
+      '<div class="pedgrp" style="margin-top:12px"><button type="button" class="drow drpedact" data-act="pedCopy" id="pedCopyPage" style="min-height:46px;border-top:0"><span class="drt">+ Copy to new pedigree<small>Starts a new pedigree page; earlier pages stay in history</small></span><span class="drchev" aria-hidden="true">&rsaquo;</span></button>' +
       pedSummaryHtml() + '</div>';
+    h = '<div style="display:flex;justify-content:flex-end;margin:0 0 4px"><button type="button" class="btn" data-act="menuProfile" id="pedEdit" style="min-height:40px">Profile, pay &amp; assignment</button></div>' + h;
     openSheet('Pedigree Record', h, 'Pedigree');
   }
   function pedListSheet() { pedPage(); }
@@ -21104,9 +21119,53 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     openSheet('Pedigree records', '<div class="muted" style="font-size:13px;margin:2px 0 8px">Each pedigree page is kept as history. Tap a record to see all its fields.</div><div class="grp pedlist">' + pedSummaryHtml() + '</div>' +
       '<button type="button" class="btn block" data-act="pedCopy" id="pedCopyList" style="margin-top:12px;min-height:44px">+ Copy to new pedigree</button>', 'Pedigree');
   }
-  function pedRecordSheet(id) {
+  function pedRecordSheet(id, edit) {
     var r = pedRecords().filter(function (x) { return x.id === id; })[0]; if (!r) return;
-    openSheet('Pedigree record', '<button type="button" class="btn" data-act="pedBack" id="pedBack" style="min-height:40px;margin:0 0 6px">&lsaquo; Back to Pedigree</button><div class="muted" id="pedRecNote" style="font-size:13px;margin:2px 0 8px">Effective ' + esc(pedFmt(r.effective) || 'not set') + (r.current ? ' &middot; current' : ' &middot; earlier record (history)') + '</div><div class="pedfull" id="pedRecordFull">' + pedFieldsHtml(r) + '</div>', 'Pedigree');
+    var note = '<div class="muted" id="pedRecNote" style="font-size:13px;margin:2px 0 8px">Effective ' + esc(pedFmt(r.effective) || 'not set') + (r.current ? ' &middot; current' : ' &middot; earlier record (history)') + '</div>';
+    var back = '<button type="button" class="btn" data-act="pedBack" id="pedBack" style="min-height:40px;margin:0 0 6px">&lsaquo; Back to Pedigree</button>';
+    if (!edit) { openSheet('Pedigree record', back + note + '<div class="pedfull" id="pedRecordFull">' + pedFieldsHtml(r) + '</div>', 'Pedigree'); return; }
+    var inp = function (f, label, val, attrs) { return '<div class="pedfld"><label for="pe' + f + '">' + label + '</label><input id="pe' + f + '" value="' + esc(val || '') + '" autocomplete="off"' + (attrs || '') + '></div>'; };
+    var opts = C.ranks.map(function (x) { return '<option value="' + esc(x.label) + '"' + (r.rank === x.label ? ' selected' : '') + '>' + esc(x.label) + '</option>'; }).join('');
+    if (r.rank && !C.ranks.some(function (x) { return x.label === r.rank; })) opts = '<option value="' + esc(r.rank) + '" selected>' + esc(r.rank) + '</option>' + opts;
+    var h = back + note + '<div class="pedform" id="pedRecForm" data-id="' + esc(r.id) + '">' +
+      '<div class="pedfld"><label for="peRank">Rank</label><select id="peRank"><option value="">Choose rank&hellip;</option>' + opts + '</select></div>' +
+      inp('First', 'First name', r.firstName) + inp('Last', 'Last name', r.lastName) + inp('MI', 'Middle initial', r.middleInitial, ' maxlength="1" autocapitalize="characters"') +
+      inp('Shield', 'Shield number', r.shieldNumber, ' inputmode="numeric"') + inp('Tax', 'Tax number', r.taxNumber, ' inputmode="numeric"') + inp('Ref', 'Reference number', r.refNumber, ' inputmode="numeric"') +
+      inp('Cmd', 'Command', r.command) + inp('Sup', 'Supervisor rank/name', r.supervisorRankName) + inp('SupCmd', 'Supervisor command', r.supervisorCommand) + inp('Exec', 'Authorizing executive', r.authorizingExecutive) +
+      '<div class="pedfld"><label for="peEff">Effective date</label><input id="peEff" type="date" class="dateIn" value="' + esc(r.effective || '') + '"></div>' +
+      '<button type="button" class="btn primary block" data-act="pedRecSave" data-id="' + esc(r.id) + '" id="pedRecSave" style="min-height:44px;margin-top:8px">Save</button></div>';
+    openSheet('Edit pedigree record', h, 'Pedigree');
+  }
+  function pedRecSave(id) {
+    var g = function (f) { var e = document.getElementById('pe' + f); return e ? e.value.trim() : ''; };
+    var list = pedRecords(), r = list.filter(function (x) { return x.id === id; })[0]; if (!r) return;
+    var vals = { rank: g('Rank'), firstName: g('First'), lastName: g('Last'), middleInitial: E.normMiddleInitial(g('MI')), shieldNumber: g('Shield'), taxNumber: g('Tax'), refNumber: g('Ref'), command: g('Cmd'), supervisorRankName: g('Sup'), supervisorCommand: g('SupCmd'), authorizingExecutive: g('Exec') };
+    var ef = g('Eff'); if (ef && !/^\d{4}-\d{2}-\d{2}$/.test(ef)) { toast('Enter a valid effective date'); return; }
+    var p = S.profile;
+    if (r.current) {
+      var ro = C.ranks.filter(function (x) { return x.label === vals.rank; })[0];
+      if (ro) { p.rank = ro.id; var hr = E.histAt(p.assignHist, E.toISO(T)); if (hr) hr.rank = ro.id; E.syncHist(p); }
+      else if (vals.rank) { p.rank = 'other'; p.rankOther = vals.rank; }
+      p.firstName = vals.firstName; p.lastName = vals.lastName; p.middleInitial = vals.middleInitial;
+      p.shieldNumber = vals.shieldNumber; p.taxNumber = vals.taxNumber; p.refNumber = vals.refNumber;
+      p.name = E.formatFullName(p) || p.name;
+      var old = p.command && p.command.name ? p.command.name : '';
+      if (vals.command !== old) p.command = vals.command ? { id: 'other', name: vals.command, address: '' } : null;
+    }
+    var pages = pedPages(); if (!pages.length) { var f0 = pedSnap(p); f0.created = 1; f0.id = r.id === 'live' ? f0.id : r.id; pages.push(f0); }
+    var st = pages.filter(function (x) { return x.id === r.id; })[0] || pedSorted()[0];
+    Object.keys(vals).forEach(function (k) { st[k] = vals[k]; });
+    st.effective = ef;
+    if (r.current) pedSyncCurrent(), st.effective = ef;
+    save(); render(); pedPage(); toast('Pedigree record saved');
+  }
+  function pedDelAsk(id) {
+    var list = pedRecords(), r = list.filter(function (x) { return x.id === id; })[0]; if (!r) return;
+    if (list.length <= 1) { toast('The only pedigree record cannot be deleted'); return; }
+    if (r.current) { toast('The current pedigree record cannot be deleted'); return; }
+    choiceDlg({ title: 'Delete this pedigree record?', body: '<p style="margin:0">Delete the record <b>' + esc([r.rank, r.command].filter(Boolean).join(' \u00b7 ')) + '</b>, effective ' + esc(pedFmt(r.effective) || 'no date') + '? This cannot be undone.</p>',
+      choices: [{ id: 'del', label: 'Delete record', danger: true }],
+      onChoice: function (c) { if (c !== 'del') return; var pg = pedPages(); S.profile.pedigreePages = pg.filter(function (x) { return x.id !== id; }); save(); render(); pedPage(); toast('Pedigree record deleted'); } });
   }
   function pedCopyAsk() {
     var today = E.toISO(E.today());
@@ -21723,6 +21782,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     },
     pedCopy: function () { pedCopyAsk(); },
     pedOpen: function (t) { pedRecordSheet(t.dataset.id); },
+    pedEditRec: function (t) { pedRecordSheet(t.dataset.id, true); },
+    pedDelRec: function (t) { pedDelAsk(t.dataset.id); },
+    pedRecSave: function (t) { pedRecSave(t.dataset.id); },
     pedBack: function () { pedListSheet(); },
     menuChart: function () { chartInfoSheet(); },
     chartInfoSave: function () { chartInfoSave(); },
