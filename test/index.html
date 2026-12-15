@@ -1816,9 +1816,17 @@ body.dark .otanmodal,html.dark .otanmodal{background:#0f1a2b;color:#e6ecf5}
 #adminOtpSheet .frbtn,#adminPwSheet .frbtn{margin-top:8px}
 </style>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-</head>
+<style id="testBarOffset">:root{--safe-top:calc(env(safe-area-inset-top, 0px) + 4px) !important}
+html body{padding-top:4px}
+.topstack{top:4px !important}
+#dirSearchPin.search-pin{top:calc(var(--stackh,72px) + 4px) !important}
+.slipflow,#sugAttachWrap,#vdirPdfWrap,#vlistWrap,.frwrap{top:calc(env(safe-area-inset-top, 0px) + 4px) !important}
+.slipflow{padding-top:0 !important}
+body.sugpick #sheetRoot .sheet-bg{padding-top:calc(60px + env(safe-area-inset-top,0px)) !important}
+#bootSplash{top:calc(env(safe-area-inset-top, 0px) + 4px) !important}
+</style></head>
 <body>
-<div id="testBuildBanner" role="note" style="position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 64px);z-index:2147483000;display:flex;justify-content:center;pointer-events:none"><span style="background:#dc2626;color:#fff;font:800 12px/1 system-ui,-apple-system,sans-serif;letter-spacing:.06em;padding:6px 12px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.3)">TEST BUILD &middot; not the live app</span></div>
+<div id="testBuildBanner" role="note" aria-label="Test build &middot; not the live app" title="Test build &middot; not the live app" style="position:fixed;left:0;right:0;top:env(safe-area-inset-top, 0px);height:4px;background:#dc2626;z-index:2147483647;pointer-events:none"></div>
 <div id="safeTop" aria-hidden="true"></div>
 <div id="bootSplash" role="img" aria-label="On The Job"><img id="bootSplashPoster" src="icons/finest-hq-in-shield.png" alt="On The Job"><img id="bootSplashAnim" src="startup.webp" alt="" aria-hidden="true"><video id="bootSplashVideo" muted playsinline webkit-playsinline autoplay preload="auto" controls="false" disablepictureinpicture controlslist="nodownload nofullscreen noremoteplayback" data-src="startup.mp4" aria-hidden="true"></video></div>
 <div id="app">
@@ -7708,6 +7716,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       var hay = hwyAlias(c.name + ' ' + (c.aka || '') + ' ' + c.boro + ' ' + c.address + ' ' + (c.phone || '') + ' ' + (CONFIG.commandGroups[c.kind] || '')).toLowerCase();
       return phoneHit || words.every(function (w) { return hay.indexOf(w) >= 0; });
     });
+    // v6: when the list is cut to a limit, put commands whose name starts with the typed text first,
+    // so e.g. "Detective Bureau" is not pushed out by the "Detective Borough ..." matches.
+    if (limit && s) {
+      var nq = function (t) { return String(t || '').toLowerCase().replace(/[.#]/g, ' ').replace(/\s+/g, ' ').trim(); };
+      var qs = nq(q), starts = function (c) { var n = nq(c.name); return n === qs || (qs.indexOf(' ') > 0 && n.indexOf(qs) === 0) ? 0 : 1; };
+      r = r.map(function (c, i) { return [starts(c), i, c]; }).sort(function (x, y) { return x[0] - y[0] || x[1] - y[1]; }).map(function (x) { return x[2]; });
+    }
     return limit ? r.slice(0, limit) : r;
   }
 
@@ -9468,7 +9483,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   try { E.otStamp(S, Date.now()); } catch (e) {} // r176: baseline for OT guideline sync (no timestamp change on an untouched install)
   var T = E.today(), tp = E.parts(T);
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-test-d950a782aab6'; }
+  function buildTag() { return 'Build r180 · patrol-test-87f2360c8244'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, payOpen: {}, calPeek: null, calPeekPicker: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -10019,6 +10034,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     document.body.classList.toggle('beta', isBeta());
     if (cloudGate()) { stopRetireTick(); return; }
     if (S.profile && !(Array.isArray(S.profile.assignHist) && S.profile.assignHist.length)) S.profile = E.migrateHist(S.profile, S.profile.hireDate || earliestEntry(S)); // e.g. a profile pulled from an older device
+    if (S.profile && pedMigrateHist()) { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} } // v6: 9C history -> Pedigree records (idempotent via srcHist)
     var onb = !S.profile;
     document.getElementById('tabs').hidden = onb;
     var ha = document.getElementById('headActs'); if (ha) ha.hidden = onb;
@@ -21001,6 +21017,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (linked && pf.rank) { out.rank = pf.rank; out.rankOther = pf.rank === 'other' ? (pf.rankOther || '') : ''; }
     return out;
   }
+  // v6: annual base-salary increase at the next step change, from the pay chart's base column. '' at top step or if data is missing.
+  function nextRaiseText(pl, nx) {
+    var a = pl && pl.row ? +pl.row.base : NaN, b = nx && nx.placement && nx.placement.row ? +nx.placement.row.base : NaN;
+    if (!isFinite(a) || !isFinite(b) || a <= 0 || b <= 0) return '';
+    var d = Math.round(b - a); if (!(d > 0)) return '';
+    return ' <span class="payraise" id="payNextRaise">+$' + d.toLocaleString('en-US') + '/yr</span>';
+  }
   function payCardHtml(p) {
     var pi = E.payInfo(p), pl = pi.placement, row = function (k, v, id) { return '<div class="payrow"' + (id ? ' id="' + id + '"' : '') + '><span>' + k + '</span><b>' + v + '</b></div>'; }, h = '';
     var rk = E.rankLabel(p) || 'No rank chosen';
@@ -21010,7 +21033,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         row('Step / grade', esc(pl.stepLabel)) + row('Longevity', esc(pl.bracket) + ' yrs' + (sv ? '<small>' + esc(sv.text) + ' of service</small>' : '')) +
         row('Hourly', money(pl.hourly), 'payHourly') + (pl.cashOT ? row('OT 1.5', money(pl.ot15)) + row('OT night', money(pl.otNight)) :
           row('Exchange 1 hr time', pl.exchange == null ? 'N/A' : money(pl.exchange)) + row('Overtime', ceaOTText(pl))) +
-        row('Next step change', nx ? esc(fmt(E.toDay(nx.date), 'mdy')) + '<small>' + esc(nx.label) + '</small>' : 'Top of chart') + '</div>';
+        row('Next step change', nx ? esc(fmt(E.toDay(nx.date), 'mdy')) + '<small>' + esc(nx.label) + nextRaiseText(pl, nx) + '</small>' : 'Top of chart') + '</div>';
       if (!pl.cashOT && !pl.ceaOT && !pi.override) h += '<div class="payprompt">The chart has no cash overtime rates for this rank. To estimate OT pay, tick &ldquo;Use my own hourly rate&rdquo; below.</div>';
       if (pl.prompts.indexOf('promo') >= 0) h += '<div class="payprompt">Add your promotion date above for the right step. Your hire date is being used for now.</div>';
       pl.notes.filter(function (n) { return !/^No promotion date/.test(n); }).forEach(function (n) { h += '<div class="paynote">' + esc(n) + '</div>'; });
@@ -21070,6 +21093,32 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function pedSnap(p, eff) { p = p || {}; return { id: 'pd' + uid(), created: Date.now(), effective: eff != null ? eff : pedLiveEff(p), rank: E.rankLabel(p) || '', firstName: p.firstName || '', lastName: p.lastName || '', middleInitial: p.middleInitial || '', shieldNumber: p.shieldNumber || '', taxNumber: p.taxNumber || '', refNumber: p.refNumber || '', command: p.command && p.command.name ? p.command.name : '', supervisorRankName: '', supervisorCommand: '', authorizingExecutive: '' }; }
   function pedPages() { var p = S.profile || {}; if (!Array.isArray(p.pedigreePages)) p.pedigreePages = []; return p.pedigreePages; }
   function pedSorted() { return pedPages().slice().sort(function (a, b) { var d = String(b.effective || '').localeCompare(String(a.effective || '')); return d || ((b.created || 0) - (a.created || 0)); }); }
+  // v6: bring old box 9C Rank & assignment history (assignHist, read only) into the Pedigree records list.
+  function pedMigrateHist() {
+    var p = S.profile; if (!p || !Array.isArray(p.assignHist) || !p.assignHist.length) return false;
+    var hist = E.sortHist(p.assignHist).filter(function (r) { return r.id; }); if (!hist.length) return false;
+    var pages = pedPages(), changed = false, dropped = Array.isArray(p.pedHistDropped) ? p.pedHistDropped : [];
+    var norm = function (t) { return String(t || '').toLowerCase().replace(/\s+/g, ' ').trim(); };
+    var hRank = function (r) { return E.rankLabel(r) || ''; };
+    var hCmd = function (r) { return r.command && r.command.name ? r.command.name : ''; };
+    var newest = hist[hist.length - 1];
+    if (pages.length) {
+      var cur = pedSorted()[0];
+      if (cur && !cur.srcHist && norm(cur.rank) === norm(hRank(newest)) && norm(cur.command) === norm(hCmd(newest))) {
+        cur.srcHist = newest.id; changed = true;
+        if (!cur.effective && newest.effective) cur.effective = newest.effective;
+      }
+    }
+    hist.forEach(function (r) {
+      if (pages.some(function (x) { return x.srcHist === r.id; }) || dropped.indexOf(r.id) >= 0) return;
+      var pg = pedSnap(p, r.effective || '');
+      pg.srcHist = r.id; pg.effective = r.effective || '';
+      pg.rank = hRank(r) || pg.rank; pg.command = hCmd(r) || pg.command;
+      ['firstName', 'lastName', 'middleInitial', 'shieldNumber', 'taxNumber', 'refNumber'].forEach(function (f) { if (r[f]) pg[f] = r[f]; });
+      pages.push(pg); changed = true;
+    });
+    return changed;
+  }
   function pedRecords() {
     var l = pedSorted(), p = S.profile || {};
     if (!l.length) { var s0 = pedSnap(p); s0.id = 'live'; s0.current = true; return [s0]; }
@@ -21094,12 +21143,15 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return [E.rankAbbr(p), nm].filter(Boolean).join(' ');
   }
   function pedCmdLine(p) { return p.command && p.command.name ? p.command.name : ''; }
-  function pedPage() { // r183c v2: separate full "Pedigree Record" page with editable fields
+  var pedEditMode = false;
+  function pedPage(edit) { // v6: view-only by default; Edit switches to the editable form
+    pedEditMode = edit === true;
     closeDrawer();
     var p = S.profile || {}, cur = pedRecords()[0];
     var inp = function (id, label, val, attrs) { return '<div class="pedfld"><label for="' + id + '">' + label + '</label><input id="' + id + '" value="' + esc(val || '') + '" autocomplete="off"' + (attrs || '') + '></div>'; };
     var rankOpts = C.ranks.map(function (r) { return '<option value="' + r.id + '"' + (p.rank === r.id ? ' selected' : '') + '>' + esc(r.label) + '</option>'; }).join('');
-    var h = '<div class="pedform" id="pedForm">' +
+    var viewH = '<div class="pedview" id="pedView"><div style="display:flex;justify-content:flex-end;margin:0 0 4px"><button type="button" class="btn" data-act="pedEditMode" id="pedEditBtn" style="min-height:40px">Edit</button></div><div class="pedfull" id="pedViewFields">' + pedFieldsHtml(cur) + '</div></div>';
+    var h = (!pedEditMode ? viewH : '<div class="pedform" id="pedForm">' +
       '<div class="pedfld"><label for="pgRank">Rank</label><select id="pgRank"><option value="">Choose rank&hellip;</option>' + rankOpts + '</select></div>' +
       inp('pgFirst', 'First name', p.firstName) + inp('pgLast', 'Last name', p.lastName) +
       inp('pgMI', 'Middle initial', p.middleInitial, ' maxlength="1" autocapitalize="characters"') +
@@ -21111,7 +21163,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       inp('pgSupCmd', 'Supervisor command', cur.supervisorCommand) +
       inp('pgExec', 'Authorizing executive', cur.authorizingExecutive) +
       '<div class="pedfld"><label for="pgEff">Effective date</label><input id="pgEff" type="date" class="dateIn" value="' + esc(cur.effective || '') + '"></div>' +
-      '<button type="button" class="btn primary block" data-act="pedSave" id="pedSave" style="min-height:44px;margin-top:8px">Save</button></div>' +
+      '<div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="btn" data-act="pedCancelEdit" id="pedCancelEdit" style="min-height:44px;flex:1">Cancel</button><button type="button" class="btn primary" data-act="pedSave" id="pedSave" style="min-height:44px;flex:2">Save</button></div></div>') +
       '<div class="pedgrp" style="margin-top:12px"><button type="button" class="drow drpedact" data-act="pedCopy" id="pedCopyPage" style="min-height:46px;border-top:0"><span class="drt">+ Copy to new pedigree<small>Starts a new pedigree page; earlier pages stay in history</small></span><span class="drchev" aria-hidden="true">&rsaquo;</span></button>' +
       pedSummaryHtml() + '</div>';
     h = '<div style="display:flex;justify-content:flex-end;margin:0 0 4px"><button type="button" class="btn" data-act="menuProfile" id="pedEdit" style="min-height:40px">Profile, pay &amp; assignment</button></div>' + h;
@@ -21169,7 +21221,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (r.current) { toast('The current pedigree record cannot be deleted'); return; }
     choiceDlg({ title: 'Delete this pedigree record?', body: '<p style="margin:0">Delete the record <b>' + esc([r.rank, r.command].filter(Boolean).join(' \u00b7 ')) + '</b>, effective ' + esc(pedFmt(r.effective) || 'no date') + '? This cannot be undone.</p>',
       choices: [{ id: 'del', label: 'Delete record', danger: true }],
-      onChoice: function (c) { if (c !== 'del') return; var pg = pedPages(); S.profile.pedigreePages = pg.filter(function (x) { return x.id !== id; }); save(); render(); pedPage(); toast('Pedigree record deleted'); } });
+      onChoice: function (c) { if (c !== 'del') return; var pg = pedPages(); var dd = pg.filter(function (x) { return x.id === id && x.srcHist; })[0]; if (dd) { if (!Array.isArray(S.profile.pedHistDropped)) S.profile.pedHistDropped = []; S.profile.pedHistDropped.push(dd.srcHist); } S.profile.pedigreePages = pg.filter(function (x) { return x.id !== id; }); save(); render(); pedPage(); toast('Pedigree record deleted'); } });
   }
   function pedCopyAsk() {
     var today = E.toISO(E.today());
@@ -21768,7 +21820,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     menuOpen: function () { openDrawer(); },
     menuClose: function () { closeDrawer(); },
     menuProfile: function () { settingsSheet('profile'); },
-    menuPedigree: function () { pedPage(); },
+    menuPedigree: function () { pedPage(false); },
+    pedEditMode: function () { pedPage(true); },
+    pedCancelEdit: function () { pedPage(false); },
     pedSave: function () {
       var g = function (id) { var e = document.getElementById(id); return e ? e.value.trim() : ''; };
       var p = S.profile; if (!p) return;
@@ -21782,7 +21836,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       var c = pedSorted()[0];
       c.supervisorRankName = g('pgSup'); c.supervisorCommand = g('pgSupCmd'); c.authorizingExecutive = g('pgExec');
       var ef = g('pgEff'); if (/^\d{4}-\d{2}-\d{2}$/.test(ef)) c.effective = ef;
-      pedSyncCurrent(); save(); render(); pedPage(); toast('Pedigree saved');
+      pedSyncCurrent(); save(); render(); pedPage(false); toast('Pedigree saved');
     },
     pedCopy: function () { pedCopyAsk(); },
     pedOpen: function (t) { pedRecordSheet(t.dataset.id); },
