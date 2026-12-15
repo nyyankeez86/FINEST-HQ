@@ -503,12 +503,25 @@ html[data-theme="dark"] .tcchcard .cfchanges{color:var(--ink)}
 #sheetRoot .drpedact .drchev{color:var(--muted);font-size:20px}
 .pedno{display:inline-block;min-width:18px;margin-right:4px;font-size:11px;font-weight:700;color:var(--muted);opacity:.85}
 .pedreq{color:#dc2626;font-weight:800}
-.pedform input.pedlocked,.pedform input:disabled{background:var(--line,#e5e7eb);color:var(--muted);opacity:.7}
+.field input.pedlocked,.field input:disabled.pedlocked,.pedform input.pedlocked,.pedform input:disabled{background:var(--line,#e5e7eb);color:var(--muted);opacity:.7}
 .pedform .pedbad{border-color:#dc2626 !important;box-shadow:0 0 0 1px #dc2626}
 .pederr{color:#b91c1c;background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:8px 10px;margin-top:8px;font-size:14px;font-weight:600}
 .pedcmdwrap{flex:1;min-width:0}.pedcmdwrap input{width:100%}
 .pedhint[hidden]{display:none !important}.pedhint{display:block;font-size:11px;color:var(--muted);font-weight:500;margin-top:1px}
 .pedform input[type="date"]::-webkit-date-and-time-value{text-align:center;margin:0}
+.pedtophead{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:48px;margin:0 0 6px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card,#fff);color:var(--ink);font:inherit;text-align:left;cursor:pointer;box-sizing:border-box}
+.pedtoptxt{display:flex;flex-direction:column;min-width:0;flex:1}
+.pedtopsum{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pedtopchev{flex:none;font-size:20px;line-height:1;transition:transform .15s}
+.pedtophead[aria-expanded="true"] .pedtopchev{transform:rotate(180deg)}
+.pedtopbody[hidden]{display:none !important}
+.pedform,.pedview,.pedtopbody{max-width:100%;min-width:0;box-sizing:border-box}
+.pedform .pedfld{max-width:100%;min-width:0}
+.pedform .pedfld label{min-width:0}
+.pedform .pedfld input,.pedform .pedfld select{box-sizing:border-box;width:100%;max-width:100%;min-width:0}
+.pedcmdwrap{max-width:100%;box-sizing:border-box}
+.pedcmdlist{max-width:100%;box-sizing:border-box;overflow-wrap:anywhere}
+.pedcmdlist .cmdopt,.pedcmdlist .cmdopt b,.pedcmdlist .cmdopt span{max-width:100%;overflow-wrap:anywhere;white-space:normal}
 .pedform .pedfld{display:flex;align-items:center;gap:10px;padding:4px 0}
 .pedform .pedfld label{flex:0 0 42%;font-size:14px;color:var(--muted);font-weight:600}
 .pedform .pedfld input,.pedform .pedfld select{flex:1;min-width:0;min-height:40px;height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font:inherit;font-size:15px;background:var(--input-bg,#fff);color:var(--ink)}
@@ -5792,7 +5805,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (!tax) e.taxNumber = 'Tax number is required'; else if (!/^\d+$/.test(tax)) e.taxNumber = 'Digits only'; else if (tax.length !== CONFIG.taxNumberDigits) e.taxNumber = 'Tax number must be exactly ' + CONFIG.taxNumberDigits + ' digits';
     var ref = String(p.refNumber || '').trim();
     if (!ref) e.refNumber = 'Reference number is required'; else if (!/^\d{7}$/.test(ref)) e.refNumber = 'Must be exactly 7 digits';
-    var sh = String(p.shieldNumber || '').trim(); if (sh && !/^\d+$/.test(sh)) e.shieldNumber = 'Digits only';
+    var sh = String(p.shieldNumber || '').trim();
+    if (!sh && p.rank && ['lt', 'lsa', 'lcd', 'capt', 'di', 'insp', 'depchief', 'asstchief'].indexOf(p.rank) < 0 && !(p.rank === 'other' && /lieutenant|\blt\b|l\.c\.d|l\.s\.a|captain|capt|inspector|insp|chief/.test(String(p.rankOther || '').toLowerCase()))) e.shieldNumber = 'Shield number is required'; // v7b: required below lieutenant (same rule as Pedigree)
+    else if (sh && !/^\d+$/.test(sh)) e.shieldNumber = 'Digits only';
     // Hire date / most recent promotion date: optional, ISO dates, not in the future, promotion on or after hire
     var hd = String(p.hireDate || '').trim(), pd = String(p.promotionDate || '').trim(), td = toISO(today());
     if (hd && !isISODate(hd)) e.hireDate = 'Use a valid date'; else if (hd > td) e.hireDate = 'Hire date can\'t be in the future';
@@ -9491,7 +9506,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   try { E.otStamp(S, Date.now()); } catch (e) {} // r176: baseline for OT guideline sync (no timestamp change on an untouched install)
   var T = E.today(), tp = E.parts(T);
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-test-9adce737d72e'; }
+  function buildTag() { return 'Build r180 · patrol-test-0a858a54fabf'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, payOpen: {}, calPeek: null, calPeekPicker: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -10097,7 +10112,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
 
   var PF = [['firstName', 'First', 'First name', 'given-name', 'text'], ['middleInitial', 'MI', 'M.I.', 'additional-name', 'mi'], ['lastName', 'Last', 'Last name', 'family-name', 'text'],
-    ['taxNumber', 'Tax', 'Tax number', 'off', 'numericTax'], ['refNumber', 'Ref', 'Reference number', 'off', 'numeric7'], ['shieldNumber', 'Shield', 'Shield number (optional)', 'off', 'numeric']];
+    ['taxNumber', 'Tax', 'Tax number', 'off', 'numericTax'], ['refNumber', 'Ref', 'Reference number', 'off', 'numeric7'], ['shieldNumber', 'Shield', 'Shield number', 'off', 'numeric']];
   function profileFields(px, p, rankMode) {
     p = p || {};
     // rankMode: 'row' = Rank dropdown in the name row (Settings 9b, linked to the hist rank in effect today);
@@ -10115,7 +10130,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       if (i === 3) h += '</div>' + (inRow ? rankOther + '<div class="hint" style="margin:-4px 0 10px">This is the rank in effect today (the same field as Rank &amp; assignment). To record a promotion with a start date, add an entry there.</div>' : '') + '<div class="row">';
       if (i === 5) h += '</div><div class="privnote" id="' + px + 'PrivNote">&#128274; ' + (CL.enabled ? 'Tax and reference numbers are stored in your account and visible only to you. Shield number stays on this device only and is never synced.' : 'Tax, reference and shield numbers stay on this device only.') + '</div>';
       var num = f[4].indexOf('numeric') === 0, mi = f[4] === 'mi';
-      h += '<div class="field' + (mi ? ' mi' : '') + '"><label for="' + px + f[1] + '">' + f[2] + (f[0] === 'shieldNumber' || f[0] === 'middleInitial' ? '' : ' <span class="req">*</span>') + '</label><input id="' + px + f[1] + '" autocomplete="' + f[3] + '"' + (num ? ' inputmode="numeric" pattern="[0-9]*"' : '') + (mi ? ' maxlength="1" autocapitalize="characters" spellcheck="false" placeholder="A" aria-label="Middle initial, optional"' : '') + (f[4] === 'numeric7' ? ' maxlength="7" placeholder="7 digits"' : '') + (f[4] === 'numericTax' ? ' maxlength="' + C.taxNumberDigits + '" placeholder="' + C.taxNumberDigits + ' digits"' : '') + ' value="' + esc(f[0] === 'middleInitial' ? E.normMiddleInitial(p.middleInitial) : (p[f[0]] || '')) + '"' + (f[0] === 'shieldNumber' ? ' placeholder="If you have one"' : '') + '><div class="err" id="' + px + f[1] + '-err"></div></div>';
+      h += '<div class="field' + (mi ? ' mi' : '') + '"><label for="' + px + f[1] + '">' + f[2] + (f[0] === 'middleInitial' ? '' : f[0] === 'shieldNumber' ? '<span class="req" id="' + px + 'ShieldStar"' + (pedShieldLocked(p.rank) ? ' hidden' : '') + '> *</span>' : ' <span class="req">*</span>') + (f[0] === 'shieldNumber' ? '<small class="pedhint" id="' + px + 'ShieldNote"' + (pedShieldLocked(p.rank) ? '' : ' hidden') + '>Not used for lieutenant and above</small>' : '') + '</label><input id="' + px + f[1] + '" autocomplete="' + f[3] + '"' + (num ? ' inputmode="numeric" pattern="[0-9]*"' : '') + (mi ? ' maxlength="1" autocapitalize="characters" spellcheck="false" placeholder="A" aria-label="Middle initial, optional"' : '') + (f[4] === 'numeric7' ? ' maxlength="7" placeholder="7 digits"' : '') + (f[4] === 'numericTax' ? ' maxlength="' + C.taxNumberDigits + '" placeholder="' + C.taxNumberDigits + ' digits"' : '') + ' value="' + esc(f[0] === 'middleInitial' ? E.normMiddleInitial(p.middleInitial) : (p[f[0]] || '')) + '"' + (f[0] === 'shieldNumber' && pedShieldLocked(p.rank) ? ' disabled class="pedlocked" title="Shield number is not used for lieutenant and above"' : '') + '><div class="err" id="' + px + f[1] + '-err"></div></div>';
     });
     h += '<div class="field"><label for="' + px + 'Hire">Hire date (optional)</label><input id="' + px + 'Hire" type="date" class="dateIn" max="' + E.toISO(E.today()) + '" value="' + esc(p.hireDate || '') + '"><div class="err" id="' + px + 'Hire-err"></div></div>' +
       '<div class="field"><label for="' + px + 'Promo">Most recent promotion date (optional)</label><input id="' + px + 'Promo" type="date" class="dateIn" max="' + E.toISO(E.today()) + '" value="' + esc(p.promotionDate || '') + '"><div class="err" id="' + px + 'Promo-err"></div>' +
@@ -21198,6 +21213,17 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (sh) { sh.disabled = lock; sh.classList.toggle('pedlocked', lock); if (lock) { sh.classList.remove('pedbad'); sh.title = 'Shield number is not used for lieutenant and above'; } else sh.removeAttribute('title'); }
     if (star) star.hidden = lock;
     var note = document.getElementById(px + 'ShieldNote'); if (note) note.hidden = !lock;
+    if (lock && sh) { var er = document.getElementById(px + 'Shield-err'); if (er && /required/.test(er.textContent)) { er.textContent = ''; sh.classList.remove('bad'); sh.setAttribute('aria-invalid', 'false'); } }
+  }
+  var pedTopOpen = false; // v7c: top pedigree section collapsed by default
+  function pedTopHead(cur) {
+    var sum = [cur && cur.rank, cur && cur.command].filter(Boolean).join(' \u00b7 ') || 'Not set';
+    return '<button type="button" class="pedtophead" id="pedTopToggle" data-act="pedTopToggle" aria-expanded="' + (pedTopOpen ? 'true' : 'false') + '" aria-controls="pedTopBody"><span class="pedtoptxt"><b>Current pedigree</b><small class="pedtopsum">' + esc(sum) + '</small></span><span class="pedtopchev" aria-hidden="true">\u2304</span></button>';
+  }
+  function pedSetTop(open) {
+    pedTopOpen = !!open;
+    var b = document.getElementById('pedTopBody'), t = document.getElementById('pedTopToggle');
+    if (b) b.hidden = !pedTopOpen; if (t) t.setAttribute('aria-expanded', pedTopOpen ? 'true' : 'false');
   }
   function pedPage(edit) { // v6: view-only by default; Edit switches to the editable form
     pedEditMode = edit === true;
@@ -21219,10 +21245,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       inp('pgSupCmd', 'Supervisor command', cur.supervisorCommand, '', 10, false) +
       inp('pgExec', 'Authorizing executive', cur.authorizingExecutive, '', 11, false) +
       '<div class="pedfld"><label for="pgEff">' + pedNo(12) + 'Effective date' + pedStar(true) + '</label><input id="pgEff" type="date" class="dateIn" value="' + esc(cur.effective || '') + '"></div>' +
-      '<div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="btn" data-act="pedCancelEdit" id="pedCancelEdit" style="min-height:44px;flex:1">Cancel</button><button type="button" class="btn primary" data-act="pedSave" id="pedSave" style="min-height:44px;flex:2">Save</button></div><div class="pederr" id="pgErr" role="alert" hidden></div></div>') +
-      '<div class="pedgrp" style="margin-top:12px"><button type="button" class="drow drpedact" data-act="pedCopy" id="pedCopyPage" style="min-height:46px;border-top:0"><span class="drt">+ Copy to new pedigree<small>Starts a new pedigree page; earlier pages stay in history</small></span><span class="drchev" aria-hidden="true">&rsaquo;</span></button>' +
-      pedSummaryHtml() + '</div>';
-    h = '<div style="display:flex;justify-content:flex-end;margin:0 0 4px"><button type="button" class="btn" data-act="menuProfile" id="pedEdit" style="min-height:40px">Profile, pay &amp; assignment</button></div>' + h;
+      '<div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="btn" data-act="pedCancelEdit" id="pedCancelEdit" style="min-height:44px;flex:1">Cancel</button><button type="button" class="btn primary" data-act="pedSave" id="pedSave" style="min-height:44px;flex:2">Save</button></div><div class="pederr" id="pgErr" role="alert" hidden></div></div>');
+    var pedBelow = '<div class="pedgrp" style="margin-top:12px"><button type="button" class="drow drpedact" data-act="pedCopy" id="pedCopyPage" style="min-height:46px;border-top:0"><span class="drt">+ Copy to new pedigree<small>Starts a new pedigree page; earlier pages stay in history</small></span><span class="drchev" aria-hidden="true">&rsaquo;</span></button>' + pedSummaryHtml() + '</div>';
+    h = pedTopHead(cur) + '<div class="pedtopbody" id="pedTopBody"' + (pedTopOpen ? '' : ' hidden') + '>' + '<div style="display:flex;justify-content:flex-end;margin:0 0 4px"><button type="button" class="btn" data-act="menuProfile" id="pedEdit" style="min-height:40px">Profile, pay &amp; assignment</button></div>' + h + '</div>' + pedBelow;
     openSheet('Pedigree Record', h, 'Pedigree');
   }
   function pedScrollToList() { // v7: open scrolled to the Pedigree records list
@@ -21884,14 +21909,15 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     menuOpen: function () { openDrawer(); },
     menuClose: function () { closeDrawer(); },
     menuProfile: function () { settingsSheet('profile'); },
-    menuPedigree: function () { pedPage(false); pedScrollToList(); },
-    pedEditMode: function () { pedPage(true); },
+    menuPedigree: function () { pedTopOpen = false; pedPage(false); pedScrollToList(); },
+    pedTopToggle: function () { pedSetTop(!pedTopOpen); },
+    pedEditMode: function () { pedTopOpen = true; pedPage(true); },
     pedCancelEdit: function () { pedPage(false); },
     pedSave: function () {
       var g = function (id) { var e = document.getElementById(id); return e ? e.value.trim() : ''; };
       var p = S.profile; if (!p) return;
       var rk = g('pgRank');
-      if (!pedValidate('pg', rk, pedShieldLocked(rk))) return; // v7: required fields
+      if (!pedValidate('pg', rk, pedShieldLocked(rk))) { pedSetTop(true); return; } // v7: required fields
       if (rk) { p.rank = rk; var rec = E.histAt(p.assignHist, E.toISO(T)); if (rec) rec.rank = rk; E.syncHist(p); }
       p.firstName = g('pgFirst'); p.lastName = g('pgLast'); p.middleInitial = E.normMiddleInitial(g('pgMI'));
       if (!pedShieldLocked(rk || p.rank)) p.shieldNumber = g('pgShield'); p.taxNumber = g('pgTax'); p.refNumber = g('pgRef');
@@ -21906,7 +21932,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     },
     pedCopy: function () { pedCopyAsk(); },
     pedOpen: function (t) { pedRecordSheet(t.dataset.id); },
-    pedEditRec: function (t) { pedRecordSheet(t.dataset.id, true); },
+    pedEditRec: function (t) { pedTopOpen = true; pedRecordSheet(t.dataset.id, true); },
     pedDelRec: function (t) { pedDelAsk(t.dataset.id); },
     pedRecSave: function (t) { pedRecSave(t.dataset.id); },
     pedBack: function () { pedListSheet(); },
@@ -24458,6 +24484,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var t = ev.target; if (!t) return;
     if (t.id === 'pgRank') pedShieldSync('pg', t.value);
     if (t.id === 'peRank') pedShieldSync('pe', t.value);
+    if (t.id === 'onbRank') pedShieldSync('onb', t.value);
+    if (t.id === 'stRank') pedShieldSync('st', t.value);
   });
   document.addEventListener('input', function (ev) { /* r180p */
     if (ev.target.id === 'pdVenNew') { if (pdVen) { pdVen.text = ev.target.value; pdVenRefresh(); } return; }
