@@ -9426,7 +9426,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   try { E.otStamp(S, Date.now()); } catch (e) {} // r176: baseline for OT guideline sync (no timestamp change on an untouched install)
   var T = E.today(), tp = E.parts(T);
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-test-f84dd9c5de17'; }
+  function buildTag() { return 'Build r180 · patrol-test-0afdec680ec1'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, payOpen: {}, calPeek: null, calPeekPicker: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -17039,10 +17039,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function forgotSheet() {
     var sent = !!ui.pwForgotSent;
     openSheet('Reset password',
-      '<div id="pwForgotSheet"><p class="muted">Enter the username or email for your account. If an account exists, we\u2019ll send a reset link.</p>' +
+      '<div id="pwForgotSheet"><p class="muted">Enter the username or email for your account. If an account exists, we\u2019ll send a reset link. If you never confirmed a recovery email, ask the admin to reset your password.</p>' +
       '<form id="pwForgotForm" onsubmit="return false" autocomplete="on">' +
       '<div class="field"' + (sent ? ' hidden' : '') + '><label for="pwForgotId">Username or email</label><input id="pwForgotId" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" value="' + esc(ui.lastUser || '') + '"' + (sent ? ' disabled' : '') + '><div class="err" id="pwForgotId-err"></div></div>' +
-      (sent ? '<div class="pwsent" id="pwForgotSent" role="status">If an account exists, we sent a reset link.</div>' : '') +
+      (sent ? '<div class="pwsent" id="pwForgotSent" role="status">If an account exists, we sent a reset link. If you never confirmed a recovery email, ask the admin to reset your password.</div>' : '') +
       (sent ? '' : '<button type="submit" class="btn primary block" data-act="pwForgotSend" id="pwForgotBtn">Send reset link</button>') +
       '</form></div>');
   }
@@ -18560,8 +18560,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var c = cloudClient();
     var usersP = Promise.resolve(c.rpc('admin_list_users')).then(q);
     var dirP = isDirectoryAdmin() ? Promise.resolve(c.rpc('directory_admin_overview')).then(q).catch(function () { return null; }) : Promise.resolve(null);
-    Promise.all([usersP, dirP]).then(function (parts) {
-      var rows = parts[0] || [], overview = parts[1];
+    // r183b: recovery-email status (none / pending / confirmed) for the directory admin; status only, never the address.
+    var recP = isDirectoryAdmin() ? Promise.resolve(c.rpc('admin_recovery_email_status')).then(q).catch(function () { return null; }) : Promise.resolve(null);
+    Promise.all([usersP, dirP, recP]).then(function (parts) {
+      var rows = parts[0] || [], overview = parts[1], recRows = parts[2];
+      var recStat = null;
+      if (Array.isArray(recRows)) { recStat = {}; recRows.forEach(function (x) { if (x && x.user_id) recStat[x.user_id] = x.status; }); }
       ui.adminRows = rows;
       var verified = {}, pendingBy = {};
       if (overview) {
@@ -18599,7 +18603,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
             items.push('<button type="button" role="menuitem" data-act="adminSet" data-id="' + r.id + '" data-s="approved">Approve</button>');
           }
           var opts = items.length ? ('<div class="admopts"><button type="button" class="btn sm admopts-btn" data-act="adminOpts" aria-expanded="false" aria-haspopup="menu" aria-label="Options for ' + esc(r.username) + '">Options ▾</button><div class="admopts-menu" hidden role="menu">' + items.join('') + '</div></div>') : '';
-          return '<div class="item admrow" data-u="' + esc(r.username) + '"' + (showDir && g[0] === 'approved' ? ' data-dirstat="' + st + '"' : '') + '><div class="admhead"><div class="t1"><span class="admname">' + esc(r.username) + '</span>' + (r.role === 'admin' ? '<span class="betatag">admin</span>' : '') + dirChip + (me ? '<span class="muted admyou">you</span>' : '') + '</div>' + opts + '</div><div class="t2 admreq" data-req="name">Name: ' + esc(String(r.full_name || '').trim() || 'Not provided') + (r.command ? ' \u00b7 ' + esc(r.command) : '') + '</div><div class="t2">Requested ' + esc(fmtStamp(r.created_at)) + (r.decided_at && g[0] !== 'pending' ? ' \u00b7 ' + g[1].toLowerCase() + ' ' + esc(fmtStamp(r.decided_at)) : '') + '</div></div>';
+          return '<div class="item admrow" data-u="' + esc(r.username) + '"' + (showDir && g[0] === 'approved' ? ' data-dirstat="' + st + '"' : '') + '><div class="admhead"><div class="t1"><span class="admname">' + esc(r.username) + '</span>' + (r.role === 'admin' ? '<span class="betatag">admin</span>' : '') + dirChip + (me ? '<span class="muted admyou">you</span>' : '') + '</div>' + opts + '</div><div class="t2 admreq" data-req="name">Name: ' + esc(String(r.full_name || '').trim() || 'Not provided') + (r.command ? ' \u00b7 ' + esc(r.command) : '') + '</div><div class="t2">Requested ' + esc(fmtStamp(r.created_at)) + (r.decided_at && g[0] !== 'pending' ? ' \u00b7 ' + g[1].toLowerCase() + ' ' + esc(fmtStamp(r.decided_at)) : '') + '</div>' + (function () { if (!recStat || !isDirectoryAdmin()) return ''; var rs = recStat[r.id] || 'none'; var lbl = rs === 'confirmed' ? 'confirmed' : rs === 'pending' ? 'pending (not confirmed)' : 'none'; return '<div class="t2 admrec" data-recstat="' + esc(rs) + '">Recovery email: ' + lbl + '</div>'; })() + '</div>';
         }).join('') + '</div>' : '<div class="empty">None</div>');
       }).join('') + '<div class="hint">Approving lets the person sign in and sync their own data. The first time you approve someone, they get an email from admin@otjapp.com saying their account is live (only if they have an email address on file). Revoke stops their access (their device keeps its local copy). Nobody can see anyone else\'s data, including the admin.' + (showDir ? ' Grant or revoke verified directory access from this list the same way as the Verified Access queue; it does not add anyone to the directory.' : '') + '</div>';
     }).catch(function (e) { var el = document.getElementById('adminList'); if (el) el.textContent = 'Couldn\'t load users: ' + errText(e); });
