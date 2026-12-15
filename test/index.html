@@ -1763,6 +1763,15 @@ body.dark .otanmodal,html.dark .otanmodal{background:#0f1a2b;color:#e6ecf5}
 .otanpad{padding:0 2px}.otanpad .pdancard{margin:0 8px 10px!important}.anperiodnav{margin:0 10px 10px}.anperiodnav .navbtn{min-width:44px;min-height:44px}.anvtabs{margin:0 10px 8px}
 .dir-rot-wrap{position:absolute;left:0;top:0;width:100%;height:100%}#dirMap{touch-action:none}
 .dir-north-ctl{margin:10px 10px 0 0}.dir-north-btn{width:44px;height:44px;border-radius:50%;border:2px solid #0b1f3a;background:#fff;box-shadow:0 2px 8px #0004;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}.dir-north-btn[hidden]{display:none}.dir-north-btn svg{display:block;width:26px;height:26px}.dir-north-needle{transform-origin:12px 12px;transform-box:view-box}
+/* r183a: forced new password + one-time password */
+.frwrap{position:fixed!important;inset:0!important;margin:0!important;max-width:none!important;z-index:2147483100;background:var(--bg,#fff);color:var(--ink);overflow:auto;-webkit-overflow-scrolling:touch;display:flex;align-items:flex-start;justify-content:center;padding:calc(env(safe-area-inset-top) + 32px) 20px calc(env(safe-area-inset-bottom) + 32px)}
+.frbox{width:100%;max-width:420px}
+.frbox h2{margin:0 0 8px;font-size:22px}
+.frbtn{min-height:44px}
+.frout{margin-top:12px}
+.otpbox{margin:12px 0;padding:14px;border-radius:12px;border:1px solid var(--line,#ccc);text-align:center}
+.otpbox code{font:700 24px/1.2 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.08em;user-select:all;-webkit-user-select:all;word-break:break-all}
+#adminOtpSheet .frbtn,#adminPwSheet .frbtn{margin-top:8px}
 </style>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 </head>
@@ -9417,7 +9426,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   try { E.otStamp(S, Date.now()); } catch (e) {} // r176: baseline for OT guideline sync (no timestamp change on an untouched install)
   var T = E.today(), tp = E.parts(T);
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-test-bbaf3b0be8fe'; }
+  function buildTag() { return 'Build r180 · patrol-test-f84dd9c5de17'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, payOpen: {}, calPeek: null, calPeekPicker: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -15476,6 +15485,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
 
   function openSheet(title, body, section) {
+    if (mustResetOn()) return; // r183a
     closeHelp();
     var sug = '', p = NAV.pending, open = !!sheetRoot.firstElementChild;
     if (!open) NAV.stack = [];
@@ -16863,7 +16873,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (!CL.client) CL.client = CL.factory(CL.cfg.SUPABASE_URL, CL.cfg.SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: 'patrolSchedule.auth' } });
     return CL.client;
   }
-  function cloudReady() { return CL.enabled && CS.uid && CS.status === 'approved' && SM.owner === CS.uid; }
+  function cloudReady() { return CL.enabled && CS.uid && CS.status === 'approved' && SM.owner === CS.uid && !mustResetOn(); } // r183a: nothing syncs until a forced new password is set
   function online() { return navigator.onLine !== false; }
   function errText(e) { return String((e && (e.message || e.error_description || e.msg)) || e || 'Something went wrong'); }
   function authMsg(e) {
@@ -17116,6 +17126,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (!CL.enabled) return false;
     var blocked = !CS.uid || CS.status !== 'approved';
     document.getElementById('tabs').hidden = blocked || !S.profile; var _ha = document.getElementById('headActs'); if (_ha) _ha.hidden = blocked || !S.profile; refreshInboxChrome();
+    if (!blocked && mustResetOn()) { // r183a: forced new password blocks every screen
+      document.getElementById('tabs').hidden = true; if (_ha) _ha.hidden = true;
+      if (!document.getElementById('forceReset')) { closeAll(); closeDrawer(); view.innerHTML = viewForceReset(); }
+      return true;
+    }
     if (!blocked) return false;
     view.innerHTML = !CS.uid ? (ui.authTab === 'request' ? viewRequest() : viewSignIn()) : CS.status === 'pending' ? viewPending() : viewDenied();
     if (!CS.uid && ui.authTab !== 'request') signInPrefill();
@@ -17318,11 +17333,54 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function captureAuthEmail() {
     try { return Promise.resolve(cloudClient().auth.getSession()).then(function (r) { var u = r && r.data && r.data.session && r.data.session.user, em = String((u && u.email) || '').toLowerCase(); if (CS && CS.uid && em !== (CS.authEmail || '')) { CS.authEmail = em; saveCS(); var c = document.getElementById('vdirCard'); if (c) c.outerHTML = vdirGateHtml(); } }).catch(function () {}); } catch (e) { return Promise.resolve(); }
   }
+  // ---------- r183a: admin password reset -> forced "Create a new password" ----------
+  // The flag lives in the auth user's app_metadata.must_reset_password (only the service role can write it: the
+  // admin-reset-password edge function sets it with the one-time password, and clears it only together with the
+  // user's new password). Only a strict true counts; missing / false / unreadable never blocks anyone.
+  // A per-device marker (MR_KEY = the flagged user id) keeps the screen up across reloads and offline starts.
+  var MR_KEY = 'patrolSchedule.mustReset';
+  function mrFlag(u) { return !!(u && u.app_metadata && u.app_metadata.must_reset_password === true); }
+  function mrLocal() { try { return localStorage.getItem(MR_KEY) || ''; } catch (e) { return ''; } }
+  function mrSetLocal(uid) { try { if (uid) localStorage.setItem(MR_KEY, uid); else localStorage.removeItem(MR_KEY); } catch (e) {} }
+  function mustResetOn() { var m = mrLocal(); return !!(CL.enabled && m && CS && CS.uid && m === CS.uid && ui.mrSkip !== m); }
+  function mrCheck(uid) { // never rejects
+    var c = cloudClient();
+    var fresh = c.auth.getUser ? Promise.resolve(c.auth.getUser()).then(function (r) { var u = r && r.data && r.data.user; if (!u || (r && r.error)) throw new Error('no user'); return u; }) : Promise.reject(new Error('no getUser'));
+    return fresh.then(function (u) {
+      if (u.id === uid) mrSetLocal(mrFlag(u) ? uid : (mrLocal() === uid ? '' : mrLocal()));
+    }, function () { // offline / server hiccup: only the cached session can turn it on, nothing here turns it off
+      return Promise.resolve(c.auth.getSession()).then(function (r) { var u = r && r.data && r.data.session && r.data.session.user; if (u && u.id === uid && mrFlag(u)) mrSetLocal(uid); });
+    }).catch(function () {});
+  }
+  function viewForceReset() {
+    return '<div id="forceReset" class="frwrap" role="dialog" aria-modal="true" aria-labelledby="frTitle" data-sec="13c"><div class="frbox">' +
+      '<h2 id="frTitle">Create a new password</h2>' +
+      '<p class="muted">Your password was reset by an admin. Choose a new password to keep going. You\u2019ll use it to sign in from now on.</p>' +
+      '<form id="frForm" onsubmit="return false" autocomplete="on">' +
+      '<input type="text" name="username" autocomplete="username" value="' + esc(CS.username || '') + '" hidden>' +
+      '<div class="field"><label for="frNew">New password</label><input id="frNew" type="password" autocomplete="new-password" maxlength="72" placeholder="At least 8 characters"><div class="err" id="frNew-err"></div></div>' +
+      '<div class="field"><label for="frNew2">Confirm new password</label><input id="frNew2" type="password" autocomplete="new-password" maxlength="72"><div class="err" id="frNew2-err"></div></div>' +
+      '<button type="submit" class="btn primary block frbtn" data-act="frSave" id="frBtn">Save new password</button></form>' +
+      '<button type="button" class="btn block frbtn frout" data-act="frSignOut" id="frSignOut">Sign out</button>' +
+      '</div></div>';
+  }
+  function mrEnter(msg, skip) { // flag cleared: continue into the app normally
+    if (skip && CS.uid) ui.mrSkip = CS.uid; // fallback path (service down): let them in for this session; the server flag still asks again next sign-in
+    mrSetLocal('');
+    var c = cloudClient();
+    return Promise.resolve(c.auth.refreshSession ? c.auth.refreshSession() : null).catch(function () {}).then(function () {
+      if (msg) toast(msg);
+      render();
+      return CS.uid ? afterAuth(CS.uid).catch(function () {}) : null;
+    });
+  }
   function afterAuth(uid) {
-    return fetchProfile(uid).then(function (p) {
+    return Promise.all([fetchProfile(uid), mrCheck(uid)]).then(function (a) {
+      var p = a[0];
       setProfile(p, uid);
       captureAuthEmail();
       loadRecoveryEmail();
+      if (CS.status === 'approved' && mustResetOn()) { render(); return; } // r183a: admin reset this password; nothing else until a new one is set
       if (CS.status === 'approved') { if (!adoptDevice(uid)) return signOutLocal(); render(); inboxListen(); refreshDirAccess(true); if (/(?:\?|&)inbox=1(?:&|$)/.test(location.search || '') || ui.pushOpenInbox) { ui.pushOpenInbox = false; setTimeout(function () { openInbox(); }, 200); } nativePushResume(); if (SM.migrating) toast('Uploading the schedule saved on this device to your account\u2026'); return syncNow('signin'); }
       render();
     });
@@ -18531,6 +18589,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
               if (st === 'verified') items.push('<button type="button" role="menuitem" class="danger" data-act="adminDirRevoke" data-id="' + r.id + '" data-user="' + esc(r.username) + '">Revoke verified access</button>');
               else items.push('<button type="button" role="menuitem" class="primary" data-act="adminDirGrant" data-id="' + r.id + '" data-user="' + esc(r.username) + '">Grant verified access</button>');
             }
+            if (!me && isDirectoryAdmin()) items.push('<button type="button" role="menuitem" data-act="adminPwReset" data-id="' + r.id + '" data-user="' + esc(r.username) + '">Reset password</button>'); // r183a: directory admin only (server checks too)
             if (!me && isDirectoryAdmin()) items.push('<button type="button" role="menuitem" data-act="adminRecEmail" data-id="' + r.id + '" data-user="' + esc(r.username) + '">Set recovery email</button>'); // r169: directory admin only (server checks too)
             if (!me) items.push('<button type="button" role="menuitem" class="danger" data-act="adminSet" data-id="' + r.id + '" data-s="revoked">Revoke beta</button>');
           } else if (g[0] === 'pending') {
@@ -22187,6 +22246,69 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       var id = t && t.dataset && t.dataset.id; if (!id) return;
       adminRecoveryEmailSheet(id, (t.dataset && t.dataset.user) || '');
     },
+    adminPwReset: function (t) { // r183a
+      closeAdminOpts();
+      var id = t && t.getAttribute('data-id'), un = (t && t.getAttribute('data-user')) || '';
+      if (!isDirectoryAdmin() || !id) return;
+      ui.adminPwTarget = { id: id, username: un };
+      openSheet('Reset password',
+        '<div id="adminPwSheet" data-sec="13c"><p>Reset the password for <b>' + esc(un || 'this user') + '</b>?</p>' +
+        '<p class="muted">Their current password will stop working. You\u2019ll get a one-time password to give them. When they sign in with it, they\u2019ll be asked to create a new password right away.</p>' +
+        '<button type="button" class="btn danger block frbtn" data-act="adminPwResetGo" id="admPwBtn">Reset password</button>' +
+        '<button type="button" class="btn block frbtn" data-act="closeSheet" id="admPwCancel">Cancel</button></div>');
+    },
+    adminPwResetGo: function () {
+      var tg = ui.adminPwTarget; if (!tg || !isDirectoryAdmin()) return;
+      if (!online()) return toast('No connection. Try again when you\'re online.');
+      busy('admPwBtn', true, 'Resetting\u2026');
+      callEdge('admin-reset-password', { action: 'reset', target_id: tg.id }, true).then(function (res) {
+        var st = (res && res.status) || 0, body = (res && res.body) || {};
+        if (st === 200 && body.ok && typeof body.password === 'string' && body.password) {
+          ui.adminPwTarget = null;
+          openSheet('One-time password',
+            '<div id="adminOtpSheet" data-sec="13c"><p>Give this one-time password to <b>' + esc(tg.username || 'the user') + '</b>:</p>' +
+            '<div class="otpbox"><code id="admOtp">' + esc(body.password) + '</code></div>' +
+            '<button type="button" class="btn primary block frbtn" data-act="adminOtpCopy" id="admOtpCopy">Copy</button>' +
+            '<p class="muted">You\u2019ll only see it this once. When they sign in with it, they\u2019ll be asked to create a new password right away.</p>' +
+            '<button type="button" class="btn block frbtn" data-act="closeSheet" id="admOtpDone">Done</button></div>');
+          return;
+        }
+        busy('admPwBtn', false, 'Reset password');
+        if (st === 401) toast('Sign in again, then try again.');
+        else if (st === 403) toast('Only the directory admin can reset passwords.');
+        else if (st === 404 || body.error === 'target') toast('Couldn\'t find that user. Refresh the list and try again.');
+        else if (body.error === 'self') toast('Use Change password for your own account.');
+        else toast('Couldn\'t reset the password. Try again.');
+      }, function () { busy('admPwBtn', false, 'Reset password'); toast('Couldn\'t reset the password. Try again.'); });
+    },
+    adminOtpCopy: function () {
+      var el = document.getElementById('admOtp'), v = el ? el.textContent : ''; if (!v) return;
+      var fallback = function () { try { var r = document.createRange(); r.selectNodeContents(el); var sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); document.execCommand('copy'); toast('Copied'); } catch (e) { toast('Couldn\'t copy. Select it and copy it yourself.'); } };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v).then(function () { toast('Copied'); }, fallback); else fallback();
+    },
+    frSave: function () {
+      if (!mustResetOn()) return;
+      var a = document.getElementById('frNew'), b = document.getElementById('frNew2'), p = (a && a.value) || '', p2 = (b && b.value) || '';
+      var bad = fieldErr('frNew', E.passwordError(p)) | fieldErr('frNew2', p2 === p ? '' : 'Passwords don\'t match');
+      if (bad) return;
+      if (!online()) return toast('No connection. Try again when you\'re online.');
+      busy('frBtn', true, 'Saving\u2026');
+      var again = function (m) { busy('frBtn', false, 'Save new password'); if (m) toast(m); };
+      callEdge('admin-reset-password', { action: 'complete', new_password: p }, true).then(function (res) {
+        var st = (res && res.status) || 0, body = (res && res.body) || {};
+        if (st === 200 && body.ok) return mrEnter(body.required === false ? '' : 'New password saved. You\u2019re all set.');
+        if (st === 400 && /^password_/.test(body.error || '')) { busy('frBtn', false, 'Save new password'); fieldErr('frNew', body.error === 'password_weak' ? 'Choose a stronger password' : (E.passwordError(p) || 'Choose a different password')); return; }
+        if (st === 401) return again('Your sign-in expired. Sign out, then sign in again with the one-time password.');
+        if (st === 404 || st >= 500 || st === 0) { // the reset service is unavailable: don't lock anyone out, set the password directly
+          return Promise.resolve(cloudClient().auth.updateUser({ password: p })).then(q).then(function () { return mrEnter('New password saved.', true); }, function (e) { again('Couldn\'t save your new password. ' + authMsg(e)); });
+        }
+        again('Couldn\'t save your new password. Try again.');
+      }, function () { again('Couldn\'t save your new password. Check your connection and try again.'); });
+    },
+    frSignOut: function () {
+      mrSetLocal('');
+      Promise.resolve(cloudClient().auth.signOut()).catch(function () {}).then(function () { ui.lastUser = CS.username; CS = {}; saveCS(); clearRestrictedDirCache(); ui.authTab = 'signin'; view.innerHTML = ''; render(); toast('Signed out.'); });
+    },
     adminRecEmailSave: function () {
       var tg = ui.adminRecTarget; if (!tg || !tg.id || !isDirectoryAdmin()) return;
       var a = document.getElementById('admRecEmail'), b = document.getElementById('admRecEmail2');
@@ -23657,13 +23779,14 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var t = ev.target.closest('[data-act]'); if (!t) return;
     if (t.dataset.act === 'otEditDetails' && Date.now() - otEditArmed < 1000) { ev.preventDefault(); ev.stopPropagation(); return; }
     var fn = A[t.dataset.act]; if (!fn) return;
+    if (mustResetOn() && !(t.closest && t.closest('#forceReset'))) { ev.preventDefault(); ev.stopPropagation(); return; } // r183a: nothing else until the new password is set
     if (t.closest && t.closest('#drawerRoot') && t.dataset.act !== 'syncNowBtn' && t.dataset.act !== 'menuClose') closeDrawer(); // r182d: every menu item closes the drawer, then does its existing action
     if (t.dataset.act !== 'sheetBg' && !(t.tagName === 'INPUT' && (t.type === 'checkbox' || t.type === 'radio'))) ev.preventDefault(); // r180c: cancelling a checkbox/radio click undoes its tick
     fn(t, ev);
   });
   document.addEventListener('submit', function (ev) {
     var id = ev.target && ev.target.id;
-    var map = { pwForgotForm: 'pwForgotSend', pwSetForm: 'pwSetSave', pwChangeForm: 'pwChangeSave', recoveryEmailForm: 'recoveryEmailSave' };
+    var map = { frForm: 'frSave', pwForgotForm: 'pwForgotSend', pwSetForm: 'pwSetSave', pwChangeForm: 'pwChangeSave', recoveryEmailForm: 'recoveryEmailSave' };
     if (!map[id] || !A[map[id]]) return;
     ev.preventDefault();
     A[map[id]]();
