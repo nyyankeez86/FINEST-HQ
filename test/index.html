@@ -496,6 +496,34 @@ html[data-theme="dark"] .tcchcard .cfchanges{color:var(--ink)}
 #drawerRoot .drprof{min-height:64px;gap:12px}
 #drawerRoot .drav{width:46px;height:46px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:800;font-size:16px;flex:none}
 #drawerRoot .drnm{font-weight:800;font-size:16px}#drawerRoot .drsub{font-size:13px;color:var(--muted);font-weight:600}
+#sheetRoot .drpedact{display:flex;align-items:center;gap:10px;width:100%;padding:6px 12px;border:0;background:transparent;font:inherit;font-size:15px;font-weight:600;text-align:left;cursor:pointer}
+#sheetRoot .drpedact .drt{flex:1}
+#sheetRoot .drpedact small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+#sheetRoot .drpedact .drchev{color:var(--muted);font-size:20px}
+.pedform .pedfld{display:flex;align-items:center;gap:10px;padding:4px 0}
+.pedform .pedfld label{flex:0 0 42%;font-size:14px;color:var(--muted);font-weight:600}
+.pedform .pedfld input,.pedform .pedfld select{flex:1;min-width:0;min-height:40px;height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font:inherit;font-size:15px;background:var(--input-bg,#fff);color:var(--ink)}
+#drawerRoot .drline{display:block;font-size:14px;line-height:1.25}
+.drpedact{color:var(--accent,#1d4ed8)}
+#drawerRoot .drpedbtn{display:block;padding:0}
+#drawerRoot .drpedact{color:var(--accent,#1d4ed8)}
+.pedsum{border-top:1px solid var(--line)}
+.pedsum .pedsumt{font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;padding:8px 12px 4px}
+.pedsrow{display:flex;align-items:center;gap:8px;width:100%;min-height:40px;padding:4px 12px;border:0;border-top:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:13px;text-align:left;cursor:pointer}
+.pedsrow>span:not(.drchev):not(.pedcur){flex:1;min-width:0}
+.pedsrow .drchev{margin-left:auto;color:var(--muted);font-size:20px}
+.pedcur{font-size:10px;font-weight:800;background:#dcfce7;color:#166534;border-radius:6px;padding:1px 6px}
+.pedlist .pedsum{border-top:0}
+.pedfull .pedfrow{display:flex;justify-content:space-between;gap:12px;padding:12px 2px;border-bottom:1px solid var(--line);font-size:15px}
+.pedfrow .k{color:var(--muted)}
+.pedfrow .v{font-weight:700;text-align:right}
+.pedfrow .none{color:var(--muted);font-style:italic}
+#drawerRoot .drpedhead{display:flex;align-items:center;gap:12px;min-height:64px;padding:6px 12px}
+#drawerRoot .drpeds{display:block;border-top:1px solid var(--line);padding:6px 12px 8px}
+#drawerRoot .drpedr{display:flex;justify-content:space-between;gap:12px;font-size:12.5px;line-height:1.3;padding:2px 0}
+#drawerRoot .drpedk{color:var(--muted);font-weight:500;flex:0 0 auto}
+#drawerRoot .drpedv{font-weight:600;text-align:right;min-width:0;overflow-wrap:anywhere}
+#drawerRoot .drpedv.none{font-weight:400;color:var(--muted);font-style:italic}
 #drawerRoot .drfields{padding:0 12px 10px;font-size:12px;color:var(--muted);line-height:1.5}
 #drawerRoot .drgrp label.keeprow{margin:0;padding:6px 12px;min-height:46px;border-top:1px solid var(--line);box-sizing:border-box}
 #drawerRoot .drgrp .drow.about{min-height:44px;font-size:14px}
@@ -6688,7 +6716,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function usernameEmail(u, domain) { return normUsername(u) + '@' + String(domain || 'users.patrol-schedule.invalid').toLowerCase(); }
   function stableStr(v) { if (v === null || typeof v !== 'object') return JSON.stringify(v === undefined ? null : v); if (Array.isArray(v)) return '[' + v.map(stableStr).join(',') + ']'; return '{' + Object.keys(v).filter(function (k) { return v[k] !== undefined; }).sort().map(function (k) { return JSON.stringify(k) + ':' + stableStr(v[k]); }).join(',') + '}'; }
   function hashStr(s) { var h = 0x811c9dc5; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return ('0000000' + h.toString(16)).slice(-8) + '-' + s.length; }
-  function stripPrivate(kind, data) { if (!data || typeof data !== 'object' || !CLOUD_PRIVATE[kind]) return data; var o = copy(data); CLOUD_PRIVATE[kind].forEach(function (k) { delete o[k]; }); if (kind === 'settings') OT_SYNC_LOCAL.forEach(function (k) { delete o[k]; }); return o; }
+  function stripPrivate(kind, data) { if (!data || typeof data !== 'object' || !CLOUD_PRIVATE[kind]) return data; var o = copy(data); CLOUD_PRIVATE[kind].forEach(function (k) { delete o[k]; }); if (kind === 'settings') OT_SYNC_LOCAL.forEach(function (k) { delete o[k]; }); if (kind === 'profile' && Array.isArray(o.pedigreePages)) o.pedigreePages = o.pedigreePages.map(function (pg) { pg = copy(pg); ['shieldNumber', 'taxNumber', 'refNumber'].forEach(function (k) { delete pg[k]; }); return pg; }); return o; } // r183c
   // ---- r176: OT guidelines (per month), saved OT codes and the carried-over OT Type sync as their own records ----
   // (kinds ot_caps / ot_codes / ot_type in public.user_records, own-row RLS; not inside settings/main any more, so a later edit of any
   // other setting can no longer overwrite them). Each record carries u = the time the user last changed it; the newest u wins.
@@ -6814,7 +6842,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   // Apply one record (from the cloud) to a state; returns the new state. Private fields always come from the local copy.
   function applyRecord(state, kind, key, data, deleted) {
     var s = copy(state || {}); if (deleted) data = null;
-    if (kind === 'profile') { if (!data) return s; var keep = {}; CLOUD_PRIVATE.profile.forEach(function (f) { keep[f] = s.profile && s.profile[f] != null ? s.profile[f] : ''; }); s.profile = Object.assign(stripPrivate('profile', data), keep); return s; }
+    if (kind === 'profile') { if (!data) return s; var keep = {}; CLOUD_PRIVATE.profile.forEach(function (f) { keep[f] = s.profile && s.profile[f] != null ? s.profile[f] : ''; }); var lped = {}; if (s.profile && Array.isArray(s.profile.pedigreePages)) s.profile.pedigreePages.forEach(function (pg) { if (pg && pg.id) lped[pg.id] = pg; }); s.profile = Object.assign(stripPrivate('profile', data), keep); if (Array.isArray(s.profile.pedigreePages)) s.profile.pedigreePages.forEach(function (pg) { var o = pg && lped[pg.id]; if (o) ['shieldNumber', 'taxNumber', 'refNumber'].forEach(function (k) { if (pg[k] == null && o[k] != null) pg[k] = o[k]; }); }); return s; }
     if (kind === 'settings') { if (!data) return s; var ks = {}; CLOUD_PRIVATE.settings.forEach(function (f) { if (s.settings && s.settings[f] !== undefined) ks[f] = s.settings[f]; }); s.settings = Object.assign({}, s.settings || {}, stripPrivate('settings', data), ks); otLegacyImport(s, data); return s; }
     if (OT_KINDS[kind]) return otApply(s, kind, key, data, deleted);
     if (kind === 'calsync') { s.sync = data ? copy(data) : {}; return s; }
@@ -9426,7 +9454,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   try { E.otStamp(S, Date.now()); } catch (e) {} // r176: baseline for OT guideline sync (no timestamp change on an untouched install)
   var T = E.today(), tp = E.parts(T);
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-test-0afdec680ec1'; }
+  function buildTag() { return 'Build r180 · patrol-test-941eda158328'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, payOpen: {}, calPeek: null, calPeekPicker: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -10670,7 +10698,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var lab = esc(C.shortLeaveLabels[k]);
     if (!x.set) {
       return '<div class="bal-card none" data-bank="' + k + '" data-state="none"><div class="bal-name">' + lab + '</div><div class="bal-none">No balance entered</div>' +
-        '<button type="button" class="btn sm" data-act="leaveBalSettings">Enter in Settings</button>' +
+        '<button type="button" class="btn sm" data-act="leaveBalSettings">Enter in Chart Information</button>' +
         (x.used ? '<div class="bal-sub">Used so far ' + E.fmtBankMin(k, x.used) + '</div>' : '') + '</div>';
     }
     var neg = x.left < 0, de = E.fmtDayEquiv(x.left, dayMin);
@@ -10695,7 +10723,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }).join(' \u00b7 ');
     var otherParts = types.map(function (l) { var n = counts[l.id] || 0; return n ? (l.label.replace(/ (Leave|Day)$/, '') + ' ' + n) : ''; }).filter(Boolean), otherSum = otherParts.length ? 'Marked in ' + y + ': ' + otherParts.join(' \u00b7 ') : '';
     var alertHtml = negKeys.length ? '<div class="bal-alert" role="alert" data-state="neg"><span aria-hidden="true">\u26a0</span><span>' + negKeys.map(function (k) { return esc(C.shortLeaveLabels[k]) + ' is negative: <b>' + esc(E.fmtBankFull(k, negs[k], dayMin)) + '</b>'; }).join('; ') + '. You have used more than your starting balance. Check it in Settings.</span></div>' : '';
-    var noneHtml = !anySet ? '<div class="bal-note" data-state="none"><span>No leave balances entered. Add your starting vacation, chart and comp time in Settings and the numbers here will count down as you mark leave.</span><button type="button" class="btn sm" data-act="leaveBalSettings">Open Settings</button></div>' : '';
+    var noneHtml = !anySet ? '<div class="bal-note" data-state="none"><span>No leave balances entered. Add your starting vacation, chart and comp time in Menu &rarr; Chart Information and the numbers here will count down as you mark leave.</span><button type="button" class="btn sm" data-act="leaveBalSettings">Open Chart Information</button></div>' : '';
     var balHtml = '<div class="bal-grid" id="leaveBankGrid">' + BANK_ORDER.map(function (k) { return bankCardHtml(k, bal[k], dayMin); }).join('') + '</div>' +
       '<div class="muted" style="font-size:12px;margin-top:6px;line-height:1.35">Left = starting balance (Settings) minus leave marked used, including days marked ahead. 1 day = ' + E.fmtHM(dayMin) + '. Unmark a day and the time comes back.</div>';
     var body = alertHtml + noneHtml + balHtml +
@@ -17575,7 +17603,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   // r182d: the old Account block of Settings now lives in the menu drawer (Account) and on the 'Sync to your account' screen (9a / 9n).
   function syncWhatHtml() { return '<div class="muted" id="syncWhat" data-sec="9a" style="font-size:12px;margin:2px 0 10px">Synced to your account: schedule, tours, overtime, leave and balances, assignments, paid details and their screenshots, slips, profile (incl. tax, reference and shield numbers, home address), settings, OT guidelines, saved OT codes and the OT Type carried from month to month, Maps key, appearance and navigation app. A new phone gets all of it when you sign in.</div>'; }
   function syncInfoSheet() {
-    openSheet('Sync to your account', '<h3 style="margin-top:6px" data-sec="9a">Schedule &amp; chores</h3>' + syncWhatHtml() + (CL.enabled ? privacySectionHtml({ title: true, deleteBtn: false, sec: '9n', top: '18px' }) : ''));
+    openSheet('Cloud sync', '<h3 style="margin-top:6px" data-sec="9a">Schedule &amp; chores</h3>' + syncWhatHtml() + (CL.enabled ? privacySectionHtml({ title: true, deleteBtn: false, sec: '9n', top: '18px' }) : ''));
   }
   function appearanceSheet() { openSheet('Appearance', appearanceHtml()); }
 
@@ -21012,6 +21040,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     account: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>',
     privacy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>',
     settings: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+    chart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
     about: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>'
   };
   function drawerIsOpen() { var d = document.getElementById('drawerRoot'); return !!(d && d.firstElementChild); }
@@ -21021,6 +21050,121 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return '<button type="button" class="drow' + (o.red ? ' red' : '') + (o.cls ? ' ' + o.cls : '') + '" data-act="' + act + '" id="' + id + '"' + (o.attrs || '') + '><span class="drt">' + label +
       (o.small ? '<small' + (o.smallId ? ' id="' + o.smallId + '"' : '') + '>' + o.small + '</small>' : '') + '</span>' + (o.badge || '') + '<span class="drchev" aria-hidden="true">&rsaquo;</span></button>';
   }
+  // ---- r183c: Pedigree pages (local profile data: S.profile.pedigreePages). Newest effective date = current. ----
+  function pedFmt(d) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || ''); return m ? m[2] + '/' + m[3] + '/' + m[1] : (d || ''); }
+  function pedLiveEff(p) { try { if (p.assignHist && p.assignHist.length) { var hx = histIndexAt(p.assignHist, E.toISO(E.today())); var hr = hx.list[hx.i]; return hr && hr.effective ? hr.effective : ''; } } catch (e) {} return ''; }
+  function pedSnap(p, eff) { p = p || {}; return { id: 'pd' + uid(), created: Date.now(), effective: eff != null ? eff : pedLiveEff(p), rank: E.rankLabel(p) || '', firstName: p.firstName || '', lastName: p.lastName || '', middleInitial: p.middleInitial || '', shieldNumber: p.shieldNumber || '', taxNumber: p.taxNumber || '', refNumber: p.refNumber || '', command: p.command && p.command.name ? p.command.name : '', supervisorRankName: '', supervisorCommand: '', authorizingExecutive: '' }; }
+  function pedPages() { var p = S.profile || {}; if (!Array.isArray(p.pedigreePages)) p.pedigreePages = []; return p.pedigreePages; }
+  function pedSorted() { return pedPages().slice().sort(function (a, b) { var d = String(b.effective || '').localeCompare(String(a.effective || '')); return d || ((b.created || 0) - (a.created || 0)); }); }
+  function pedRecords() {
+    var l = pedSorted(), p = S.profile || {};
+    if (!l.length) { var s0 = pedSnap(p); s0.id = 'live'; s0.current = true; return [s0]; }
+    return l.map(function (r, i) { if (i !== 0) return r; var c = Object.assign({}, r, pedSnap(p, r.effective)); c.id = r.id; c.supervisorRankName = r.supervisorRankName; c.supervisorCommand = r.supervisorCommand; c.authorizingExecutive = r.authorizingExecutive; c.current = true; return c; });
+  }
+  function pedSyncCurrent() { var l = pedSorted(); if (!l.length) return; var c = l[0], n = pedSnap(S.profile || {}, c.effective); ['rank', 'firstName', 'lastName', 'middleInitial', 'shieldNumber', 'taxNumber', 'refNumber', 'command'].forEach(function (k) { c[k] = n[k]; }); }
+  function pedSummaryHtml() {
+    var l = pedRecords();
+    return '<div class="pedsum" id="pedSummary"><div class="pedsumt">Pedigree records &middot; newest = current</div>' + l.map(function (r) {
+      return '<button type="button" class="pedsrow" data-act="pedOpen" data-id="' + esc(r.id) + '"><b>' + esc(pedFmt(r.effective) || 'No date') + '</b><span>' + esc([r.rank, r.command].filter(Boolean).join(' \u00b7 ') || 'Not set') + '</span>' + (r.current ? '<span class="pedcur">Current</span>' : '') + '<span class="drchev" aria-hidden="true">&rsaquo;</span></button>';
+    }).join('') + '</div>';
+  }
+  function pedFieldsHtml(r) {
+    var row = function (k, x) { x = x == null ? '' : String(x).trim(); return '<div class="pedfrow"><span class="k">' + k + '</span>' + (x ? '<span class="v">' + esc(x) + '</span>' : '<span class="none">Not set</span>') + '</div>'; };
+    return [['Rank', r.rank], ['First name', r.firstName], ['Last name', r.lastName], ['Middle initial', r.middleInitial], ['Shield number', r.shieldNumber], ['Tax number', r.taxNumber], ['Reference number', r.refNumber], ['Command', r.command], ['Supervisor rank/name', r.supervisorRankName], ['Supervisor command', r.supervisorCommand], ['Authorizing executive', r.authorizingExecutive], ['Effective date', pedFmt(r.effective)]].map(function (x) { return row(x[0], x[1]); }).join('');
+  }
+  function pedLine(p) { // r183c v2: "Jordan Rivera, P.O., 75th Precinct" on one line
+    var nm = [p.firstName, p.middleInitial ? p.middleInitial + '.' : '', p.lastName].filter(Boolean).join(' ').trim() || String(p.name || '').trim() || 'Your profile';
+    return [nm, E.rankAbbr(p), p.command && p.command.name ? p.command.name : ''].filter(Boolean).join(', ');
+  }
+  function pedPage() { // r183c v2: separate full "Pedigree Record" page with editable fields
+    closeDrawer();
+    var p = S.profile || {}, cur = pedRecords()[0];
+    var inp = function (id, label, val, attrs) { return '<div class="pedfld"><label for="' + id + '">' + label + '</label><input id="' + id + '" value="' + esc(val || '') + '" autocomplete="off"' + (attrs || '') + '></div>'; };
+    var rankOpts = C.ranks.map(function (r) { return '<option value="' + r.id + '"' + (p.rank === r.id ? ' selected' : '') + '>' + esc(r.label) + '</option>'; }).join('');
+    var h = '<div class="pedform" id="pedForm">' +
+      '<div class="pedfld"><label for="pgRank">Rank</label><select id="pgRank"><option value="">Choose rank&hellip;</option>' + rankOpts + '</select></div>' +
+      inp('pgFirst', 'First name', p.firstName) + inp('pgLast', 'Last name', p.lastName) +
+      inp('pgMI', 'Middle initial', p.middleInitial, ' maxlength="1" autocapitalize="characters"') +
+      inp('pgShield', 'Shield number', p.shieldNumber, ' inputmode="numeric"') +
+      inp('pgTax', 'Tax number', p.taxNumber, ' inputmode="numeric"') +
+      inp('pgRef', 'Reference number', p.refNumber, ' inputmode="numeric"') +
+      inp('pgCmd', 'Command', p.command && p.command.name ? p.command.name : '') +
+      inp('pgSup', 'Supervisor rank/name', cur.supervisorRankName) +
+      inp('pgSupCmd', 'Supervisor command', cur.supervisorCommand) +
+      inp('pgExec', 'Authorizing executive', cur.authorizingExecutive) +
+      '<div class="pedfld"><label for="pgEff">Effective date</label><input id="pgEff" type="date" class="dateIn" value="' + esc(cur.effective || '') + '"></div>' +
+      '<button type="button" class="btn primary block" data-act="pedSave" id="pedSave" style="min-height:44px;margin-top:8px">Save</button></div>' +
+      '<div class="grp" style="margin-top:12px"><button type="button" class="drow drpedact" data-act="pedCopy" id="pedCopyPage" style="min-height:46px;border-top:0"><span class="drt">+ Copy to new pedigree<small>Starts a new pedigree page; earlier pages stay in history</small></span><span class="drchev" aria-hidden="true">&rsaquo;</span></button>' +
+      pedSummaryHtml() + '</div>';
+    openSheet('Pedigree Record', h, 'Pedigree');
+  }
+  function pedListSheet() { pedPage(); }
+  function pedListSheetOld() {
+    closeDrawer();
+    openSheet('Pedigree records', '<div class="muted" style="font-size:13px;margin:2px 0 8px">Each pedigree page is kept as history. Tap a record to see all its fields.</div><div class="grp pedlist">' + pedSummaryHtml() + '</div>' +
+      '<button type="button" class="btn block" data-act="pedCopy" id="pedCopyList" style="margin-top:12px;min-height:44px">+ Copy to new pedigree</button>', 'Pedigree');
+  }
+  function pedRecordSheet(id) {
+    var r = pedRecords().filter(function (x) { return x.id === id; })[0]; if (!r) return;
+    openSheet('Pedigree record', '<button type="button" class="btn" data-act="pedBack" id="pedBack" style="min-height:40px;margin:0 0 6px">&lsaquo; Back to Pedigree</button><div class="muted" id="pedRecNote" style="font-size:13px;margin:2px 0 8px">Effective ' + esc(pedFmt(r.effective) || 'not set') + (r.current ? ' &middot; current' : ' &middot; earlier record (history)') + '</div><div class="pedfull" id="pedRecordFull">' + pedFieldsHtml(r) + '</div>', 'Pedigree');
+  }
+  function pedCopyAsk() {
+    var today = E.toISO(E.today());
+    choiceDlg({ title: 'Copy to new pedigree?', body: '<p style="margin:0 0 8px">This copies your current pedigree into a new pedigree page. Your earlier pages stay as history.</p><label for="pedNewEff" style="font-weight:700">Effective date of the new page</label><input id="pedNewEff" type="date" class="dateIn" value="' + today + '" style="width:100%;min-height:40px">',
+      choices: [{ id: 'copy', label: 'Copy to new pedigree' }],
+      onChoice: function (id) {
+        if (id !== 'copy') return;
+        var el = document.getElementById('pedNewEff'), eff = el && el.value ? el.value : today;
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(eff)) { toast('Enter the effective date'); return; }
+        var pages = pedPages(), p = S.profile || {};
+        if (!pages.length) { var first = pedSnap(p); first.created = 1; pages.push(first); }
+        else pedSyncCurrent();
+        pages.push(pedSnap(p, eff)); save(); render();
+        pedListSheet(); toast('New pedigree page created, effective ' + pedFmt(eff));
+      } });
+  }
+  function chartInfoSheet() {
+    closeDrawer();
+    var r = recAt(T) || {}, pdu = /^pdu:/.test(r.chart || '');
+    openSheet('Chart Information', '<div class="field" data-sec="10e"><label>Chart</label>' + chartPicker('ci', r.chart || '') + '</div>' +
+      '<div id="ciTourWrap" data-sec="10f"' + (pdu ? ' hidden' : '') + '>' + tourField('ciTour', E.fmtHM(r.tourLen || 480), 'Default tour length', 'ciStart') +
+      '<div class="field"><label for="ciStart">Tour start time (optional)</label><input id="ciStart" class="timeIn" inputmode="numeric" pattern="[0-9:]*" maxlength="5" autocomplete="off" placeholder="HH:MM" value="' + esc(r.tourStart || '') + '"></div></div>' +
+      '<div id="ciBalWrap">' + balancesHtml() + '</div>' +
+      '<div class="savefoot"><button class="btn primary block" data-act="chartInfoSave" id="ciSave" style="min-height:44px">Save chart information</button></div>', 'Chart Information');
+    chartHint('ci');
+  }
+  function chartInfoSave() {
+    var g = function (id) { var e = document.getElementById(id); return e ? e.value.trim() : ''; };
+    var rec = recAt(T), ck = g('ciChart');
+    if (rec && rec.id && ck) {
+      var tl = E.parseHM(g('ciTour')) || rec.tourLen;
+      var f = Object.assign({}, rec, { chart: ck, tourLen: tl, tourStart: /^pdu:/.test(ck) ? '' : (E.normTime(g('ciStart')) || '') });
+      var errs = E.validateHistRec(f, E.sortHist(S.profile.assignHist), rec.id);
+      if (errs.chart || errs.tourLen) return toast(errs.chart || errs.tourLen);
+      S.profile.assignHist = S.profile.assignHist.map(function (x) { return x.id === rec.id ? E.cleanHistRec(f) : x; });
+      syncProfileHist();
+    }
+    var lb = {}, lbBad = ''; C.shortLeaveTypes.forEach(function (k) { var el = document.getElementById('lb-' + k); var v = el ? el.value.trim() : ''; if (!v) return; var mn = E.parseBalanceHM(v); if (mn === null) lbBad = C.shortLeaveLabels[k]; else lb[k] = mn; });
+    if (lbBad) return toast(lbBad + ' balance: use H:MM (e.g. 40:00)');
+    var negBefore = leaveNegSnap();
+    S.settings.leaveBalances = lb;
+    save(); closeSheet(); render(); var neg = leaveNegAlert(negBefore); toast('Chart information saved' + (neg ? ' \u00b7 ' + neg : ''));
+  }
+  function drPedigreeHtml(p) { // r183c: display-only Pedigree list in the Menu. Fields the profile doesn't have yet show "Not set".
+    var NS = '<span class="drpedv none">Not set</span>';
+    var v = function (x) { x = x == null ? '' : String(x).trim(); return x ? '<span class="drpedv">' + esc(x) + '</span>' : NS; };
+    var eff = '';
+    try { if (p.assignHist && p.assignHist.length) { var hx = histIndexAt(p.assignHist, E.toISO(E.today())); var hr = hx.list[hx.i]; eff = hr && hr.effective ? hr.effective : ''; } } catch (e) { eff = ''; }
+    var effTxt = eff ? (function (d) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d); return m ? m[2] + '/' + m[3] + '/' + m[1] : d; })(eff) : '';
+    var rows = [
+      ['Rank', v(E.rankLabel(p))], ['First name', v(p.firstName)], ['Last name', v(p.lastName)], ['Middle initial', v(p.middleInitial)],
+      ['Shield number', v(p.shieldNumber)], ['Tax number', v(p.taxNumber)], ['Reference number', v(p.refNumber)],
+      ['Command', v(p.command && p.command.name ? p.command.name : '')],
+      ['Supervisor rank/name', NS], ['Supervisor command', NS], ['Authorizing executive', NS],
+      ['Effective date', v(effTxt)]
+    ];
+    return '<span class="drpeds">' + rows.map(function (r) { return '<span class="drpedr"><span class="drpedk">' + r[0] + '</span>' + r[1] + '</span>'; }).join('') + '</span>';
+  }
   function drawerHtml() {
     var p = S.profile || {}, nm = String(p.name || '').trim() || 'Your profile';
     var ini = nm.split(/\s+/).filter(Boolean).slice(0, 2).map(function (w) { return w.charAt(0).toUpperCase(); }).join('') || '?';
@@ -21028,23 +21172,25 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var h = '<div class="dwdim" data-act="menuClose"></div><aside class="drawer" role="dialog" aria-modal="true" aria-label="Menu">' +
       '<div class="dhead"><div class="mt"><b>Menu</b><span class="vtop" id="drVersion">' + APP_VERSION_TXT + '</span></div><button type="button" class="dx" data-act="menuClose" id="drClose" aria-label="Close menu">&times;</button></div>' +
       '<div class="dscroll" id="drScroll">';
-    h += drSec('profile', 'Profile', true) +
-      '<div class="drgrp"><button type="button" class="drow drprof" data-act="menuProfile" id="drProfile"><span class="drav" aria-hidden="true">' + esc(ini) + '</span><span class="drt"><span class="drnm">' + esc(nm) + '</span><br><span class="drsub">' + esc(sub || 'Rank, assignment and pay') + '</span></span><span class="drchev" aria-hidden="true">&rsaquo;</span></button>' +
-      '<div class="drfields">Rank, first and last name, tax / reference / shield numbers, home address, rank &amp; assignment, pay and balances</div></div>';
+    h += drSec('profile', 'Pedigree', true) +
+      '<div class="drgrp"><button type="button" class="drow drprof" data-act="menuPedigree" id="drProfile"><span class="drav" aria-hidden="true">' + esc(ini) + '</span><span class="drt"><span class="drnm drline" id="drPedLine">' + esc(pedLine(p)) + '</span></span><span class="drchev" aria-hidden="true">&rsaquo;</span></button></div>';
+    var ci = (function () { try { var r = recAt(T); return r && r.chart ? E.chartInfo(r.chart, U()) : null; } catch (e) { return null; } })();
+    h += drSec('chart', 'Chart Information') + '<div class="drgrp" id="drChart">' +
+      drRow('menuChart', 'drChartInfo', 'Chart, tour &amp; leave balances', { small: esc(ci && ci.name ? ci.name : 'Squad, steady RDOs, PDU, tour') }) + '</div>';
     if (CL.enabled) {
       h += drSec('account', 'Account') + '<div class="drgrp" id="drAccount">' +
         drRow('syncNowBtn', 'drSync', 'Sync now', { small: esc(syncLine()), smallId: 'drSyncLine' }) +
-        (canChangePassword() ? drRow('pwChangeOpen', 'drPw', 'Change password') + drRow('recoveryEmailOpen', 'drRec', 'Recovery email') : '') +
+        (canChangePassword() ? drRow('pwChangeOpen', 'drPw', 'Change password') + drRow('recoveryEmailOpen', 'drRec', 'Recovery email', { small: 'Used to reset your password' }) : '') +
         drRow('menuVerified', 'drVerified', 'Verified access', { badge: (isDirectoryAdmin() ? '<span class="vdir-badge" id="dirAccessBadge"' + (CL.dirPendingCount ? '' : ' hidden') + '>' + (CL.dirPendingCount ? CL.dirPendingCount : '') + '</span>' : '') }) +
         (CS.role === 'admin' ? drRow('adminOpen', 'drAdmin', 'Admin: Beta users', { badge: '<span class="drbadge">Admin</span>' }) : '') +
         keepToggleHtml('dr') +
         drRow('authSignOut', 'drSignOut', 'Sign out', { red: true }) + '</div>';
       h += drSec('privacy', 'Privacy &amp; security') + '<div class="drgrp" id="drPrivacy">' +
-        drRow('menuSyncInfo', 'drSyncInfo', 'Sync to your account', { small: 'Schedule &amp; chores' }) +
+        drRow('menuSyncInfo', 'drSyncInfo', 'Cloud sync', { small: 'Backs up your schedule &amp; chores' }) +
         (CS.uid ? drRow('deleteMyData', 'drDelete', 'Delete my account &amp; cloud data', { red: true }) : '') + '</div>';
     }
     h += drSec('settings', 'Settings') + '<div class="drgrp" id="drSettings">' +
-      drRow('menuAppearance', 'drAppearance', 'Appearance') + drRow('menuMore', 'drMore', 'Calendar, Backup, Maps key &amp; more') + '</div>';
+      drRow('menuAppearance', 'drAppearance', 'Appearance') + drRow('menuMore', 'drMore', 'Calendar, backup, Maps key &amp; more') + '</div>';
     h += drSec('about', 'About &amp; help') + '<div class="drgrp" id="drAbout">' +
       '<a class="drow about" id="drPolicy" href="' + PRIVACY_POLICY_URL + '" target="_blank" rel="noopener"><span class="drt">Privacy policy</span><span class="drchev" aria-hidden="true">&rsaquo;</span></a>' +
       drRow('suggestOpen', 'drFeedback', 'Send feedback', { cls: 'about', attrs: ' data-section="Menu"' }) + '</div>';
@@ -21088,7 +21234,6 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '<label class="chk ovchk"><input type="checkbox" id="stOverride"' + (p.rateOverride ? ' checked' : '') + '> Use my own hourly rate instead of the pay chart</label>' +
       '<div class="row" id="stOvWrap"' + (p.rateOverride || !E.payPlacement(profNow()).ok || !(E.payPlacement(profNow()).cashOT || E.payPlacement(profNow()).ceaOT) ? '' : ' hidden') + '><div class="field"><label for="stRate">Own hourly rate ($)</label><input id="stRate" type="number" inputmode="decimal" min="0" step="0.01" value="' + esc(p.rate) + '"></div>' +
       '<div class="field"><label for="stMult">OT multiplier</label><input id="stMult" type="number" inputmode="decimal" min="1" step="0.05" value="' + esc(s.multiplier) + '"><div class="hint">Only used with your own rate.</div></div></div>' +
-      balancesHtml() +
       '</div><div class="stpart" data-part="more"' + stHid('more') + '>' +
       '<div class="settings-build" id="settingsBuildTop" data-sec="9z"><span class="sb-l">App version</span><b class="sb-v">' + esc(buildTag()) + '</b></div>' +
       '<h3 style="margin-top:20px" data-sec="9o">Default navigation app</h3>' +
@@ -21560,6 +21705,27 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     menuOpen: function () { openDrawer(); },
     menuClose: function () { closeDrawer(); },
     menuProfile: function () { settingsSheet('profile'); },
+    menuPedigree: function () { pedPage(); },
+    pedSave: function () {
+      var g = function (id) { var e = document.getElementById(id); return e ? e.value.trim() : ''; };
+      var p = S.profile; if (!p) return;
+      var rk = g('pgRank'); if (rk) { p.rank = rk; var rec = E.histAt(p.assignHist, E.toISO(T)); if (rec) rec.rank = rk; E.syncHist(p); }
+      p.firstName = g('pgFirst'); p.lastName = g('pgLast'); p.middleInitial = E.normMiddleInitial(g('pgMI'));
+      p.shieldNumber = g('pgShield'); p.taxNumber = g('pgTax'); p.refNumber = g('pgRef');
+      p.name = E.formatFullName(p) || p.name;
+      var cn = g('pgCmd'), old = p.command && p.command.name ? p.command.name : '';
+      if (cn !== old) p.command = cn ? { id: 'other', name: cn, address: '' } : null;
+      var pages = pedPages(); if (!pages.length) { var f0 = pedSnap(p); f0.created = 1; pages.push(f0); }
+      var c = pedSorted()[0];
+      c.supervisorRankName = g('pgSup'); c.supervisorCommand = g('pgSupCmd'); c.authorizingExecutive = g('pgExec');
+      var ef = g('pgEff'); if (/^\d{4}-\d{2}-\d{2}$/.test(ef)) c.effective = ef;
+      pedSyncCurrent(); save(); render(); pedPage(); toast('Pedigree saved');
+    },
+    pedCopy: function () { pedCopyAsk(); },
+    pedOpen: function (t) { pedRecordSheet(t.dataset.id); },
+    pedBack: function () { pedListSheet(); },
+    menuChart: function () { chartInfoSheet(); },
+    chartInfoSave: function () { chartInfoSave(); },
     menuMore: function () { settingsSheet('more'); },
     menuAppearance: function () { appearanceSheet(); },
     menuSyncInfo: function () { syncInfoSheet(); },
@@ -23151,7 +23317,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     leaveYear: function (t) { ui.leaveYear += +t.dataset.dir; render(); },
     leaveBalToggle: function () { ui.leaveOpen = !ui.leaveOpen; render(); },
     tcToggle: function () { var kb = document.activeElement && document.activeElement.id === 'tcToggle'; ui.tcOpen = !ui.tcOpen; render(); if (kb) { var t = document.getElementById('tcToggle'); if (t) t.focus({ preventScroll: true }); } }, /* r180n: keep keyboard focus so Enter/Space can toggle again */
-    leaveBalSettings: function () { settingsSheet('profile'); setTimeout(function () { var hd = document.getElementById('balHead'); if (hd && hd.scrollIntoView) hd.scrollIntoView({ block: 'start' }); }, 60); },
+    leaveBalSettings: function () { chartInfoSheet(); setTimeout(function () { var hd = document.getElementById('balHead'); if (hd && hd.scrollIntoView) hd.scrollIntoView({ block: 'start' }); }, 60); },
     leaveBalOpen: function (t) {
       ui.tab = 'schedule'; ui.leaveOpen = true;
       ui.scrollLeave = (t && t.dataset && t.dataset.scroll) || 'leaveBalCard';
@@ -23186,11 +23352,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       S.settings.multiplier = m;
       var dcEl = document.querySelector('#stCalSeg button.on'), dc = dcEl && dcEl.dataset.v;
       if (dc === 'google' || dc === 'apple') S.settings.defaultCalendar = dc;
-      var lb = {}, lbBad = ''; C.shortLeaveTypes.forEach(function (k) { var el = document.getElementById('lb-' + k); var v = el ? el.value.trim() : ''; if (!v) return; var mn = E.parseBalanceHM(v); if (mn === null) lbBad = C.shortLeaveLabels[k]; else lb[k] = mn; });
+      var lb = {}, lbBad = '', lbHere = !!document.getElementById('lb-' + C.shortLeaveTypes[0]); C.shortLeaveTypes.forEach(function (k) { var el = document.getElementById('lb-' + k); var v = el ? el.value.trim() : ''; if (!v) return; var mn = E.parseBalanceHM(v); if (mn === null) lbBad = C.shortLeaveLabels[k]; else lb[k] = mn; });
       if (lbBad) return fail(lbBad + ' balance: use H:MM (e.g. 40:00)');
       var negBeforeSet = leaveNegSnap();
-      S.settings.leaveBalances = lb;
+      if (lbHere) S.settings.leaveBalances = lb;
+      var wasProf = !hiddenProf;
       save(); closeSheet(); render(); var negWarnSet = leaveNegAlert(negBeforeSet); toast(negWarnSet ? 'Settings saved \u00b7 ' + negWarnSet : 'Settings saved', negWarnSet ? 7000 : 0);
+      if (wasProf) { pedSyncCurrent(); save(); pedListSheet(); }
     },
     histNew: function () { histEditor(null); },
     histEdit: function (t) { histEditor(E.sortHist(S.profile.assignHist).filter(function (r) { return r.id === t.dataset.id; })[0] || null); },
