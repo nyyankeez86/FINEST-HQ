@@ -501,6 +501,14 @@ html[data-theme="dark"] .tcchcard .cfchanges{color:var(--ink)}
 #sheetRoot .drpedact .drt{flex:1}
 #sheetRoot .drpedact small{display:block;font-weight:400;color:var(--muted);font-size:12px}
 #sheetRoot .drpedact .drchev{color:var(--muted);font-size:20px}
+.pedno{display:inline-block;min-width:18px;margin-right:4px;font-size:11px;font-weight:700;color:var(--muted);opacity:.85}
+.pedreq{color:#dc2626;font-weight:800}
+.pedform input.pedlocked,.pedform input:disabled{background:var(--line,#e5e7eb);color:var(--muted);opacity:.7}
+.pedform .pedbad{border-color:#dc2626 !important;box-shadow:0 0 0 1px #dc2626}
+.pederr{color:#b91c1c;background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:8px 10px;margin-top:8px;font-size:14px;font-weight:600}
+.pedcmdwrap{flex:1;min-width:0}.pedcmdwrap input{width:100%}
+.pedhint[hidden]{display:none !important}.pedhint{display:block;font-size:11px;color:var(--muted);font-weight:500;margin-top:1px}
+.pedform input[type="date"]::-webkit-date-and-time-value{text-align:center;margin:0}
 .pedform .pedfld{display:flex;align-items:center;gap:10px;padding:4px 0}
 .pedform .pedfld label{flex:0 0 42%;font-size:14px;color:var(--muted);font-weight:600}
 .pedform .pedfld input,.pedform .pedfld select{flex:1;min-width:0;min-height:40px;height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font:inherit;font-size:15px;background:var(--input-bg,#fff);color:var(--ink)}
@@ -9483,7 +9491,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   try { E.otStamp(S, Date.now()); } catch (e) {} // r176: baseline for OT guideline sync (no timestamp change on an untouched install)
   var T = E.today(), tp = E.parts(T);
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-test-87f2360c8244'; }
+  function buildTag() { return 'Build r180 · patrol-test-9adce737d72e'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, payOpen: {}, calPeek: null, calPeekPicker: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -21135,8 +21143,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }).join('') + '</div>';
   }
   function pedFieldsHtml(r) {
-    var row = function (k, x) { x = x == null ? '' : String(x).trim(); return '<div class="pedfrow"><span class="k">' + k + '</span>' + (x ? '<span class="v">' + esc(x) + '</span>' : '<span class="none">Not set</span>') + '</div>'; };
-    return [['Rank', r.rank], ['First name', r.firstName], ['Last name', r.lastName], ['Middle initial', r.middleInitial], ['Shield number', r.shieldNumber], ['Tax number', r.taxNumber], ['Reference number', r.refNumber], ['Command', r.command], ['Supervisor rank/name', r.supervisorRankName], ['Supervisor command', r.supervisorCommand], ['Authorizing executive', r.authorizingExecutive], ['Effective date', pedFmt(r.effective)]].map(function (x) { return row(x[0], x[1]); }).join('');
+    var row = function (k, x, n, req) { x = x == null ? '' : String(x).trim(); return '<div class="pedfrow"><span class="k">' + pedNo(n) + k + pedStar(req) + '</span>' + (x ? '<span class="v">' + esc(x) + '</span>' : '<span class="none">Not set</span>') + '</div>'; };
+    return [['Rank', r.rank], ['First name', r.firstName], ['Last name', r.lastName], ['Middle initial', r.middleInitial], ['Shield number', r.shieldNumber], ['Tax number', r.taxNumber], ['Reference number', r.refNumber], ['Command', r.command], ['Supervisor rank/name', r.supervisorRankName], ['Supervisor command', r.supervisorCommand], ['Authorizing executive', r.authorizingExecutive], ['Effective date', pedFmt(r.effective)]].map(function (x, i) { var req = [0, 1, 2, 5, 7, 11].indexOf(i) >= 0 || (i === 4 && !pedShieldLocked(r.rank)); return row(x[0], x[1], i + 1, req); }).join('');
   }
   function pedLine(p) { // r183c v2: "Jordan Rivera, P.O., 75th Precinct" on one line
     var nm = [p.firstName, p.middleInitial ? p.middleInitial + '.' : '', p.lastName].filter(Boolean).join(' ').trim() || String(p.name || '').trim() || 'Your profile';
@@ -21144,30 +21152,82 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
   function pedCmdLine(p) { return p.command && p.command.name ? p.command.name : ''; }
   var pedEditMode = false;
+  // ---- v7: box numbers, required stars, shield rule, command typeahead for Pedigree ----
+  var PED_LT_UP = ['lt', 'lsa', 'lcd', 'capt', 'di', 'insp', 'depchief', 'asstchief'];
+  function pedRankId(rank) { // rank id (edit form) or label (records)
+    var x = C.ranks.filter(function (r) { return r.id === rank || r.label === rank; })[0]; if (x) return x.id;
+    var t = String(rank || '').toLowerCase();
+    if (/lieutenant|\blt\b|l\.c\.d|l\.s\.a|captain|capt|inspector|insp|chief/.test(t)) return 'lt';
+    return '';
+  }
+  function pedShieldLocked(rank) { return PED_LT_UP.indexOf(pedRankId(rank)) >= 0; }
+  function pedNo(n) { return '<span class="pedno" aria-hidden="true">' + n + '</span>'; }
+  function pedStar(on) { return on ? ' <span class="req pedreq" aria-label="required">*</span>' : ''; }
+  function pedCmdListHtml(id) { return '<div class="cmdlist pedcmdlist" id="' + id + '" hidden></div>'; }
+  function pedCmdResults(inp) {
+    var list = document.getElementById(inp.id + 'List'); if (!list) return; var q = String(inp.value || '').trim();
+    if (!q) { list.innerHTML = ''; list.hidden = true; return; }
+    var r = E.searchCommands(q, 8);
+    list.innerHTML = r.map(function (c) { return '<button type="button" class="cmdopt" data-act="pedCmdPick" data-for="' + inp.id + '" data-id="' + c.id + '"><b>' + esc(c.name) + '</b><span>' + (c.address ? esc(c.address) : 'Address not listed') + '</span></button>'; }).join('') +
+      (r.length ? '' : '<div class="muted" style="font-size:13px;padding:6px 2px">No command matches &ldquo;' + esc(q) + '&rdquo;. Your typed text will be kept.</div>');
+    list.hidden = false;
+  }
+  function pedCmdResolve(name, pickedId) {
+    var k = pickedId ? E.commandById(pickedId) : null;
+    if (k && k.name === name) return { id: k.id, name: k.name, address: k.address || '' };
+    var n = String(name || '').toLowerCase().replace(/\s+/g, ' ').trim();
+    var m = CONFIG.commands.filter(function (c) { return String(c.name).toLowerCase().replace(/\s+/g, ' ').trim() === n; });
+    if (m.length === 1) return { id: m[0].id, name: m[0].name, address: m[0].address || '' };
+    return { id: 'other', name: name, address: '' };
+  }
+  function pedValidate(px, rankVal, shieldLocked) {
+    var g = function (id) { var e = document.getElementById(id); return e ? e.value.trim() : ''; };
+    var miss = [];
+    [['Rank', rankVal], ['First', g(px + 'First')], ['Last', g(px + 'Last')]].concat(shieldLocked ? [] : [['Shield', g(px + 'Shield')]], [['Tax', g(px + 'Tax')], ['Cmd', g(px + 'Cmd')], ['Eff', g(px + 'Eff')]]).forEach(function (x) {
+      var el = document.getElementById(px + x[0]); if (el) el.classList.remove('pedbad');
+      if (!String(x[1] || '').trim()) { miss.push(x[0]); if (el) el.classList.add('pedbad'); }
+    });
+    var box = document.getElementById(px + 'Err');
+    var names = { Rank: 'Rank', First: 'First name', Last: 'Last name', Shield: 'Shield number', Tax: 'Tax number', Cmd: 'Command', Eff: 'Effective date' };
+    if (box) { box.hidden = !miss.length; box.textContent = miss.length ? 'Please fill in the required field' + (miss.length > 1 ? 's' : '') + ': ' + miss.map(function (m) { return names[m]; }).join(', ') + '.' : ''; }
+    if (miss.length) { var f = document.getElementById(px + miss[0]); if (f && f.scrollIntoView) f.scrollIntoView({ block: 'center' }); }
+    return !miss.length;
+  }
+  function pedShieldSync(px, rank) {
+    var sh = document.getElementById(px + 'Shield'), star = document.getElementById(px + 'ShieldStar'), lock = pedShieldLocked(rank);
+    if (sh) { sh.disabled = lock; sh.classList.toggle('pedlocked', lock); if (lock) { sh.classList.remove('pedbad'); sh.title = 'Shield number is not used for lieutenant and above'; } else sh.removeAttribute('title'); }
+    if (star) star.hidden = lock;
+    var note = document.getElementById(px + 'ShieldNote'); if (note) note.hidden = !lock;
+  }
   function pedPage(edit) { // v6: view-only by default; Edit switches to the editable form
     pedEditMode = edit === true;
     closeDrawer();
     var p = S.profile || {}, cur = pedRecords()[0];
-    var inp = function (id, label, val, attrs) { return '<div class="pedfld"><label for="' + id + '">' + label + '</label><input id="' + id + '" value="' + esc(val || '') + '" autocomplete="off"' + (attrs || '') + '></div>'; };
+    var locked = pedShieldLocked(p.rank);
+    var inp = function (id, label, val, attrs, n, star, extra) { return '<div class="pedfld"><label for="' + id + '">' + pedNo(n) + label + (star === 'shield' ? '<span id="pgShieldStar"' + (locked ? ' hidden' : '') + '>' + pedStar(true) + '</span>' : pedStar(star)) + (extra || '') + '</label><input id="' + id + '" value="' + esc(val || '') + '" autocomplete="off"' + (attrs || '') + '></div>'; };
     var rankOpts = C.ranks.map(function (r) { return '<option value="' + r.id + '"' + (p.rank === r.id ? ' selected' : '') + '>' + esc(r.label) + '</option>'; }).join('');
     var viewH = '<div class="pedview" id="pedView"><div style="display:flex;justify-content:flex-end;margin:0 0 4px"><button type="button" class="btn" data-act="pedEditMode" id="pedEditBtn" style="min-height:40px">Edit</button></div><div class="pedfull" id="pedViewFields">' + pedFieldsHtml(cur) + '</div></div>';
     var h = (!pedEditMode ? viewH : '<div class="pedform" id="pedForm">' +
-      '<div class="pedfld"><label for="pgRank">Rank</label><select id="pgRank"><option value="">Choose rank&hellip;</option>' + rankOpts + '</select></div>' +
-      inp('pgFirst', 'First name', p.firstName) + inp('pgLast', 'Last name', p.lastName) +
-      inp('pgMI', 'Middle initial', p.middleInitial, ' maxlength="1" autocapitalize="characters"') +
-      inp('pgShield', 'Shield number', p.shieldNumber, ' inputmode="numeric"') +
-      inp('pgTax', 'Tax number', p.taxNumber, ' inputmode="numeric"') +
-      inp('pgRef', 'Reference number', p.refNumber, ' inputmode="numeric"') +
-      inp('pgCmd', 'Command', p.command && p.command.name ? p.command.name : '') +
-      inp('pgSup', 'Supervisor rank/name', cur.supervisorRankName) +
-      inp('pgSupCmd', 'Supervisor command', cur.supervisorCommand) +
-      inp('pgExec', 'Authorizing executive', cur.authorizingExecutive) +
-      '<div class="pedfld"><label for="pgEff">Effective date</label><input id="pgEff" type="date" class="dateIn" value="' + esc(cur.effective || '') + '"></div>' +
-      '<div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="btn" data-act="pedCancelEdit" id="pedCancelEdit" style="min-height:44px;flex:1">Cancel</button><button type="button" class="btn primary" data-act="pedSave" id="pedSave" style="min-height:44px;flex:2">Save</button></div></div>') +
+      '<div class="pedfld"><label for="pgRank">' + pedNo(1) + 'Rank' + pedStar(true) + '</label><select id="pgRank"><option value="">Choose rank&hellip;</option>' + rankOpts + '</select></div>' +
+      inp('pgFirst', 'First name', p.firstName, '', 2, true) + inp('pgLast', 'Last name', p.lastName, '', 3, true) +
+      inp('pgMI', 'Middle initial', p.middleInitial, ' maxlength="1" autocapitalize="characters"', 4, false) +
+      inp('pgShield', 'Shield number', p.shieldNumber, ' inputmode="numeric"' + (locked ? ' disabled class="pedlocked"' : ''), 5, 'shield', '<small class="pedhint" id="pgShieldNote"' + (locked ? '' : ' hidden') + '>Not used for lieutenant and above</small>') +
+      inp('pgTax', 'Tax number', p.taxNumber, ' inputmode="numeric"', 6, true) +
+      inp('pgRef', 'Reference number', p.refNumber, ' inputmode="numeric"', 7, false, '<small class="pedhint">Recommended</small>') +
+      '<div class="pedfld"><label for="pgCmd">' + pedNo(8) + 'Command' + pedStar(true) + '</label><div class="pedcmdwrap"><input id="pgCmd" class="pedcmdq" value="' + esc(p.command && p.command.name ? p.command.name : '') + '" autocomplete="off" placeholder="Start typing: 75, Detective Bureau&hellip;"><div class="cmdlist pedcmdlist" id="pgCmdList" hidden></div></div></div>' +
+      inp('pgSup', 'Supervisor rank/name', cur.supervisorRankName, '', 9, false) +
+      inp('pgSupCmd', 'Supervisor command', cur.supervisorCommand, '', 10, false) +
+      inp('pgExec', 'Authorizing executive', cur.authorizingExecutive, '', 11, false) +
+      '<div class="pedfld"><label for="pgEff">' + pedNo(12) + 'Effective date' + pedStar(true) + '</label><input id="pgEff" type="date" class="dateIn" value="' + esc(cur.effective || '') + '"></div>' +
+      '<div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="btn" data-act="pedCancelEdit" id="pedCancelEdit" style="min-height:44px;flex:1">Cancel</button><button type="button" class="btn primary" data-act="pedSave" id="pedSave" style="min-height:44px;flex:2">Save</button></div><div class="pederr" id="pgErr" role="alert" hidden></div></div>') +
       '<div class="pedgrp" style="margin-top:12px"><button type="button" class="drow drpedact" data-act="pedCopy" id="pedCopyPage" style="min-height:46px;border-top:0"><span class="drt">+ Copy to new pedigree<small>Starts a new pedigree page; earlier pages stay in history</small></span><span class="drchev" aria-hidden="true">&rsaquo;</span></button>' +
       pedSummaryHtml() + '</div>';
     h = '<div style="display:flex;justify-content:flex-end;margin:0 0 4px"><button type="button" class="btn" data-act="menuProfile" id="pedEdit" style="min-height:40px">Profile, pay &amp; assignment</button></div>' + h;
     openSheet('Pedigree Record', h, 'Pedigree');
+  }
+  function pedScrollToList() { // v7: open scrolled to the Pedigree records list
+    var go = function () { var ps = document.getElementById('pedSummary'); if (!ps) return; var sh = ps.closest('.sheet'); if (!sh) return; var top = ps.getBoundingClientRect().top - sh.getBoundingClientRect().top + sh.scrollTop - ((sh.querySelector('.sbar') || {}).offsetHeight || 0) - 8; sh.scrollTop = Math.max(0, top); };
+    go(); if (window.requestAnimationFrame) requestAnimationFrame(go); setTimeout(go, 350);
   }
   function pedListSheet() { pedPage(); }
   function pedListSheetOld() {
@@ -21180,16 +21240,17 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var note = '<div class="muted" id="pedRecNote" style="font-size:13px;margin:2px 0 8px">Effective ' + esc(pedFmt(r.effective) || 'not set') + (r.current ? ' &middot; current' : ' &middot; earlier record (history)') + '</div>';
     var back = '<button type="button" class="btn" data-act="pedBack" id="pedBack" style="min-height:40px;margin:0 0 6px">&lsaquo; Back to Pedigree</button>';
     if (!edit) { openSheet('Pedigree record', back + note + '<div class="pedfull" id="pedRecordFull">' + pedFieldsHtml(r) + '</div>', 'Pedigree'); return; }
-    var inp = function (f, label, val, attrs) { return '<div class="pedfld"><label for="pe' + f + '">' + label + '</label><input id="pe' + f + '" value="' + esc(val || '') + '" autocomplete="off"' + (attrs || '') + '></div>'; };
+    var locked = pedShieldLocked(r.rank);
+    var inp = function (f, label, val, attrs, n, star, extra) { return '<div class="pedfld"><label for="pe' + f + '">' + pedNo(n) + label + (star === 'shield' ? '<span id="peShieldStar"' + (locked ? ' hidden' : '') + '>' + pedStar(true) + '</span>' : pedStar(star)) + (extra || '') + '</label><input id="pe' + f + '" value="' + esc(val || '') + '" autocomplete="off"' + (attrs || '') + '></div>'; };
     var opts = C.ranks.map(function (x) { return '<option value="' + esc(x.label) + '"' + (r.rank === x.label ? ' selected' : '') + '>' + esc(x.label) + '</option>'; }).join('');
     if (r.rank && !C.ranks.some(function (x) { return x.label === r.rank; })) opts = '<option value="' + esc(r.rank) + '" selected>' + esc(r.rank) + '</option>' + opts;
     var h = back + note + '<div class="pedform" id="pedRecForm" data-id="' + esc(r.id) + '">' +
-      '<div class="pedfld"><label for="peRank">Rank</label><select id="peRank"><option value="">Choose rank&hellip;</option>' + opts + '</select></div>' +
-      inp('First', 'First name', r.firstName) + inp('Last', 'Last name', r.lastName) + inp('MI', 'Middle initial', r.middleInitial, ' maxlength="1" autocapitalize="characters"') +
-      inp('Shield', 'Shield number', r.shieldNumber, ' inputmode="numeric"') + inp('Tax', 'Tax number', r.taxNumber, ' inputmode="numeric"') + inp('Ref', 'Reference number', r.refNumber, ' inputmode="numeric"') +
-      inp('Cmd', 'Command', r.command) + inp('Sup', 'Supervisor rank/name', r.supervisorRankName) + inp('SupCmd', 'Supervisor command', r.supervisorCommand) + inp('Exec', 'Authorizing executive', r.authorizingExecutive) +
-      '<div class="pedfld"><label for="peEff">Effective date</label><input id="peEff" type="date" class="dateIn" value="' + esc(r.effective || '') + '"></div>' +
-      '<button type="button" class="btn primary block" data-act="pedRecSave" data-id="' + esc(r.id) + '" id="pedRecSave" style="min-height:44px;margin-top:8px">Save</button></div>';
+      '<div class="pedfld"><label for="peRank">' + pedNo(1) + 'Rank' + pedStar(true) + '</label><select id="peRank"><option value="">Choose rank&hellip;</option>' + opts + '</select></div>' +
+      inp('First', 'First name', r.firstName, '', 2, true) + inp('Last', 'Last name', r.lastName, '', 3, true) + inp('MI', 'Middle initial', r.middleInitial, ' maxlength="1" autocapitalize="characters"', 4, false) +
+      inp('Shield', 'Shield number', r.shieldNumber, ' inputmode="numeric"' + (locked ? ' disabled class="pedlocked"' : ''), 5, 'shield', '<small class="pedhint" id="peShieldNote"' + (locked ? '' : ' hidden') + '>Not used for lieutenant and above</small>') + inp('Tax', 'Tax number', r.taxNumber, ' inputmode="numeric"', 6, true) + inp('Ref', 'Reference number', r.refNumber, ' inputmode="numeric"', 7, false, '<small class="pedhint">Recommended</small>') +
+      '<div class="pedfld"><label for="peCmd">' + pedNo(8) + 'Command' + pedStar(true) + '</label><div class="pedcmdwrap"><input id="peCmd" class="pedcmdq" value="' + esc(r.command || '') + '" autocomplete="off" placeholder="Start typing: 75, Detective Bureau&hellip;"><div class="cmdlist pedcmdlist" id="peCmdList" hidden></div></div></div>' + inp('Sup', 'Supervisor rank/name', r.supervisorRankName, '', 9, false) + inp('SupCmd', 'Supervisor command', r.supervisorCommand, '', 10, false) + inp('Exec', 'Authorizing executive', r.authorizingExecutive, '', 11, false) +
+      '<div class="pedfld"><label for="peEff">' + pedNo(12) + 'Effective date' + pedStar(true) + '</label><input id="peEff" type="date" class="dateIn" value="' + esc(r.effective || '') + '"></div>' +
+      '<button type="button" class="btn primary block" data-act="pedRecSave" data-id="' + esc(r.id) + '" id="pedRecSave" style="min-height:44px;margin-top:8px">Save</button><div class="pederr" id="peErr" role="alert" hidden></div></div>';
     openSheet('Edit pedigree record', h, 'Pedigree');
   }
   function pedRecSave(id) {
@@ -21197,6 +21258,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var list = pedRecords(), r = list.filter(function (x) { return x.id === id; })[0]; if (!r) return;
     var vals = { rank: g('Rank'), firstName: g('First'), lastName: g('Last'), middleInitial: E.normMiddleInitial(g('MI')), shieldNumber: g('Shield'), taxNumber: g('Tax'), refNumber: g('Ref'), command: g('Cmd'), supervisorRankName: g('Sup'), supervisorCommand: g('SupCmd'), authorizingExecutive: g('Exec') };
     var ef = g('Eff'); if (ef && !/^\d{4}-\d{2}-\d{2}$/.test(ef)) { toast('Enter a valid effective date'); return; }
+    var recLocked = pedShieldLocked(vals.rank);
+    if (!pedValidate('pe', vals.rank, recLocked)) return; // v7: required fields
+    if (recLocked) vals.shieldNumber = r.shieldNumber || '';
     var p = S.profile;
     if (r.current) {
       var ro = C.ranks.filter(function (x) { return x.label === vals.rank; })[0];
@@ -21206,7 +21270,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       p.shieldNumber = vals.shieldNumber; p.taxNumber = vals.taxNumber; p.refNumber = vals.refNumber;
       p.name = E.formatFullName(p) || p.name;
       var old = p.command && p.command.name ? p.command.name : '';
-      if (vals.command !== old) p.command = vals.command ? { id: 'other', name: vals.command, address: '' } : null;
+      if (vals.command !== old) { var ce2 = document.getElementById('peCmd'); p.command = vals.command ? pedCmdResolve(vals.command, ce2 && ce2.dataset.cmdid) : null; }
     }
     var pages = pedPages(); if (!pages.length) { var f0 = pedSnap(p); f0.created = 1; f0.id = r.id === 'live' ? f0.id : r.id; pages.push(f0); }
     var st = pages.filter(function (x) { return x.id === r.id; })[0] || pedSorted()[0];
@@ -21820,18 +21884,20 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     menuOpen: function () { openDrawer(); },
     menuClose: function () { closeDrawer(); },
     menuProfile: function () { settingsSheet('profile'); },
-    menuPedigree: function () { pedPage(false); },
+    menuPedigree: function () { pedPage(false); pedScrollToList(); },
     pedEditMode: function () { pedPage(true); },
     pedCancelEdit: function () { pedPage(false); },
     pedSave: function () {
       var g = function (id) { var e = document.getElementById(id); return e ? e.value.trim() : ''; };
       var p = S.profile; if (!p) return;
-      var rk = g('pgRank'); if (rk) { p.rank = rk; var rec = E.histAt(p.assignHist, E.toISO(T)); if (rec) rec.rank = rk; E.syncHist(p); }
+      var rk = g('pgRank');
+      if (!pedValidate('pg', rk, pedShieldLocked(rk))) return; // v7: required fields
+      if (rk) { p.rank = rk; var rec = E.histAt(p.assignHist, E.toISO(T)); if (rec) rec.rank = rk; E.syncHist(p); }
       p.firstName = g('pgFirst'); p.lastName = g('pgLast'); p.middleInitial = E.normMiddleInitial(g('pgMI'));
-      p.shieldNumber = g('pgShield'); p.taxNumber = g('pgTax'); p.refNumber = g('pgRef');
+      if (!pedShieldLocked(rk || p.rank)) p.shieldNumber = g('pgShield'); p.taxNumber = g('pgTax'); p.refNumber = g('pgRef');
       p.name = E.formatFullName(p) || p.name;
       var cn = g('pgCmd'), old = p.command && p.command.name ? p.command.name : '';
-      if (cn !== old) p.command = cn ? { id: 'other', name: cn, address: '' } : null;
+      if (cn !== old) { var ce = document.getElementById('pgCmd'); p.command = cn ? pedCmdResolve(cn, ce && ce.dataset.cmdid) : null; }
       var pages = pedPages(); if (!pages.length) { var f0 = pedSnap(p); f0.created = 1; pages.push(f0); }
       var c = pedSorted()[0];
       c.supervisorRankName = g('pgSup'); c.supervisorCommand = g('pgSupCmd'); c.authorizingExecutive = g('pgExec');
@@ -21939,6 +22005,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       document.getElementById(px + 'CmdSel').innerHTML = cmdSelHtml(px, c); document.getElementById(px + 'CmdQ').hidden = true; document.getElementById(px + 'CmdQ').value = ''; document.getElementById(px + 'CmdList').innerHTML = '';
       document.getElementById(px + 'CmdOther').hidden = id !== 'other'; if (id === 'other') document.getElementById(px + 'CmdName').focus(); else if (E.commandNeedsAddress(id)) document.getElementById(px + 'CmdUAddr').focus();
       cmdChanged(px); if (px === 'ot') otUseMyCmdSyncFromPicker();
+    },
+    pedCmdPick: function (t) {
+      var inp = document.getElementById(t.dataset.for), k = E.commandById(t.dataset.id); if (!inp || !k) return;
+      inp.value = k.name; inp.dataset.cmdid = k.id; inp.classList.remove('pedbad');
+      var list = document.getElementById(inp.id + 'List'); if (list) { list.innerHTML = ''; list.hidden = true; }
     },
     cmdClear: function (t) {
       var px = t.dataset.px; document.getElementById(px + 'Cmd').dataset.id = ''; document.getElementById(px + 'CmdSel').innerHTML = ''; document.getElementById(px + 'CmdOther').hidden = true;
@@ -24383,6 +24454,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }
     if (timePairStartId(el.id)) { try { el.blur(); } catch (e) {} }
   }
+  document.addEventListener('change', function (ev) { // v7: shield star/lock follows the rank on Pedigree forms
+    var t = ev.target; if (!t) return;
+    if (t.id === 'pgRank') pedShieldSync('pg', t.value);
+    if (t.id === 'peRank') pedShieldSync('pe', t.value);
+  });
   document.addEventListener('input', function (ev) { /* r180p */
     if (ev.target.id === 'pdVenNew') { if (pdVen) { pdVen.text = ev.target.value; pdVenRefresh(); } return; }
     if (/^otSched(Start|End)$/.test(ev.target.id))
@@ -24430,6 +24506,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (ev.target.getAttribute('inputmode') === 'numeric' && !ev.target.classList.contains('tourIn') && !ev.target.classList.contains('timeIn') && !ev.target.classList.contains('otSplitIn') && /\D/.test(ev.target.value)) ev.target.value = ev.target.value.replace(/\D/g, '');
     if (ev.target.maxLength > 0 && ev.target.getAttribute('inputmode') === 'numeric' && ev.target.value.length > ev.target.maxLength) ev.target.value = ev.target.value.slice(0, ev.target.maxLength); // paste can exceed maxlength
     if (ev.target.classList.contains('cmdq')) cmdResults(ev.target.dataset.px, ev.target.value);
+    if (ev.target.classList && ev.target.classList.contains('pedcmdq')) { ev.target.dataset.cmdid = ''; pedCmdResults(ev.target); }
+    if (ev.target.classList && ev.target.classList.contains('pedbad') && String(ev.target.value || '').trim()) ev.target.classList.remove('pedbad');
     if (ev.target.id === 'dirQ') { if (ui.tab === 'map') { ui.mapQ = ev.target.value; dirMapSearch(); } else { ui.dirQ = ev.target.value; refreshDirList(); } if (ui.tab === 'map' || ui.tab === 'directory') hideSearchTabs(); }
     if (ev.target.classList.contains('otSplitIn')) {
       var form = document.getElementById('otForm'); if (form) form.dataset.splitSrc = ev.target.id === 'otTimeDur' ? 'time-h' : 'cash-h';
