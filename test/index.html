@@ -10171,7 +10171,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   try { E.otStamp(S, Date.now()); } catch (e) {} // r176: baseline for OT guideline sync (no timestamp change on an untouched install)
   var T = E.today(), tp = E.parts(T);
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-test-34078034e727'; }
+  function buildTag() { return 'Build r180 · patrol-test-f6b881de65ad'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, payOpen: {}, calPeek: null, calPeekPicker: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -21843,37 +21843,94 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '})();<\/script></body></html>';
   }
   function otSlipOverlayClose() { var o = document.getElementById('otSlipViewer'); if (o) { var f = o.querySelector('iframe'); if (f && f.dataset.url) URL.revokeObjectURL(f.dataset.url); o.remove(); } }
-  function otSlipOverlay(name, blob, imgs) { // in-app fallback: the native app web view, or when the browser blocks the new window
+  var otSlipSeq = 0;
+  function otSlipOverlay(name, blob, imgs, preparing) { // in-app viewer: the native app web view, installed Home Screen apps, or when the browser blocks the new window
     otSlipOverlayClose();
     var o = document.createElement('div'); o.id = 'otSlipViewer'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', name);
     o.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#3b4250;display:flex;flex-direction:column';
     var url = URL.createObjectURL(blob);
-    o.innerHTML = '<div style="display:flex;align-items:center;gap:8px;padding:8px 10px;background:#1f2533;color:#fff"><b style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(name) + '</b>' +
+    o.innerHTML = '<div style="display:flex;align-items:center;gap:8px;padding:8px 10px;padding-top:calc(8px + env(safe-area-inset-top,0px));background:#1f2533;color:#fff"><b style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(name) + '</b>' +
       '<button type="button" class="btn primary" data-act="otSlipViewShare" id="otSlipShare" style="min-height:44px">Share</button><button type="button" class="btn" data-act="otSlipViewDl" id="otSlipDl" style="min-height:44px;color:#0b1f3a;background:#fff">Download</button><button type="button" class="btn" data-act="otSlipViewClose" id="otSlipClose" style="min-height:44px;color:#0b1f3a;background:#fff">Close</button></div>' +
       '<div id="otSlipPages" style="flex:1;overflow:auto;padding:12px 10px 24px;display:flex;flex-direction:column;align-items:center;gap:12px">' +
-      (imgs && imgs.length ? imgs.map(function (u, i) { return '<img class="pg" alt="Page ' + (i + 1) + '" src="' + u + '" style="width:100%;max-width:820px;height:auto;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.5)">'; }).join('') : '<iframe class="pdf" data-url="' + url + '" src="' + url + '" title="' + esc(name) + '" style="width:100%;height:100%;border:0;background:#fff"></iframe>') + '</div>' +
-      '<div class="hint" id="otSlipViewStat" role="status" style="color:#fff;text-align:center;padding:0 10px 8px"></div>';
+      (imgs && imgs.length ? otSlipImgsHtml(imgs) : preparing ? '<div class="otSlipPrep" style="color:#fff;text-align:center;padding:40px 10px;font-size:16px">Preparing ' + esc(name) + '&hellip;</div>' : '<iframe class="pdf" data-url="' + url + '" src="' + url + '" title="' + esc(name) + '" style="width:100%;height:100%;border:0;background:#fff"></iframe>') + '</div>' +
+      '<div class="hint" id="otSlipViewStat" role="status" style="color:#fff;text-align:center;padding:0 10px calc(8px + env(safe-area-inset-bottom,0px))"></div>';
+    if (imgs && imgs.length || preparing) { o.dataset.keepUrl = '1'; setTimeout(function () { URL.revokeObjectURL(url); }, 0); }
+    else { var fr = o.querySelector('iframe'); if (fr) fr.dataset.url = url; }
     otSlipOverlayBlob = { blob: blob, name: name };
     document.body.appendChild(o);
+    return o;
   }
+  function otSlipImgsHtml(imgs) { return imgs.map(function (u, i) { return '<img class="pg" alt="Page ' + (i + 1) + '" src="' + u + '" style="width:100%;max-width:820px;height:auto;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.5)">'; }).join(''); }
+  function otSlipOverlayFill(o, blob, imgs) { // swap the Preparing placeholder for the rendered pages (or the embedded PDF if rendering failed)
+    if (!o || !o.isConnected) return;
+    var pg = o.querySelector('#otSlipPages'); if (!pg) return;
+    if (imgs && imgs.length) { pg.innerHTML = otSlipImgsHtml(imgs); return; }
+    var url = URL.createObjectURL(blob);
+    pg.innerHTML = '<iframe class="pdf" data-url="' + url + '" src="' + url + '" title="PDF" style="width:100%;height:100%;border:0;background:#fff"></iframe>';
+  }
+  function otSlipStandalone() { // r194: installed Home Screen app (iOS sets navigator.standalone; others report display-mode standalone)
+    try { if (window.navigator && window.navigator.standalone === true) return true; } catch (e) {}
+    try { if (window.matchMedia && (window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: fullscreen)').matches)) return true; } catch (e) {}
+    return false;
+  }
+  function otSlipPreparingHtml(name) {
+    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>' + name + '</title></head>' +
+      '<body style="margin:0;background:#3b4250;color:#fff;font:16px -apple-system,BlinkMacSystemFont,sans-serif"><div style="display:flex;align-items:center;gap:8px;padding:8px 10px;background:#1f2533"><b style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + name + '</b>' +
+      '<button type="button" onclick="try{window.close()}catch(e){}" style="min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #5b6577;background:#2f3747;color:#fff;font:inherit;font-weight:600">Close</button></div>' +
+      '<p id="otSlipPrep" style="text-align:center;padding:40px 16px">Preparing ' + name + '&hellip;</p></body></html>';
+  }
+  function otSlipPopupFallbackHtml(name, b64) { // last resort inside the popup: embedded PDF + Download / Close, never a stuck "Preparing"
+    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + name + '</title></head>' +
+      '<body style="margin:0;background:#3b4250;color:#fff;font:15px -apple-system,sans-serif"><div style="display:flex;align-items:center;gap:8px;padding:8px 10px;background:#1f2533"><b style="flex:1">' + name + '</b>' +
+      '<button type="button" id="dl" style="min-height:44px;padding:0 16px;border-radius:10px;border:0;background:#fff;color:#0b1f3a;font:inherit;font-weight:600">Download</button>' +
+      '<button type="button" onclick="try{window.close()}catch(e){}" style="min-height:44px;padding:0 16px;border-radius:10px;border:0;background:#fff;color:#0b1f3a;font:inherit;font-weight:600">Close</button></div>' +
+      '<p style="text-align:center;padding:16px">Your slip ' + name + ' is ready. Use Download to save it.</p>' +
+      '<script>(function(){var B=' + JSON.stringify(b64) + ',N=' + JSON.stringify(name) + ';document.getElementById("dl").onclick=function(){var s=atob(B),u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i);var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([u],{type:"application/pdf"}));a.download=N;document.body.appendChild(a);a.click();};})();<\/script></body></html>';
+  }
+  function otSlipWrite(w, html) { w.document.open(); w.document.write(html); w.document.close(); }
   function otGenSlipShare(e, type) {
     var st = document.getElementById('otSlipStat'); function say(m) { if (st) st.textContent = m; }
-    var w = null;
-    if (!capNative()) { try { w = window.open('', '_blank'); } catch (x) { w = null; } } // opened inside the click, before any async work, so iOS does not block it
-    var r; try { r = otGenSlipMake(e, type); } catch (x) { if (w) w.close(); say('Could not build the slip: ' + (x && x.message || x)); return; }
-    if (w) { try { w.document.open(); w.document.write('<!doctype html><title>' + r.name + '</title><body style="font:16px -apple-system,sans-serif;padding:24px">Preparing ' + r.name + '&hellip;</body>'); w.document.close(); } catch (x) {} }
+    var seq = ++otSlipSeq, w = null;
+    // r194: an installed Home Screen app (iOS standalone PWA) opens window.open as a full-screen child view with no browser
+    // controls, and writing into it can leave the user stuck on "Preparing ...". Those use the in-app viewer instead.
+    var inApp = capNative() || otSlipStandalone();
+    if (!inApp) { try { w = window.open('', '_blank'); } catch (x) { w = null; } } // opened inside the click, before any async work, so iOS does not block it
+    var r; try { r = otGenSlipMake(e, type); } catch (x) { if (w) { try { w.close(); } catch (y) {} } say('Could not build the slip: ' + (x && x.message || x)); return; }
     var b64 = otSlipB64(r.bytes);
-    otSlipPagesRender(r.bytes).catch(function () { return null; }).then(function (imgs) {
-      if (w && !w.closed) {
-        try {
-          var url = imgs && imgs.length ? '' : URL.createObjectURL(r.blob);
-          w.document.open(); w.document.write(otSlipViewerHtml(r.name, b64, imgs, url)); w.document.close();
-          try { w.document.title = r.name; } catch (x) {}
-          otSlipWin = w; say('Opened ' + r.name + ' in a new window'); return;
-        } catch (x) { try { w.close(); } catch (y) {} }
-      }
-      otSlipOverlay(r.name, r.blob, imgs); say('Opened ' + r.name);
-    });
+    function popupAlive() { try { return !!w && !w.closed; } catch (x) { return false; } }
+    function inAppFallback() {
+      if (seq !== otSlipSeq) return;
+      if (popupAlive()) { try { w.close(); } catch (x) {} }
+      otSlipOverlay(r.name, r.blob, null); say('Opened ' + r.name);
+    }
+    if (w) { try { otSlipWrite(w, otSlipPreparingHtml(r.name)); } catch (x) {} }
+    var overlay = null;
+    if (!popupAlive()) { overlay = otSlipOverlay(r.name, r.blob, null, true); say('Preparing ' + r.name); } // in-app viewer shows at once, with Close available
+    var finished = false, timer = null;
+    function finish(imgs) {
+      if (finished) return; finished = true; if (timer) clearTimeout(timer);
+      if (seq !== otSlipSeq) return; // a newer slip replaced this one
+      try {
+        if (overlay) { otSlipOverlayFill(overlay, r.blob, imgs); say('Opened ' + r.name); return; }
+        if (popupAlive()) {
+          try {
+            var url = imgs && imgs.length ? '' : URL.createObjectURL(r.blob);
+            otSlipWrite(w, otSlipViewerHtml(r.name, b64, imgs, url));
+            try { w.document.title = r.name; } catch (x) {}
+            var ok = false; try { ok = !!w.document.getElementById('otSlipPages') && !w.document.getElementById('otSlipPrep'); } catch (x) { ok = false; }
+            if (ok) { otSlipWin = w; say('Opened ' + r.name + ' in a new window'); return; }
+          } catch (x) {}
+          // the popup could not be filled: give it a Download / Close page, and show the slip in the app as well
+          try { otSlipWrite(w, otSlipPopupFallbackHtml(r.name, b64)); } catch (x) { try { w.close(); } catch (y) {} }
+          otSlipOverlay(r.name, r.blob, imgs); say('Opened ' + r.name); return;
+        }
+        otSlipOverlay(r.name, r.blob, imgs); say('Opened ' + r.name);
+      } catch (x) { inAppFallback(); }
+    }
+    timer = setTimeout(function () { finish(null); }, 15000); // never leave "Preparing ..." up if rendering stalls
+    var render;
+    try { render = otSlipPagesRender(r.bytes); } catch (x) { render = Promise.resolve(null); }
+    Promise.resolve(render).then(function (imgs) { finish(imgs); }, function () { finish(null); });
   }
   document.addEventListener('change', function (ev) {
     var t = ev.target; if (!t) return;
