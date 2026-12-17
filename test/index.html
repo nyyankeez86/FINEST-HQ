@@ -10171,7 +10171,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   try { E.otStamp(S, Date.now()); } catch (e) {} // r176: baseline for OT guideline sync (no timestamp change on an untouched install)
   var T = E.today(), tp = E.parts(T);
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-test-f6b881de65ad'; }
+  function buildTag() { return 'Build r180 · patrol-test-90bf7471dc39'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, payOpen: {}, calPeek: null, calPeekPicker: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -21847,13 +21847,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function otSlipOverlay(name, blob, imgs, preparing) { // in-app viewer: the native app web view, installed Home Screen apps, or when the browser blocks the new window
     otSlipOverlayClose();
     var o = document.createElement('div'); o.id = 'otSlipViewer'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', name);
-    o.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#3b4250;display:flex;flex-direction:column';
+    o.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#3b4250;display:flex;flex-direction:column;height:100%;height:100dvh;overflow:hidden';
     var url = URL.createObjectURL(blob);
-    o.innerHTML = '<div style="display:flex;align-items:center;gap:8px;padding:8px 10px;padding-top:calc(8px + env(safe-area-inset-top,0px));background:#1f2533;color:#fff"><b style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(name) + '</b>' +
+    o.innerHTML = '<div class="otSlipBar" style="flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:8px 10px;padding-top:calc(8px + env(safe-area-inset-top,0px));background:#1f2533;color:#fff"><b style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(name) + '</b>' +
       '<button type="button" class="btn primary" data-act="otSlipViewShare" id="otSlipShare" style="min-height:44px">Share</button><button type="button" class="btn" data-act="otSlipViewDl" id="otSlipDl" style="min-height:44px;color:#0b1f3a;background:#fff">Download</button><button type="button" class="btn" data-act="otSlipViewClose" id="otSlipClose" style="min-height:44px;color:#0b1f3a;background:#fff">Close</button></div>' +
-      '<div id="otSlipPages" style="flex:1;overflow:auto;padding:12px 10px 24px;display:flex;flex-direction:column;align-items:center;gap:12px">' +
+      '<div id="otSlipPages" style="flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y pinch-zoom;padding:12px 10px calc(24px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;gap:12px">' +
       (imgs && imgs.length ? otSlipImgsHtml(imgs) : preparing ? '<div class="otSlipPrep" style="color:#fff;text-align:center;padding:40px 10px;font-size:16px">Preparing ' + esc(name) + '&hellip;</div>' : '<iframe class="pdf" data-url="' + url + '" src="' + url + '" title="' + esc(name) + '" style="width:100%;height:100%;border:0;background:#fff"></iframe>') + '</div>' +
-      '<div class="hint" id="otSlipViewStat" role="status" style="color:#fff;text-align:center;padding:0 10px calc(8px + env(safe-area-inset-bottom,0px))"></div>';
+      '<div class="hint" id="otSlipViewStat" role="status" style="flex:0 0 auto;color:#fff;text-align:center;padding:0 10px"></div>';
     if (imgs && imgs.length || preparing) { o.dataset.keepUrl = '1'; setTimeout(function () { URL.revokeObjectURL(url); }, 0); }
     else { var fr = o.querySelector('iframe'); if (fr) fr.dataset.url = url; }
     otSlipOverlayBlob = { blob: blob, name: name };
@@ -25473,6 +25473,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         if (sh0 && sh0.scrollTop <= 0 && dy > 0) return;
       }
       if (tgt.closest('.swrow')) return;
+      if (tgt.closest('#otSlipViewer')) { // r195: the in-app slip viewer scrolls by touch while the sheet behind keeps the page locked
+        var sp = tgt.closest('#otSlipPages');
+        if (sp && (sp.scrollHeight > sp.clientHeight + 1 || sp.scrollWidth > sp.clientWidth + 1)) return;
+        if (ev.touches && ev.touches.length > 1) return; // pinch-zoom
+      }
       var node = overlayScrollable(tgt);
       if (node && overlayCanScroll(node, dy)) return;
       if (node && node.classList.contains('sheet') && overlayCanScroll(node, dy)) return;
