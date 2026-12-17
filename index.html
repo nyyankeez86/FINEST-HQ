@@ -1856,6 +1856,25 @@ body.dark .otanmodal,html.dark .otanmodal{background:#0f1a2b;color:#e6ecf5}
 /* r190: Generate OT Slip row, Edit Back of Slip (8p), Default OT Slip (9r) */
 .otgen{display:flex;gap:8px;align-items:stretch;margin-top:8px}.otgen .btn{flex:1 1 auto;min-height:44px;margin:0}
 .otgen .otgensel{flex:0 0 136px;min-width:0;min-height:44px;border-radius:10px;font-weight:600;font-size:14.5px}
+/* r193: 7b quick Generate slip split pill on the Day Entry summary */
+#sumOT .swrow.ot7brow{display:flex;align-items:flex-start;gap:8px}
+#sumOT .ot7brow .otitem{flex:1 1 auto;min-width:0;width:auto;overflow:visible}
+#sumOT .ot7brow .otitem .t2{overflow:visible;text-overflow:clip}
+.ot7b-col{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px;padding:22px 0 8px}
+.ot7b-dur{font-size:13px;font-weight:800;white-space:nowrap;line-height:1.2;padding-right:26px;color:var(--ink)}
+.ot7b-split{display:inline-flex;align-items:stretch;height:38px;border:1.5px solid var(--navy);border-radius:999px;background:#fff;overflow:hidden;box-shadow:0 1px 2px rgba(11,31,58,.08)}
+.ot7b-split button{appearance:none;-webkit-appearance:none;border:0;background:transparent;color:var(--navy);font:700 12.5px/1 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;height:100%;min-height:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;margin:0;padding:0}
+.ot7b-main{padding:0 10px 0 12px!important}
+.ot7b-arrow{width:38px;min-width:38px;border-left:1.5px solid var(--navy)!important;font-size:15px!important;background:#eef2f8!important}
+.ot7b-arrow[aria-expanded="true"]{background:var(--navy)!important;color:#fff!important}
+.ot7b-pop{position:fixed;z-index:9998;width:196px;background:#fff;color:#0f172a;border:1px solid #cfd6e2;border-radius:12px;box-shadow:0 10px 28px rgba(11,31,58,.22);overflow:hidden;padding:4px 0}
+.ot7b-pop .hd{font:700 11px/1 -apple-system,system-ui,sans-serif;color:#4b5a70;padding:9px 14px 7px;letter-spacing:.03em;text-transform:uppercase;border-bottom:1px solid #e6eaf1}
+.ot7b-pop .opt{appearance:none;-webkit-appearance:none;display:flex;align-items:center;justify-content:space-between;width:100%;height:40px;min-height:40px;margin:0;padding:0 14px;border:0;border-bottom:1px solid #eef1f6;border-radius:0;background:#fff;font:600 14px/1 -apple-system,system-ui,sans-serif;color:#0f172a;text-align:left;cursor:pointer}
+.ot7b-pop .opt:last-child{border-bottom:0}
+.ot7b-pop .opt.def{background:#eef2f8;color:#0b1f3a;font-weight:800}
+.ot7b-pop .opt .ck{color:#0b1f3a;font-weight:800}
+.ot7b-pop .opt small{font-weight:600;color:#4b5a70;font-size:11.5px;margin-left:4px}
+html[data-theme="dark"] .ot7b-split{background:var(--card,#1a2230)}html[data-theme="dark"] .ot7b-pop{background:var(--card,#1a2230);color:var(--ink);border-color:var(--line)}html[data-theme="dark"] .ot7b-pop .opt{background:var(--card,#1a2230);color:var(--ink)}
 .stotslip{width:100%;min-height:44px}
 /* r191: Default OT Slip on the Pedigree page */
 .pedotslip{display:flex;align-items:center;gap:10px;margin-top:12px;padding:8px 12px}
@@ -10150,7 +10169,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   try { E.otStamp(S, Date.now()); } catch (e) {} // r176: baseline for OT guideline sync (no timestamp change on an untouched install)
   var T = E.today(), tp = E.parts(T);
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-ca18063bd013'; }
+  function buildTag() { return 'Build r180 · patrol-34078034e727'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, payOpen: {}, calPeek: null, calPeekPicker: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -11602,13 +11621,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       : '<span class="otbadge unpaid">' + paidLbl + '</span>';
     var chk = sel ? '<input type="checkbox" class="otchk" data-act="otSelOne" data-id="' + esc(e.id) + '"' + (ui.otSelIds && ui.otSelIds[e.id] ? ' checked' : '') + ' aria-label="Select overtime entry">' : '';
     var act = sel ? 'otSelOne' : 'otEdit', on = !!(ui.otSelIds && ui.otSelIds[e.id]);
-    return '<div class="swrow' + (on ? ' sw-sel' : '') + '" data-swipe="ot" data-id="' + esc(e.id) + '"><button class="item otitem" data-act="' + act + '" data-id="' + esc(e.id) + '"' + (sel ? ' aria-pressed="' + (on ? 'true' : 'false') + '"' : '') + '>' + chk +
+    return '<div class="swrow' + (on ? ' sw-sel' : '') + (opts.sum7b ? ' ot7brow' : '') + '" data-swipe="ot" data-id="' + esc(e.id) + '"><button class="item otitem" data-act="' + act + '" data-id="' + esc(e.id) + '"' + (sel ? ' aria-pressed="' + (on ? 'true' : 'false') + '"' : '') + '>' + chk +
       '<div class="main"><div class="t1">' + esc(otType(e.type).label) + badge +
       (e.linkedTour ? ' <span class="chip otchip">RDO tour</span>' : e.linkedEnd ? ' <span class="chip otchip late">Late end</span>' : '') +
       (function (t) { return t && !t.ineligible && t.minutes ? ' <span class="chip travchip otchip">Travel ' + E.fmtHM(t.minutes) + '</span>' : ''; })(entryPay(e).travel) +
       '</div><div class="t2">' + when + (e.notes ? ' · ' + esc(e.notes) : '') + '</div>' +
       '<div class="t2 otexp">Expected pay date ' + exp + (paid ? ' · ' + paidLbl : '') + '</div></div>' +
-      (function (s) { return '<div class="right">' + otWorkedLabel(s.cashHours, s.timeHours) + '</div>'; })(E.otEntryCashTime(e)) + '</button></div>';
+      (opts.sum7b ? '' : (function (s) { return '<div class="right">' + otWorkedLabel(s.cashHours, s.timeHours) + '</div>'; })(E.otEntryCashTime(e))) + '</button>' + (opts.sum7b ? ot7bColHtml(e) : '') + '</div>';
   }
   function otSelAllowed(list) {
     if (!list) return null;
@@ -21732,6 +21751,47 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '<div class="bkacts"><button type="button" class="btn" data-act="navBack" id="bkCancel">Cancel</button><button type="button" class="btn primary" data-act="bkDone" id="bkDone">Done</button></div></div>');
     bkRender(type, data);
   }, function (id, type) { return id + ':' + type; });
+  // ---------- r193: 7b quick Generate slip split pill (Day Entry summary) ----------
+  var OT7B_SHORT = { short: 'Short', long: 'Long', db: 'DB', highway: 'Highway', jttf: 'JTTF' };
+  function ot7bColHtml(e) {
+    var t = otSlipTypeOf(e), s = E.otEntryCashTime(e), id = esc(e.id);
+    return '<div class="ot7b-col"><div class="ot7b-dur">' + otWorkedLabel(s.cashHours, s.timeHours) + '</div>' +
+      '<div class="ot7b-split" role="group" aria-label="Generate slip"><button type="button" class="ot7b-main" data-act="ot7bGen" data-id="' + id + '" data-slip="' + t + '">Generate ' + OT7B_SHORT[t] + ' Slip</button>' +
+      '<button type="button" class="ot7b-arrow" data-act="ot7bMenu" data-id="' + id + '" aria-haspopup="menu" aria-expanded="false" aria-label="Choose slip type">&#9662;</button></div></div>';
+  }
+  var ot7bPop = null;
+  function ot7bClose() {
+    if (ot7bPop) { ot7bPop.remove(); ot7bPop = null; }
+    Array.prototype.forEach.call(document.querySelectorAll('.ot7b-arrow[aria-expanded="true"]'), function (b) { b.setAttribute('aria-expanded', 'false'); });
+  }
+  function ot7bOpen(btn) {
+    var id = btn.dataset.id, was = ot7bPop && ot7bPop.dataset.id === id;
+    ot7bClose();
+    if (was) return;
+    var e = overtimeById(id); if (!e) return;
+    var def = otSlipDefaultAt(e.countsFor || e.date);
+    var pop = document.createElement('div'); pop.className = 'ot7b-pop'; pop.id = 'ot7bPop'; pop.dataset.id = id; pop.setAttribute('role', 'menu'); pop.setAttribute('aria-label', 'Generate slip as');
+    pop.innerHTML = '<div class="hd">Generate slip as</div>' + OT_SLIP_TYPES.map(function (t) {
+      var d = t === def;
+      return '<button type="button" class="opt' + (d ? ' def' : '') + '" role="menuitem" data-act="ot7bPick" data-id="' + esc(id) + '" data-slip="' + t + '"><span>' + OT_SLIP_LABELS[t] + (d ? ' <small>(Default)</small>' : '') + '</span>' + (d ? '<span class="ck" aria-hidden="true">&#10003;</span>' : '') + '</button>';
+    }).join('');
+    document.body.appendChild(pop);
+    var sr = (btn.closest('.ot7b-split') || btn).getBoundingClientRect(), pw = pop.offsetWidth, ph = pop.offsetHeight;
+    var left = Math.max(8, Math.min(sr.right - pw, window.innerWidth - pw - 8)), top = sr.bottom + 6;
+    if (top + ph > window.innerHeight - 8 && sr.top - 6 - ph >= 8) top = sr.top - 6 - ph;
+    pop.style.left = left + 'px'; pop.style.top = top + 'px';
+    btn.setAttribute('aria-expanded', 'true');
+    ot7bPop = pop;
+  }
+  document.addEventListener('click', function (ev) {
+    if (!ot7bPop) return;
+    var t = ev.target;
+    if (t.closest && (t.closest('#ot7bPop') || t.closest('[data-act="ot7bMenu"]'))) return;
+    ot7bClose();
+  }, true);
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && ot7bPop) ot7bClose(); });
+  window.addEventListener('resize', function () { if (ot7bPop) ot7bClose(); });
+  document.addEventListener('scroll', function () { if (ot7bPop) ot7bClose(); }, true);
   function otGenSlipMake(e, type) {
     var fl = shortSlipFields(e); fl.dbBack = e.dbBack || null; fl.hwyBack = e.hwyBack || null; fl.longBack = e.longBack || null; fl.otCode = e.type ? (otType(e.type) || {}).label || '' : '';
     var bytes = E.otSlipBytes(type, fl), name = E.otSlipFileName(e);
@@ -22853,7 +22913,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     openSheet(fmt(d, 'long'),
       '<div id="daySum">' + posHtml + (savedMsg ? '<div class="savedban" id="daySaved" role="status">&#10003; Saved &middot; ' + esc(savedMsg) + '</div>' : '') +
       '<h3 style="margin-top:0">Saved for this day</h3><div class="list" id="sumList" data-sec="7a">' + rows.join('') + '</div>' +
-      (ots.length ? '<h3 style="margin-top:14px">Overtime</h3><div class="list" id="sumOT" data-sec="7b">' + ots.map(otRow).join('') + '</div>' : '') +
+      (ots.length ? '<h3 style="margin-top:14px">Overtime</h3><div class="list" id="sumOT" data-sec="7b">' + ots.map(function (e) { return otRow(e, { sum7b: true }); }).join('') + '</div>' : '') +
       '<div class="muted" style="font-size:12.5px;margin:8px 0">Tap an entry to view or change it.</div>' +
       (pdRowHtml ? '<div class="list" id="sumPD" style="margin-bottom:8px">' + pdRowHtml + '</div>' : '') +
       '<div data-sec="7c"><button class="btn primary block" data-act="dayEdit" data-d="' + d + '" data-focus="day" id="sumEdit">Edit this day</button>' +
@@ -24401,6 +24461,22 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     otSplitRemTime: function () { otSplitApplyRemainder('time'); },
     otSplitRemCash: function () { otSplitApplyRemainder('cash'); },
 
+    ot7bGen: function (t, ev) {
+      if (ev && ev.stopPropagation) ev.stopPropagation();
+      ot7bClose();
+      var e = overtimeById(t.dataset.id); if (!e) return;
+      otGenSlipShare(e, OT_SLIP_TYPES.indexOf(t.dataset.slip) >= 0 ? t.dataset.slip : otSlipTypeOf(e));
+    },
+    ot7bMenu: function (t, ev) {
+      if (ev && ev.stopPropagation) ev.stopPropagation();
+      ot7bOpen(t);
+    },
+    ot7bPick: function (t, ev) {
+      if (ev && ev.stopPropagation) ev.stopPropagation();
+      ot7bClose();
+      var e = overtimeById(t.dataset.id), ty = t.dataset.slip; if (!e || OT_SLIP_TYPES.indexOf(ty) < 0) return;
+      otGenSlipShare(e, ty);
+    },
     otGenSlip: function () {
       var f = document.getElementById('otForm'), id = f && f.dataset.id, e = overtimeById(id);
       if (!e) return toast('Save the entry first');
