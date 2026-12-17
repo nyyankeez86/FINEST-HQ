@@ -1858,6 +1858,11 @@ body.dark .otanmodal,html.dark .otanmodal{background:#0f1a2b;color:#e6ecf5}
 .otgen{display:flex;gap:8px;align-items:stretch;margin-top:8px}.otgen .btn{flex:1 1 auto;min-height:44px;margin:0}
 .otgen .otgensel{flex:0 0 136px;min-width:0;min-height:44px;border-radius:10px;font-weight:600;font-size:14.5px}
 .stotslip{width:100%;min-height:44px}
+/* r191: Default OT Slip on the Pedigree page */
+.pedotslip{display:flex;align-items:center;gap:10px;margin-top:12px;padding:8px 12px}
+.pedotslip label{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:15px}
+.pedotslip label small{font-weight:400;font-size:12.5px;color:var(--muted)}
+.pedotslip select{flex:0 0 150px;min-width:0;min-height:44px;height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font:inherit;font-size:15px;font-weight:600;background:var(--input-bg,#fff);color:var(--ink)}
 .otbackcard{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;margin:12px 0 0;padding:10px 14px;background:#fff;color:#0f172a;border:1px solid #d5dbe5;border-radius:12px;font-size:15.5px;font-weight:600;text-align:left;cursor:pointer}
 .otbackchev{font-size:24px;line-height:1;color:#64748b}
 .otbacknote,.bknotice{margin-top:6px;padding:8px 10px;border-radius:10px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;font-size:13px}
@@ -10147,7 +10152,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   try { E.otStamp(S, Date.now()); } catch (e) {} // r176: baseline for OT guideline sync (no timestamp change on an untouched install)
   var T = E.today(), tp = E.parts(T);
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-test-c3373d41c482'; }
+  function buildTag() { return 'Build r180 · patrol-test-ca18063bd013'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, payOpen: {}, calPeek: null, calPeekPicker: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -21475,7 +21480,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function otSlipExtrasApply(o, prev) {
     if (!o) return;
     if (prev && prev !== o) ['slipType', 'dbBack', 'hwyBack', 'longBack'].forEach(function (k) { if (prev[k] !== undefined && o[k] === undefined) o[k] = prev[k]; }); // r190: back of slip + slip override survive Save changes
-    var sty = document.getElementById('otSlipType'); if (sty && OT_SLIP_TYPES.indexOf(sty.value) >= 0) { if (sty.value === otSlipDefault()) delete o.slipType; else o.slipType = sty.value; }
+    var sty = document.getElementById('otSlipType'); if (sty && OT_SLIP_TYPES.indexOf(sty.value) >= 0) { if (sty.value === otSlipDefaultAt(o.countsFor || o.date)) delete o.slipType; else o.slipType = sty.value; }
     var catEl = document.getElementById('otCategory');
     if (catEl) { if (catEl.value) o.otCategory = catEl.value; else delete o.otCategory; } else if (prev && prev.otCategory) o.otCategory = prev.otCategory;
     var seg = document.getElementById('otIncSeg');
@@ -21496,9 +21501,45 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       else if (prev && prev.splitWin) o.splitWin = prev.splitWin; else delete o.splitWin;
     } else delete o.splitWin;
   }
+  // r192: the pedigree record in effect on a date = the newest record whose effective date is on or before it
+  // (a date before every record uses the earliest record). The current record carries the live profile values (pedRecords).
+  function pedAt(iso) {
+    var l;
+    try { l = pedRecords(); } catch (x) { l = pedSorted().slice(); }
+    l = l.filter(function (p) { return p && p.id !== 'live'; });
+    if (!l.length) return null;
+    iso = String(iso || '');
+    // Records carried over from the old assignment history can be blank placeholders (no command, supervisor or executive).
+    // They are not real pedigree pages, so leave them out when real pedigree records exist.
+    var real = l.filter(function (p) { return [p.command, p.supervisorRankName, p.supervisorCommand, p.authorizingExecutive].some(function (v) { return String(v || '').trim(); }); });
+    if (real.length) l = real;
+    var dated = l.filter(function (p) { return p.effective; });
+    if (!dated.length) return l[0];
+    var ok = dated.filter(function (p) { return String(p.effective) <= iso; });
+    if (ok.length) return ok[0];
+    var undated = []; // a date before every dated record uses the earliest dated record
+    return undated.length ? undated[undated.length - 1] : dated[dated.length - 1];
+  }
+  function pedRankAbbr(label) {
+    label = String(label || '').trim(); if (!label) return '';
+    var r = C.ranks.filter(function (x) { return x.label === label || x.abbr === label || x.id === label; })[0];
+    return r ? (r.abbr || label) : label;
+  }
+  function pedCmdShort(name) { // pedigree stores the command as text; print its short name like the rest of the slip
+    name = String(name || '').trim(); if (!name) return '';
+    var n = name.toLowerCase().replace(/\s+/g, ' ');
+    var m = C.commands.filter(function (c) { return String(c.name).toLowerCase().replace(/\s+/g, ' ').trim() === n || String(c.abbr || '').toLowerCase() === n; });
+    return m.length === 1 ? (m[0].abbr || m[0].name) : name;
+  }
+  function pedCmdObj(name) {
+    name = String(name || '').trim(); if (!name) return null;
+    var n = name.toLowerCase().replace(/\s+/g, ' ');
+    var m = C.commands.filter(function (c) { return String(c.name).toLowerCase().replace(/\s+/g, ' ').trim() === n || String(c.abbr || '').toLowerCase() === n; });
+    return m.length === 1 ? { id: m[0].id, name: m[0].name } : { id: 'other', name: name };
+  }
+  function pedCmdAt(iso) { var r = pedAt(iso); var c = r && String(r.command || '').trim() ? pedCmdObj(r.command) : null; return c || myCommand(iso); }
   function slipSupervisor(iso) {
-    var l = pedPages().filter(function (p) { return p && (!p.effective || p.effective <= iso); }).sort(function (a, b) { return String(b.effective || '').localeCompare(String(a.effective || '')) || ((b.created || 0) - (a.created || 0)); });
-    var p = l[0] || pedSorted()[0] || {};
+    var p = pedAt(iso) || {};
     return { rankName: String(p.supervisorRankName || '').trim(), command: String(p.supervisorCommand || '').trim(), authorizingExecutive: String(p.authorizingExecutive || '').trim() };
   }
   function shortSlipCtx(e) {
@@ -21507,9 +21548,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     try { blk = E.chartDayBlock(day, who, u); info = E.chartInfo(E.chartAt(day, who), u); } catch (x) {}
     var oc = e.otCmd ? E.cleanCommand(e.otCmd) : null, perm = !oc || sameCommand(oc, mine);
     var hrec = null; try { hrec = E.histAt(p.assignHist || [], iso); } catch (x) {}
+    var ped = pedAt(iso), pv = function (k, fb) { var v = ped && ped[k] != null ? String(ped[k]).trim() : ''; return v || fb; }; // r192: pedigree as of the OT date
+    if (ped && String(ped.command || '').trim()) { mine = pedCmdObj(ped.command) || mine; perm = !oc || sameCommand(oc, mine); }
     return { entry: e, chart: info, subSquad: hrec && hrec.subSquad || '', rdo: !!(blk && blk.rdo), tourPos: blk && !blk.rdo ? blk.pos : null,
-      profile: { rank: E.rankAbbr(pa) || E.rankAbbr(p), lastName: p.lastName || '', firstName: p.firstName || '', middleInitial: E.normMiddleInitial(p.middleInitial || ''),
-        taxNumber: p.taxNumber || '', refNumber: p.refNumber || '', shieldNumber: p.shieldNumber || '', command: E.commandShort(mine) },
+      profile: { rank: pedRankAbbr(ped && ped.rank) || E.rankAbbr(pa) || E.rankAbbr(p), lastName: pv('lastName', p.lastName || ''), firstName: pv('firstName', p.firstName || ''), middleInitial: E.normMiddleInitial(pv('middleInitial', p.middleInitial || '')),
+        taxNumber: pv('taxNumber', p.taxNumber || ''), refNumber: pv('refNumber', p.refNumber || ''), shieldNumber: pv('shieldNumber', p.shieldNumber || ''), command: (ped && String(ped.command || '').trim() ? pedCmdShort(ped.command) : '') || E.commandShort(mine) },
       otReason: e.type ? (otType(e.type) || {}).label || '' : '', otCommand: oc ? E.commandShort(oc) : '', permanent: perm,
       supervisor: slipSupervisor(iso), signature: (p.signature && p.signature.s) ? p.signature : null };
   }
@@ -21533,8 +21576,24 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 
   // ---------- r190: Default OT Slip (9r), Generate OT Slip row, Edit Back of Slip (8p) ----------
   var OT_SLIP_TYPES = ['short', 'long', 'db', 'highway', 'jttf'], OT_SLIP_LABELS = { short: 'Short Slip', long: 'Long Slip', db: 'DB Slip', highway: 'Highway Patrol', jttf: 'JTTF' };
-  function otSlipDefault() { var v = S.settings && S.settings.otSlipDefault; return OT_SLIP_TYPES.indexOf(v) >= 0 ? v : 'short'; }
-  function otSlipTypeOf(e) { return e && OT_SLIP_TYPES.indexOf(e.slipType) >= 0 ? e.slipType : otSlipDefault(); }
+  function pedCurSlip() { try { var l = pedSorted(); var v = l.length ? l[0].otSlipDefault : null; return OT_SLIP_TYPES.indexOf(v) >= 0 ? v : null; } catch (e) { return null; } } // r191: the current pedigree record can carry its own Default OT Slip
+  function otSlipDefault() { var c = pedCurSlip(); if (c) return c; var v = S.settings && S.settings.otSlipDefault; return OT_SLIP_TYPES.indexOf(v) >= 0 ? v : 'short'; }
+  // r191: one Default OT Slip shared by Pedigree and Settings 9r: saved in settings and on the current pedigree record.
+  function otSlipSetDefault(t) {
+    t = OT_SLIP_TYPES.indexOf(t) >= 0 ? t : 'short';
+    S.settings = S.settings || {}; S.settings.otSlipDefault = t;
+    try { var l = pedSorted(); if (l.length) l[0].otSlipDefault = t; } catch (e) {}
+    save();
+    var a = document.getElementById('stOtSlip'); if (a && a.value !== t) a.value = t;
+    var b = document.getElementById('pedOtSlip'); if (b && b.value !== t) b.value = t;
+    return t;
+  }
+  function pedOtSlipHtml() {
+    return '<div class="pedgrp pedotslip" id="pedOtSlipBox"><label for="pedOtSlip"><b>Default OT Slip</b><small>The slip Generate OT Slip fills in by default. Same as Settings &rsaquo; Default OT Slip.</small></label>' +
+      '<select id="pedOtSlip" aria-label="Default OT Slip">' + otSlipOptions(otSlipDefault()) + '</select></div>';
+  }
+  function otSlipDefaultAt(iso) { var r = iso ? pedAt(iso) : null, v = r && r.otSlipDefault; if (OT_SLIP_TYPES.indexOf(v) >= 0) return v; var s = S.settings && S.settings.otSlipDefault; return OT_SLIP_TYPES.indexOf(s) >= 0 ? s : 'short'; } // r192
+  function otSlipTypeOf(e) { return e && OT_SLIP_TYPES.indexOf(e.slipType) >= 0 ? e.slipType : otSlipDefaultAt(e && (e.countsFor || e.date)); }
   function otSlipOptions(cur) { return OT_SLIP_TYPES.map(function (t) { return '<option value="' + t + '"' + (t === cur ? ' selected' : '') + '>' + OT_SLIP_LABELS[t] + '</option>'; }).join(''); }
   function otSlipSettingsHtml() {
     return '<h3 style="margin-top:20px" data-sec="9r">Default OT Slip</h3><div class="muted" style="font-size:13px;margin-bottom:8px">The slip <b>Generate OT Slip</b> fills in by default. You can still pick a different slip for one entry.</div>' +
@@ -21550,7 +21609,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return '<button type="button" class="otbackcard" data-sec="8p" data-act="otBackOpen" id="otBackOpen"><span>Edit Back of Slip</span><span class="otbackchev" aria-hidden="true">&rsaquo;</span></button><div class="otbacknote" id="otBackNote" role="status" hidden></div>';
   }
   function otCurSlipType(e) { var s = document.getElementById('otSlipType'); return s && OT_SLIP_TYPES.indexOf(s.value) >= 0 ? s.value : otSlipTypeOf(e); }
-  function otSetEntrySlip(e, t) { if (!e) return; if (t === otSlipDefault()) delete e.slipType; else e.slipType = t; e.updated = new Date().toISOString(); save(); }
+  function otSetEntrySlip(e, t) { if (!e) return; if (t === otSlipDefaultAt(e.countsFor || e.date)) delete e.slipType; else e.slipType = t; e.updated = new Date().toISOString(); save(); }
   // Field specs: [key, label, type, extra]. Types: s text, d date (mini calendar), t long text, yn Yes/No, ch one-of [[v,label]], sq squad + Use my command, tm time.
   var BK_DB = {
     new_arrest: [[['role', 'I am the', 'ch', [['arresting', 'Arresting Officer'], ['assigned', 'Assigned Officer']]]], [['squad', 'Squad', 'sq']], [['date', 'Date', 'd'], ['day', 'Day', 's', 'e.g. Tue']], [['time', 'Time of Arrest', 'tm'], ['charge', 'Primary Charge', 's']],
@@ -21680,29 +21739,91 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var bytes = E.otSlipBytes(type, fl), name = E.otSlipFileName(e);
     return { name: name, bytes: bytes, blob: new Blob([bytes], { type: 'application/pdf' }) };
   }
+  // r191: Generate OT Slip opens the filled PDF in a new window (a viewer page with Share / Download), so the user can look it over and share it.
+  var otSlipWin = null, otSlipOverlayBlob = null;
+  function otSlipB64(bytes) { var b = '', i; for (i = 0; i < bytes.length; i += 8192) b += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192)); return btoa(b); }
+  function otSlipPagesRender(bytes) { // page pictures via the bundled PDF library (iPhone Safari / PWA often won't show an embedded PDF)
+    return loadPdfJs().then(function (lib) {
+      return lib.getDocument({ data: bytes.slice(0), isEvalSupported: false }).promise.then(function (doc) {
+        var jobs = [], n;
+        for (n = 1; n <= doc.numPages; n++) (function (k) {
+          jobs.push(doc.getPage(k).then(function (pg) {
+            var vp = pg.getViewport({ scale: 2 }), c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+            return pg.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise.then(function () { return c.toDataURL('image/jpeg', 0.86); });
+          }));
+        })(n);
+        return Promise.all(jobs);
+      });
+    });
+  }
+  function otSlipViewerHtml(name, b64, imgs, pdfUrl) {
+    var body = imgs && imgs.length ? imgs.map(function (u, i) { return '<img class="pg" alt="Page ' + (i + 1) + '" src="' + u + '">'; }).join('')
+      : (pdfUrl ? '<iframe class="pdf" src="' + pdfUrl + '" title="' + name + '"></iframe>' : '<p class="msg">The slip is ready. Use Share or Download.</p>');
+    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + name + '</title><style>' +
+      'html,body{margin:0;background:#3b4250;color:#fff;font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}' +
+      '.bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;padding:8px 10px;padding-top:calc(8px + env(safe-area-inset-top,0px));background:#1f2533;box-shadow:0 1px 6px rgba(0,0,0,.4)}' +
+      '.bar b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}' +
+      '.bar button{min-height:44px;min-width:44px;padding:0 16px;border-radius:10px;border:1px solid #5b6577;background:#2f3747;color:#fff;font:inherit;font-weight:600;cursor:pointer}' +
+      '.bar button.primary{background:#1d6fe0;border-color:#1d6fe0}' +
+      '.pages{padding:12px 10px 24px;display:flex;flex-direction:column;align-items:center;gap:12px}.pg{width:100%;max-width:820px;height:auto;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.5)}' +
+      '.pdf{width:100%;height:calc(100vh - 80px);border:0;background:#fff}.msg{color:#fff;text-align:center;padding:30px 10px}' +
+      '#st{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:rgba(0,0,0,.78);padding:8px 14px;border-radius:10px;font-size:14px;max-width:90vw}#st:empty{display:none}' +
+      '@media print{.bar,#st{display:none}html,body{background:#fff}.pages{padding:0;gap:0}.pg{box-shadow:none;max-width:100%}}' +
+      '</style></head><body><div class="bar"><b id="nm">' + name + '</b><button type="button" class="primary" id="otSlipShare">Share</button><button type="button" id="otSlipDl">Download</button><button type="button" id="otSlipClose" aria-label="Close">Close</button></div>' +
+      '<div class="pages" id="otSlipPages">' + body + '</div><div id="st" role="status"></div>' +
+      '<script>(function(){var NAME=' + JSON.stringify(name) + ',B64=' + JSON.stringify(b64) + ';' +
+      'function bytes(){var s=atob(B64),u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u;}' +
+      'function say(m){document.getElementById("st").textContent=m||"";}' +
+      'function dl(){try{var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([bytes()],{type:"application/pdf"}));a.download=NAME;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},4000);say("Saved "+NAME);}catch(e){say("Could not download the slip");}}' +
+      'document.getElementById("otSlipShare").onclick=function(){var f=null;try{f=new File([bytes()],NAME,{type:"application/pdf"});}catch(e){}' +
+      'if(f&&navigator.share&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:NAME}).then(function(){say("Shared "+NAME);}).catch(function(x){if(x&&x.name==="AbortError")say("");else dl();});return;}' +
+      'dl();say("Sharing isn\u2019t available here, so the PDF was downloaded");};' +
+      'document.getElementById("otSlipDl").onclick=dl;' +
+      'document.getElementById("otSlipClose").onclick=function(){try{window.close();}catch(e){}setTimeout(function(){if(!window.closed){try{history.back();}catch(e){}}},150);};' +
+      '})();<\/script></body></html>';
+  }
+  function otSlipOverlayClose() { var o = document.getElementById('otSlipViewer'); if (o) { var f = o.querySelector('iframe'); if (f && f.dataset.url) URL.revokeObjectURL(f.dataset.url); o.remove(); } }
+  function otSlipOverlay(name, blob, imgs) { // in-app fallback: the native app web view, or when the browser blocks the new window
+    otSlipOverlayClose();
+    var o = document.createElement('div'); o.id = 'otSlipViewer'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', name);
+    o.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#3b4250;display:flex;flex-direction:column';
+    var url = URL.createObjectURL(blob);
+    o.innerHTML = '<div style="display:flex;align-items:center;gap:8px;padding:8px 10px;background:#1f2533;color:#fff"><b style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(name) + '</b>' +
+      '<button type="button" class="btn primary" data-act="otSlipViewShare" id="otSlipShare" style="min-height:44px">Share</button><button type="button" class="btn" data-act="otSlipViewDl" id="otSlipDl" style="min-height:44px;color:#0b1f3a;background:#fff">Download</button><button type="button" class="btn" data-act="otSlipViewClose" id="otSlipClose" style="min-height:44px;color:#0b1f3a;background:#fff">Close</button></div>' +
+      '<div id="otSlipPages" style="flex:1;overflow:auto;padding:12px 10px 24px;display:flex;flex-direction:column;align-items:center;gap:12px">' +
+      (imgs && imgs.length ? imgs.map(function (u, i) { return '<img class="pg" alt="Page ' + (i + 1) + '" src="' + u + '" style="width:100%;max-width:820px;height:auto;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.5)">'; }).join('') : '<iframe class="pdf" data-url="' + url + '" src="' + url + '" title="' + esc(name) + '" style="width:100%;height:100%;border:0;background:#fff"></iframe>') + '</div>' +
+      '<div class="hint" id="otSlipViewStat" role="status" style="color:#fff;text-align:center;padding:0 10px 8px"></div>';
+    otSlipOverlayBlob = { blob: blob, name: name };
+    document.body.appendChild(o);
+  }
   function otGenSlipShare(e, type) {
     var st = document.getElementById('otSlipStat'); function say(m) { if (st) st.textContent = m; }
-    var r; try { r = otGenSlipMake(e, type); } catch (x) { say('Could not build the slip: ' + (x && x.message || x)); return; }
-    function dl() { downloadBlob(r.blob, r.name); say('Saved ' + r.name); }
-    try {
-      var file = new File([r.bytes], r.name, { type: 'application/pdf' });
-      if (navigator.canShare && navigator.share && navigator.canShare({ files: [file] })) {
-        say('Opening share sheet...');
-        navigator.share({ files: [file], title: r.name }).then(function () { say('Shared ' + r.name); }).catch(function (x) { if (x && x.name === 'AbortError') say(''); else dl(); });
-        return;
+    var w = null;
+    if (!capNative()) { try { w = window.open('', '_blank'); } catch (x) { w = null; } } // opened inside the click, before any async work, so iOS does not block it
+    var r; try { r = otGenSlipMake(e, type); } catch (x) { if (w) w.close(); say('Could not build the slip: ' + (x && x.message || x)); return; }
+    if (w) { try { w.document.open(); w.document.write('<!doctype html><title>' + r.name + '</title><body style="font:16px -apple-system,sans-serif;padding:24px">Preparing ' + r.name + '&hellip;</body>'); w.document.close(); } catch (x) {} }
+    var b64 = otSlipB64(r.bytes);
+    otSlipPagesRender(r.bytes).catch(function () { return null; }).then(function (imgs) {
+      if (w && !w.closed) {
+        try {
+          var url = imgs && imgs.length ? '' : URL.createObjectURL(r.blob);
+          w.document.open(); w.document.write(otSlipViewerHtml(r.name, b64, imgs, url)); w.document.close();
+          try { w.document.title = r.name; } catch (x) {}
+          otSlipWin = w; say('Opened ' + r.name + ' in a new window'); return;
+        } catch (x) { try { w.close(); } catch (y) {} }
       }
-    } catch (x) {}
-    dl();
+      otSlipOverlay(r.name, r.blob, imgs); say('Opened ' + r.name);
+    });
   }
   document.addEventListener('change', function (ev) {
     var t = ev.target; if (!t) return;
-    if (t.id === 'stOtSlip') { S.settings = S.settings || {}; S.settings.otSlipDefault = OT_SLIP_TYPES.indexOf(t.value) >= 0 ? t.value : 'short'; save(); toast('Default OT Slip: ' + OT_SLIP_LABELS[S.settings.otSlipDefault]); return; }
+    if (t.id === 'stOtSlip' || t.id === 'pedOtSlip') { var dv = otSlipSetDefault(t.value); toast('Default OT Slip: ' + OT_SLIP_LABELS[dv]); return; }
     if (t.id === 'otSlipType') { var f = document.getElementById('otForm'), e = f && overtimeById(f.dataset.id); if (e) otSetEntrySlip(e, t.value); var n = document.getElementById('otBackNote'); if (n) n.hidden = true; return; }
     var root = document.getElementById('bkEditor'); if (!root || !root.contains(t)) return;
     if (t.id === 'bkDbSec') { var cur = bkRead('db') || {}; cur.section = t.value; bkRender('db', cur); return; }
     if (t.dataset.bksec) { var p = root.querySelector('[data-bkpanel="' + t.dataset.bksec + '"]'); if (p) p.hidden = !t.checked; bkSyncCopy(); return; }
     if (t.dataset.bkuse) {
-      var inp = t.closest('.bksq').querySelector('input[type="text"]'), e2 = overtimeById(root.dataset.id), mine = E.commandShort(myCommand((e2 && e2.date) || E.toISO(T))) || '';
+      var inp = t.closest('.bksq').querySelector('input[type="text"]'), e2 = overtimeById(root.dataset.id), mine = E.commandShort(pedCmdAt((e2 && (e2.countsFor || e2.date)) || E.toISO(T))) || '';
       if (t.checked) { if (mine) inp.value = mine; else { t.checked = false; toast('Set your command in Profile first'); } } else if (inp.value === mine) inp.value = '';
     }
   });
@@ -22268,7 +22389,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '<div class="pedfld"><label for="pgEff">' + pedNo(12) + 'Effective date' + pedStar(true) + '</label><input id="pgEff" type="date" class="dateIn" value="' + esc(cur.effective || '') + '"></div>' +
       '<div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="btn" data-act="pedCancelEdit" id="pedCancelEdit" style="min-height:44px;flex:1">Cancel</button><button type="button" class="btn primary" data-act="pedSave" id="pedSave" style="min-height:44px;flex:2">Save</button></div><div class="pederr" id="pgErr" role="alert" hidden></div></div>');
     var pedBelow = '<div class="pedgrp" style="margin-top:12px"><button type="button" class="drow drpedact" data-act="pedCopy" id="pedCopyPage" style="min-height:46px;border-top:0"><span class="drt">+ Copy to new pedigree<small>Starts a new pedigree page; earlier pages stay in history</small></span><span class="drchev" aria-hidden="true">&rsaquo;</span></button>' + pedSummaryHtml() + '</div>';
-    h = pedTopHead(cur) + '<div class="pedtopbody" id="pedTopBody"' + (pedTopOpen ? '' : ' hidden') + '>' + '<div style="display:flex;justify-content:flex-end;margin:0 0 4px"><button type="button" class="btn" data-act="menuProfile" id="pedEdit" style="min-height:40px">Profile, pay &amp; assignment</button></div>' + h + '</div>' + pedBelow;
+    h = pedTopHead(cur) + '<div class="pedtopbody" id="pedTopBody"' + (pedTopOpen ? '' : ' hidden') + '>' + '<div style="display:flex;justify-content:flex-end;margin:0 0 4px"><button type="button" class="btn" data-act="menuProfile" id="pedEdit" style="min-height:40px">Profile, pay &amp; assignment</button></div>' + h + '</div>' + pedOtSlipHtml() + pedBelow;
     openSheet('Pedigree Record', h, 'Pedigree');
   }
   function pedScrollToList() { // v7: open scrolled to the Pedigree records list
@@ -22344,7 +22465,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         var pages = pedPages(), p = S.profile || {};
         if (!pages.length) { var first = pedSnap(p); first.created = 1; pages.push(first); }
         else pedSyncCurrent();
-        pages.push(pedSnap(p, eff)); save(); render();
+        var np = pedSnap(p, eff); np.otSlipDefault = otSlipDefault(); pages.push(np); // r191: a new pedigree page keeps the current default
+        S.settings = S.settings || {}; S.settings.otSlipDefault = np.otSlipDefault; save(); render();
         pedListSheet(); toast('New pedigree page created, effective ' + pedFmt(eff));
       } });
   }
@@ -24286,6 +24408,17 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       if (!e) return toast('Save the entry first');
       otGenSlipShare(e, otCurSlipType(e));
     },
+    otSlipViewClose: function () { otSlipOverlayClose(); },
+    otSlipViewShare: function () {
+      var x = otSlipOverlayBlob; if (!x) return; var st = document.getElementById('otSlipViewStat'); function say(m) { if (st) st.textContent = m; }
+      function dl() { downloadBlob(x.blob, x.name); say('Saved ' + x.name); }
+      if (capNative()) return nativeShareFile(x.blob, x.name, x.name);
+      try { var file = new File([x.blob], x.name, { type: 'application/pdf' });
+        if (navigator.canShare && navigator.share && navigator.canShare({ files: [file] })) return navigator.share({ files: [file], title: x.name }).then(function () { say('Shared ' + x.name); }).catch(function (e) { if (e && e.name === 'AbortError') say(''); else dl(); });
+      } catch (e) {}
+      dl();
+    },
+    otSlipViewDl: function () { var x = otSlipOverlayBlob; if (x) { downloadBlob(x.blob, x.name); var st = document.getElementById('otSlipViewStat'); if (st) st.textContent = 'Saved ' + x.name; } },
     otBackOpen: function () {
       var f = document.getElementById('otForm'), id = f && f.dataset.id, e = overtimeById(id), n = document.getElementById('otBackNote');
       if (!e) return toast('Save the entry first');
