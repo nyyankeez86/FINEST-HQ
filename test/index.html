@@ -319,6 +319,13 @@ h3{font-size:17px;margin:0 0 6px}
 .x15tag{font-size:11px;font-weight:800;padding:1px 6px;border-radius:999px;background:#e2e8f0;color:#334155}
 .x15tag.ov{background:#B45309;color:#fff}
 .picks{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+/* r199: 6c day-only tour length is a dropdown (was the preset button grid); 44px tall like the native selects */
+.daylensel{display:block;width:100%;box-sizing:border-box;min-height:44px;height:44px;margin-top:2px;padding:0 12px;border:1px solid #b9c3d3;border-radius:10px;background:#fff;color:var(--ink,#0f172a);font:inherit;font-size:16px}
+.sheet:has(.shead[data-sec="6"]) .field select.daylensel,.field select.daylensel{min-height:44px;height:44px}
+.lenbox #dayLen{margin-top:8px;min-height:44px}
+.lenbox #dayLen[hidden]{display:none}
+html[data-theme="dark"] .daylensel{background:var(--input-bg,#121821);color:var(--ink);border-color:var(--line,#2c394c)}
+html[data-theme="dark"] .daylensel option{background:var(--input-bg,#121821);color:var(--ink)}
 .pick{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:32px;min-width:52px;padding:0 8px;border-radius:10px;border:1.5px solid var(--line,#cfd6e2);background:var(--card,#fff);color:var(--ink,#0f172a);font-weight:800;font-size:13px;cursor:pointer}
 .pick.on{background:var(--chip-on,var(--navy));border-color:var(--chip-on,var(--navy));color:var(--chip-on-fg,#fff)}
 .pick.on::before{content:"\2713\00a0";font-weight:900}
@@ -609,6 +616,18 @@ body.scroll-lock{position:fixed;left:0;right:0;width:100%;overflow:hidden;oversc
 .otinline{margin-top:8px}
 .otinline[hidden],#otInlineChrome[hidden],#otInlineDetails[hidden]{display:none!important}
 #otEditDetailsBtn[hidden],#otInlineCollapseBtn[hidden]{display:none!important}
+/* r197: 6c "Edit overtime details" (#otEditDetailsBtn) is a solid green, full-width button directly under the green overtime caption */
+#workedBox #endNote.endnote.ot{margin-bottom:0}
+#workedBox #endNote.endnote.ot + #otInlineChrome{margin-top:2px} /* + 6px flex gap of #workedBox = 8px */
+#otEditDetailsBtn.btn.otedit{display:flex;width:100%;box-sizing:border-box;min-height:44px;margin-top:0;padding:0 14px;border-radius:10px;border:1px solid #15803d;background:#15803d;color:#fff;font-size:14px;font-weight:800;text-align:center;justify-content:center}
+#otEditDetailsBtn.btn.otedit:hover{background:#166534;border-color:#166534}
+#otEditDetailsBtn.btn.otedit:active{background:#14532d;border-color:#14532d;filter:none}
+html[data-theme="dark"] #otEditDetailsBtn.btn.otedit{background:#15803d;border-color:#16a34a;color:#fff}
+/* r197b: clean space under the green Edit overtime details button before Change tour length / Reset to default; border matches the green fill */
+#otEditDetailsBtn.btn.otedit{margin-bottom:10px;border-color:#15803d}
+#otEditDetailsBtn.btn.otedit:hover{border-color:#166534}
+#otEditDetailsBtn.btn.otedit:active{border-color:#14532d}
+html[data-theme="dark"] #otEditDetailsBtn.btn.otedit{border-color:#15803d}
 .otpaidcard{margin:8px 0}
 .travsum{display:block;font-size:11.5px;color:#0f766e;font-weight:600}.travchip{background:#ecfdf5;border:1px solid #99f6e4;color:#0f766e}
 .travbox{border:1.5px solid var(--line);border-radius:12px;padding:8px 12px 2px;margin-bottom:var(--block-mb);background:#fbfcfe}
@@ -1899,6 +1918,9 @@ body.dark .otanmodal,html.dark .otanmodal{background:#0f1a2b;color:#e6ecf5}
 .ot7b-pop .opt small{font-weight:600;color:#4b5a70;font-size:11.5px;margin-left:4px}
 html[data-theme="dark"] .ot7b-split{background:var(--card,#1a2230)}html[data-theme="dark"] .ot7b-pop{background:var(--card,#1a2230);color:var(--ink);border-color:var(--line)}html[data-theme="dark"] .ot7b-pop .opt{background:var(--card,#1a2230);color:var(--ink)}
 .stotslip{width:100%;min-height:44px}
+/* r198: OT slip signature (9q) moved from Profile to the Pedigree Record sheet, under Default OT Slip */
+.pedsig{margin-top:12px;padding:10px 12px 12px}
+.pedsig h3{margin:0 0 4px;font-size:15px}
 /* r191: Default OT Slip on the Pedigree page */
 .pedotslip{display:flex;align-items:center;gap:10px;margin-top:12px;padding:8px 12px}
 .pedotslip label{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:15px}
@@ -4475,7 +4497,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   // Sun–Sat week that includes payday Friday (paydays are every 14 days from the fixed Friday anchor).
   function isPayWeek(day, o) {
     var start = day - parts(day).dow;
-    return isPayday(start + 5, o);
+    return isScheduledPayday(start + 5, o); // tour flip weeks follow the unshifted Friday cycle
   }
   function flipTourIsDays(day, c, o) {
     var pay = isPayWeek(day, o);
@@ -4611,29 +4633,75 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function countRDOs(year, squadId, unitId) { var n = 0; for (var d = fromYMD(year, 1, 1), e = fromYMD(year, 12, 31); d <= e; d++) if (isRDO(d, squadId, unitId)) n++; return n; }
   function payInterval(o) { return (o && o.intervalDays) || CONFIG.payday.intervalDays; }
   function paydayAnchor(o) { return (o && o.anchor) || CONFIG.payday.anchor; }
-  function isPayday(day, o) { return mod(day - toDay(paydayAnchor(o)), payInterval(o)) === 0; }
-  function nextPayday(day, o) { return day + mod(toDay(paydayAnchor(o)) - day, payInterval(o)); } // on or after day
-  function pcfg(o, k) { return (o && o[k] != null) ? o[k] : CONFIG.payday[k]; }
-  function periodsForPayday(payday, o) {
-    var len = pcfg(o, 'periodDays'), re = payday - pcfg(o, 'regularEndsDaysBefore'), oe = payday - pcfg(o, 'overtimeEndsDaysBefore');
-    return { payday: payday, regular: { start: re - len + 1, end: re }, overtime: { start: oe - len + 1, end: oe } };
+  // r200 (FHA-173, Zee 2026-12-18): if a Friday payday falls on a national (US federal) holiday, payday is one day before (Thursday).
+  // e.g. Fri 1/1/2027 is New Year's Day, so that payday is Thu 12/31/2026. The biweekly cadence stays anchored to the UNSHIFTED Fridays.
+  function isScheduledPayday(day, o) { return mod(day - toDay(paydayAnchor(o)), payInterval(o)) === 0; }
+  function nthWeekdayOfMonth(y, m, dow, n) { var f = fromYMD(y, m, 1); return f + mod(dow - parts(f).dow, 7) + 7 * (n - 1); }
+  function lastWeekdayOfMonth(y, m, dow) { var l = fromYMD(m === 12 ? y + 1 : y, m === 12 ? 1 : m + 1, 1) - 1; return l - mod(parts(l).dow - dow, 7); }
+  // US federal holidays (OPM): fixed dates use the observed day (Saturday -> Friday before, Sunday -> Monday after); floating ones are always Mondays/Thursday.
+  function usFederalHolidays(year) {
+    var out = {}, fixed = [[1, 1, "New Year's Day"], [6, 19, 'Juneteenth'], [7, 4, 'Independence Day'], [11, 11, 'Veterans Day'], [12, 25, 'Christmas Day']];
+    fixed.forEach(function (h) {
+      var d = fromYMD(year, h[0], h[1]), w = parts(d).dow;
+      out[d] = h[2];
+      if (w === 6) out[d - 1] = h[2] + ' (observed)';
+      else if (w === 0) out[d + 1] = h[2] + ' (observed)';
+    });
+    out[nthWeekdayOfMonth(year, 1, 1, 3)] = 'Birthday of Martin Luther King, Jr.';
+    out[nthWeekdayOfMonth(year, 2, 1, 3)] = "Washington's Birthday";
+    out[lastWeekdayOfMonth(year, 5, 1)] = 'Memorial Day';
+    out[nthWeekdayOfMonth(year, 9, 1, 1)] = 'Labor Day';
+    out[nthWeekdayOfMonth(year, 10, 1, 2)] = 'Columbus Day';
+    out[nthWeekdayOfMonth(year, 11, 4, 4)] = 'Thanksgiving Day';
+    return out;
   }
-  // Payday whose regular / overtime period contains `day`.
-  function regularPaydayFor(day, o) { return nextPayday(day + pcfg(o, 'regularEndsDaysBefore'), o); }
-  function overtimePaydayFor(day, o) { return nextPayday(day + pcfg(o, 'overtimeEndsDaysBefore'), o); }
+  var fedHolCache = {};
+  function federalHolidayName(day) {
+    var y = parts(day).y, n = null;
+    [y - 1, y, y + 1].forEach(function (yy) { if (!fedHolCache[yy]) fedHolCache[yy] = usFederalHolidays(yy); if (fedHolCache[yy][day]) n = fedHolCache[yy][day]; });
+    return n;
+  }
+  // Scheduled Friday payday -> actual payday (one day earlier when that Friday is a federal holiday / observed federal holiday).
+  function paydayShift(sched) { return parts(sched).dow === 5 && federalHolidayName(sched) ? 1 : 0; }
+  function actualPayday(sched) { return sched - paydayShift(sched); }
+  // Actual payday date -> its scheduled Friday (null if `day` is not an actual payday).
+  function scheduledPaydayOf(day, o) {
+    if (isScheduledPayday(day, o)) return paydayShift(day) ? null : day;
+    if (isScheduledPayday(day + 1, o) && paydayShift(day + 1)) return day + 1;
+    return null;
+  }
+  function isPayday(day, o) { return scheduledPaydayOf(day, o) !== null; }
+  function nextScheduledPayday(day, o) { return day + mod(toDay(paydayAnchor(o)) - day, payInterval(o)); } // on or after day, unshifted Friday
+  function nextPayday(day, o) { // next ACTUAL payday on or after day
+    var s = nextScheduledPayday(day, o);
+    if (actualPayday(s) >= day) return actualPayday(s);
+    return actualPayday(s + payInterval(o)); // day is the holiday Friday itself (its payday was yesterday)
+  }
+  function pcfg(o, k) { return (o && o[k] != null) ? o[k] : CONFIG.payday[k]; }
+  function periodsForPayday(payday, o) { // `payday` may be an actual (possibly shifted) payday; periods are measured from its scheduled Friday
+    var sched = scheduledPaydayOf(payday, o); if (sched === null) sched = payday;
+    var len = pcfg(o, 'periodDays'), re = sched - pcfg(o, 'regularEndsDaysBefore'), oe = sched - pcfg(o, 'overtimeEndsDaysBefore');
+    return { payday: payday, scheduledPayday: sched, regular: { start: re - len + 1, end: re }, overtime: { start: oe - len + 1, end: oe } };
+  }
+  // Payday whose regular / overtime period contains `day` (actual payday, shifted when the Friday is a federal holiday).
+  function regularPaydayFor(day, o) { return actualPayday(nextScheduledPayday(day + pcfg(o, 'regularEndsDaysBefore'), o)); }
+  function overtimePaydayFor(day, o) { return actualPayday(nextScheduledPayday(day + pcfg(o, 'overtimeEndsDaysBefore'), o)); }
   function regularPeriodFor(day, o) { return periodsForPayday(regularPaydayFor(day, o), o); }
   function overtimePeriodFor(day, o) { return periodsForPayday(overtimePaydayFor(day, o), o); }
   // r142: unpaid cash OT carries forward. An entry belongs to its OT period's payday (p0). If it is still unpaid once that
   // payday has passed (today is AFTER the payday date; on the payday itself it still counts there), it moves to the next
   // payday, and keeps moving one payday at a time until it is marked paid. Paid entries stay on p0 (the card they were paid from).
   function otExpectedPayday(entry, today, paid, o) {
-    var p0 = overtimePaydayFor(otDay(entry), o), iv = payInterval(o);
+    var s0 = nextScheduledPayday(otDay(entry) + pcfg(o, 'overtimeEndsDaysBefore'), o), iv = payInterval(o), p0 = actualPayday(s0);
     if (paid || !(today > p0)) return p0;
-    return p0 + Math.ceil((today - p0) / iv) * iv;
+    // carry forward along the unshifted Friday cadence, then apply the holiday shift to the payday it lands on
+    var k = Math.ceil((today - s0) / iv); if (k < 1) k = 1;
+    while (actualPayday(s0 + k * iv) < today) k++;
+    return actualPayday(s0 + k * iv);
   }
   function payPeriodsInYear(year, o) { // one entry per payday falling in `year`
-    var out = [], d = nextPayday(fromYMD(year, 1, 1), o), e = fromYMD(year, 12, 31), iv = payInterval(o);
-    for (; d <= e; d += iv) out.push(periodsForPayday(d, o));
+    var out = [], y0 = fromYMD(year, 1, 1), d = nextScheduledPayday(y0 - 1, o), e = fromYMD(year, 12, 31), iv = payInterval(o);
+    for (; d <= e + 1; d += iv) { var a = actualPayday(d); if (a >= y0 && a <= e) out.push(periodsForPayday(a, o)); } // by ACTUAL payday (e.g. Thu 12/31/2026 belongs to 2026)
     return out;
   }
   function timeToMin(t) { if (!t || !/^\d{1,2}:\d{2}$/.test(t)) return null; var p = t.split(':').map(Number); return p[0] * 60 + p[1]; }
@@ -8957,7 +9025,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           timed('tour-' + k + '-' + id, 'Additional tour (' + ent.start + '-' + ent.end + ')', 'Additional tour on ' + mdy(d) + '.', day0, timeToMin(ent.start), dur, 'Work');
         });
       }
-      if (inc.paydays && isPayday(d, po)) { var pp = periodsForPayday(d, po); allDay('payday-' + k, 'Payday', 'Regular period: ' + mdy(pp.regular.start) + ' - ' + mdy(pp.regular.end) + '\nOvertime period: ' + mdy(pp.overtime.start) + ' - ' + mdy(pp.overtime.end), d, 'Payday'); }
+      if (inc.paydays && isPayday(d, po)) { var pp = periodsForPayday(scheduledPaydayOf(d, po), po); allDay('payday-' + k, 'Payday', 'Regular period: ' + mdy(pp.regular.start) + ' - ' + mdy(pp.regular.end) + '\nOvertime period: ' + mdy(pp.overtime.start) + ' - ' + mdy(pp.overtime.end), d, 'Payday'); }
       if (inc.leave && lt) allDay('leave-' + k, lt.label + ' (leave)', lv.note || '', d, 'Leave');
       if (inc.dd && t.dd) allDay('dd-' + k, t.ddWork ? 'D/D: working RDO' : 'D/D: off', t.ddWork ? 'Day for day: working this RDO as a regular day; off ' + mdy(toDay(t.swap)) + ' instead.' : 'Day for day: off this day; working RDO ' + mdy(toDay(t.swap)) + ' instead.', d, 'D/D');
     }
@@ -10083,7 +10151,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     tour12Key: tour12Key, tour12Squad: tour12Squad, tour12Offset: tour12Offset, tour12OffPhase: tour12OffPhase, tour12OffSquad: tour12OffSquad, tour12IsOff: tour12IsOff, tour12SquadsOff: tour12SquadsOff, tour12SquadsWorking: tour12SquadsWorking, tour12OvertimeMin: tour12OvertimeMin,
     tour17Key: tour17Key, tour17Squad: tour17Squad, tour17Offset: tour17Offset, tour17WorkPhase: tour17WorkPhase, tour17WorkSquad: tour17WorkSquad, tour17IsOff: tour17IsOff, tour17SquadsOff: tour17SquadsOff, tour17SquadsWorking: tour17SquadsWorking, tour17OvertimeMin: tour17OvertimeMin,
     flipKey: flipKey, validFlip: validFlip, isPayWeek: isPayWeek, flipTourIsDays: flipTourIsDays, flipStart: flipStart,
-    nextDayOff: nextDayOff, chartDayBlock: chartDayBlock, nextWorkday: nextWorkday, countRDOs: countRDOs, isTourChange: isTourChange, countTourChanges: countTourChanges, isPayday: isPayday, otRuleDay: otRuleDay, otSameDay: otSameDay, otRuleApplies: otRuleApplies, otAnchorISO: otAnchorISO, otOnDay: otOnDay, tourCountsISO: tourCountsISO, repairLinkedOT: repairLinkedOT, nextPayday: nextPayday,
+    nextDayOff: nextDayOff, chartDayBlock: chartDayBlock, nextWorkday: nextWorkday, countRDOs: countRDOs, isTourChange: isTourChange, countTourChanges: countTourChanges, isPayday: isPayday, federalHolidayName: federalHolidayName, isScheduledPayday: isScheduledPayday, otRuleDay: otRuleDay, otSameDay: otSameDay, otRuleApplies: otRuleApplies, otAnchorISO: otAnchorISO, otOnDay: otOnDay, tourCountsISO: tourCountsISO, repairLinkedOT: repairLinkedOT, nextPayday: nextPayday,
     periodsForPayday: periodsForPayday, regularPaydayFor: regularPaydayFor, overtimePaydayFor: overtimePaydayFor, regularPeriodFor: regularPeriodFor, overtimePeriodFor: overtimePeriodFor, payPeriodsInYear: payPeriodsInYear, otExpectedPayday: otExpectedPayday, hoursBetween: hoursBetween, entryHours: entryHours,
     intersectionLookup: intersectionLookup, ixParse: ixParse, ixStreetLabels: ixStreetLabels, ixMeet: ixMeet, otPay: otPay, regularDaysWorked: regularDaysWorked, parseHM: parseHM, fmtHM: fmtHM, formatTourInput: formatTourInput, tourLenError: tourLenError, tourEnd: tourEnd, formatTimeInput: formatTimeInput, normTime: normTime, countsNextDay: countsNextDay, otDay: otDay, attrDay: attrDay, tourEndInfo: tourEndInfo, fmtMDY: fmtMDY, defaultTourWindow: defaultTourWindow, tourSpanMinutes: tourSpanMinutes, suggestEndDate: suggestEndDate, workedVsScheduled: workedVsScheduled, cleanTourEntry: cleanTourEntry, tourEntries: tourEntries, isAssignmentEntry: isAssignmentEntry, cleanAssignmentEntry: cleanAssignmentEntry, assignmentEntries: assignmentEntries, mergeTourEntries: mergeTourEntries, writeAssignmentEntries: writeAssignmentEntries, assignmentTimeText: assignmentTimeText, assignmentReportText: assignmentReportText, assignmentReminderText: assignmentReminderText, paidDetailBrief: paidDetailBrief, dayAssignments: dayAssignments, assignmentEventWindow: assignmentEventWindow, dayTour: dayTour, tourDisplay: tourDisplay, schedTour: schedTour, assignmentType: assignmentType, cleanAssignment: cleanAssignment, validateAssignment: validateAssignment, assignmentLabel: assignmentLabel, assignmentSuggestions: assignmentSuggestions, applySite: applySite, CLOUD_PRIVATE: CLOUD_PRIVATE, normUsername: normUsername, usernameIsReserved: usernameIsReserved, usernameError: usernameError, passwordError: passwordError, usernameEmail: usernameEmail, stableStr: stableStr, hashStr: hashStr, stripPrivate: stripPrivate, planPrivateProfile: planPrivateProfile, planPrivateAll: planPrivateAll, privPayload: privPayload, privSig: privSig, PRIV_FIELDS: PRIV_FIELDS, syncRecords: syncRecords, applyRecord: applyRecord, syncPlan: syncPlan, markPushed: markPushed, mergeRemote: mergeRemote, seedMeta: seedMeta, restampDirty: restampDirty, hasLocalData: hasLocalData, recId: recId, SLIP: SLIP, detectPaper: detectPaper, homography: homography, applyH: applyH, warpPerspective: warpPerspective, warpSize: warpSize, paperAspect: paperAspect, enhanceScan: enhanceScan, slipPdf: slipPdf, slipPdfJpeg: slipPdfJpeg, jpegSize: jpegSize, bytesToB64: bytesToB64, b64ToBytes: b64ToBytes, slipKind: slipKind, cleanSlipMeta: cleanSlipMeta, fmtBytes: fmtBytes, fullCorners: fullCorners, orderCorners: orderCorners, convexHull: convexHull, sameAddr: sameAddr, normAddr: normAddr, selectedCourts: selectedCourts, siteByName: siteByName, migrateAssignments: migrateAssignments, trainingLocations: trainingLocations, courtList: courtList, applyCourt: applyCourt, previousCourts: previousCourts, assignmentLocation: assignmentLocation, assignmentNavAddress: assignmentNavAddress, upcomingItems: upcomingItems, commandById: commandById, isPduCommand: isPduCommand, isFtuCommand: isFtuCommand, searchCommands: searchCommands, midtownAliasId: midtownAliasId, phoneDigits: phoneDigits, fmtPhone: fmtPhone, telHref: telHref, cleanDirMine: cleanDirMine, cleanDirPhone: cleanDirPhone, cleanDirCustom: cleanDirCustom, emptyDirMine: emptyDirMine, dirKindMatch: dirKindMatch, searchDirectory: searchDirectory, dirUnitCanon: dirUnitCanon, dirUnitCompact: dirUnitCompact, dirUnitAbbrevTable: dirUnitAbbrevTable, dirUnitInitialism: dirUnitInitialism, dirUnitExpandAbbrev: dirUnitExpandAbbrev, dirUnitAliases: dirUnitAliases, dirUnitExtraAliases: dirUnitExtraAliases, dirUnitSearchRecord: dirUnitSearchRecord, isDirPersonLine: isDirPersonLine, extractDirUnitLabel: extractDirUnitLabel, groupDirTextLines: groupDirTextLines, buildVerifiedDirectoryIndex: buildVerifiedDirectoryIndex, searchVerifiedDirectory: searchVerifiedDirectory, cleanCommand: cleanCommand, commandNeedsAddress: commandNeedsAddress, commandShort: commandShort, geoSuggest: geoSuggest, fmtGeoSearch: fmtGeoSearch, fmtPhoton: fmtPhoton, fmtGoogle: fmtGoogle, localAddrMatches: localAddrMatches, mergeSuggestions: mergeSuggestions, geoUrl: geoUrl, titleCase: titleCase, commandError: commandError, routeUrl: routeUrl, routeUrls: routeUrls, navPoint: navPoint, computeEta2: computeEta2, siteForAddress: siteForAddress, addressSuggestions: addressSuggestions, navUrls: navUrls, buildBackup: buildBackup, computeEta: computeEta, fmtClock: fmtClock, fmtDur: fmtDur, ETA_MSG: ETA_MSG, upcomingAssignments: upcomingAssignments, extra15Rule: extra15Rule, extra15On: extra15On, extra15Key: extra15Key, extra15Range: extra15Range, extra15RuleRange: extra15RuleRange, validateExtra15: validateExtra15, pduKey: pduKey, pduTeam: pduTeam, pduColor: pduColor, pduShift: pduShift, pduTeamsOn: pduTeamsOn, pduCycleDay: pduCycleDay, periodHours: periodHours, leaveLineLabel: leaveLineLabel, regularPeriodExcusals: regularPeriodExcusals, formatRegularPeriodExcusalLine: formatRegularPeriodExcusalLine, calendarQuarter: calendarQuarter, quarterRange: quarterRange, shiftQuarter: shiftQuarter, otHoursSplitFromResult: otHoursSplitFromResult, otHoursSplit: otHoursSplit, setDayForDay: setDayForDay, clearDayForDay: clearDayForDay, syncExtraOT: syncExtraOT, rdoOtSpan: rdoOtSpan, dayEntryOption: dayEntryOption, dayEntryOptions: dayEntryOptions, defaultDayEntry: defaultDayEntry, dayEntryOf: dayEntryOf, hasPaidDetail: hasPaidDetail, isISODate: isISODate, serviceLength: serviceLength, serviceInfo: serviceInfo, longevityBracket: longevityBracket, payRow: payRow, payPlacement: payPlacement, payNextChange: payNextChange, payInfo: payInfo, payStepLabel: payStepLabel, tourIsNight: tourIsNight, getTourNightMinutes: getTourNightMinutes, tourQualifiesForNightOt: tourQualifiesForNightOt, otEntryPay: otEntryPay, otPayList: otPayList, otCompOptions: otCompOptions, parsePaidDetail: parsePaidDetail, stripBoroSuffix: stripBoroSuffix, splitPaidAddress: splitPaidAddress, joinPaidAddress: joinPaidAddress, mergePaidVendors: mergePaidVendors, rememberPaidVendor: rememberPaidVendor, paidVendorKey: paidVendorKey, textMatchKey: textMatchKey, titleCaseName: titleCaseName, canonicalLabel: canonicalLabel, previousDetailNames: previousDetailNames, previousDetailLocations: previousDetailLocations, vendorNameList: vendorNameList, unifyDuplicateLabels: unifyDuplicateLabels, parseIntersection: parseIntersection, isIntersectionQuery: isIntersectionQuery, normalizeIntersectionQuery: normalizeIntersectionQuery, parsePaidAmount: parsePaidAmount, paidDetailAmount: paidDetailAmount, paidDetailTaxDate: paidDetailTaxDate, daysBetweenISO: daysBetweenISO, paidDetailTiming: paidDetailTiming, paidDetailTimingCaptions: paidDetailTimingCaptions, paidVendorNames: paidVendorNames, cleanVendorGroups: cleanVendorGroups, vendorReportName: vendorReportName, addVendorToGroup: addVendorToGroup, removeVendorFromGroup: removeVendorFromGroup, renameVendorGroup: renameVendorGroup, ungroupVendor: ungroupVendor, suggestVendorGroups: suggestVendorGroups, paidDetailTaxReport: paidDetailTaxReport, buildPaidDetailXlsx: buildPaidDetailXlsx, buildPaidDetailCsv: buildPaidDetailCsv, parseXlsx: parseXlsx, paidDetailRate: paidDetailRate, paidDetailMinutes: paidDetailMinutes, paidDetailPay: paidDetailPay, paidDetailTotals: paidDetailTotals, paidDetailWindow: paidDetailWindow, paidDetailConflict: paidDetailConflict, paidDetailNotes: paidDetailNotes, paidDetailDay: paidDetailDay, paidDetailDuration: paidDetailDuration, roundPaidMin: roundPaidMin, cleanPaidDetail: cleanPaidDetail, pdBoroName: pdBoroName, addMonthsISO: addMonthsISO, addYearsISO: addYearsISO, retirementDateOf: retirementDateOf, retirementRemain: retirementRemain, retirementCountdown: retirementCountdown, endCompare: endCompare, parseTourCross: parseTourCross, inferTourOT: inferTourOT, syncEndOT: syncEndOT, syncWorkedOT: syncWorkedOT, syncEntryOT: syncEntryOT, leaveBalances: leaveBalances, fmtBankMin: fmtBankMin, fmtBankFull: fmtBankFull, leaveBankNegatives: leaveBankNegatives, parseBalanceHM: parseBalanceHM, bankDayMinutes: bankDayMinutes, fmtDayEquiv: fmtDayEquiv, fmtChart: fmtChart, chartTimeFromTour: chartTimeFromTour, isDetectiveRank: isDetectiveRank, isSergeantRank: isSergeantRank, isLieutenantRank: isLieutenantRank, isPoliceOfficerRank: isPoliceOfficerRank, chartKind: chartKind, rankStartDate: rankStartDate, yearsInRankAtLeast: yearsInRankAtLeast, chartTimeEligibility: chartTimeEligibility, chartTimeForDay: chartTimeForDay, chartTimeRange: chartTimeRange, shortLeaveEntries: shortLeaveEntries, dayHasEntries: dayHasEntries, isFullDayExcusal: isFullDayExcusal, leaveRangeIsos: leaveRangeIsos, leaveRangeConflicts: leaveRangeConflicts, applyLeaveRange: applyLeaveRange, vacationRangeIsos: vacationRangeIsos, vacationRangeConflicts: vacationRangeConflicts, applyVacationRange: applyVacationRange, deleteDay: deleteDay, dayOnlyPaidDetail: dayOnlyPaidDetail, assignmentMark: assignmentMark, cleanMarker: cleanMarker, cleanMarkerColor: cleanMarkerColor, markerInk: markerInk,
     steadyKey: steadyKey, parseChart: parseChart, validChartKey: validChartKey, chartInfo: chartInfo, sortCharts: sortCharts, chartAt: chartAt, chartChanges: chartChanges, nextOff: nextOff, nextOn: nextOn, reviewOverrides: reviewOverrides, DOW3: DOW3,
@@ -10233,7 +10301,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   try { E.otStamp(S, Date.now()); } catch (e) {} // r176: baseline for OT guideline sync (no timestamp change on an untouched install)
   var T = E.today(), tp = E.parts(T);
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-test-7d593d09a3b1'; }
+  function buildTag() { return 'Build r180 · patrol-test-396f4cc7ca50'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, payOpen: {}, calPeek: null, calPeekPicker: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -10279,16 +10347,52 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (a.startDate && t && t.iso && a.startDate !== t.iso) s += ' &middot; from ' + E.fmtMDY(a.startDate);
     return s;
   }
+  // r199: presets for the day-only dropdown = shared tourPicks + 8:33 (kept in order). Other tour pickers keep C.tourPicks unchanged.
+  function dayLenPicks() {
+    var out = C.tourPicks.slice();
+    if (out.indexOf('8:33') < 0) { var at = out.indexOf('8:30'); out.splice(at >= 0 ? at + 1 : out.length, 0, '8:33'); }
+    return out;
+  }
+  function dayLenIsPreset(v) {
+    var m = v && String(v).trim() ? E.parseHM(String(v).trim()) : null;
+    return m !== null && dayLenPicks().some(function (p) { return E.parseHM(p) === m; });
+  }
   function tourField(id, val, label, startId) {
+    if (id === 'dayLen') {
+      // r199: dropdown instead of the preset button grid; the text box stays the stored value and shows only for Custom… (or a saved non-preset length).
+      var custom = !!val && !dayLenIsPreset(val);
+      return '<div class="field daylenfield"><label for="dayLenSel">' + label + '</label>' +
+        '<select id="dayLenSel" class="daylensel" data-custom="' + (custom ? '1' : '') + '" aria-label="' + esc(label) + '">' +
+        '<option value=""' + (!val ? ' selected' : '') + '>Choose a tour length</option>' +
+        dayLenPicks().map(function (p) { return '<option value="' + p + '"' + (!custom && val && E.parseHM(p) === E.parseHM(val) ? ' selected' : '') + '>' + p + '</option>'; }).join('') +
+        '<option value="custom"' + (custom ? ' selected' : '') + '>Custom…</option></select>' +
+        '<input id="dayLen" class="tourIn" data-start="' + (startId || '') + '" inputmode="numeric" pattern="[0-9:]*" maxlength="5" autocomplete="off" placeholder="H:MM, e.g. 8:20" aria-label="Custom tour length for this day only" value="' + esc(val) + '"' + (custom ? '' : ' hidden') + '>' +
+        '<div class="hint" id="' + id + 'Prev">' + DAYLEN_HINT + '</div></div>';
+    }
     return '<div class="field"><label for="' + id + '">' + label + '</label><input id="' + id + '" class="tourIn" data-start="' + (startId || '') + '" inputmode="numeric" pattern="[0-9:]*" maxlength="5" autocomplete="off" placeholder="H:MM, e.g. 8:15" value="' + esc(val) + '">' +
       '<div class="picks">' + C.tourPicks.map(function (p) { return '<button type="button" class="pick' + (p === val ? ' on' : '') + '" data-act="tourPick" data-for="' + id + '" data-v="' + p + '">' + p + '</button>'; }).join('') + '</div>' +
       '<div class="hint" id="' + id + 'Prev">Tap a standard tour or type digits: 815 &rarr; 8:15, 1700 &rarr; 17:00 (up to 24:00).</div></div>';
+  }
+  var DAYLEN_HINT = 'Pick a standard tour, or choose Custom… to type digits: 820 &rarr; 8:20, 1700 &rarr; 17:00 (up to 24:00).';
+  // Keep the day-only dropdown (and the Custom text box visibility) in step with #dayLen.
+  function syncDayLenSel(typing) {
+    var sel = document.getElementById('dayLenSel'), inp = document.getElementById('dayLen');
+    if (!sel || !inp || inp.type === 'hidden') return;
+    var v = inp.value.trim(), m = v ? E.parseHM(v) : null, preset = null;
+    if (m !== null) dayLenPicks().forEach(function (p) { if (E.parseHM(p) === m) preset = p; });
+    var custom = sel.dataset.custom === '1' || (!!v && !preset && !(typing && m === null));
+    if (typing && sel.dataset.custom === '1') custom = true;
+    // (a user-chosen Custom… stays Custom even while the value equals a preset)
+    if (!v && !typing && sel.dataset.custom !== '1') custom = false;
+    sel.value = custom ? 'custom' : (preset || '');
+    inp.hidden = !custom;
   }
   function tourPrev(id) {
     var inp = document.getElementById(id), el = document.getElementById(id + 'Prev'); if (!inp || !el) return;
     var m = E.parseHM(inp.value), st = inp.dataset.start && document.getElementById(inp.dataset.start), sv = st ? E.normTime(st.value) || '' : '';
     Array.prototype.forEach.call(inp.parentNode.querySelectorAll('.pick'), function (b) { b.classList.toggle('on', m !== null && E.parseHM(b.dataset.v) === m); });
-    if (!inp.value.trim()) { el.textContent = 'Tap a standard tour or type digits: 815 → 8:15, 1700 → 17:00 (up to 24:00).'; el.style.color = ''; return; }
+    if (id === 'dayLen' && typeof syncDayLenSel === 'function') syncDayLenSel(false);
+    if (!inp.value.trim()) { el.textContent = id === 'dayLen' && document.getElementById('dayLenSel') ? DAYLEN_HINT : 'Tap a standard tour or type digits: 815 → 8:15, 1700 → 17:00 (up to 24:00).'; el.style.color = ''; return; }
     var er = E.tourLenError(inp.value);
     if (er.msg || m === null) { el.textContent = er.msg || 'Use H:MM, e.g. 8:15'; el.style.color = er.partial ? 'var(--muted)' : 'var(--danger)'; return; }
     var e = sv ? E.tourEnd(sv, m) : null;
@@ -21761,7 +21865,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return t;
   }
   function pedOtSlipHtml() {
-    return '<div class="pedgrp pedotslip" id="pedOtSlipBox"><label for="pedOtSlip"><b>Default OT Slip</b><small>The slip Generate OT Slip fills in by default. Same as Settings &rsaquo; Default OT Slip.</small></label>' +
+    return '<div class="pedgrp pedotslip" data-sec="24c" id="pedOtSlipBox"><label for="pedOtSlip"><b>Default OT Slip</b><small>The slip Generate OT Slip fills in by default. Same as Settings &rsaquo; Default OT Slip.</small></label>' +
       '<select id="pedOtSlip" aria-label="Default OT Slip">' + otSlipOptions(otSlipDefault()) + '</select></div>';
   }
   function otSlipDefaultAt(iso) { var r = iso ? pedAt(iso) : null, v = r && r.otSlipDefault; if (OT_SLIP_TYPES.indexOf(v) >= 0) return v; var s = S.settings && S.settings.otSlipDefault; return OT_SLIP_TYPES.indexOf(s) >= 0 ? s : 'short'; } // r192
@@ -22107,11 +22211,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   // Profile signature pad (9q). Strokes are stored as integer points on a 600 x 200 canvas; private (private_profile.prefs), never in user_records.
   function sigPadHtml() {
     var has = !!(S.profile && S.profile.signature && S.profile.signature.s && S.profile.signature.s.length);
-    return '<h3 data-sec="9q" id="sigHead" style="margin-top:18px">Signature</h3>' +
+    return '<div class="pedgrp pedsig" id="pedSigBox" data-sec="9q"><h3 id="sigHead">OT slip signature</h3>' +
       '<div class="muted" style="font-size:13px;margin-bottom:6px">Draw your signature with your finger, a stylus or a mouse. It goes on your overtime slips next to your rank. Kept private: on this device and in your own account only.</div>' +
       '<div class="sigpad"><canvas id="sigPad" width="600" height="200" aria-label="Signature pad"></canvas><div class="sigline" aria-hidden="true"></div></div>' +
       '<div class="row sigacts"><button type="button" class="btn" data-act="sigClear" id="sigClear">Clear</button><button type="button" class="btn primary" data-act="sigSave" id="sigSave">Save signature</button></div>' +
-      '<div class="hint" id="sigStat" role="status">' + (has ? 'Signature saved.' : 'No signature saved yet.') + '</div>';
+      '<div class="hint" id="sigStat" role="status">' + (has ? 'Signature saved.' : 'No signature saved yet.') + '</div></div>';
   }
   var sigDraft = null;
   function sigDraw(cv, sg) {
@@ -22562,7 +22666,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function pedSyncCurrent() { var l = pedSorted(); if (!l.length) return; var c = l[0], n = pedSnap(S.profile || {}, c.effective); ['rank', 'firstName', 'lastName', 'middleInitial', 'shieldNumber', 'taxNumber', 'refNumber', 'command'].forEach(function (k) { c[k] = n[k]; }); }
   function pedSummaryHtml() { // r183c v3: rows show rank, command, effective date, with Edit / Delete; New record on the caption line
     var l = pedRecords();
-    return '<div class="pedsum" id="pedSummary"><div class="pedsumt"><span>Pedigree records &middot; newest = current</span><button type="button" class="btn sm pednew" data-act="pedCopy" id="pedNewRec">+ New record</button></div>' + l.map(function (r) {
+    return '<div class="pedsum" data-sec="24e" id="pedSummary"><div class="pedsumt"><span>Pedigree records &middot; newest = current</span><button type="button" class="btn sm pednew" data-act="pedCopy" id="pedNewRec">+ New record</button></div>' + l.map(function (r) {
       var canDel = l.length > 1 && !r.current;
       return '<div class="pedsrow" data-id="' + esc(r.id) + '"><button type="button" class="pedsmain" data-act="pedOpen" data-id="' + esc(r.id) + '"><span class="pedsrt">' + esc(r.rank || 'Not set') + '</span><span class="pedscmd">' + esc(r.command || 'Not set') + '</span><span class="pedsdate">' + esc(pedFmt(r.effective) || 'No date') + '</span>' + (r.current ? '<span class="pedcur">Current</span>' : '') + '</button>' +
         '<button type="button" class="btn sm pedrb" data-act="pedEditRec" data-id="' + esc(r.id) + '" aria-label="Edit record">Edit</button>' +
@@ -22630,7 +22734,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   var pedTopOpen = false; // v7c: top pedigree section collapsed by default
   function pedTopHead(cur) {
     var sum = [cur && cur.rank, cur && cur.command].filter(Boolean).join(' \u00b7 ') || 'Not set';
-    return '<button type="button" class="pedtophead" id="pedTopToggle" data-act="pedTopToggle" aria-expanded="' + (pedTopOpen ? 'true' : 'false') + '" aria-controls="pedTopBody"><span class="pedtoptxt"><b>Current pedigree</b><small class="pedtopsum">' + esc(sum) + '</small></span><span class="pedtopchev" aria-hidden="true">\u2304</span></button>';
+    return '<button type="button" class="pedtophead" data-sec="24a" id="pedTopToggle" data-act="pedTopToggle" aria-expanded="' + (pedTopOpen ? 'true' : 'false') + '" aria-controls="pedTopBody"><span class="pedtoptxt"><b>Current pedigree</b><small class="pedtopsum">' + esc(sum) + '</small></span><span class="pedtopchev" aria-hidden="true">\u2304</span></button>';
   }
   function pedSetTop(open) {
     pedTopOpen = !!open;
@@ -22658,13 +22762,17 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       inp('pgExec', 'Authorizing executive', cur.authorizingExecutive, '', 11, false) +
       '<div class="pedfld"><label for="pgEff">' + pedNo(12) + 'Effective date' + pedStar(true) + '</label><input id="pgEff" type="date" class="dateIn" value="' + esc(cur.effective || '') + '"></div>' +
       '<div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="btn" data-act="pedCancelEdit" id="pedCancelEdit" style="min-height:44px;flex:1">Cancel</button><button type="button" class="btn primary" data-act="pedSave" id="pedSave" style="min-height:44px;flex:2">Save</button></div><div class="pederr" id="pgErr" role="alert" hidden></div></div>');
-    var pedBelow = '<div class="pedgrp" style="margin-top:12px"><button type="button" class="drow drpedact" data-act="pedCopy" id="pedCopyPage" style="min-height:46px;border-top:0"><span class="drt">+ Copy to new pedigree<small>Starts a new pedigree page; earlier pages stay in history</small></span><span class="drchev" aria-hidden="true">&rsaquo;</span></button>' + pedSummaryHtml() + '</div>';
-    h = pedTopHead(cur) + '<div class="pedtopbody" id="pedTopBody"' + (pedTopOpen ? '' : ' hidden') + '>' + '<div style="display:flex;justify-content:flex-end;margin:0 0 4px"><button type="button" class="btn" data-act="menuProfile" id="pedEdit" style="min-height:40px">Profile, pay &amp; assignment</button></div>' + h + '</div>' + pedOtSlipHtml() + pedBelow;
+    var pedBelow = '<div class="pedgrp" style="margin-top:12px"><button type="button" class="drow drpedact" data-sec="24d" data-act="pedCopy" id="pedCopyPage" style="min-height:46px;border-top:0"><span class="drt">+ Copy to new pedigree<small>Starts a new pedigree page; earlier pages stay in history</small></span><span class="drchev" aria-hidden="true">&rsaquo;</span></button>' + pedSummaryHtml() + '</div>';
+    h = pedTopHead(cur) + '<div class="pedtopbody" data-sec="24b" id="pedTopBody"' + (pedTopOpen ? '' : ' hidden') + '>' + '<div style="display:flex;justify-content:flex-end;margin:0 0 4px"><button type="button" class="btn" data-act="menuProfile" id="pedEdit" style="min-height:40px">Profile, pay &amp; assignment</button></div>' + h + '</div>' + pedOtSlipHtml() + sigPadHtml() + pedBelow;
     openSheet('Pedigree Record', h, 'Pedigree');
+    pedTagSheet('24'); setTimeout(sigPadInit, 0); pedScrollTop(); // r198
   }
-  function pedScrollToList() { // v7: open scrolled to the Pedigree records list
-    var go = function () { var ps = document.getElementById('pedSummary'); if (!ps) return; var sh = ps.closest('.sheet'); if (!sh) return; var top = ps.getBoundingClientRect().top - sh.getBoundingClientRect().top + sh.scrollTop - ((sh.querySelector('.sbar') || {}).offsetHeight || 0) - 8; sh.scrollTop = Math.max(0, top); };
+  function pedScrollTop() { // r198: Pedigree Record always opens at the very top (Default OT Slip fully visible under the sticky header)
+    var go = function () { var b = document.getElementById('pedOtSlipBox'); var sh = b && b.closest('.sheet'); if (sh) sh.scrollTop = 0; };
     go(); if (window.requestAnimationFrame) requestAnimationFrame(go); setTimeout(go, 350);
+  }
+  function pedTagSheet(id) { // r198: beta page tag on the Pedigree sheet headers (these sheets are not in SHEET_PAGES)
+    var hs = document.querySelectorAll('#sheetRoot .sheet .shead'); var h = hs[hs.length - 1]; if (h) h.setAttribute('data-sec', id);
   }
   function pedListSheet() { pedPage(); }
   function pedListSheetOld() {
@@ -22676,19 +22784,19 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var r = pedRecords().filter(function (x) { return x.id === id; })[0]; if (!r) return;
     var note = '<div class="muted" id="pedRecNote" style="font-size:13px;margin:2px 0 8px">Effective ' + esc(pedFmt(r.effective) || 'not set') + (r.current ? ' &middot; current' : ' &middot; earlier record (history)') + '</div>';
     var back = '<button type="button" class="btn" data-act="pedBack" id="pedBack" style="min-height:40px;margin:0 0 6px">&lsaquo; Back to Pedigree</button>';
-    if (!edit) { openSheet('Pedigree record', back + note + '<div class="pedfull" id="pedRecordFull">' + pedFieldsHtml(r) + '</div>', 'Pedigree'); return; }
+    if (!edit) { openSheet('Pedigree record', back + note + '<div class="pedfull" data-sec="24b" id="pedRecordFull">' + pedFieldsHtml(r) + '</div>', 'Pedigree'); pedTagSheet('24'); return; }
     var locked = pedShieldLocked(r.rank);
     var inp = function (f, label, val, attrs, n, star, extra) { return '<div class="pedfld"><label for="pe' + f + '">' + pedNo(n) + label + (star === 'shield' ? '<span id="peShieldStar"' + (locked ? ' hidden' : '') + '>' + pedStar(true) + '</span>' : pedStar(star)) + (extra || '') + '</label><input id="pe' + f + '" value="' + esc(val || '') + '" autocomplete="off"' + (attrs || '') + '></div>'; };
     var opts = C.ranks.map(function (x) { return '<option value="' + esc(x.label) + '"' + (r.rank === x.label ? ' selected' : '') + '>' + esc(x.label) + '</option>'; }).join('');
     if (r.rank && !C.ranks.some(function (x) { return x.label === r.rank; })) opts = '<option value="' + esc(r.rank) + '" selected>' + esc(r.rank) + '</option>' + opts;
-    var h = back + note + '<div class="pedform" id="pedRecForm" data-id="' + esc(r.id) + '">' +
+    var h = back + note + '<div class="pedform" data-sec="24b" id="pedRecForm" data-id="' + esc(r.id) + '">' +
       '<div class="pedfld"><label for="peRank">' + pedNo(1) + 'Rank' + pedStar(true) + '</label><select id="peRank"><option value="">Choose rank&hellip;</option>' + opts + '</select></div>' +
       inp('First', 'First name', r.firstName, '', 2, true) + inp('Last', 'Last name', r.lastName, '', 3, true) + inp('MI', 'Middle initial', r.middleInitial, ' maxlength="1" autocapitalize="characters"', 4, false) +
       inp('Shield', 'Shield number', r.shieldNumber, ' inputmode="numeric"' + (locked ? ' disabled class="pedlocked"' : ''), 5, 'shield', '<small class="pedhint" id="peShieldNote"' + (locked ? '' : ' hidden') + '>Not used for lieutenant and above</small>') + inp('Tax', 'Tax number', r.taxNumber, ' inputmode="numeric"', 6, true) + inp('Ref', 'Reference number', r.refNumber, ' inputmode="numeric"', 7, false, '<small class="pedhint">Recommended</small>') +
       '<div class="pedfld"><label for="peCmd">' + pedNo(8) + 'Command' + pedStar(true) + '</label><div class="pedcmdwrap"><input id="peCmd" class="pedcmdq" value="' + esc(r.command || '') + '" autocomplete="off" placeholder="Start typing: 75, Detective Bureau&hellip;"><div class="cmdlist pedcmdlist" id="peCmdList" hidden></div></div></div>' + inp('Sup', 'Supervisor rank/name', r.supervisorRankName, '', 9, false) + inp('SupCmd', 'Supervisor command', r.supervisorCommand, '', 10, false) + inp('Exec', 'Authorizing executive', r.authorizingExecutive, '', 11, false) +
       '<div class="pedfld"><label for="peEff">' + pedNo(12) + 'Effective date' + pedStar(true) + '</label><input id="peEff" type="date" class="dateIn" value="' + esc(r.effective || '') + '"></div>' +
       '<button type="button" class="btn primary block" data-act="pedRecSave" data-id="' + esc(r.id) + '" id="pedRecSave" style="min-height:44px;margin-top:8px">Save</button><div class="pederr" id="peErr" role="alert" hidden></div></div>';
-    openSheet('Edit pedigree record', h, 'Pedigree');
+    openSheet('Edit pedigree record', h, 'Pedigree'); pedTagSheet('24');
   }
   function pedRecSave(id) {
     var g = function (f) { var e = document.getElementById('pe' + f); return e ? e.value.trim() : ''; };
@@ -22838,7 +22946,6 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
   function reopenMaps() { ui.fold9f = true; settingsSheet('more'); var h = document.getElementById('mapsHead'); if (h && h.scrollIntoView) h.scrollIntoView({ block: 'start' }); }
   function settingsSheet(mode) {
-    setTimeout(sigPadInit, 0);
     var p = S.profile, s = S.settings;
     // r182d: one sheet, two screens. 'profile' = Profile (name, rank & assignment, pay, balances); 'more' = Settings: Calendar, Backup, Maps key & more.
     // Both parts stay in the page (one hidden), so the one Save settings (stSave) still reads every field exactly as before.
@@ -22846,7 +22953,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var stHid = function (n) { return mode === n ? '' : ' hidden'; };
     openSheet(mode === 'more' ? 'Settings' : 'Profile',
       '<div class="stpart" data-part="profile"' + stHid('profile') + '>' +
-      '<h3 data-sec="9b" style="margin-top:6px">Profile</h3>' + profileFields('st', p, 'row') + homeField('st', p) + sigPadHtml() +
+      '<h3 data-sec="9b" style="margin-top:6px">Profile</h3>' + profileFields('st', p, 'row') + homeField('st', p) +
       '<h3 id="histHead" data-sec="9c">Rank &amp; assignment</h3><div id="histWrap">' + histPanel() + '</div>' +
       '<h3 id="payHead" data-sec="9d" style="margin-top:18px">Pay</h3><div class="paycard" id="payCard">' + payCardHtml(profNow()) + '</div>' +
       '<label class="chk ovchk"><input type="checkbox" id="stOverride"' + (p.rateOverride ? ' checked' : '') + '> Use my own hourly rate instead of the pay chart</label>' +
@@ -23326,7 +23433,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     menuOpen: function () { openDrawer(); },
     menuClose: function () { closeDrawer(); },
     menuProfile: function () { settingsSheet('profile'); },
-    menuPedigree: function () { pedTopOpen = false; pedPage(false); pedScrollToList(); },
+    menuPedigree: function () { pedTopOpen = false; pedPage(false); },
     pedTopToggle: function () { pedSetTop(!pedTopOpen); },
     pedEditMode: function () { pedTopOpen = true; pedPage(true); },
     pedCancelEdit: function () { pedPage(false); },
@@ -23482,7 +23589,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     lenToggle: function () {
       var b = document.getElementById('dayLenBox'), tg = document.getElementById('lenToggle'), i = document.getElementById('dayLen'); if (!b) return;
       var open = b.hidden; b.hidden = !open; tg.textContent = open ? 'Use my regular tour length' : 'Change tour length'; tg.setAttribute('aria-expanded', String(open));
-      if (!open && i) { i.value = ''; tourPrev('dayLen'); pduKeep(); updateEnd(true); } else if (i) i.focus();
+      if (!open && i) { i.value = ''; tourPrev('dayLen'); pduKeep(); updateEnd(true); var sl = document.getElementById('dayLenSel'); if (sl) { sl.dataset.custom = ''; sl.value = ''; if (i) i.hidden = true; } } else if (i) (document.getElementById('dayLenSel') || i).focus();
     },
     daySelToggle: function () {
       var box = document.getElementById('lvOpts'), list = document.getElementById('lvOptsList'), btn = document.getElementById('lvOptsBtn');
@@ -26096,7 +26203,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         if (pos < raw.length) { np = 0; for (var c = 0; np < out.length && c < digitsBefore; np++) if (/\d/.test(out[np])) c++; }
         try { inp.setSelectionRange(np, np); } catch (e) {}
       }
-      tourPrev(inp.id);
+      if (inp.id === 'dayLen' && typeof syncDayLenSel === 'function') { tourPrev(inp.id); syncDayLenSel(true); } else tourPrev(inp.id);
     }
     if (ev.target.classList.contains('bad')) { ev.target.classList.remove('bad'); var er = document.getElementById(ev.target.id + '-err'); if (er) er.textContent = ''; }
     if (ev.target.getAttribute('inputmode') === 'numeric' && !ev.target.classList.contains('tourIn') && !ev.target.classList.contains('timeIn') && !ev.target.classList.contains('otSplitIn') && /\D/.test(ev.target.value)) ev.target.value = ev.target.value.replace(/\D/g, '');
@@ -26154,6 +26261,18 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (/^(onbStart|stStart|heStart|dayStart)$/.test(ev.target.id)) { var ti = document.querySelector('.tourIn[data-start="' + ev.target.id + '"]'); if (ti) tourPrev(ti.id); }
   });
   // r180c: sign-in checkboxes act on 'change' (fires for a tap on the box or on its label), then the card is redrawn from the saved state.
+  // r199: day-only tour length dropdown
+  document.addEventListener('change', function (ev) {
+    var sel = ev.target; if (!sel || sel.id !== 'dayLenSel') return;
+    var i = document.getElementById('dayLen'); if (!i) return;
+    if (sel.value === 'custom') { sel.dataset.custom = '1'; i.hidden = false; tourPrev('dayLen'); syncDayLenSel(true); try { i.focus(); } catch (e) {} return; }
+    sel.dataset.custom = '';
+    i.value = sel.value || '';
+    i.hidden = true;
+    tourPrev('dayLen');
+    autoEndFromStart('dayStart', 'dayEnd', 'workedStartDate', 'workedEndDate'); pduKeep(); updateEnd(true);
+    if (typeof otInlineActive === 'function' && otInlineActive()) otPreview();
+  });
   document.addEventListener('change', function (ev) {
     var t = ev.target; if (!t || t.tagName !== 'INPUT' || t.type !== 'checkbox') return;
     if (t.dataset && t.dataset.keep) { A.keepToggle(t); return; }
