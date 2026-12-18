@@ -617,6 +617,14 @@ body.scroll-lock{position:fixed;left:0;right:0;width:100%;overflow:hidden;oversc
 body.beta [data-sec]{position:relative}
 body.beta [data-sec]::after{content:attr(data-sec);position:absolute;top:2px;right:2px;left:auto;bottom:auto;width:auto;height:auto;margin:0;transform:none;z-index:5;font:800 9.5px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.02em;color:#7c3aed;-webkit-text-fill-color:#7c3aed;background:rgba(245,243,255,.92);border:1px solid #ddd6fe;border-radius:5px;padding:2px 4px;pointer-events:none}
 body.beta .shead[data-sec]::after,body.beta .sugbar[data-sec]::after,body.beta #btnSuggest[data-sec]::after{top:-4px;left:0;right:auto;font-size:10.5px}
+/* r196: Day sheet header Save button (left of the X), pinned with the sticky .sbar */
+.sheet .sbar .daysavebtn{-webkit-appearance:none;appearance:none;flex:0 0 auto;height:44px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--navy,#0b1f3a);background:var(--navy,#0b1f3a);color:#fff;font:inherit;font-size:15px;font-weight:800;line-height:1;white-space:nowrap;cursor:pointer;box-shadow:0 1px 2px rgba(15,23,42,.18)}
+.sheet .sbar .daysavebtn:active{filter:brightness(1.15)}
+.sheet .sbar .daysavebtn:focus-visible{outline:3px solid #3b82f6;outline-offset:2px}
+.sheet .sbar .shead:has(#dayHeadSave){flex-wrap:nowrap;gap:8px}
+.sheet .sbar .shead:has(#dayHeadSave) .shead-acts{flex-wrap:nowrap}
+.sheet .sbar .shead:has(#dayHeadSave) h3{overflow-wrap:anywhere;line-height:1.2}
+html[data-theme="dark"] .sheet .sbar .daysavebtn{background:var(--btn-primary,#2563eb);border-color:var(--btn-primary,#2563eb);color:#fff}
 .sheet .x{width:44px;height:44px;border-radius:10px;border:0;background:var(--soft,#eef1f6);color:var(--ink,#0f172a);font-size:22px;cursor:pointer}
 @keyframes up{from{transform:translateY(40px);opacity:.5}to{transform:none;opacity:1}}
 @keyframes fade{from{opacity:0}}
@@ -10225,7 +10233,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   try { E.otStamp(S, Date.now()); } catch (e) {} // r176: baseline for OT guideline sync (no timestamp change on an untouched install)
   var T = E.today(), tp = E.parts(T);
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-test-658ef90a7ebe'; }
+  function buildTag() { return 'Build r180 · patrol-test-7d593d09a3b1'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, payOpen: {}, calPeek: null, calPeekPicker: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -16434,6 +16442,17 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       calendarDay(d) +
       (function () { var has = E.dayHasEntries(S, iso); return '<div class="daydel" data-sec="6h"><button type="button" class="btn block delbtn" id="dayDelBtn" data-act="dayDelAsk" data-d="' + d + '"' + (has ? '' : ' disabled aria-disabled="true"') + '>Delete this entry</button>' + (has ? '' : '<div class="hint keep-hint" id="dayDelHint">Nothing saved for this day yet.</div>') + '</div>'; })());
     pduKeep(); updateEnd(false); attachPlaces(); syncPicks(); refreshSlip(); pdRemind(); syncDayEntry(); // FHA-156
+    dayHeadSaveAdd(d); // r196: floating Save in the pinned Day sheet header
+  }
+  // r196: always-visible "Save" in the Day sheet header, directly left of the X (the .sbar header is position:sticky, so it stays pinned while the sheet scrolls).
+  function dayHeadSaveAdd(d) {
+    var acts = sheetRoot.querySelector('.sheet .sbar .shead[data-sec="6"] .shead-acts');
+    if (!acts || !document.getElementById('lvOpts') || acts.querySelector('#dayHeadSave')) return;
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'daysavebtn'; b.id = 'dayHeadSave';
+    b.dataset.act = 'dayHeadSave'; b.dataset.d = String(d);
+    b.textContent = 'Save'; b.setAttribute('aria-label', 'Save day');
+    acts.insertBefore(b, acts.querySelector('.x'));
   }
   // ---------- Paid Detail reminders (never block saving) ----------
   function hhmm(t) { return String(t || '').replace(':', ''); }
@@ -23499,6 +23518,15 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       var open = box.dataset.tourOpen === '1';
       box.dataset.tourOpen = open ? '0' : '1';
       syncDayEntry();
+    },
+    // r196: header Save = the bottom "Save day" action. Blur the focused field first so time inputs finish (change) and typed values are committed.
+    dayHeadSave: function (t) {
+      var a = document.activeElement;
+      if (a && a !== document.body && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && sheetRoot.contains(a)) { try { a.blur(); } catch (e) {} }
+      var b = document.querySelector('#sheetRoot [data-act="lvSave"]');
+      if (!b || !document.getElementById('lvOpts')) return;
+      if (t && t.dataset.vacOk === '1') b.dataset.vacOk = '1';
+      A.lvSave(b);
     },
     lvSave: function (t) {
       var negBefore = leaveNegSnap();
