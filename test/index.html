@@ -10305,7 +10305,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   try { E.otStamp(S, Date.now()); } catch (e) {} // r176: baseline for OT guideline sync (no timestamp change on an untouched install)
   var T = E.today(), tp = E.parts(T);
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-test-55a9acd3bcdf'; }
+  function buildTag() { return 'Build r180 · patrol-test-d13ff4eee960'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, payOpen: {}, calPeek: null, calPeekPicker: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -22437,6 +22437,14 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     html += otExecHtml(e);
     return html;
   }
+  // r208: "Edit overtime details" stays permanently visible on every day recorded as Working or RDO
+  // (regular working day, RDO working tour, default RDO), even when overtime is 0:00. Leave statuses keep the old rule.
+  function otInlineChromePermanent() {
+    var tb = document.getElementById('tourBox');
+    if (!tb || !document.getElementById('lvOpts')) return false;
+    var sel = daySel();
+    return sel === 'working' || sel === 'rdo';
+  }
   function showOtInlineChrome(iso) {
     var chrome = document.getElementById('otInlineChrome'), btn = document.getElementById('otEditDetailsBtn');
     if (chrome) chrome.hidden = false;
@@ -22446,6 +22454,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function hideOtInlineChrome() {
     var chrome = document.getElementById('otInlineChrome'), host = document.getElementById('otInlineDetails');
     if (host && host.dataset.open === '1') return;
+    if (otInlineChromePermanent()) { // r208
+      var sbx = document.getElementById('seBox');
+      showOtInlineChrome(sbx && sbx.dataset.d !== '' && sbx.dataset.d != null ? E.toISO(+sbx.dataset.d) : '');
+      return;
+    }
     if (chrome) chrome.hidden = true;
   }
   function otInlineActive() {
@@ -22497,7 +22510,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       if (kind === 'entry') return o.linkedEntry === linked;
       return o.id === id;
     })[0];
-    if (!still) return true;
+    if (!still) return true; // r208: a draft opened at 0:00 overtime never creates an overtime entry
     still.notes = otNotesToSave(still);
     still.comp = x.comp;
     still.cashHours = x.comp === 'split' ? x.cashHours : '';
@@ -25581,8 +25594,27 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     otInlineCollapse: function () { otInlineCollapse(); },
     otEditDetails: function (t) {
       var iso = t.dataset.iso, box = document.getElementById('tourBox'), wr = readWorkedTimes();
+      if (!iso) { var sb0 = document.getElementById('seBox'); if (sb0 && sb0.dataset.d !== '' && sb0.dataset.d != null) iso = E.toISO(+sb0.dataset.d); }
       wr.start = E.normTime(wr.start) || ''; wr.end = E.normTime(wr.end) || '';
-      if (!wr.start || !wr.end) return toast('Enter start and end times first');
+      // r208: with 0:00 overtime the button is still shown; open the inline details on a draft (never stored in S.overtime).
+      var openDraft = function () {
+        var host = document.getElementById('otInlineDetails');
+        if (host && host.dataset.open === '1' && host.querySelector('#otForm')) { otInlineCollapse(); return; }
+        var rdoOt = !!(box && box.dataset.add !== '1' && box.dataset.rdo === '1' && box.dataset.status === 'work');
+        var addE = !!(box && box.dataset.add === '1');
+        var draft = { id: '', date: iso, mode: 'times' };
+        if (addE) draft.linkedEntry = box.dataset.eid || '';
+        else if (rdoOt) draft.linkedTour = iso;
+        else draft.linkedEnd = iso;
+        if (addE && !draft.linkedEntry) delete draft.linkedEntry;
+        if (wr.start) { draft.workStart = wr.start; draft.workStartDate = wr.startDate || iso; }
+        if (wr.end) { draft.workEnd = wr.end; draft.workEndDate = wr.endDate || ''; }
+        var tour = S.tours[iso] || {};
+        if (tour.schedStart) { draft.schedStart = tour.schedStart; draft.schedEnd = tour.schedEnd || ''; draft.schedStartDate = tour.schedStartDate || ''; draft.schedEndDate = tour.schedEndDate || ''; }
+        otInlineOpen(draft);
+        if (host) host.dataset.draft = '1';
+      };
+      if (!wr.start || !wr.end) { if (otInlineChromePermanent()) return openDraft(); return toast('Enter start and end times first'); }
       if (wr.start && wr.end && !wr.endDate) wr.endDate = E.suggestEndDate(wr.startDate || iso, wr.start, wr.endDate || '', wr.end);
       if (box && box.dataset.add === '1') {
         var eid = box.dataset.eid || uid(); box.dataset.eid = eid;
@@ -25591,7 +25623,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         var evs = workedVS(ent, readSchedTimes(true));
         S.overtime = E.syncEntryOT(S.overtime, iso, ent, evs, uid());
         var e1 = S.overtime.filter(function (o) { return o.linkedEntry === eid; })[0];
-        if (e1) otInlineOpen(e1); else toast('No overtime to edit yet');
+        if (e1) otInlineOpen(e1); else if (otInlineChromePermanent()) openDraft(); else toast('No overtime to edit yet');
         return;
       }
       if (box && box.dataset.rdo === '1' && box.dataset.status === 'work') {
@@ -25600,7 +25632,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         var tr = E.dayTour(E.toDay(iso), mySquad().id, tourOpts());
         S.overtime = E.syncExtraOT(S.overtime, iso, tr, uid());
         var e2 = S.overtime.filter(function (o) { return o.linkedTour === iso; })[0];
-        if (e2) otInlineOpen(e2); else toast('No overtime to edit yet');
+        if (e2) otInlineOpen(e2); else if (otInlineChromePermanent()) openDraft(); else toast('No overtime to edit yet');
         return;
       }
       var sc = readSchedTimes(false);
@@ -25610,7 +25642,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       S.tours[iso] = Object.assign({}, prevT, { start: wr.start, end: wr.end, startDate: wr.startDate || iso, endDate: wr.endDate || '', timesSet: true, updated: new Date().toISOString() });
       S.overtime = E.syncWorkedOT(S.overtime, iso, (vs && vs.kind === 'ot') ? vs : null, uid(), !!prevT.countSameDay);
       var e3 = S.overtime.filter(function (o) { return o.linkedEnd === iso; })[0];
-      if (e3) otInlineOpen(e3); else toast('No overtime to edit yet');
+      if (e3) otInlineOpen(e3); else if (otInlineChromePermanent()) openDraft(); else toast('No overtime to edit yet');
     },
     calDefault: function (t) {
       var v = t.dataset.v; if (v !== 'google' && v !== 'apple') return;
