@@ -1131,13 +1131,13 @@ a.vdir-pdf-link{position:absolute;display:block;z-index:2;background:rgba(37,99,
 .biochk{align-items:flex-start;margin:8px 0 4px}.biochk input{margin-top:2px}.biochk .keeptxt{flex:1;min-width:0}
 .keeprow{display:flex;align-items:center;gap:12px;margin:10px 0 4px;padding:8px 0 2px;border-top:1px solid rgba(0,0,0,.08)}.keeprow .keeptxt{flex:1 1 auto;font-size:14px}
 .vdirtog{display:block;margin:8px auto 0;padding:4px 10px;border:0;background:none;color:var(--muted,#64748b);font:inherit;font-size:12px;text-decoration:underline;cursor:pointer}
-#vlistWrap{position:fixed;inset:0;z-index:6000;background:var(--bg);color:var(--ink);display:flex;flex-direction:column}
+#vlistWrap{position:fixed;inset:0;bottom:var(--kb,0px);z-index:6000;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;overflow:hidden;overscroll-behavior:none} /* r206: only #vlistList scrolls; ends above the on-screen keyboard */
 #vlistWrap[hidden]{display:none!important}
 .vlist-bar{display:flex;align-items:center;gap:10px;padding:calc(8px + var(--safe-top, 0px)) 12px 8px;padding-left:max(12px, env(safe-area-inset-left, 0px));padding-right:max(12px, env(safe-area-inset-right, 0px));background:var(--navy);color:#fff;flex-shrink:0}
-@media (display-mode: standalone){.vlist-bar{padding-top:calc(8px + max(var(--safe-top, 0px), 47px))}}
+/* r206: no standalone 47px floor on the 5m bar; the safe-area inset is applied once, like the app header */
 .vlist-bar h2{margin:0;font-size:17px;font-weight:800;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff}
 #vlistClose{flex:0 0 auto;min-width:44px;min-height:44px;padding:0 14px;background:#fff;color:#0b1f3a;border:0;border-radius:10px;font-weight:700}
-.vlist-tools{padding:10px 12px 4px;background:var(--bg);flex-shrink:0;border-bottom:1px solid var(--line);margin-bottom:var(--pin-d,0px)}
+.vlist-tools{padding:10px 12px 4px;background:var(--bg);flex-shrink:0;border-bottom:1px solid var(--line);margin-bottom:var(--pin-d,0px)} /* r206: shrinking is skipped while the results barely overflow (see bindSearchShrink) */
 .search-pin{background:var(--bg);transition:padding .18s ease,box-shadow .18s ease}
 #dirSearchPin.search-pin{position:sticky;top:var(--stackh,72px);z-index:15;background:var(--card);margin-bottom:calc(8px + var(--pin-d,0px))}
 #vdirHost,#dirList,.dir-actions{scroll-margin-top:calc(var(--stackh, 72px) + var(--dir-pin-h, 0px) + 8px)}
@@ -1163,7 +1163,7 @@ html[data-theme="dark"] #dirSearchPin.search-pin.is-shrunk,html[data-theme="dark
 .vlist-kinds .chip{margin:0;min-height:36px;cursor:pointer;position:relative}
 .vlist-kinds .chip::after{content:"";position:absolute;left:0;right:0;top:50%;height:44px;transform:translateY(-50%)}
 .vlist-meta{font-size:12.5px;color:var(--muted);margin:2px 0 4px}
-#vlistList{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:8px 12px calc(24px + env(safe-area-inset-bottom, 0px));overscroll-behavior:contain}
+#vlistList{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:8px 12px calc(24px + env(safe-area-inset-bottom, 0px));overscroll-behavior:contain}
 .vlist-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 8px}
 .vlist-card .t1{font-weight:800;font-size:15px;color:var(--ink)}
 .vlist-card .t2{color:var(--muted);font-size:12.5px;margin-top:2px}
@@ -1881,7 +1881,10 @@ body.dark .otanmodal,html.dark .otanmodal{background:#0f1a2b;color:#e6ecf5}
 .otcatrow select,.otcatrow input{flex:1;min-width:0;min-height:40px}
 .otcatrow .btn{min-height:40px;white-space:nowrap}
 #otIncSeg button{min-height:40px}
-#otIncTime{margin-top:6px;min-height:40px}
+#otAuthSeg button{min-height:40px}
+#otAuthSup{margin-top:6px;min-height:40px}#otAuthSup[data-defview]{background:var(--soft,#f1f3f7);color:var(--muted,#5b6472)}
+html[data-theme="dark"] #otAuthSup[data-defview]{background:var(--soft,#1f2430);color:var(--muted,#aab3c2)}
+#otIncTime{margin-top:6px;min-height:40px}#otIncTime[data-eotview]{background:var(--soft,#f1f3f7);color:var(--muted,#5b6472)}
 .otopt{font-weight:500;font-size:12px}
 .sigpad{position:relative;border:1px dashed var(--line,#cfd6e2);border-radius:12px;background:#fff;overflow:hidden}
 .sigpad canvas{display:block;width:100%;height:auto;aspect-ratio:3/1;touch-action:none;cursor:crosshair}
@@ -5217,6 +5220,14 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
   // Keep the overtime log in step with a late tour end: one entry linked to the day (linkedEnd), counting for the same day
   // the tour counts for (a tour starting 20:00+ counts for the next day, and so does its tail).
+  // r209: a linked entry that carries travel time survives when the worked overtime drops to 0 (travel-time-only entry, hours 0).
+  function otTravelOnlyKeep(e) { var t = e && e.travel; return !!(t && t.on && (+t.minutes || 0) > 0); }
+  function otAsTravelOnly(e) {
+    var c = copy(e);
+    c.travelOnly = true; c.mode = 'hours'; c.hours = 0; c.start = ''; c.end = '';
+    delete c.startDate; delete c.endDate;
+    return c;
+  }
   function syncEndOT(overtime, iso, start, lenMin, end, newId, sameDay) {
     var list = (overtime || []).slice(), idx = -1;
     for (var i = 0; i < list.length; i++) if (list[i].linkedEnd === iso) { if (idx < 0) idx = i; else { list.splice(i, 1); i--; } }
@@ -5226,8 +5237,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       e.date = toISO(d + c.schedDayOffset); e.linkedEnd = iso; e.mode = 'times'; e.start = c.sched; e.end = c.end; e.hours = Math.round(c.otMin / 60 * 10000) / 10000;
       if (sameDay === true) e.countSameDay = true; else if (sameDay === false) delete e.countSameDay;
       e.countsFor = toISO(countsNextDay(start) && !e.countSameDay ? d + 1 : d);
+      if (e.travelOnly) delete e.travelOnly;
       if (idx >= 0) list[idx] = e; else list.push(e);
-    } else if (idx >= 0) list.splice(idx, 1);
+    } else if (idx >= 0) { if (otTravelOnlyKeep(list[idx])) list[idx] = otAsTravelOnly(list[idx]); else list.splice(idx, 1); }
     return list;
   }
   // Worked-vs-scheduled OT on the primary tour (linkedEnd). Falls back to removing the linked row when there is no OT.
@@ -5250,8 +5262,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       if (sameDay === true && countsNextDay(vs.start || vs.schedStart)) e.countSameDay = true; else if (sameDay === false || !countsNextDay(vs.start || vs.schedStart)) delete e.countSameDay;
       e.countsFor = tourCountsISO(iso, vs.start || vs.schedStart, e.countSameDay); // follows the PARENT tour's counted day
       stampOtWindows(e, vs);
+      if (e.travelOnly) delete e.travelOnly;
       if (idx >= 0) list[idx] = e; else list.push(e);
-    } else if (idx >= 0) list.splice(idx, 1);
+    } else if (idx >= 0) { if (otTravelOnlyKeep(list[idx])) list[idx] = otAsTravelOnly(list[idx]); else list.splice(idx, 1); }
     return list;
   }
   // Additional same-day tours use linkedEntry === entry.id so they don't collide with linkedEnd / linkedTour.
@@ -5267,8 +5280,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       if (!countsNextDay(vs.start || vs.schedStart)) delete e.countSameDay;
       e.countsFor = tourCountsISO(iso, vs.start || vs.schedStart, e.countSameDay);
       stampOtWindows(e, vs);
+      if (e.travelOnly) delete e.travelOnly;
       if (idx >= 0) list[idx] = e; else list.push(e);
-    } else if (idx >= 0) list.splice(idx, 1);
+    } else if (idx >= 0) { if (otTravelOnlyKeep(list[idx])) list[idx] = otAsTravelOnly(list[idx]); else list.splice(idx, 1); }
     return list;
   }
   // Leave balances (minutes) minus short-tour deductions recorded on tours[iso].short = { type, minutes }
@@ -9628,7 +9642,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (tr) { f[35] = tr.comp === 'time'; f[36] = tr.comp === 'cash'; var trd = slipDur(tr.minutes); f[37] = trd.h + ':' + trd.m; f['37h'] = trd.h; f['37m'] = trd.m; }
     f[38] = c.otCommand || p.command || '';
     var inc = e.incident;
-    if (inc && inc.mode === 'eot') f[39] = f[20] && f[20] !== 'RDO' ? f[20] : (f[14] || '');
+    // r202: no saved incident time (or End of tour chosen) = end of tour time, matching the 8o default.
+    if (!inc || inc.mode === 'eot' || !inc.time) f[39] = f[20] && f[20] !== 'RDO' ? f[20] : (f[14] || '');
     else if (inc && inc.time) f[39] = slipT(inc.time);
     f[40] = c.otReason || '';
     f[41] = f[13] || '';
@@ -10299,7 +10314,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   try { E.otStamp(S, Date.now()); } catch (e) {} // r176: baseline for OT guideline sync (no timestamp change on an untouched install)
   var T = E.today(), tp = E.parts(T);
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-36a25cc439cf'; }
+  function buildTag() { return 'Build r180 · patrol-43704e783f42'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, payOpen: {}, calPeek: null, calPeekPicker: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -15371,12 +15386,23 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       // r174: hysteresis (shrink past 12px, restore only at the very top) and a settle time after a flip, so a size change the
       // browser answers by moving the page can never be read as the user scrolling and flip the bar back.
       var want = on ? yy > 2 : yy > 12;
+      // r206: in the 5m verified list the tools are outside the scroller, so shrinking them makes #vlistList taller and
+      // cuts its scroll range by the same amount. Only shrink while the results overflow by clearly more than that,
+      // otherwise the shrunken range can no longer hold a scrollTop past the restore point and the list snaps to the top.
+      if (want && !on && bar.classList.contains('vlist-tools') && scroller && scroller !== window && scroller !== document) {
+        var full = CL.vlistToolsFullH || bar.offsetHeight;
+        if (!bar.classList.contains('is-shrunk')) CL.vlistToolsFullH = full;
+        var delta = CL.vlistToolsDelta || 48;
+        var range = scroller.scrollHeight - scroller.clientHeight;
+        if (range < delta + 48) want = false;
+      }
       if (want !== on && (yy <= 2 || Date.now() >= settleUntil)) {
         var h0 = bar.offsetHeight;
         bar.classList.toggle('is-shrunk', want);
         // the bar paints smaller but keeps its footprint in the page (margin = the difference), so the content under it
         // does not move, the page height does not change, and the scroll position has nothing to correct
         if (want) { bar.style.setProperty('--pin-d', Math.max(0, h0 - bar.offsetHeight) + 'px'); }
+        if (want && bar.classList.contains('vlist-tools')) { (function (b) { setTimeout(function () { if (b.classList.contains('is-shrunk')) CL.vlistToolsDelta = Math.max(0, (CL.vlistToolsFullH || h0) - b.offsetHeight); }, 260); })(bar); }
         else bar.style.removeProperty('--pin-d');
         settleUntil = Date.now() + 250;
         setTimeout(onScroll, 280);
@@ -20616,7 +20642,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var hasSavedTour = !addEntry && !!(src.timesSet || src.start || src.end || src.len);
     var openLeave = hideTour && hasSavedTour;
     var togHtml = addEntry ? '' : '<button type="button" class="tourtimes-tog" id="tourTimesToggle" data-act="tourTimesToggle" aria-expanded="' + (openLeave ? 'true' : 'false') + '" aria-controls="tourBox"' + (hideTour ? '' : ' hidden') + '>' + (openLeave ? 'Hide tour times <span class="ttchev" aria-hidden="true">&#9652;</span>' : 'Show tour times <span class="ttchev" aria-hidden="true">&#9662;</span>') + '</button>';
-    var html = togHtml + '<div class="card daycard" id="tourBox" data-sec="6c" data-status="' + st + '" data-orig="' + st + '" data-sameday="' + (t.sameDay ? '1' : '') + '" data-rdo="' + (t.rdo ? '1' : '0') + '" data-add="' + (addEntry ? '1' : '') + '" data-eid="' + esc(editingId) + '" data-tour-open="' + (openLeave ? '1' : '0') + '" data-tour-touched="' + (openLeave ? '1' : '0') + '"' + (hideTour && !openLeave ? ' hidden' : '') + '><h3 style="font-size:15px">' + (addEntry ? 'Additional entry' : 'Tour this day') + (E.isTourChange(t) && !addEntry ? ' <span class="chip" style="background:#0f172a;color:#fff;border-color:transparent">Modified</span>' : '') + '</h3>';
+    var html = togHtml + '<div class="card daycard" id="tourBox" data-sec="6c" data-status="' + st + '" data-orig="' + st + '" data-sameday="' + (t.sameDay ? '1' : '') + '" data-rdo="' + (t.rdo ? '1' : '0') + '" data-add="' + (addEntry ? '1' : '') + '" data-eid="' + esc(editingId) + '" data-base-set="' + ((src.timesSet || src.start || src.end) ? '1' : '0') + '" data-base-start="' + esc(wStart || '') + '" data-base-start-date="' + esc(wStartDate || '') + '"" data-tour-open="' + (openLeave ? '1' : '0') + '" data-tour-touched="' + (openLeave ? '1' : '0') + '"' + (hideTour && !openLeave ? ' hidden' : '') + '><h3 style="font-size:15px">' + (addEntry ? 'Additional entry' : 'Tour this day') + (E.isTourChange(t) && !addEntry ? ' <span class="chip" style="background:#0f172a;color:#fff;border-color:transparent">Modified</span>' : '') + '</h3>';
     if (addEntry) html += '<div class="hint">Add another overtime tour on ' + esc(E.fmtMDY(iso)) + '. Your earlier entries for this day are kept.</div>';
     var pduWork = t.pdu && (t.shift === 'pm' || t.shift === 'am');
     var pduBox = pduWork && !addEntry ? '<div class="pduinfo" id="pduSched" data-sl="' + t.schedLen + '" data-ss="' + t.schedStart + '" data-lbl="' + PDU.shifts[t.shift].label + '"><b>Scheduled ' + PDU.shifts[t.shift].label + ' tour</b> &middot; ' + t.schedStart + '–' + E.tourEnd(t.schedStart, t.schedLen).end + ' &middot; counts <b>' + E.fmtHM(t.schedLen) + '</b>' + (t.plus15 || (t.schedLen !== PDU.shifts[t.shift].len) ? ' <i class="m-p15" style="font-style:normal;font-size:11px;font-weight:800;padding:1px 5px;border-radius:4px">+15</i><div style="font-size:12.5px">Includes the extra 15 minutes (Detective Duty Schedule). <button type="button" class="btn sm" data-act="x15Open" data-y="' + E.parts(d).y + '" style="min-height:28px;padding:0 8px">Ranges</button></div>' : '') +
@@ -20756,13 +20782,80 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var rawS = ((document.getElementById('dayStart') || {}).value || '').trim(), rawE = ((document.getElementById('dayEnd') || {}).value || '').trim();
     return { startDate: dateIso('workedStartDate'), start: completeNorm(rawS) || rawS, endDate: dateIso('workedEndDate'), end: completeNorm(rawE) || rawE, startComplete: timeComplete(rawS), endComplete: timeComplete(rawE) };
   }
+  // r205: a scheduled window saved with a linked OT entry is either "derived" (it was the default tour because the tour
+  // started at the default start, or it was the saved tour's own start + tour length) or "explicit" (the user picked
+  // Default tour start on a shifted tour, or typed their own window). A derived window follows 6c: when the tour's start
+  // (or start date) is later edited, the scheduled window becomes the new start + tour length, so a same-length shift
+  // such as 12:00-04:15 -> 16:00-00:15 is not counted as overtime. Explicit windows are kept as entered.
+  // r205: "Edit overtime details" writes the edited 6c times into S.tours before Save day, so the saved tour start is
+  // remembered on the 6c card when the day sheet opens and used as the baseline for "was the tour start edited?".
+  function dayBaselineRec(src, iso) {
+    var tb = document.getElementById('tourBox');
+    if (!tb || tb.dataset.baseSet !== '1') return src;
+    var b = Object.assign({}, src || {}, { start: tb.dataset.baseStart || '', startDate: tb.dataset.baseStartDate || iso, timesSet: true });
+    return b;
+  }
+  function daySavedWorkedFor(ov, iso) {
+    if (!ov || !(ov.timesSet || ov.start || ov.end)) return null;
+    var box = document.getElementById('seBox'), rec = box ? recAt(+box.dataset.d) : recAt(E.toDay(iso));
+    var start = ov.start || (box && box.dataset.ss) || (rec && rec.tourStart) || '';
+    if (!start) return null;
+    return { start: start, startDate: ov.startDate || iso };
+  }
+  function daySchedFollows(sched, savedW, iso) {
+    if (!sched || !sched.start || !sched.end || !savedW || !savedW.start) return false;
+    var same = function (w) { return !!(w && w.start && sched.start === w.start && sched.end === w.end && (!sched.startDate || !w.startDate || sched.startDate === w.startDate)); };
+    var box = document.getElementById('seBox'), rec = box ? recAt(+box.dataset.d) : recAt(E.toDay(iso));
+    var defStart = (box && box.dataset.ss) || (rec && rec.tourStart) || '';
+    var def = E.defaultTourWindow(iso, defStart, tourLenMin() || (rec && rec.tourLen) || 0);
+    if (same(def) && savedW.start === defStart) return true;
+    return same(otSchedWindowForMode('actual', savedW, iso));
+  }
+  function daySchedSourceRec(iso) {
+    var tb = document.getElementById('tourBox'), tr = (iso && S.tours[iso]) || {};
+    if (tb && tb.dataset.add === '1') {
+      var eid = tb.dataset.eid || '', list = tr.entries || [];
+      for (var i = 0; i < list.length; i++) if (list[i].id === eid) return list[i];
+      return {};
+    }
+    return tr;
+  }
+  function dayFollowedSched(s, iso) {
+    var sb = document.getElementById('otSchedBox');
+    if (sb && (sb.dataset.schedLock === '1' || sb.dataset.user === '1')) return null;
+    var tbA = document.getElementById('tourBox');
+    if (document.getElementById('pduSched')) return null; // r205: PDU days keep the scheduled PDU tour as the baseline (changing only the start keeps the scheduled length)
+    if (tbA && tbA.dataset.add === '1') return null; // r205: additional same-day entries keep their own rules (OT outside the day's scheduled window)
+    var src = daySchedSourceRec(iso), savedW = daySavedWorkedFor(dayBaselineRec(src, iso), iso);
+    if (!daySchedFollows(s, savedW, iso)) return null;
+    var wr = readWorkedTimes();
+    if (!wr.start || !wr.startComplete) return null;
+    var cur = { start: wr.start, startDate: wr.startDate || iso };
+    if (cur.start === savedW.start && cur.startDate === savedW.startDate) return null;
+    var w = otSchedWindowForMode('actual', cur, iso);
+    return (w && w.start && w.end) ? w : null;
+  }
+  function dayTourStartChanged(iso) {
+    var savedW = daySavedWorkedFor(dayBaselineRec(daySchedSourceRec(iso), iso), iso); if (!savedW) return false;
+    var wr = readWorkedTimes();
+    if (!wr.start || !wr.startComplete) return false;
+    return wr.start !== savedW.start || (wr.startDate || iso) !== savedW.startDate;
+  }
   function readSchedTimes(fallbackDefault) {
-    var box = document.getElementById('seBox'), iso = box ? E.toISO(+box.dataset.d) : '', ov = (iso && S.tours[iso]) || {};
+    var box = document.getElementById('seBox'), iso = box ? E.toISO(+box.dataset.d) : '', ov = (iso && daySchedSourceRec(iso)) || {};
     var s;
     if (document.getElementById('schedStart')) {
       s = { startDate: dateIso('schedStartDate'), start: completeNorm(((document.getElementById('schedStart') || {}).value || '').trim()), endDate: dateIso('schedEndDate'), end: completeNorm(((document.getElementById('schedEnd') || {}).value || '').trim()) };
+    } else if (document.getElementById('otSchedStart') && otInlineActive() && dayTourStartChanged(iso)) {
+      // r205: after the tour start in 6c was edited, the open inline 8i is the scheduled window the day is measured against
+      var si = otReadSched(false);
+      s = (si.start && si.end) ? si : { startDate: ov.schedStartDate || '', start: ov.schedStart || '', endDate: ov.schedEndDate || '', end: ov.schedEnd || '' };
     } else {
       s = { startDate: ov.schedStartDate || '', start: ov.schedStart || '', endDate: ov.schedEndDate || '', end: ov.schedEnd || '' };
+    }
+    if (s.start && s.end && !document.getElementById('schedStart')) {
+      var fw = dayFollowedSched(s, iso);
+      if (fw) return { startDate: fw.startDate, start: fw.start, endDate: fw.endDate, end: fw.end };
     }
     if (s.start && s.end) return s;
     if (!fallbackDefault) return s;
@@ -20809,6 +20902,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
   function updateEnd(flash) {
     var box = document.getElementById('seBox'), si = document.getElementById('dayStart'), out = document.getElementById('dayEnd'), pop = document.getElementById('endPop'); if (!box || !si || !out) return;
+    if (typeof otSyncInlineSchedFollow === 'function') otSyncInlineSchedFollow(); // r205
     var tb = document.getElementById('tourBox'), rawS = si.value.trim(), endRaw = out.value.trim();
     var sOt = completeNorm(rawS), eOt = completeNorm(endRaw);
     if (sOt && eOt) autoSuggestEnd('workedStartDate', rawS, 'workedEndDate', endRaw);
@@ -21246,6 +21340,22 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var endDate = startDate && E.isISODate(startDate) ? E.toISO(E.toDay(startDate) + (te.nextDay ? 1 : 0)) : startDate;
     return { start: start, end: te.end, startDate: startDate, endDate: endDate };
   }
+  // r205: keep the open inline 8i in step with 6c when the saved scheduled window was derived from the saved tour.
+  function otSyncInlineSchedFollow() {
+    if (typeof otInlineActive !== 'function' || !otInlineActive() || typeof dayFollowedSched !== 'function') return;
+    var sb = document.getElementById('otSchedBox'); if (!sb) return;
+    var sc = otReadSched(false); if (!(sc.start && sc.end)) return;
+    var box = document.getElementById('seBox'); if (!box) return;
+    var iso = E.toISO(+box.dataset.d);
+    var fw = dayFollowedSched(sc, iso); if (!fw) return;
+    var c = document.getElementById('otSchedStart'), d = document.getElementById('otSchedEnd');
+    if (c) c.value = fw.start; if (d) d.value = fw.end;
+    if (fw.startDate) setDateCap('otSchedStartDate', fw.startDate, 'auto');
+    if (fw.endDate) setDateCap('otSchedEndDate', fw.endDate, 'auto');
+    delete sb.dataset.frozen;
+    var def = otSchedWindowForMode('default', null, iso);
+    otSyncSchedModeUI(def && def.start === fw.start && def.end === fw.end ? 'default' : 'actual');
+  }
   function otSyncSchedModeUI(mode) {
     var box = document.getElementById('otSchedStartMode'); if (!box) return;
     box.dataset.mode = mode;
@@ -21496,7 +21606,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       if (schedBox) {
         // Auto-fill of 8i (actual/default start) must not reveal the card when there is no OT.
         var userSet = !!(schedBox.dataset.user === '1' && custom);
-        schedBox.hidden = !(userSet || kind === 'ot');
+        // r205: while overtime details are open for editing (inline on the day page, or a saved entry), keep 8i visible
+        // even when the overtime drops to 0, so tapping Actual start / Default tour start never makes the card vanish.
+        var fEl = document.getElementById('otForm');
+        var editing = !!(schedBox.dataset.keepShown === '1' || (fEl && (fEl.dataset.inline === '1' || fEl.dataset.id)));
+        schedBox.hidden = !(userSet || kind === 'ot' || editing);
       }
       var sEl = document.getElementById('otSchedDur');
       if (sEl) {
@@ -21601,7 +21715,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     a = E.cleanCommand(a); b = E.cleanCommand(b);
     if (!a && !b) return true;
     if (!a || !b) return false;
-    if (a.id && b.id && a.id === b.id) return a.id !== 'other' || String(a.name || '').trim().toLowerCase() === String(b.name || '').trim().toLowerCase();
+    if (a.id && b.id && a.id === b.id) return a.id !== 'other' || String(a.name || '').trim().toLowerCase().replace(/\s+/g, ' ') === String(b.name || '').trim().toLowerCase().replace(/\s+/g, ' ');
+    // r203: "Other / not listed" typed with the same name as a listed command is that command (e.g. profile/OT entered as Other, Pedigree text resolved to the built-in entry).
+    if (a.id === 'other' || b.id === 'other') {
+      var an = String(a.name || '').trim().toLowerCase().replace(/\s+/g, ' '), bn = String(b.name || '').trim().toLowerCase().replace(/\s+/g, ' ');
+      if (an && an === bn) return true;
+    }
     return false;
   }
   function otUseMyCmdPref() { return !S.settings || S.settings.otUseMyCommand !== false; }
@@ -21734,21 +21853,63 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '<div class="otcatrow" id="otCatNew" hidden><input id="otCatNewIn" maxlength="40" autocomplete="off" placeholder="New category, e.g. Arrest processing" aria-label="New OT category"><button type="button" class="btn sm primary" data-act="otCatAdd" id="otCatAdd">Save</button></div>' +
       '<div class="hint">Defaults to Uncategorized until you pick or add one. Monthly OT caps and category totals count by this.</div></div>';
   }
+  // r202: end-of-tour time for 8o = the entry's Time scheduled to work finish (8i), else the end of the time actually worked
+  // (same fallback the slip uses for an RDO / entry with no scheduled tour). '' when neither is known.
+  function otIncidentEotTime(e) {
+    e = e || {};
+    var win = null; try { win = otResolveWindows(e); } catch (x) { win = null; }
+    var se = E.normTime(e.schedEnd || '') || (win && win.sched && E.normTime(win.sched.end || '')) || '';
+    if (se) return se;
+    var we = E.normTime(e.workEnd || '') || (win && win.work && E.normTime(win.work.end || '')) || '';
+    if (we) return we;
+    return (e.mode !== 'hours' && E.normTime(e.end || '')) || '';
+  }
   function otIncidentFieldHtml(e) {
-    var inc = e && e.incident, mode = inc ? (inc.mode === 'eot' ? 'eot' : 'time') : (!(e && e.id) && S.settings && S.settings.otIncidentDefault === 'eot' ? 'eot' : 'time');
-    var tv = inc && inc.mode !== 'eot' ? (inc.time || '') : '';
+    // r202: with no saved custom incident time, 8o defaults to End of tour time (scheduled finish of the tour). A saved custom time is never replaced.
+    var inc = e && e.incident, custom = !!(inc && inc.mode !== 'eot' && inc.time);
+    var mode = custom ? 'time' : 'eot';
+    var eot = otIncidentEotTime(e);
+    var tv = custom ? (inc.time || '') : eot;
     return '<div class="field otincfld" data-sec="8o" id="otIncField"><label for="otIncTime">Incident time <span class="muted otopt">(optional)</span></label>' +
-      '<div class="seg" id="otIncSeg" data-mode="' + mode + '" role="radiogroup" aria-label="Incident time">' +
+      '<div class="seg" id="otIncSeg" data-mode="' + mode + '" data-eot="' + esc(eot) + '" role="radiogroup" aria-label="Incident time">' +
       '<button type="button" data-act="otIncMode" data-m="time" class="' + (mode === 'time' ? 'on' : '') + '" role="radio" aria-checked="' + (mode === 'time') + '">Enter time</button>' +
       '<button type="button" data-act="otIncMode" data-m="eot" class="' + (mode === 'eot' ? 'on' : '') + '" role="radio" aria-checked="' + (mode === 'eot') + '">End of tour time</button></div>' +
-      '<input id="otIncTime" class="timeIn" inputmode="numeric" pattern="[0-9:]*" maxlength="5" autocomplete="off" placeholder="HH:MM" value="' + esc(tv) + '"' + (mode === 'eot' ? ' hidden' : '') + '>' +
+      '<input id="otIncTime" class="timeIn" inputmode="numeric" pattern="[0-9:]*" maxlength="5" autocomplete="off" placeholder="HH:MM" value="' + esc(tv) + '"' + (mode === 'eot' ? ' readonly aria-readonly="true" data-eotview="1"' : '') + '>' +
       '<div class="hint" id="otIncHint">' + (mode === 'eot' ? 'Uses the scheduled finish time of the tour (Time scheduled to work). Kept as your default for new entries.' : 'Actual time of occurrence, printed on the overtime slip.') + '</div></div>';
   }
   function otIncSetMode(m) {
     var seg = document.getElementById('otIncSeg'); if (!seg) return; seg.dataset.mode = m; seg.dataset.touched = '1';
     Array.prototype.forEach.call(seg.children, function (b) { var on = b.dataset.m === m; b.classList.toggle('on', on); b.setAttribute('aria-checked', on ? 'true' : 'false'); });
-    var t = document.getElementById('otIncTime'); if (t) t.hidden = m === 'eot';
+    var t = document.getElementById('otIncTime'); if (t) { if (m === 'eot') { t.readOnly = true; t.setAttribute('aria-readonly', 'true'); t.dataset.eotview = '1'; if (seg.dataset.eot !== undefined) t.value = seg.dataset.eot; } else { t.readOnly = false; t.removeAttribute('aria-readonly'); delete t.dataset.eotview; } if (m === 'time' && !t.value && seg.dataset.eot) t.value = seg.dataset.eot; } // r202: Enter time starts from the end-of-tour default
     var h = document.getElementById('otIncHint'); if (h) h.textContent = m === 'eot' ? 'Uses the scheduled finish time of the tour (Time scheduled to work). Kept as your default for new entries.' : 'Actual time of occurrence, printed on the overtime slip.';
+  }
+  // r204: 8q Authorizing supervisor, shown directly above Notes (8h).
+  function otAuthFieldHtml(e) {
+    var iso = (e && (e.countsFor || e.date)) || E.toISO(T), def = '';
+    try { def = slipSupervisor(iso).rankName || ''; } catch (x) { def = ''; }
+    var ov = otAuthOverride(e), mode = ov ? 'override' : 'default';
+    return '<div class="field otauthfld" data-sec="8q" id="otAuthField"><label for="otAuthSup">Authorizing supervisor</label>' +
+      '<div class="seg" id="otAuthSeg" data-mode="' + mode + '" data-def="' + esc(def) + '" role="radiogroup" aria-label="Authorizing supervisor">' +
+      '<button type="button" data-act="otAuthMode" data-m="default" class="' + (mode === 'default' ? 'on' : '') + '" role="radio" aria-checked="' + (mode === 'default') + '">Default supervisor</button>' +
+      '<button type="button" data-act="otAuthMode" data-m="override" class="' + (mode === 'override' ? 'on' : '') + '" role="radio" aria-checked="' + (mode === 'override') + '">Other Supervisor</button></div>' +
+      '<input id="otAuthSup" maxlength="60" autocomplete="off" value="' + esc(mode === 'override' ? ov : def) + '"' +
+      (mode === 'default' ? ' readonly aria-readonly="true" data-defview="1" placeholder="Not set in Pedigree"' : ' placeholder="Supervisor for this entry only"') + '>' +
+      '<div class="hint keep-hint" id="otAuthHint">' + (mode === 'default'
+        ? 'Supervisor certification on the OT slip: uses your default supervisor (Supervisor rank/name) from Pedigree' + (def ? '' : ' (not set yet)') + '.'
+        : 'Other Supervisor: used for this entry only. Your default supervisor in Pedigree is not changed.') + '</div></div>';
+  }
+  function otAuthSetMode(m) {
+    var seg = document.getElementById('otAuthSeg'); if (!seg) return;
+    var prevMode = seg.dataset.mode; seg.dataset.mode = m;
+    Array.prototype.forEach.call(seg.children, function (b) { var on = b.dataset.m === m; b.classList.toggle('on', on); b.setAttribute('aria-checked', on ? 'true' : 'false'); });
+    var t = document.getElementById('otAuthSup'), def = seg.dataset.def || '';
+    if (t) {
+      if (m === 'default') { t.value = def; t.readOnly = true; t.setAttribute('aria-readonly', 'true'); t.dataset.defview = '1'; t.placeholder = 'Not set in Pedigree'; }
+      else { if (prevMode !== 'override') t.value = def; t.readOnly = false; t.removeAttribute('aria-readonly'); delete t.dataset.defview; t.placeholder = 'Supervisor for this entry only'; try { t.focus(); if (t.select) t.select(); } catch (x) {} }
+    }
+    var h = document.getElementById('otAuthHint'); if (h) h.textContent = m === 'default'
+      ? 'Supervisor certification on the OT slip: uses your default supervisor (Supervisor rank/name) from Pedigree' + (def ? '' : ' (not set yet)') + '.'
+      : 'Other Supervisor: used for this entry only. Your default supervisor in Pedigree is not changed.';
   }
   // Applied on every overtime save path (sheet, linked entries, day-page inline details).
   function otSlipExtrasApply(o, prev) {
@@ -21767,6 +21928,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         if (seg.dataset.touched === '1') delete S.settings.otIncidentDefault;
       }
     } else if (prev && prev.incident) o.incident = prev.incident;
+    var aseg = document.getElementById('otAuthSeg'); // r204: 8q Authorizing supervisor
+    if (aseg) {
+      var av = aseg.dataset.mode === 'override' ? String(((document.getElementById('otAuthSup') || {}).value || '')).trim().replace(/\s+/g, ' ') : '';
+      if (av && av !== String(aseg.dataset.def || '').trim()) o.authSupervisor = av; else delete o.authSupervisor; // Default (or blank / same as default) = follow Pedigree
+    } else if (prev && prev.authSupervisor && o !== prev) o.authSupervisor = prev.authSupervisor;
     var cs = document.getElementById('otComp'), comp = cs ? cs.dataset.comp : (o.comp || 'cash');
     if (comp === 'split') {
       var g = function (id) { return E.normTime(((document.getElementById(id) || {}).value || '').trim()) || ''; };
@@ -21828,7 +21994,14 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       profile: { rank: pedRankAbbr(ped && ped.rank) || E.rankAbbr(pa) || E.rankAbbr(p), lastName: pv('lastName', p.lastName || ''), firstName: pv('firstName', p.firstName || ''), middleInitial: E.normMiddleInitial(pv('middleInitial', p.middleInitial || '')),
         taxNumber: pv('taxNumber', p.taxNumber || ''), refNumber: pv('refNumber', p.refNumber || ''), shieldNumber: pv('shieldNumber', p.shieldNumber || ''), command: (ped && String(ped.command || '').trim() ? pedCmdShort(ped.command) : '') || E.commandShort(mine) },
       otReason: otReasonLabel(e), otCommand: oc ? E.commandShort(oc) : '', permanent: perm,
-      supervisor: slipSupervisor(iso), signature: (p.signature && p.signature.s) ? p.signature : null };
+      supervisor: otAuthSlipSupervisor(e, iso), signature: (p.signature && p.signature.s) ? p.signature : null };
+  }
+  // r204: Authorizing supervisor (8q). A one-time override saved on the OT entry replaces the Pedigree default
+  // "Supervisor rank/name" on the slip's Supervisor's Name Printed line; no override = Pedigree default (as before).
+  function otAuthOverride(e) { return e && typeof e.authSupervisor === 'string' ? e.authSupervisor.trim() : ''; }
+  function otAuthSlipSupervisor(e, iso) {
+    var s = slipSupervisor(iso), o = otAuthOverride(e);
+    return o ? Object.assign({}, s, { rankName: o }) : s;
   }
   function shortSlipFields(e) { return E.slipMemberFields(shortSlipCtx(e)); }
   function shortSlipMake(e) { var bytes = E.shortSlipBytes(shortSlipFields(e)); return { name: E.shortSlipFileName(e), bytes: bytes, blob: new Blob([bytes], { type: 'application/pdf' }) }; }
@@ -22265,12 +22438,21 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (!e.type && !e.id) { var cr = otTypeCarryFor(e.date || E.toISO(T)); if (cr) { curT = otType(cr.id); if (!cr.own) ui.otTypeCarry = cr; } } // r176: new entry starts on this month's / the last month's OT Type
     html += otTypeFieldHtml(curT, e.id);
     html += otCategoryFieldHtml(e) + otIncidentFieldHtml(e);
+    html += otAuthFieldHtml(e); // r204: 8q Authorizing supervisor, directly above Notes (8h)
     html += '<div class="field" data-sec="8h"><label for="otNotes">Notes</label><textarea id="otNotes" placeholder="Case #, location, approving supervisor..." autocomplete="off">' + esc((e && e.id && !otSeedNote(e)) ? (e.notes || '') : '') + '</textarea></div>';
     html += otBackCardHtml(e, !!e.id) + otMarkPaidHtml(e, !!e.id);
     html += '<div id="otCapSplitSug" class="otcapnote warn" hidden role="status"><div id="otCapSplitMsg"></div><div class="row otcapsplitacts" id="otCapSplitActs"><button type="button" class="btn primary sm" data-act="otCapApplySplit" id="otCapApplySplit">Apply split</button><button type="button" class="btn sm" data-act="otCapKeepAsIs" id="otCapKeepAsIs">Keep as is</button></div></div>';
     html += '<div id="otCapNote" class="otcapnote" hidden role="status"></div>';
     html += otExecHtml(e);
     return html;
+  }
+  // r208: "Edit overtime details" stays permanently visible on every day recorded as Working or RDO
+  // (regular working day, RDO working tour, default RDO), even when overtime is 0:00. Leave statuses keep the old rule.
+  function otInlineChromePermanent() {
+    var tb = document.getElementById('tourBox');
+    if (!tb || !document.getElementById('lvOpts')) return false;
+    var sel = daySel();
+    return sel === 'working' || sel === 'rdo';
   }
   function showOtInlineChrome(iso) {
     var chrome = document.getElementById('otInlineChrome'), btn = document.getElementById('otEditDetailsBtn');
@@ -22281,6 +22463,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function hideOtInlineChrome() {
     var chrome = document.getElementById('otInlineChrome'), host = document.getElementById('otInlineDetails');
     if (host && host.dataset.open === '1') return;
+    if (otInlineChromePermanent()) { // r208
+      var sbx = document.getElementById('seBox');
+      showOtInlineChrome(sbx && sbx.dataset.d !== '' && sbx.dataset.d != null ? E.toISO(+sbx.dataset.d) : '');
+      return;
+    }
     if (chrome) chrome.hidden = true;
   }
   function otInlineActive() {
@@ -22308,7 +22495,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (typeof otTravResolve === 'function') otTravResolve();
     if (typeof otMaybeFillSched === 'function' && !e.id) otMaybeFillSched(typeof readWorkedTimes === 'function' ? readWorkedTimes() : null, typeof otDayMeta === 'function' ? otDayMeta() : null);
   }
+  var r209TravelCreated = false;
   function otCommitInlineDetails(iso) {
+    r209TravelCreated = false;
     var f = document.getElementById('otForm');
     if (!f || f.dataset.inline !== '1') return true;
     var x = otFormEntry();
@@ -22332,7 +22521,25 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       if (kind === 'entry') return o.linkedEntry === linked;
       return o.id === id;
     })[0];
-    if (!still) return true;
+    var tvMin = tv && !tv.ineligible && (+tv.minutes || 0) > 0 ? +tv.minutes : 0;
+    if (!still && !(tvMin > 0)) return true; // r208: a draft opened at 0:00 overtime never creates an overtime entry
+    if (!still) {
+      // r209: travel time only (0:00 worked overtime, travel > 0) -> save a linked travel-time-only overtime entry so a slip can be generated.
+      still = { id: uid(), date: iso, mode: 'hours', hours: 0, type: '', notes: '', travelOnly: true, created: new Date().toISOString() };
+      if (kind === 'entry' && linked) { still.linkedEntry = linked; still.linkedDate = iso; }
+      else if (kind === 'tour') still.linkedTour = iso;
+      else still.linkedEnd = iso;
+      var dTr = E.toDay(iso), tTr = S.tours[iso] || {}, stTr = tTr.start || '';
+      if (kind === 'entry' && linked && tTr.entries) { var enTr = tTr.entries.filter(function (q) { return q.id === linked; })[0]; if (enTr && enTr.start) stTr = enTr.start; }
+      if (tTr.countSameDay === true && E.countsNextDay && E.countsNextDay(stTr)) still.countSameDay = true;
+      still.countsFor = E.tourCountsISO ? E.tourCountsISO(iso, stTr, still.countSameDay) : iso;
+      S.overtime.push(still);
+      r209TravelCreated = true;
+    } else if (still.travelOnly && !(tvMin > 0)) {
+      // r209: travel cleared back to 0 while worked overtime is still 0 -> remove the travel-time-only entry (no phantom 0:00 entry)
+      S.overtime = S.overtime.filter(function (o) { return o !== still; });
+      return true;
+    }
     still.notes = otNotesToSave(still);
     still.comp = x.comp;
     still.cashHours = x.comp === 'split' ? x.cashHours : '';
@@ -23179,6 +23386,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
   // r201 style block
   (function(){ var st = document.createElement('style'); st.id = 'r201css'; st.textContent = "\n/* r201: consolidated \"Saved for this day\" card (7a + 7b) and framed Paid Detail card */\n.sdcard,.sdcard .sdblk,.sdcard .sdblk *{font-family:\"Arial Narrow\",\"Liberation Sans Narrow\",\"Roboto Condensed\",\"Helvetica Neue Condensed\",sans-serif}\n.sdcard{border:1px solid #dbe2ec;border-radius:14px;background:#fff;margin:2px 0 12px;overflow:visible;box-shadow:0 1px 2px rgba(15,23,42,.04)}\n.sdcard .sdblk{position:relative}\n.sdcard #sumList{padding:4px 12px 4px}\n.sdcard #sumList:empty{padding:0}\n.sdcard #sumList .swrow,.sdcard #sumList .swrow .item,.sdcard #sumOT .swrow,.sdcard #sumOT .swrow .item{background:transparent}\n.sdcard #sumList .swrow.sw-paid,.sdcard #sumList .swrow.sw-paid .item,.sdcard #sumOT .swrow.sw-paid,.sdcard #sumOT .swrow.sw-paid .item{background:#d1fae5}\n.sdcard #sumList .swrow.sw-del,.sdcard #sumList .swrow.sw-del .item,.sdcard #sumOT .swrow.sw-del,.sdcard #sumOT .swrow.sw-del .item{background:#fecaca}\n.sdcard #sumList .item{border-top:0}\n.sdcard .sdwork{display:flex;align-items:center;gap:10px;width:100%;min-height:60px;padding:8px 0 6px;border:0;background:none;text-align:left;cursor:pointer;color:var(--ink)}\n.sdcard .sdsq{width:30px;height:30px;border-radius:8px;flex:0 0 30px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:12px}\n.sdcard .sdmain{flex:1 1 auto;min-width:0}\n.sdcard .sdtitle{font-size:18px;font-weight:700;line-height:1.2;color:var(--ink)}\n.sdcard .sdsub{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px}\n.sdcard .sdtop{margin-bottom:3px}\n.sdcard .sdtour{display:block;margin-top:1px;font-size:15px;color:var(--muted,#4b5a70)}\n.sdcard .sdtour .t2x{display:block}\n.sdcard .sdasg{display:inline-flex;align-items:center;gap:5px;font-size:14.5px;font-weight:700;color:#1e3a8a;background:#eef3ff;border:1px solid #cfdcfb;border-radius:999px;padding:2px 9px 2px 3px;max-width:100%;cursor:pointer}\n.sdcard .sdmk{display:inline-grid;place-items:center;min-width:26px;height:18px;padding:0 4px;border-radius:999px;background:#1d4ed8;color:#fff;font-size:10.5px;font-weight:700;letter-spacing:.02em;flex:0 0 auto}\n.sdcard .sdasglbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n.sdcard .sdedit{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-height:36px;min-width:44px;padding:0 10px;border-radius:9px;background:#eff4ff;color:#1d4ed8;font-size:16px;font-weight:700;white-space:nowrap}\n.sdcard #sumOT{border-top:1px solid #e6eaf1;padding:6px 12px 12px}\n.sdcard #sumList:empty + #sumOT,#sdCard > #sumOT:first-child{border-top:0}\n.sdcard .sdotblk + .sdotblk{border-top:1px dashed #e6eaf1;margin-top:6px;padding-top:4px}\n.sdcard .sdot{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;padding:6px 0 4px;border:0;background:none;text-align:left;cursor:pointer;color:var(--ink)}\n.sdcard .sdottop{display:flex;align-items:center;gap:7px;flex-wrap:wrap}\n.sdcard .sdlbl{color:#15803d;font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin:0;white-space:nowrap;line-height:1.2}\n.sdcard .otbadge{margin-left:0;font-size:11.5px}\n.sdcard .sdcatchip{font-size:12px;padding:1px 7px}\n.sdcard .sdmeta{font-size:15px;color:var(--muted,#4b5a70);margin-top:3px}\n@media (max-width:380px){.sdcard .sdmeta{font-size:13.5px;white-space:nowrap}#sumPD .item .t1.pdname{font-size:15.5px}}\n.sdcard .sdhrs{flex:0 0 auto;font-size:18px;font-weight:700;white-space:nowrap;color:var(--ink)}\n.sdcard .sdchev{flex:0 0 auto;color:#94a3b8;font-size:22px;line-height:1;margin-left:-2px}\n.sdcard .sd7bslip{display:flex;justify-content:flex-end;margin:4px 0 0}\n.sdcard .sd7bslip .ot7b-split{display:inline-flex;width:max-content;height:38px;margin:0}\n.sdcard .sd7bslip .ot7b-split button{font-family:-apple-system,BlinkMacSystemFont,\"SF Pro Text\",system-ui,sans-serif!important}\nhtml[data-theme=\"dark\"] .sdcard{background:var(--card,#1a2230);border-color:var(--line)}\nhtml[data-theme=\"dark\"] .sdcard #sumOT{border-top-color:var(--line)}\nhtml[data-theme=\"dark\"] .sdcard .sdotblk + .sdotblk{border-top-color:var(--line)}\nhtml[data-theme=\"dark\"] .sdcard .sdlbl{color:#4ade80}\nhtml[data-theme=\"dark\"] .sdcard .sdasg{color:#bfdbfe;background:#1c2c4a;border-color:#2f4a7a}\nhtml[data-theme=\"dark\"] .sdcard .sdedit{background:#1c2c4a;color:#93c5fd}\nhtml[data-theme=\"dark\"] .sdcard #sumList .swrow,html[data-theme=\"dark\"] .sdcard #sumList .swrow .item,html[data-theme=\"dark\"] .sdcard #sumOT .swrow,html[data-theme=\"dark\"] .sdcard #sumOT .swrow .item{background:transparent}\nhtml[data-theme=\"dark\"] .sdcard .swrow .item{color:var(--ink)}\n#sumPD{border:1px solid #dbe2ec;border-radius:14px;background:#fff;padding:4px 12px 10px;box-shadow:0 1px 2px rgba(15,23,42,.04);margin-bottom:10px!important}\n#sumPD,#sumPD *{font-family:\"Arial Narrow\",\"Liberation Sans Narrow\",\"Roboto Condensed\",\"Helvetica Neue Condensed\",sans-serif}\n#sumPD .swrow,#sumPD .swrow .item{background:transparent}\n#sumPD .swrow.sw-paid,#sumPD .swrow.sw-paid .item{background:#d1fae5}\n#sumPD .swrow.sw-del,#sumPD .swrow.sw-del .item{background:#fecaca}\n#sumPD .item.sumrow{border-top:0;display:grid;grid-template-columns:30px minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:10px;row-gap:2px;align-items:center;padding:10px 0 8px}\n#sumPD .item.sumrow>.sw{grid-column:1;grid-row:1 / span 2;align-self:center}\n#sumPD .item.sumrow>.main{display:contents}\n#sumPD .t1.pdname{grid-column:2 / span 2;grid-row:1;display:flex;flex-wrap:nowrap;align-items:center;gap:6px;font-size:17px;min-width:0}\n#sumPD .pdn{min-width:0;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n#sumPD .t1.pdname .otbadge{flex:0 0 auto;flex-shrink:0}\n#sumPD .otbadge{margin-left:0;font-size:11.5px;flex:0 0 auto}\n#sumPD .main>.t2{grid-column:2;grid-row:2;margin-top:0;font-size:14.5px}\n#sumPD .sumgo{grid-column:3;grid-row:2;justify-self:end;align-self:center;font-size:15px;white-space:nowrap;flex:0 0 auto}\n#sumPD .asgwrap.sumnav{border-bottom:0}\n#sumPD .navbtns,#sumPD .navbtns *{font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif}\n#sumPD .navbtns.inrow,#sumPD .navbtns.nav-7a{margin:0;padding:0;width:100%;max-width:100%;min-width:0;box-sizing:border-box;align-items:stretch}\n#sumPD .navbtns.nav-split{gap:0;border:1px solid var(--line);border-radius:12px;overflow:visible;background:#fff;align-items:stretch;height:42px;min-height:42px;box-sizing:border-box}\n#sumPD .navbtns.nav-split .nav-main,#sumPD .navbtns.nav-split .nav-more{min-width:0;max-width:none;box-sizing:border-box;margin:0;min-height:0;height:40px;align-self:stretch;display:inline-flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15;font-weight:700;border:0;box-shadow:none;padding-top:0;padding-bottom:0}\n#sumPD .navbtns.nav-split .nav-main{flex:0 0 65%;width:65%;padding:0 8px;border-radius:11px 0 0 11px;font-size:clamp(10px,3.3vw,14px);background:#fff;color:#1d4ed8}\n#sumPD .navbtns.nav-split .nav-more{flex:1 1 35%;width:35%;padding:0 6px;border-radius:0 11px 11px 0;border-left:1px solid var(--line);font-size:clamp(11px,3.3vw,14px);background:#fff;color:var(--ink)}\nhtml[data-theme=\"dark\"] #sumPD{background:var(--card,#1a2230);border-color:var(--line)}\nhtml[data-theme=\"dark\"] #sumPD .swrow,html[data-theme=\"dark\"] #sumPD .swrow .item{background:transparent;color:var(--ink)}\nhtml[data-theme=\"dark\"] #sumPD .navbtns.nav-split{background:var(--btn-bg);border-color:var(--line)}\nhtml[data-theme=\"dark\"] #sumPD .navbtns.nav-split .nav-main{background:var(--btn-bg);color:#93c5fd}\nhtml[data-theme=\"dark\"] #sumPD .navbtns.nav-split .nav-more{background:var(--btn-bg);color:var(--ink);border-left-color:var(--line)}\n"; (document.head || document.documentElement).appendChild(st); })();
+  // r207 style block
+  (function(){ var st = document.createElement('style'); st.id = 'r207css'; st.textContent = "\n/* r207: Option B (Compact Narrow) condensed 7a/7b + two-line 7b with right-side slip split button */.sdcard .sd7a,.sdcard .sd7a *,.sdcard .sd7b,.sdcard .sd7b *{font-family:'Avenir Next Condensed','Arial Narrow','Liberation Sans Narrow','Roboto Condensed','Nimbus Sans Narrow','Helvetica Neue',sans-serif;font-stretch:condensed}.sdcard .sd7a .navbtns,.sdcard .sd7a .navbtns *{font-family:'Arial Narrow','Liberation Sans Narrow','Roboto Condensed','Helvetica Neue Condensed',sans-serif;font-stretch:normal}.sdcard .sd7a #sumList{padding:2px 12px}.sdcard .sd7a .sdwork{gap:9px;min-height:46px;padding:5px 0 4px}.sdcard .sd7a .sdtitle{font-size:12.5px;line-height:1.22;letter-spacing:-0.015em}.sdcard .sd7a .sdtop{margin-bottom:2px}.sdcard .sd7a .sdsub{gap:3px 6px}.sdcard .sd7a .sdtour{margin-top:1px;font-size:11px;line-height:1.22;letter-spacing:-0.01em}.sdcard .sd7a .sdasg{gap:4px;font-size:10px;line-height:1.22;padding:1px 5px 1px 2px;letter-spacing:-0.01em}.sdcard .sd7a .sdmk{min-width:20px;height:15px;font-size:9px}.sdcard .sd7b{padding:3px 12px 8px}.sdcard .sd7b .sdotblk{display:flex;align-items:center;justify-content:space-between;gap:8px}.sdcard .sd7b .sdotblk > .swrow{flex:1 1 auto;min-width:0}.sdcard .sd7b .sdot{gap:7px;min-height:40px;padding:4px 0 3px}.sdcard .sd7b .sdmain{flex:1 1 auto;min-width:0}.sdcard .sd7b .sdlbl{font-size:12.5px;line-height:1.22;letter-spacing:.01em;text-transform:none}.sdcard .sd7b .sdottop .sdtitle{font-size:12.5px;line-height:1.22;letter-spacing:-0.015em}.sdcard .sd7b .sdottop{gap:5px;flex-wrap:nowrap;white-space:nowrap;min-width:0;overflow:hidden}.sdcard .sd7b .sdottop .sdcat{min-width:0;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sdcard .sd7b .sdottop .sdlbl,.sdcard .sd7b .sdottop .otbadge,.sdcard .sd7b .sdottop .sdcatchip{flex:0 0 auto}.sdcard .sd7b .otbadge{font-size:10px;padding:1px 5px;line-height:1.22}.sdcard .sd7b .sdcatchip{font-size:10px!important;padding:0 5px!important;line-height:1.22}.sdcard .sd7b .sdmeta{font-size:11px;line-height:1.22;letter-spacing:-0.01em;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media (max-width:380px){.sdcard .sd7b .sdmeta{font-size:11px;white-space:nowrap}}.sdcard .sd7b .sd7bslip{flex:0 0 auto;margin:0;display:flex;align-items:center}.sdcard .sd7b .sd7bslip .ot7b-split{height:39px}.sdcard .sd7b .sd7bslip .ot7b-split button.ot7b-main{font-family:'Avenir Next Condensed','Arial Narrow','Liberation Sans Narrow','Roboto Condensed','Nimbus Sans Narrow','Helvetica Neue',sans-serif!important;font-stretch:condensed;font-size:12px!important;padding:0 8px 0 10px!important;white-space:nowrap}.sdcard .sd7b .sd7bslip .ot7b-split button.ot7b-arrow{width:32px;min-width:32px}.sdcard .sd7b .sdotblk + .sdotblk{margin-top:2px;padding-top:2px}.sdcard .sd7b .sdmeta{letter-spacing:-0.03em}@media (max-width:380px){.sdcard .sd7b{padding-left:8px;padding-right:8px}.sdcard .sd7b .sdotblk{gap:6px}.sdcard .sd7b .sdottop{gap:4px}.sdcard .sd7b .sd7bslip .ot7b-split button.ot7b-main{padding:0 6px 0 8px!important}.sdcard .sd7b .sd7bslip .ot7b-split button.ot7b-arrow{width:28px;min-width:28px}}\n"; (document.head || document.documentElement).appendChild(st); })();
+  // r209 style block
+  (function(){ var st = document.createElement('style'); st.id = 'r209css'; st.textContent = "\n/* r209: optically centered assignment marker pill + two-line 7a gray detail */\n.sdcard .sd7a .sdmk.sw{display:inline-flex!important;align-items:center;justify-content:center;width:auto!important;min-width:24px;height:18px;padding:0 4.5px;line-height:1;letter-spacing:0;text-indent:0;text-align:center;box-sizing:border-box;white-space:nowrap}\n.sdcard .sd7a .sdmk .sdmkt{display:inline-block;line-height:1;transform:translateY(2.25px)}\n.sdcard .sd7a .sdasg{display:inline-flex;align-items:center}\n.sdcard .sd7a .sdtour .sdl1{display:block}\n.sdcard .sd7a .sdtour .sdaddr{display:block;white-space:nowrap;overflow:visible;text-overflow:clip;max-width:100%}\n@media (max-width:380px){.sdcard .sd7b .sdtravelonly .sdottop{gap:3px}.sdcard .sd7b .sdtravelonly .sdottop .sdlbl{font-size:11.5px}.sdcard .sd7b .sdtravelonly .sdottop .sdcat{font-size:11px}.sdcard .sd7b .sdtravelonly .otbadge{padding:1px 4px}\n@media (max-width:364px){.sdcard .sd7b .sdtravelonly .sdottop .sdlbl{font-size:11px}.sdcard .sd7b .sdtravelonly .sdottop .sdcat{font-size:10px}}}\n.sdcard .sd7b .sdottop{gap:4px}\n.sdcard .sd7b .sdotblk{gap:6px}\n.sdcard .sd7b .sdot{gap:5px}\n.sdcard .sd7b .sd7bslip .ot7b-split button.ot7b-main{padding:0 6px 0 8px!important}\n"; document.head.appendChild(st); })();
   // r201: compact Overtime block inside the consolidated "Saved for this day" card (7b).
   function sumOtBlock(e) {
     var d = E.toDay(e.date), id = esc(e.id);
@@ -23199,13 +23410,51 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     meta.push('Pay ' + fmt(expD) + (cashy && pe !== p0 ? ' <b class="carrytag">carried from ' + fmt(p0, 'md') + '</b>' : ''));
     if (e.notes) meta.push(esc(e.notes));
     var s = E.otEntryCashTime(e), t = otSlipTypeOf(e);
-    return '<div class="sdotblk" data-id="' + id + '"><div class="swrow ot7brow" data-swipe="ot" data-id="' + id + '"><button type="button" class="item otitem sdot" data-act="otEdit" data-id="' + id + '">' +
-      '<div class="sdmain"><div class="sdottop"><span class="sdlbl">Overtime</span>' + (reason ? '<span class="sdtitle">' + esc(reason) + '</span>' : '') +
-      (cl ? ' <span class="chip otchip otcatchip sdcatchip">' + esc(cl) + '</span>' : '') + badge + '</div>' +
-      '<div class="sdmeta">' + meta.join(' &middot; ') + '</div></div>' +
-      '<div class="sdhrs ot7b-dur-inline">' + otWorkedLabel(s.cashHours, s.timeHours) + ' &rsaquo;</div></button></div>' +
+    // r209: travel-time-only entry (0 worked overtime, travel > 0)
+    var tvR = entryPay(e).travel, tvOnly = !!tvR && !tvR.ineligible && (+tvR.minutes || 0) > 0 && !((s.cashHours || 0) + (s.timeHours || 0) > 1e-9);
+    var topLbl = tvOnly ? 'Travel Only ' + E.fmtHM(tvR.minutes) : 'O/T ' + hrs((s.cashHours || 0) + (s.timeHours || 0));
+    var metaLbl = tvOnly ? (E.fmtHM(tvR.minutes) + (tvR.comp === 'time' ? ' (T)' : ' ($)')) : otWorkedLabel(s.cashHours, s.timeHours);
+    var cashyPay = tvOnly ? tvR.comp !== 'time' : cashy;
+    if (tvOnly) expD = cashyPay ? pe : p0;
+    return '<div class="sdotblk' + (tvOnly ? ' sdtravelonly' : '') + '" data-id="' + id + '"><div class="swrow ot7brow" data-swipe="ot" data-id="' + id + '"><button type="button" class="item otitem sdot" data-act="otEdit" data-id="' + id + '">' +
+      '<div class="sdmain"><div class="sdottop"><span class="sdlbl">' + topLbl + '</span>' + ((reason || cl) ? '<span class="sdtitle sdcat">' + esc(reason || cl) + '</span>' : '') +
+      (cl && reason && cl.toLowerCase() !== reason.toLowerCase() ? ' <span class="chip otchip otcatchip sdcatchip">' + esc(cl) + '</span>' : '') + badge + '</div>' +
+      '<div class="sdmeta sdmeta2">' + metaLbl + ' &middot; Pay ' + fmt(expD) + (cashyPay && pe !== p0 ? ' <b class="carrytag">carried from ' + fmt(p0, 'md') + '</b>' : '') + '</div></div>' +
+      '</button></div>' +
       '<div class="sd7bslip"><div class="ot7b-split" role="group" aria-label="Generate slip"><button type="button" class="ot7b-main" data-act="ot7bGen" data-id="' + id + '" data-slip="' + t + '">Generate ' + OT7B_SHORT[t] + ' Slip</button>' +
       '<button type="button" class="ot7b-arrow" data-act="ot7bMenu" data-id="' + id + '" aria-haspopup="menu" aria-expanded="false" aria-label="Choose slip type">&#9662;</button></div></div></div>';
+  }
+  // r209: 7a Option 1 time format: four-digit 24-hour clock with an X separator (1600 X 0015), tour length stays h:mm.
+  function clock4(t) { var m = String(t || '').trim().match(/^(\d{1,2}):?(\d{2})$/); return m ? (m[1].length < 2 ? '0' : '') + m[1] + m[2] : String(t || ''); }
+  function tourText7a(t) {
+    var a = E.tourDisplay ? E.tourDisplay(t) : t;
+    var out = E.fmtHM(a.len) + (a.start ? ' &middot; ' + clock4(a.start) + ' X ' + clock4(a.end) + (a.nextDay ? ' (+1 day)' : '') : '');
+    if (a.startDate && t && t.iso && a.startDate !== t.iso) out += ' &middot; from ' + E.fmtMDY(a.startDate);
+    return out;
+  }
+  function reportText7a(e) {
+    if (!e) return '';
+    if (e.start && e.end) return 'Report ' + clock4(e.start) + ' X ' + clock4(e.end);
+    if (e.start) return 'Report ' + clock4(e.start);
+    if (e.end) return 'End ' + clock4(e.end);
+    return '';
+  }
+  // r209: 7a line 2 address: abbreviated street types, trailing ZIP / ZIP+4 removed.
+  function shortAddr7a(v) {
+    var map = { avenue: 'Ave', street: 'St', road: 'Rd', boulevard: 'Blvd', place: 'Pl', drive: 'Dr', lane: 'Ln', court: 'Ct', parkway: 'Pkwy', terrace: 'Ter', square: 'Sq', highway: 'Hwy' };
+    var t = String(v || '').replace(/\s+/g, ' ').trim();
+    t = t.replace(/\b(avenue|street|road|boulevard|place|drive|lane|court|parkway|terrace|square|highway)\b\.?/gi, function (w) { return map[w.replace(/\.$/, '').toLowerCase()] || w; });
+    t = t.replace(/[,\s]+\d{5}(?:-\d{4})?\s*$/, '').replace(/[,\s]+$/, '');
+    return t;
+  }
+  // r209: line 2 auto-shrinks (from 11px) until the whole address fits on one line; no ellipsis, no wrap.
+  function fitSdAddr() {
+    var els = document.querySelectorAll('#daySum .sdaddr');
+    Array.prototype.forEach.call(els, function (el) {
+      el.style.fontSize = '';
+      var fs = parseFloat(getComputedStyle(el).fontSize) || 11, guard = 0;
+      while (el.clientWidth > 0 && el.scrollWidth > el.clientWidth && fs > 5 && guard++ < 60) { fs = Math.round((fs - 0.25) * 100) / 100; el.style.fontSize = fs + 'px'; }
+    });
   }
   function daySummary(d, savedMsg) {
     if (!E.dayHasEntries(S, E.toISO(d)) && !savedMsg) return daySheet(d);
@@ -23217,18 +23466,18 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var loggedTour = dayHasLoggedTour(iso);
     var loggedStatus = dayHasLoggedStatus(iso);
     var inlineAsg = !!(loggedStatus && a && a.type && !(E.assignmentType(a.type) || {}).paid);
-    var sub = dt.working && !lv.type ? (loggedTour ? ('Tour ' + tourText(dt) + (ov.len && !dt.extra ? '</div><div class="t2"><b>Tour length changed for this day only</b>' : '') + (ov.short ? ' &middot; left early: ' + E.fmtHM(ov.short.minutes) + ' ' + esc(C.shortLeaveLabels[ov.short.type] || '') : '') + (inlineAsg ? (function () { var x = [E.assignmentReportText(a) ? esc(E.assignmentReportText(a)) : '', esc(E.assignmentLocation(a) || '')].filter(Boolean).join(' &middot; '); return x ? ' &middot; ' + x : ''; })() : '')) : 'No tour entered') : lv.type ? (en.leaveType && E.isRDO(d, sq.id, U()) ? 'On an RDO' : 'Leave day') : 'Day off';
+    var sub = dt.working && !lv.type ? (loggedTour ? ('Tour ' + tourText7a(dt) + (ov.len && !dt.extra ? '</div><div class="t2"><b>Tour length changed for this day only</b>' : '') + (ov.short ? ' &middot; left early: ' + E.fmtHM(ov.short.minutes) + ' ' + esc(C.shortLeaveLabels[ov.short.type] || '') : '') + (inlineAsg ? (function () { var x = [E.assignmentReportText(a) ? esc(reportText7a(a)) : '', (E.assignmentLocation(a) ? '\u0001' + esc(shortAddr7a(E.assignmentLocation(a))) : '')].filter(Boolean).join(' &middot; '); return x ? ' &middot; ' + x : ''; })() : '')) : 'No tour entered') : lv.type ? (en.leaveType && E.isRDO(d, sq.id, U()) ? 'On an RDO' : 'Leave day') : 'Day off';
     var dayRow = item('day', sw(dt.extra ? '#B45309' : opt.color), kind, sub, 'sumDay');
     // r201: consolidated workday block — status + assignment pill on one line, tour underneath, single Edit.
     if (loggedStatus) {
       var pill = '';
       if (inlineAsg) {
         var mk = E.assignmentMark(a);
-        pill = '<span class="sdasg" id="sumAsg" data-act="dayEdit" data-d="' + d + '" data-focus="asg" role="button" aria-label="' + esc(E.assignmentLabel(a)) + '"><span class="sdmk sw" style="background:' + (mk.color || '#1d4ed8') + ';color:' + (mk.ink || '#fff') + '">' + esc(mk.short) + '</span><span class="sdasglbl">' + esc(E.assignmentLabel(a)) + '</span></span>';
+        pill = '<span class="sdasg" id="sumAsg" data-act="dayEdit" data-d="' + d + '" data-focus="asg" role="button" aria-label="' + esc(E.assignmentLabel(a)) + '"><span class="sdmk sw" style="background:' + (mk.color || '#1d4ed8') + ';color:' + (mk.ink || '#fff') + '"><span class="sdmkt">' + esc(mk.short) + '</span></span><span class="sdasglbl">' + esc(E.assignmentLabel(a)) + '</span></span>';
       }
       var tourHtml = sub;
       dayRow = '<button type="button" class="item sumrow sdwork" data-act="dayEdit" data-d="' + d + '" data-focus="day" id="sumDay">' + sw(dt.extra ? '#B45309' : opt.color).replace('class="sw"', 'class="sw sdsq"') +
-        '<div class="sdmain"><div class="sdsub sdtop"><span class="sdtitle">' + kind + '</span>' + pill + '</div>' + (tourHtml ? '<div class="sdtour">' + tourHtml.replace(/<\/div><div class="t2">/g, '<span class="t2x">').replace(/<\/div>/g, '</span>') + '</div>' : '') + '</div>' +
+        '<div class="sdmain"><div class="sdsub sdtop"><span class="sdtitle">' + kind + '</span>' + pill + '</div>' + (tourHtml ? (function () { var th = tourHtml.replace(/<\/div><div class="t2">/g, '<span class="t2x">').replace(/<\/div>/g, '</span>'), ai = th.indexOf('\u0001'), ad = ''; if (ai >= 0) { ad = th.slice(ai + 1); th = th.slice(0, ai).replace(/( &middot; |<span class="t2x">)$/, ''); } return '<div class="sdtour"><span class="sdl1">' + th + '</span>' + (ad ? '<span class="sdaddr">' + ad + '</span>' : '') + '</div>'; })() : '') + '</div>' +
         '<div class="sdedit">Edit &rsaquo;</div></button>';
     }
     // Only show a Working / RDO / leave row when the user actually logged a tour or status.
@@ -23239,7 +23488,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }
     if (inlineAsg && rows.length && E.assignmentNavAddress(a)) { var li = rows.length - 1; if (rows[li].indexOf('id="sumTourRow"') >= 0) rows[li] = sumNavWrap(rows[li], E.assignmentNavAddress(a)); }
     if (lv.note) rows.push('<div class="swrow" data-swipe="sumNote" data-d="' + d + '" data-iso="' + iso + '">' + item('note', sw('#475569', '&#9998;'), 'Note', esc(lv.note), 'sumNote') + '</div>');
-    if (!inlineAsg && a && a.type && !(E.assignmentType(a.type) || {}).paid) rows.push(sumNavWrap('<div class="swrow" data-swipe="sumDayAsg" data-d="' + d + '" data-iso="' + iso + '">' + item('asg', (function (t) { return sw(t.color, esc(t.short), t.ink); })(E.assignmentMark(a)), esc(E.assignmentLabel(a)), [E.assignmentReportText(a) ? esc(E.assignmentReportText(a)) : '', esc(E.assignmentLocation(a) || '')].filter(Boolean).join(' &middot; '), 'sumAsg') + '</div>', E.assignmentNavAddress(a)));
+    if (!inlineAsg && a && a.type && !(E.assignmentType(a.type) || {}).paid) rows.push(sumNavWrap('<div class="swrow" data-swipe="sumDayAsg" data-d="' + d + '" data-iso="' + iso + '">' + item('asg', (function (t) { return sw(t.color, esc(t.short), t.ink); })(E.assignmentMark(a)), esc(E.assignmentLabel(a)), [E.assignmentReportText(a) ? esc(reportText7a(a)) : '', esc(E.assignmentLocation(a) || '')].filter(Boolean).join(' &middot; '), 'sumAsg') + '</div>', E.assignmentNavAddress(a)));
     var pdRowHtml = ''; // FHA-156b: paid detail rows render after Overtime (7b), before Edit this day (7c)
     if (E.hasPaidDetail(a)) {
       var pd = a.pd;
@@ -23254,12 +23503,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var extras = [];
     E.tourEntries(ov).forEach(function (ent) {
       var sort = E.timeToMin(ent.start); if (sort === null) sort = 9999;
-      extras.push({ kind: 'tour', sort: sort, id: ent.id, html: '<button type="button" class="item sumrow" data-act="dayEdit" data-d="' + d + '" data-add="1" data-eid="' + esc(ent.id) + '" id="sumEntry' + esc(ent.id) + '">' + sw('#1d4ed8', '+') + '<div class="main"><div class="t1">Additional entry</div><div class="t2">' + esc((ent.start || '') + (ent.end ? '–' + ent.end : '')) + (ent.startDate && ent.startDate !== iso ? ' · from ' + esc(E.fmtMDY(ent.startDate)) : '') + '</div></div><div class="right sumgo">View / edit &rsaquo;</div></button>' });
+      extras.push({ kind: 'tour', sort: sort, id: ent.id, html: '<button type="button" class="item sumrow" data-act="dayEdit" data-d="' + d + '" data-add="1" data-eid="' + esc(ent.id) + '" id="sumEntry' + esc(ent.id) + '">' + sw('#1d4ed8', '+') + '<div class="main"><div class="t1">Additional entry</div><div class="t2">' + esc((ent.start ? clock4(ent.start) : '') + (ent.end ? (ent.start ? ' X ' : '') + clock4(ent.end) + ((ent.endDate && ent.startDate && ent.endDate !== ent.startDate) || (ent.start && ent.end && E.timeToMin(ent.end) <= E.timeToMin(ent.start)) ? ' (+1 day)' : '') : '')) + (ent.startDate && ent.startDate !== iso ? ' · from ' + esc(E.fmtMDY(ent.startDate)) : '') + '</div></div><div class="right sumgo">View / edit &rsaquo;</div></button>' });
     });
     E.assignmentEntries(ov).forEach(function (ent) {
       var sort = E.timeToMin(ent.start); if (sort === null) sort = 9999;
       var tm = E.assignmentReportText(ent);
-      extras.push({ sort: sort, id: ent.id, navDest: E.assignmentNavAddress(ent), html: '<button type="button" class="item sumrow" data-act="asgEntryEdit" data-d="' + d + '" data-eid="' + esc(ent.id) + '" id="sumAsgEnt' + esc(ent.id) + '">' + sw(E.assignmentMark(ent).color || '#1d4ed8', E.assignmentMark(ent).short || 'A', E.assignmentMark(ent).ink) + '<div class="main"><div class="t1">' + esc(E.assignmentLabel(ent) || E.assignmentReminderText(ent) || 'Assignment') + '</div>' + (tm ? '<div class="t2">' + esc(tm) + '</div>' : '') + '</div><div class="right sumgo">View / edit &rsaquo;</div></button>' });
+      extras.push({ sort: sort, id: ent.id, navDest: E.assignmentNavAddress(ent), html: '<button type="button" class="item sumrow" data-act="asgEntryEdit" data-d="' + d + '" data-eid="' + esc(ent.id) + '" id="sumAsgEnt' + esc(ent.id) + '">' + sw(E.assignmentMark(ent).color || '#1d4ed8', E.assignmentMark(ent).short || 'A', E.assignmentMark(ent).ink) + '<div class="main"><div class="t1">' + esc(E.assignmentLabel(ent) || E.assignmentReminderText(ent) || 'Assignment') + '</div>' + (tm ? '<div class="t2">' + esc(reportText7a(ent)) + '</div>' : '') + '</div><div class="right sumgo">View / edit &rsaquo;</div></button>' });
     });
     extras.sort(function (a, b) { return a.sort - b.sort || String(a.id || '').localeCompare(String(b.id || '')); });
     var tourN = 0;
@@ -23281,6 +23530,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '<button class="btn block" data-act="closeSheet" style="margin-top:8px" id="sumDone">Done</button></div>' +
       '<div data-sec="7e" style="margin-top:10px"><button type="button" class="btn block" data-act="dayAddEntry" data-d="' + d + '" id="sumAddEntry">Add another entry</button><div class="muted" style="font-size:12.5px;margin-top:6px">Add another overtime tour, or an assignment without a tour time (Court, Meeting, Training, Detail, or Other). Your earlier entries stay saved.</div></div>' +
       '<div class="daydel" data-sec="7d"><button type="button" class="btn block delbtn" id="dayDelBtn" data-act="dayDelAsk" data-d="' + d + '">Delete this entry</button></div></div>', 'Day summary');
+    fitSdAddr();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fitSdAddr(); });
   }
 
   // ---------- Rank & assignment history (Settings) ----------
@@ -23748,8 +23999,15 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         schedEnd = E.normTime(((document.getElementById('schedEnd') || {}).value || '').trim()) || '';
         sStartDate = dateIso('schedStartDate'); sEndDate = dateIso('schedEndDate');
       } else {
-        schedStart = prevSched.schedStart || ''; schedEnd = prevSched.schedEnd || '';
-        sStartDate = prevSched.schedStartDate || ''; sEndDate = prevSched.schedEndDate || '';
+        var srcSched = (typeof daySchedSourceRec === 'function') ? daySchedSourceRec(iso) : prevSched;
+        schedStart = srcSched.schedStart || ''; schedEnd = srcSched.schedEnd || '';
+        sStartDate = srcSched.schedStartDate || ''; sEndDate = srcSched.schedEndDate || '';
+        // r205: a derived scheduled window follows the edited tour (6c); an open inline 8i is the window in use
+        if (typeof readSchedTimes === 'function' && document.getElementById('dayStart')) {
+          var rs = readSchedTimes(false);
+          if (rs && rs.start && rs.end) { schedStart = rs.start; schedEnd = rs.end; sStartDate = rs.startDate || sStartDate; sEndDate = rs.endDate || sEndDate; }
+          else if (!schedStart) { schedStart = ''; }
+        }
       }
       var timesSet = !!(start && end);
       if (start && wStartDate) wEndDate = E.suggestEndDate(wStartDate, start, wEndDate, end || start) || wEndDate;
@@ -23854,6 +24112,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         S.overtime = E.syncExtraOT(S.overtime, iso, { extra: false }, uid());
         S.overtime = E.syncWorkedOT(S.overtime, iso, null, uid());
         S.overtime = E.syncEndOT(S.overtime, iso, '', 0, '', uid());
+        // r209: a full-day leave removes the day's linked overtime, including a travel-time-only entry (same as normal linked OT).
+        S.overtime = S.overtime.filter(function (o) { return !(o.travelOnly && (o.linkedEnd === iso || o.linkedTour === iso || o.linkedDate === iso)); });
       } else if (!addEntry) {
         var had = S.overtime.some(function (o) { return o.linkedTour === iso; });
         if (tr.extra && !had) {
@@ -24637,11 +24897,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     otSchedStartMode: function (t) {
       var mode = t.dataset.v === 'default' ? 'default' : 'actual';
       var box = document.getElementById('otSchedBox');
-      if (box) { delete box.dataset.frozen; delete box.dataset.user; }
+      if (box) { delete box.dataset.frozen; delete box.dataset.user; box.dataset.schedLock = '1'; box.dataset.keepShown = '1'; } // r205: an explicit choice is kept, and 8i stays visible
       otSyncSchedModeUI(mode);
       otFillSchedFromMode(mode, otReadWorked(), ((document.getElementById('otDate') || {}).value || ''));
       otSchedError('');
       otPreview();
+      if (typeof otInlineActive === 'function' && otInlineActive() && document.getElementById('dayEnd') && typeof updateEnd === 'function') updateEnd(false); // r205: keep the 6c overtime caption in step with 8i
     },
     otFillTour: function (t) {
       var iso = ((document.getElementById('otDate') || {}).value || ''), w = otDefaultWin(iso);
@@ -24654,7 +24915,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         var c = document.getElementById('otSchedStart'), d = document.getElementById('otSchedEnd');
         if (c) c.value = w.start || ''; if (d) d.value = w.end || '';
         setDateCap('otSchedStartDate', w.startDate); setDateCap('otSchedEndDate', w.endDate);
-        var sb = document.getElementById('otSchedBox'); if (sb) sb.dataset.user = '1';
+        var sb = document.getElementById('otSchedBox'); if (sb) { sb.dataset.user = '1'; sb.dataset.schedLock = '1'; }
         otSyncSchedModeUI('default');
       }
       otPreview();
@@ -24944,6 +25205,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       toast('Category saved');
     },
     otIncMode: function (t) { otIncSetMode(t.dataset.m === 'eot' ? 'eot' : 'time'); },
+    otAuthMode: function (t) { otAuthSetMode(t.dataset.m === 'override' ? 'override' : 'default'); },
     sigClear: function () { var cv = document.getElementById('sigPad'); sigDraft = { s: [] }; if (cv) sigDraw(cv, sigDraft); sigStore(sigDraft); },
     sigSave: function () { sigStore(sigDraft || { s: [] }); toast(S.profile && S.profile.signature ? 'Signature saved' : 'Draw your signature first'); },
     otSave: function () {
@@ -25405,8 +25667,27 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     otInlineCollapse: function () { otInlineCollapse(); },
     otEditDetails: function (t) {
       var iso = t.dataset.iso, box = document.getElementById('tourBox'), wr = readWorkedTimes();
+      if (!iso) { var sb0 = document.getElementById('seBox'); if (sb0 && sb0.dataset.d !== '' && sb0.dataset.d != null) iso = E.toISO(+sb0.dataset.d); }
       wr.start = E.normTime(wr.start) || ''; wr.end = E.normTime(wr.end) || '';
-      if (!wr.start || !wr.end) return toast('Enter start and end times first');
+      // r208: with 0:00 overtime the button is still shown; open the inline details on a draft (never stored in S.overtime).
+      var openDraft = function () {
+        var host = document.getElementById('otInlineDetails');
+        if (host && host.dataset.open === '1' && host.querySelector('#otForm')) { otInlineCollapse(); return; }
+        var rdoOt = !!(box && box.dataset.add !== '1' && box.dataset.rdo === '1' && box.dataset.status === 'work');
+        var addE = !!(box && box.dataset.add === '1');
+        var draft = { id: '', date: iso, mode: 'times' };
+        if (addE) draft.linkedEntry = box.dataset.eid || '';
+        else if (rdoOt) draft.linkedTour = iso;
+        else draft.linkedEnd = iso;
+        if (addE && !draft.linkedEntry) delete draft.linkedEntry;
+        if (wr.start) { draft.workStart = wr.start; draft.workStartDate = wr.startDate || iso; }
+        if (wr.end) { draft.workEnd = wr.end; draft.workEndDate = wr.endDate || ''; }
+        var tour = S.tours[iso] || {};
+        if (tour.schedStart) { draft.schedStart = tour.schedStart; draft.schedEnd = tour.schedEnd || ''; draft.schedStartDate = tour.schedStartDate || ''; draft.schedEndDate = tour.schedEndDate || ''; }
+        otInlineOpen(draft);
+        if (host) host.dataset.draft = '1';
+      };
+      if (!wr.start || !wr.end) { if (otInlineChromePermanent()) return openDraft(); return toast('Enter start and end times first'); }
       if (wr.start && wr.end && !wr.endDate) wr.endDate = E.suggestEndDate(wr.startDate || iso, wr.start, wr.endDate || '', wr.end);
       if (box && box.dataset.add === '1') {
         var eid = box.dataset.eid || uid(); box.dataset.eid = eid;
@@ -25415,7 +25696,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         var evs = workedVS(ent, readSchedTimes(true));
         S.overtime = E.syncEntryOT(S.overtime, iso, ent, evs, uid());
         var e1 = S.overtime.filter(function (o) { return o.linkedEntry === eid; })[0];
-        if (e1) otInlineOpen(e1); else toast('No overtime to edit yet');
+        if (e1) otInlineOpen(e1); else if (otInlineChromePermanent()) openDraft(); else toast('No overtime to edit yet');
         return;
       }
       if (box && box.dataset.rdo === '1' && box.dataset.status === 'work') {
@@ -25424,7 +25705,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         var tr = E.dayTour(E.toDay(iso), mySquad().id, tourOpts());
         S.overtime = E.syncExtraOT(S.overtime, iso, tr, uid());
         var e2 = S.overtime.filter(function (o) { return o.linkedTour === iso; })[0];
-        if (e2) otInlineOpen(e2); else toast('No overtime to edit yet');
+        if (e2) otInlineOpen(e2); else if (otInlineChromePermanent()) openDraft(); else toast('No overtime to edit yet');
         return;
       }
       var sc = readSchedTimes(false);
@@ -25434,7 +25715,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       S.tours[iso] = Object.assign({}, prevT, { start: wr.start, end: wr.end, startDate: wr.startDate || iso, endDate: wr.endDate || '', timesSet: true, updated: new Date().toISOString() });
       S.overtime = E.syncWorkedOT(S.overtime, iso, (vs && vs.kind === 'ot') ? vs : null, uid(), !!prevT.countSameDay);
       var e3 = S.overtime.filter(function (o) { return o.linkedEnd === iso; })[0];
-      if (e3) otInlineOpen(e3); else toast('No overtime to edit yet');
+      if (e3) otInlineOpen(e3); else if (otInlineChromePermanent()) openDraft(); else toast('No overtime to edit yet');
     },
     calDefault: function (t) {
       var v = t.dataset.v; if (v !== 'google' && v !== 'apple') return;
@@ -26207,7 +26488,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   document.addEventListener('input', function (ev) { /* r180p */
     if (ev.target.id === 'pdVenNew') { if (pdVen) { pdVen.text = ev.target.value; pdVenRefresh(); } return; }
     if (/^otSched(Start|End)$/.test(ev.target.id))
- { var sb = document.getElementById('otSchedBox'); if (sb) sb.dataset.user = '1'; otSchedError(''); }
+ { var sb = document.getElementById('otSchedBox'); if (sb) { sb.dataset.user = '1'; sb.dataset.schedLock = '1'; } otSchedError(''); }
     if (/^ot(Start|End|Hours|Date|CashH|SchedStart|SchedEnd|CashFrom|CashTo|TimeFrom|TimeTo|TimeDur|WorkedDur|Total)$/.test(ev.target.id)) otPreview();
     if (ev.target.id === 'otTypeInput') {
       var tfld = document.getElementById('otTypeField'); if (tfld) tfld.dataset.touched = '1';
