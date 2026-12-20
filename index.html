@@ -10457,7 +10457,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   try { E.otStamp(S, Date.now()); } catch (e) {} // r176: baseline for OT guideline sync (no timestamp change on an untouched install)
   var T = E.today(), tp = E.parts(T);
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-403ec9f23dea'; }
+  function buildTag() { return 'Build r180 · patrol-391f3ea523a2'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, payOpen: {}, calPeek: null, calPeekPicker: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -16758,7 +16758,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (NAV.stack && NAV.stack.length) return navBack();
     var backToMenu = !!NAV.fromMenu && !!sheetRoot.firstElementChild;
     navBack();
-    if (backToMenu && !sheetRoot.firstElementChild) openDrawer();
+    if (backToMenu && !sheetRoot.firstElementChild) { openDrawer(); restoreMenuScroll(); }
   }
   function closeSheet() {
     var prev = NAV.stack[NAV.stack.length - 1];
@@ -23216,7 +23216,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function pedSyncCurrent() { var l = pedSorted(); if (!l.length) return; var c = l[0], n = pedSnap(S.profile || {}, c.effective); ['rank', 'firstName', 'lastName', 'middleInitial', 'shieldNumber', 'taxNumber', 'refNumber', 'command'].forEach(function (k) { c[k] = n[k]; }); }
   var pedRecsExpanded = false;
   function pedRowHtml(r, total) {
-    var canDel = total > 1 && !r.current;
+    var canDel = total > 1; // local: the current record can be deleted too (not when it is the only record)
     return '<div class="pedsrow" data-id="' + esc(r.id) + '"><button type="button" class="pedsmain" data-act="pedOpen" data-id="' + esc(r.id) + '"><span class="pedstop"><span class="pedsrt">' + esc(r.rank || 'Not set') + '</span><span class="pedscmd">' + esc(r.command ? abbrCmd(r.command) : 'Not set') + '</span><span class="pedsdate">' + esc(pedFmt(r.effective) || 'No date') + '</span></span>' + (r.current ? '<span class="pedcur">Current</span>' : '') + '</button>' +
       '<button type="button" class="btn sm pedrb" data-act="pedEditRec" data-id="' + esc(r.id) + '" aria-label="Edit record">Edit</button>' +
       '<button type="button" class="btn sm danger pedrb" data-act="pedDelRec" data-id="' + esc(r.id) + '" aria-label="Delete record"' + (canDel ? '' : ' disabled aria-disabled="true" title="' + (total === 1 ? 'The only record cannot be deleted' : 'The current record cannot be deleted') + '"') + '>Delete</button></div>';
@@ -23350,7 +23350,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (r.effective) { var byEff = hist.filter(function (x) { return x.effective === r.effective; })[0]; if (byEff) return byEff; }
     return null;
   }
-  function pedRecordSheet(id, edit) {
+  var pedDetailEditId = null; // local: 24B detail page of an earlier record, Edit in the header
+  function pedRecordSheet(id, edit, fromDetail) {
     var r = pedRecords().filter(function (x) { return x.id === id; })[0]; if (!r) return;
     var hr = pedHistMatch(r);
     var note = '<div class="muted" id="pedRecNote" style="font-size:13px;margin:2px 0 8px">Effective ' + esc(pedFmt(r.effective) || 'not set') + (r.current ? ' &middot; current' : ' &middot; earlier record (history)') + '</div>';
@@ -23358,6 +23359,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (!edit) {
       var extraChart = hr && hr.chart ? '<div class="pedfrow"><span class="k">' + pedNo(13) + 'Chart</span><span class="v">' + esc((E.chartInfo(hr.chart, U()) || {}).name || hr.chart) + '</span></div>' : '';
       openSheet('Profile record', note + '<div class="pedfull" data-sec="24b" id="pedRecordFull">' + pedFieldsHtml(r) + extraChart + '</div>', 'Profile');
+      if (!r.current) { // local: small Edit left of the close X on an earlier record's detail page
+        var xa = document.querySelectorAll('#sheetRoot .sheet .shead-acts'), ax = xa[xa.length - 1];
+        if (ax) { var eb = document.createElement('button'); eb.type = 'button'; eb.className = 'btn sm'; eb.id = 'pedDetailEditBtn'; eb.setAttribute('data-act', 'pedDetailEdit'); eb.setAttribute('data-id', r.id); eb.textContent = 'Edit'; eb.style.cssText = 'min-height:32px;padding:2px 10px;font-size:13px'; ax.insertBefore(eb, ax.querySelector('button.x')); }
+      }
       NAV.pending = null; return;
     }
     var locked = pedShieldLocked(r.rank);
@@ -23377,7 +23382,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '<div class="pedfld"><label for="peEff">' + pedNo(12) + 'Effective date' + pedStar(true) + '</label><input id="peEff" type="date" class="dateIn" value="' + esc(r.effective || '') + '"></div>' +
       chartRow +
       '<button type="button" class="btn primary block" data-act="pedRecSave" data-id="' + esc(r.id) + '" id="pedRecSave" style="min-height:44px;margin-top:8px">Save</button><div class="pederr" id="peErr" role="alert" hidden></div></div>';
-    openSheet('Edit profile record', h, 'Profile');
+    if (fromDetail) h = h.replace('id="pedRecSave"', 'id="pedRecSave" data-from-detail="1"') + '<button type="button" class="btn block" data-act="pedDetailCancel" data-id="' + esc(r.id) + '" id="pedDetailCancel" style="min-height:44px;margin-top:8px">Cancel</button>';
+    openSheet(fromDetail ? 'Profile record' : 'Edit profile record', h, 'Profile');
     NAV.pending = null;
   }
   function pedRecSave(id) {
@@ -23418,15 +23424,46 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     Object.keys(vals).forEach(function (k) { st[k] = vals[k]; });
     st.effective = ef;
     if (r.current) pedSyncCurrent(), st.effective = ef;
-    save(); render(); settingsSheet('profile'); toast('Profile record saved');
+    save(); render();
+    var fromDet = document.getElementById('pedRecSave') && document.getElementById('pedRecSave').dataset.fromDetail === '1';
+    if (fromDet && pedRecords().some(function (x) { return x.id === r.id; })) pedRecordSheet(r.id); else settingsSheet('profile');
+    toast('Profile record saved');
   }
   function pedDelAsk(id) {
     var list = pedRecords(), r = list.filter(function (x) { return x.id === id; })[0]; if (!r) return;
     if (list.length <= 1) { toast('The only profile record cannot be deleted'); return; }
-    if (r.current) { toast('The current profile record cannot be deleted'); return; }
+    if (r.current) {
+      choiceDlg({ title: "You're deleting the most current record. Do you want to proceed?", body: '<p style="margin:0">The next most recent profile record becomes the current record, and your profile uses its details.</p>',
+        choices: [{ id: 'yes', label: 'Yes', danger: true }, { id: 'no', label: 'No' }],
+        onChoice: function (c) { if (c === 'yes') pedDeleteCurrent(id); } });
+      var noBtn = document.getElementById('cfmNo'); if (noBtn) { noBtn.hidden = true; noBtn.style.display = 'none'; }
+      return;
+    }
     choiceDlg({ title: 'Delete this profile record?', body: '<p style="margin:0">Delete the record <b>' + esc([r.rank, r.command ? abbrCmd(r.command) : ''].filter(Boolean).join(' \u00b7 ')) + '</b>, effective ' + esc(pedFmt(r.effective) || 'no date') + '? This cannot be undone.</p>',
       choices: [{ id: 'del', label: 'Delete record', danger: true }],
       onChoice: function (c) { if (c !== 'del') return; var pg = pedPages(); var dd = pg.filter(function (x) { return x.id === id && x.srcHist; })[0]; if (dd) { if (!Array.isArray(S.profile.pedHistDropped)) S.profile.pedHistDropped = []; S.profile.pedHistDropped.push(dd.srcHist); } S.profile.pedigreePages = pg.filter(function (x) { return x.id !== id; }); save(); render(); settingsSheet('profile'); toast('Profile record deleted'); } });
+  }
+  // local: delete the current profile record; the next most recent record becomes current and its data becomes the profile.
+  function pedDeleteCurrent(id) {
+    var list = pedRecords(); if (list.length <= 1) { toast('The only profile record cannot be deleted'); return; }
+    var p = S.profile || {}, pg = pedPages();
+    var dd = pg.filter(function (x) { return x.id === id && x.srcHist; })[0];
+    if (dd) { if (!Array.isArray(p.pedHistDropped)) p.pedHistDropped = []; if (p.pedHistDropped.indexOf(dd.srcHist) < 0) p.pedHistDropped.push(dd.srcHist); }
+    p.pedigreePages = pg.filter(function (x) { return x.id !== id; });
+    var nx = pedSorted()[0];
+    if (nx) {
+      var ro = C.ranks.filter(function (x) { return x.label === nx.rank; })[0];
+      if (ro) { p.rank = ro.id; p.rankOther = ''; } else if (nx.rank) { p.rank = 'other'; p.rankOther = nx.rank; } else { p.rank = ''; p.rankOther = ''; }
+      p.firstName = nx.firstName || ''; p.lastName = nx.lastName || ''; p.middleInitial = nx.middleInitial || '';
+      p.shieldNumber = nx.shieldNumber || ''; p.taxNumber = nx.taxNumber || ''; p.refNumber = nx.refNumber || '';
+      p.name = E.formatFullName(p) || '';
+      p.command = nx.command ? pedCmdResolve(nx.command) : null;
+      var hNow = Array.isArray(p.assignHist) && p.assignHist.length ? E.histAt(p.assignHist, E.toISO(T)) : null;
+      if (hNow) { if (p.rank) { hNow.rank = p.rank; hNow.rankOther = p.rankOther || ''; } hNow.command = p.command ? JSON.parse(JSON.stringify(p.command)) : null; }
+      E.syncHist(p);
+    }
+    save(); render(); settingsSheet('profile'); pedRecsExpanded = true; settingsSheet('profile');
+    toast('Current profile record deleted. The next most recent record is now current.');
   }
   function pedCopyAsk() {
     var today = E.toISO(E.today());
@@ -23443,6 +23480,58 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         S.settings = S.settings || {}; S.settings.otSlipDefault = np.otSlipDefault; save(); render();
         settingsSheet('profile'); toast('New profile page created, effective ' + pedFmt(eff));
       } });
+  }
+  // Local: Profile details > Add new asks for the new effective date, then opens the 9B edit form and asks whether to pre-fill.
+  function pedAddNewAsk() {
+    var today = E.toISO(E.today());
+    var picked = today; // choiceDlg removes the dialog before onChoice runs, so keep the chosen date here
+    choiceDlg({ title: 'What is the new effective date of this entry?', body: '<label for="pedNewEff" style="font-weight:700">Effective date</label><input id="pedNewEff" type="date" class="dateIn" value="' + today + '" style="width:100%;min-height:40px">',
+      choices: [{ id: 'next', label: 'Next' }],
+      onChoice: function (id) {
+        if (id !== 'next') return;
+        var eff = picked;
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(eff)) { toast('Choose the effective date'); pedAddNewAsk(); return; }
+        pedAddNewOpenEdit(eff);
+      } });
+    setTimeout(function () {
+      var el = document.getElementById('pedNewEff'), nx = document.querySelector('#cfmDlg [data-choice="next"]'); if (!el || !nx) return;
+      var sync = function () { picked = el.value || ''; var okd = /^\d{4}-\d{2}-\d{2}$/.test(picked); nx.hidden = !okd; nx.disabled = !okd; };
+      el.addEventListener('input', sync); el.addEventListener('change', sync); sync();
+    }, 0);
+  }
+  function pedAddNewOpenEdit(eff) {
+    var w = document.getElementById('stProfEditWrap'), v = document.getElementById('stProfViewWrap'), b = document.getElementById('profEditBtn');
+    if (v) v.hidden = true; if (w) w.hidden = false;
+    if (b) { b.textContent = 'Hide'; b.setAttribute('aria-expanded', 'true'); }
+    choiceDlg({ title: 'Would you like to pre-fill with current data?', body: '<p style="margin:0">Yes fills the new entry with your most recent profile data. No starts with blank fields. Your previous profile stays in earlier profile records.</p>',
+      choices: [{ id: 'yes', label: 'Yes' }, { id: 'no', label: 'No' }],
+      onChoice: function (c) { if (c === 'yes' || c === 'no') pedAddNewCreate(eff, c === 'yes'); } });
+  }
+  function pedAddNewCreate(eff, prefill) {
+    var pages = pedPages(), p = S.profile || {};
+    if (!pages.length) { var first = pedSnap(p); first.created = 1; pages.push(first); }
+    else pedSyncCurrent();
+    var prev = pedSorted()[0] || {};
+    var np;
+    if (prefill) {
+      np = pedSnap(p, eff);
+      ['supervisorRankName', 'supervisorCommand', 'authorizingExecutive'].forEach(function (k) { np[k] = prev[k] || ''; });
+    } else {
+      np = { id: 'pd' + uid(), created: Date.now(), effective: eff, rank: '', firstName: '', lastName: '', middleInitial: '', shieldNumber: '', taxNumber: '', refNumber: '', command: '', supervisorRankName: '', supervisorCommand: '', authorizingExecutive: '' };
+      p.rank = ''; p.rankOther = ''; p.firstName = ''; p.lastName = ''; p.middleInitial = ''; p.shieldNumber = ''; p.taxNumber = ''; p.refNumber = ''; p.name = '';
+      p.command = null; p.hireDate = ''; p.promotionDate = ''; p.retirementDate = '';
+    }
+    np.effective = eff; np.created = Math.max(Date.now(), (+prev.created || 0) + 1);
+    np.otSlipDefault = otSlipDefault();
+    pages.push(np);
+    S.settings = S.settings || {}; S.settings.otSlipDefault = np.otSlipDefault;
+    save(); render(); settingsSheet('profile');
+    var w = document.getElementById('stProfEditWrap'), v = document.getElementById('stProfViewWrap'), b = document.getElementById('profEditBtn');
+    if (v) v.hidden = true; if (w) w.hidden = false;
+    if (b) { b.textContent = 'Hide'; b.setAttribute('aria-expanded', 'true'); }
+    var ef = document.getElementById('stEff'); if (ef) ef.value = eff;
+    if (w && w.scrollIntoView) w.scrollIntoView({ block: 'start' });
+    toast(prefill ? 'New profile entry started, pre-filled, effective ' + pedFmt(eff) : 'New blank profile entry started, effective ' + pedFmt(eff));
   }
   function chartInfoSummaryHtml(curRec) {
     var curCi = curRec && curRec.chart ? E.chartInfo(curRec.chart, U()) : null;
@@ -23571,7 +23660,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         (canChangePassword() ? drRow('pwChangeOpen', 'drPw', 'Change password') + drRow('recoveryEmailOpen', 'drRec', 'Recovery email', { small: 'Used to reset your password' }) : '') +
         drRow('menuVerified', 'drVerified', 'Verified access', { badge: (isDirectoryAdmin() ? '<span class="vdir-badge" id="dirAccessBadge"' + (CL.dirPendingCount ? '' : ' hidden') + '>' + (CL.dirPendingCount ? CL.dirPendingCount : '') + '</span>' : '') }) +
         (CS.role === 'admin' ? drRow('adminOpen', 'drAdmin', 'Admin: Beta users', { badge: '<span class="drbadge">Admin</span>' }) : '') +
-        keepToggleHtml('dr') +
+        '' + /* local: 'Keep me signed in' hidden from the menu; still on the sign-in page */
         drRow('authSignOut', 'drSignOut', 'Sign out', { red: true }) + '</div>';
       h += drSec('privacy', 'Privacy &amp; security') + '<div class="drgrp" id="drPrivacy">' +
         drRow('menuSyncInfo', 'drSyncInfo', 'Cloud sync', { small: 'Backs up your schedule &amp; chores' }) +
@@ -23596,6 +23685,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var x = document.getElementById('drClose'); if (x) { try { x.focus({ preventScroll: true }); } catch (e) {} }
     if (CL.enabled && CS.uid) refreshDirAccess(false);
   }
+  // local: remember the menu scroll position while a page opened from the menu is shown, and restore it on Back.
+  var menuScrollTop = 0;
+  function rememberMenuScroll() { var s = document.getElementById('drScroll'); if (s) menuScrollTop = s.scrollTop; }
+  function restoreMenuScroll() { var s = document.getElementById('drScroll'); if (s && menuScrollTop) { s.scrollTop = menuScrollTop; if (window.requestAnimationFrame) requestAnimationFrame(function () { var s2 = document.getElementById('drScroll'); if (s2) s2.scrollTop = menuScrollTop; }); } }
+  document.addEventListener('click', function (e) { var d = document.getElementById('drawerRoot'); if (d && d.firstElementChild && e.target && d.contains(e.target)) rememberMenuScroll(); }, true);
   function closeDrawer() {
     var d = document.getElementById('drawerRoot'); if (!d || !d.firstElementChild) return;
     d.innerHTML = '';
@@ -23641,7 +23735,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var row = function (k, x, n) { x = x == null ? '' : String(x).trim(); return '<div class="pedfrow"><span class="k">' + pedNo(n) + k + '</span>' + (x ? '<span class="v">' + esc(x) + '</span>' : '<span class="none">Not set</span>') + '</div>'; };
     var rk = pf.rank === 'other' && pf.rankOther ? pf.rankOther : (E.rankLabel(pf) || '');
     var cmd = pf.command ? abbrCmd(pf.command) : (typeof pf.commandText === 'string' ? pf.commandText : '');
-    return row('Rank', rk, 1) + row('First name', pf.firstName, 2) + row('Last name', pf.lastName, 3) + row('Middle initial', E.normMiddleInitial(pf.middleInitial || ''), 4) +
+    return row('Rank', rk, 1) + row('First name', pf.firstName, 2) + row('Last name', pf.lastName, 3) + (function () { var mi = E.normMiddleInitial(pf.middleInitial || ''); return '<div class="pedfrow"><span class="k">' + pedNo(4) + 'Middle initial</span>' + (mi ? '<span class="v">' + esc(mi) + '</span>' : '<span class="v">-</span>') + '</div>'; })() +
       row('Shield number', pf.shieldNumber, 5) + row('Tax number', pf.taxNumber, 6) + row('Reference number', pf.refNumber, 7) + row('Command', cmd, 8) +
       row('Effective date', pedFmt(ped && ped.effective), 9) + row('Hire date', pedFmt(pf.hireDate), 10) + row('Most recent promotion date', pedFmt(pf.promotionDate), 11) + row('Scheduled retirement date', pedFmt(pf.retirementDate), 12);
   }
@@ -23701,7 +23795,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var supHtml = '<h3 id="supHead" style="margin-top:16px">Supervisor &amp; authorizing executive</h3>' +
       '<div class="sup-sum-card" id="supSumCard"><div class="sup-sum-txt"><div class="sup-sum-lbl">Supervisor</div><div class="sup-sum-val' + (supNameDisp ? '' : ' none') + '" id="supSumName">' + esc(supNameDisp || 'Not set') + '</div></div>' +
       '<button type="button" class="btn sm" data-act="supViewToggle" id="supEditBtn" aria-expanded="false" aria-controls="supViewWrap">View</button></div>' +
-      '<div class="profedit-wrap profview-wrap" id="supViewWrap" hidden><div class="profedit-head"><span>Supervisor details</span><button type="button" class="btn sm" data-act="supViewEdit" id="supViewEditBtn">Edit</button></div><div id="supViewFields">' + supViewFieldsHtml(curPed) + '</div></div>' +
+      '<div class="profedit-wrap profview-wrap" id="supViewWrap" hidden><div class="profedit-head"><span>Supervisor details</span><button type="button" class="btn sm" data-act="supViewEdit" id="supViewEditBtn">Edit</button></div><div class="pedfull" id="supViewFields">' + supViewFieldsHtml(curPed) + '</div></div>' +
       '<div class="profedit-wrap" id="supEditWrap" hidden><div class="profedit-head"><span>Edit supervisor</span><button type="button" class="btn sm" data-act="supEditDone" id="supEditDoneBtn">Done</button></div>' +
       '<div class="pedfld"><label for="supInName">Supervisor rank/name</label><input id="supInName" autocomplete="off" placeholder="Not set" value="' + esc(supNameDisp) + '"></div>' +
       '<div class="pedfld"><label for="supInCmd">Supervisor command</label><input id="supInCmd" autocomplete="off" placeholder="Not set" value="' + esc(abbrCmd(String(curPed.supervisorCommand || '').trim())) + '"></div>' +
@@ -23747,14 +23841,16 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         '<div class="field"><textarea id="bkText" style="min-height:120px;font-size:12px;font-family:monospace">' + esc(backupText()) + '</textarea></div>' +
         '<div class="row"><button class="btn sm" data-act="bkCopy">Copy</button><button class="btn sm" data-act="bkLoad">Restore from text</button></div></details>',
         !!ui.fold9g) +
-      '<div id="x15Sec"' + (E.isPduCommand((recAt(T) || {}).command || (S.profile && S.profile.command)) ? '' : ' hidden') + '><h3 style="margin-top:20px" id="x15Head" data-sec="9h">Extra 15 minutes (PDU)</h3><div class="muted" style="font-size:13px;margin-bottom:8px">Detective Duty Schedule (Misc. 2135-4A): PM 9:15 and AM 8:15 on the listed dates. See each year\'s ranges by month and team, and change any of them.</div><button class="btn block" data-act="x15Open">Extra 15 minutes (PDU) ranges&hellip;</button></div>' +
+      '<div id="x15Sec"' + (E.isPduCommand((recAt(T) || {}).command || (S.profile && S.profile.command)) ? '' : ' hidden') + '><h3 style="margin-top:20px" id="x15Head" data-sec="9h">Extra 15 minutes (PDU)</h3><button type="button" class="pedtoggle" data-act="x15Fold" id="x15FoldBtn" aria-expanded="' + (ui.fold9h ? 'true' : 'false') + '" aria-controls="x15FoldBody" style="border:1px solid var(--line);border-radius:12px;margin:4px 0 8px"><span id="x15FoldLbl">' + (ui.fold9h ? 'Hide' : 'Show') + ' Extra 15 minutes (PDU)</span><span class="pedtchev" id="x15FoldChev" aria-hidden="true">' + (ui.fold9h ? '&#9652;' : '&#9662;') + '</span></button><div id="x15FoldBody"' + (ui.fold9h ? '' : ' hidden') + '><div class="muted" style="font-size:13px;margin-bottom:8px">Detective Duty Schedule (Misc. 2135-4A): PM 9:15 and AM 8:15 on the listed dates. See each year\'s ranges by month and team, and change any of them.</div><button class="btn block" data-act="x15Open">Extra 15 minutes (PDU) ranges&hellip;</button></div></div>' +
       settingsFold('syncHead', '9j', 'Calendar sync',
         '<div class="muted" style="font-size:13px;margin-bottom:8px">Export a file of your schedule to Apple or Google Calendar. This is a one-time snapshot; it does not stay in sync.</div><div id="syncWrap">' + syncPanel() + '</div>',
         !!ui.fold9j) +
-      '<h3 style="margin-top:20px" data-sec="9l">Default calendar</h3><div class="muted" style="font-size:13px;margin-bottom:8px">Used when you tap <b>Add to calendar</b> on a day. Change this any time. A one-off add cannot be taken back; subscribe (below) is the way to keep a calendar up to date.</div>' +
+      '<h3 style="margin-top:20px" data-sec="9l">Default calendar</h3>' +
       '<div class="seg" id="stCalSeg">' +
         '<button type="button" class="' + ((s.defaultCalendar || 'google') === 'google' ? 'on' : '') + '" data-act="calDefault" data-v="google">Google</button>' +
         '<button type="button" class="' + ((s.defaultCalendar || 'google') === 'apple' ? 'on' : '') + '" data-act="calDefault" data-v="apple">Apple</button></div>' +
+      '<button type="button" class="pedtoggle" data-act="cal9lFold" id="cal9lFoldBtn" aria-expanded="' + (ui.fold9l ? 'true' : 'false') + '" aria-controls="cal9lFoldBody" style="border:1px solid var(--line);border-radius:12px;margin:8px 0"><span id="cal9lFoldLbl">' + (ui.fold9l ? 'Hide' : 'Show') + ' default calendar details</span><span class="pedtchev" id="cal9lFoldChev" aria-hidden="true">' + (ui.fold9l ? '&#9652;' : '&#9662;') + '</span></button><div id="cal9lFoldBody"' + (ui.fold9l ? '' : ' hidden') + '><div class="muted" style="font-size:13px;margin-bottom:8px">Used when you tap <b>Add to calendar</b> on a day. Change this any time. A one-off add cannot be taken back; subscribe (below) is the way to keep a calendar up to date.</div>' +
+      '</div>' +
       '<h3 style="margin-top:20px" data-sec="9m">Subscribe to calendar</h3>' + calendarSubscribeHtml() +
       '<button class="btn danger block" data-act="reset" data-sec="9k" style="margin-top:20px">Erase all data</button>' +
       '<p class="build-tag muted" id="appBuildTag">' + buildTag() + '</p>' +
@@ -24312,9 +24408,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     },
     pedCopy: function () { pedCopyAsk(); },
     // Profile details Add new: same flow as + New record in Profile records.
-    profViewAddNew: function () { pedCopyAsk(); },
+    profViewAddNew: function () { pedAddNewAsk(); },
     pedOpen: function (t) { pedRecordSheet(t.dataset.id); },
     pedEditRec: function (t) { pedTopOpen = true; pedRecordSheet(t.dataset.id, true); },
+    pedDetailEdit: function (t) { pedRecordSheet(t.dataset.id, true, true); },
+    pedDetailCancel: function (t) { pedRecordSheet(t.dataset.id); },
     pedDelRec: function (t) { pedDelAsk(t.dataset.id); },
     pedRecSave: function (t) { pedRecSave(t.dataset.id); },
     pedBack: function () { pedListSheet(); },
@@ -24325,6 +24423,16 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     menuSyncInfo: function () { syncInfoSheet(); },
     menuVerified: function () { if (isDirectoryAdmin()) dirAccessAdminSheet(); else goVerifiedAccess(); },
     settings: function () { settingsSheet('profile'); }, // r182d: the in-page 'Settings' buttons (finish your profile / hire date) open the Profile screen
+    cal9lFold: function () { // local: 9L details collapsed by default; toggles open/closed
+      ui.fold9l = !ui.fold9l; var b = document.getElementById('cal9lFoldBody'), t = document.getElementById('cal9lFoldBtn'), l = document.getElementById('cal9lFoldLbl'), c = document.getElementById('cal9lFoldChev');
+      if (b) b.hidden = !ui.fold9l; if (t) t.setAttribute('aria-expanded', ui.fold9l ? 'true' : 'false');
+      if (l) l.textContent = (ui.fold9l ? 'Hide' : 'Show') + ' default calendar details'; if (c) c.innerHTML = ui.fold9l ? '&#9652;' : '&#9662;';
+    },
+    x15Fold: function () { // local: 9H collapsed by default; toggles open/closed
+      ui.fold9h = !ui.fold9h; var b = document.getElementById('x15FoldBody'), t = document.getElementById('x15FoldBtn'), l = document.getElementById('x15FoldLbl'), c = document.getElementById('x15FoldChev');
+      if (b) b.hidden = !ui.fold9h; if (t) t.setAttribute('aria-expanded', ui.fold9h ? 'true' : 'false');
+      if (l) l.textContent = (ui.fold9h ? 'Hide' : 'Show') + ' Extra 15 minutes (PDU)'; if (c) c.innerHTML = ui.fold9h ? '&#9652;' : '&#9662;';
+    },
     settingsFold: function (t) {
       var id = t.dataset.id, body = document.getElementById(id + 'Body'), chev = t.querySelector('.sfoldchev');
       var open = !(body && !body.hidden);
@@ -26323,7 +26431,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       if (lbHere) S.settings.leaveBalances = lb;
       var wasProf = !hiddenProf;
       if (wasProf) pedSyncCurrent();
-      save(); closeSheet(); render(); var negWarnSet = leaveNegAlert(negBeforeSet); toast(negWarnSet ? 'Settings saved \u00b7 ' + negWarnSet : 'Settings saved', negWarnSet ? 7000 : 0);
+      save(); var savedFromProfile = !hiddenProf && !!document.querySelector('.stpart[data-part="profile"]'); closeSheet(); render(); if (savedFromProfile) openDrawer(); /* local: Save settings on Profile (9B) returns to the right-side menu */ var negWarnSet = leaveNegAlert(negBeforeSet); toast(negWarnSet ? 'Settings saved \u00b7 ' + negWarnSet : 'Settings saved', negWarnSet ? 7000 : 0);
     },
     histNew: function () { histEditor(null); },
     histEdit: function (t) { histEditor(E.sortHist(S.profile.assignHist).filter(function (r) { return r.id === t.dataset.id; })[0] || null); },
