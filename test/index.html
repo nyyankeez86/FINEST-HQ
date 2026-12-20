@@ -805,13 +805,25 @@ html[data-theme="dark"] .subsqpill.on{background:var(--chip-on,#6D28D9);border-c
 .steadyrdo-field{margin:0}
 .steadyrdo-field label{display:block;font-size:12.5px;font-weight:600;color:var(--muted,#5b6575);margin:0 0 4px}
 .steadyrdosel{display:block;width:100%;box-sizing:border-box;min-height:44px;height:44px;padding:0 12px;border:1.5px solid #cbd5e1;border-radius:10px;background:#fff;color:var(--ink,#0f172a);font:inherit;font-size:15px;font-weight:700}
-.flipcard{margin-top:10px;padding:10px 12px;border:1.5px solid #7C3AED;border-radius:12px;background:#faf5ff}
+.flipcard{margin:10px 0;padding:10px 12px;border:1.5px solid #7C3AED;border-radius:12px;background:#faf5ff}
 .flipq{font-size:13px;font-weight:700;color:var(--ink,#0f172a);margin-bottom:8px}
 .flipcard .flipseg button{min-height:40px;font-weight:800}
+/* r211: Days 0800 / 4x12 1600 are two separate buttons with a clear gap (always, selected or not) */
+.flipcard .flipseg.seg{background:transparent;padding:0;gap:12px;border-radius:0}
+.flipcard .flipseg.seg button{background:#fff;border:1.5px solid #cbd5e1;border-radius:10px}
+.flipcard .flipseg.seg button.on{background:var(--chip-on,var(--navy));border-color:var(--chip-on,var(--navy));color:var(--chip-on-fg,#fff)}
+html[data-theme="dark"] .flipcard .flipseg.seg{background:transparent}
+html[data-theme="dark"] .flipcard .flipseg.seg button{background:var(--input-bg,#121821);color:var(--ink);border-color:var(--line,#2c394c)}
+html[data-theme="dark"] .flipcard .flipseg.seg button.on{background:var(--chip-on,#6D28D9);border-color:var(--chip-on,#6D28D9);color:var(--chip-on-fg,#fff)}
 .flipcard .flipseg button.on::before{content:"\2713\00a0";font-weight:900}
 .flipnote{font-size:12px;line-height:1.4;margin-top:8px}
-.pdupanel .teams button.on::before{content:"\2713\00a0";font-weight:900}
-.t12panel .seg button,.t17panel .seg button{min-height:40px}
+.t12panel .seg,.t17panel .seg{display:flex;gap:12px;background:transparent;padding:0;border-radius:0}
+.t12panel .seg button,.t17panel .seg button{flex:1;min-height:36px;height:36px;border-radius:999px;border:1.5px solid #cbd5e1;background:#fff;color:var(--ink,#0f172a);font-weight:800;font-size:13px;box-shadow:none;padding:0}
+.t12panel .seg button.on,.t17panel .seg button.on{background:#0f172a;border-color:#0f172a;color:#fff;box-shadow:none}
+.t12panel .seg button.on::before,.t17panel .seg button.on::before{content:none}
+html[data-theme="dark"] .t12panel .seg,html[data-theme="dark"] .t17panel .seg{background:transparent}
+html[data-theme="dark"] .t12panel .seg button,html[data-theme="dark"] .t17panel .seg button{background:var(--input-bg,#121821);color:var(--ink);border-color:var(--line,#2c394c)}
+html[data-theme="dark"] .t12panel .seg button.on,html[data-theme="dark"] .t17panel .seg button.on{background:var(--chip-on,#6D28D9);border-color:var(--chip-on,#6D28D9);color:var(--chip-on-fg,#fff)}
 html[data-theme="dark"] .altbtn,html[data-theme="dark"] .steadyrdosel{background:var(--input-bg,#121821);color:var(--ink);border-color:var(--line,#2c394c)}
 html[data-theme="dark"] .altbtn.on{background:var(--chip-on,#6D28D9);border-color:var(--chip-on,#6D28D9);color:var(--chip-on-fg,#fff)}
 html[data-theme="dark"] .steadyrdosel option{background:var(--input-bg,#121821);color:var(--ink)}
@@ -826,19 +838,21 @@ html[data-theme="dark"] .pdupanel{border-color:#7c5cbf}
 html[data-theme="dark"] .t12panel,html[data-theme="dark"] .t17panel{border-color:var(--line);background:var(--soft,#151c27)}
 html[data-theme="dark"] .steadypanel .muted,html[data-theme="dark"] .pdupanel .muted,html[data-theme="dark"] .flippanel .muted,html[data-theme="dark"] .t12panel .muted,html[data-theme="dark"] .t17panel .muted{color:#c5d0e0}
 html[data-theme="dark"] .steadypanel label,html[data-theme="dark"] .t12panel > label,html[data-theme="dark"] .t17panel > label,html[data-theme="dark"] .steadypanel .field label{color:var(--ink)}
-.pdupanel .teams button.on{background:var(--chip-on,#0b1f3a);color:var(--chip-on-fg,#fff);border-color:var(--chip-on,#0b1f3a)}
-.pdupanel .teams button.on::before{content:"\2713\00a0";font-weight:900}
 .sqpick > button.on::before{content:"\2713\00a0";font-weight:900}
-html[data-theme="dark"] .pdupanel .teams button{background:var(--input-bg,#121821);color:var(--ink);border-color:var(--line)}
-html[data-theme="dark"] .pdupanel .teams button.on{background:var(--chip-on,#6D28D9);color:var(--chip-on-fg,#fff);border-color:var(--chip-on,#6D28D9)}
 .t12panel,.t17panel{margin-top:2px;padding:12px;border:1.5px solid var(--line,#e5e7eb);border-radius:14px;background:#fff}
 .t12panel > label,.t17panel > label{display:block;font-weight:700;font-size:13px;margin:0 0 8px;color:var(--navy,#0b1f3a)}
 .t12panel .t12seg,.t17panel .t17seg{margin:0}
 .pdupanel{margin-top:2px;padding:10px;border:2px solid #5818F8;border-radius:12px;background:#f3eeff}
-.pdupanel .teams{display:grid;grid-template-columns:1fr;gap:6px}
-.pdupanel .teams button{min-height:48px;border-radius:10px;border:2px solid #c7d2fe;background:#fff;font-weight:800;font-size:15px;text-align:left;padding:6px 12px;cursor:pointer;display:flex;align-items:center;gap:10px}
-.pdupanel .teams button.on{border-color:var(--ink);background:#0f172a;color:#fff}
-.pdupanel .teams small{font-weight:600;font-size:12px;opacity:.85;margin-left:auto}
+.pdupanel .teams{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pdupanel .teams button{min-height:60px;height:60px;border-radius:16px;border:2px solid #c7d2fe;background:#fff;color:var(--ink,#0f172a);font-weight:800;font-size:13px;text-align:center;padding:4px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;box-sizing:border-box}
+.pdupanel .teams .pdu-hd{display:inline-flex;align-items:center;justify-content:center;gap:5px;font-weight:800;font-size:13px;line-height:1.1;white-space:nowrap}
+.pdupanel .teams .cdot{width:11px;height:11px;border-radius:3px;border:1px solid rgba(0,0,0,.25);flex:none}
+.pdupanel .teams button.on{border-color:#0f172a;background:#0f172a;color:#fff}
+.pdupanel .teams button.on .cdot{border-color:rgba(255,255,255,.7)}
+.pdupanel .teams button.on::before{content:none}
+.pdupanel .teams small{font-weight:600;font-size:10px;opacity:.9;margin-left:0;white-space:nowrap;line-height:1.1}
+html[data-theme="dark"] .pdupanel .teams button{background:var(--input-bg,#121821);color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] .pdupanel .teams button.on{background:var(--chip-on,#6D28D9);color:var(--chip-on-fg,#fff);border-color:var(--chip-on,#6D28D9)}
 .cdot{display:inline-block;width:14px;height:14px;border-radius:4px;border:1px solid rgba(0,0,0,.25);vertical-align:-2px}
 .cell .tm{display:block;letter-spacing:0;font-size:9px;font-weight:700;opacity:.9;line-height:1.1}
 .pduinfo{border:2px solid #5818F8;background:#f3eeff;border-radius:12px;padding:10px 12px;margin:0 0 10px;font-size:14px}
@@ -3642,7 +3656,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     // Saved keys 12hr:a / 12hr:b keep their squad labels; only the off-day mapping and colors were corrected.
     // TODO: annual and paid hours and give-back for this chart are deferred.
     tour12: {
-      name: '12-hour tours',
+      name: '12-Hour Tours',
       cycle: 6,
       block: 3,
       anchor: '2026-12-31',
@@ -9391,7 +9405,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       out.push({ id: 'chart:' + key, group: group, label: info.name.replace(' \u00b7 ', ' - '), kind: 'chart', key: key });
     }
     unit(unitId).squads.forEach(function (sq) { addChart('Patrol', sq.id); });
-    CONFIG.tour12.squads.forEach(function (sq) { addChart('12-hour tours', tour12Key(sq.id)); });
+    CONFIG.tour12.squads.forEach(function (sq) { addChart('12-Hour Tours', tour12Key(sq.id)); });
     CONFIG.tour17.squads.forEach(function (sq) { addChart('17-Hour Tours', tour17Key(sq.id)); });
     CONFIG.steady.quickPairs.concat(CONFIG.steady.customPairs || []).forEach(function (a) { addChart('Steady RDO', steadyKey(a)); });
     CONFIG.pdu.teams.forEach(function (t) { addChart('PDU', pduKey(t.id)); });
@@ -10367,7 +10381,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   try { E.otStamp(S, Date.now()); } catch (e) {} // r176: baseline for OT guideline sync (no timestamp change on an untouched install)
   var T = E.today(), tp = E.parts(T);
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-test-d85800950b1c'; }
+  function buildTag() { return 'Build r180 · patrol-test-15a76f5357cc'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, payOpen: {}, calPeek: null, calPeekPicker: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -10423,7 +10437,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var m = v && String(v).trim() ? E.parseHM(String(v).trim()) : null;
     return m !== null && dayLenPicks().some(function (p) { return E.parseHM(p) === m; });
   }
-  function tourField(id, val, label, startId) {
+  function tourField(id, val, label, startId, hide) {
     if (id === 'dayLen') {
       // r199: dropdown instead of the preset button grid; the text box stays the stored value and shows only for Custom… (or a saved non-preset length).
       var custom = !!val && !dayLenIsPreset(val);
@@ -10435,7 +10449,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         '<input id="dayLen" class="tourIn" data-start="' + (startId || '') + '" inputmode="numeric" pattern="[0-9:]*" maxlength="5" autocomplete="off" placeholder="H:MM, e.g. 8:20" aria-label="Custom tour length for this day only" value="' + esc(val) + '"' + (custom ? '' : ' hidden') + '>' +
         '<div class="hint" id="' + id + 'Prev">' + DAYLEN_HINT + '</div></div>';
     }
-    return '<div class="field"><label for="' + id + '">' + label + '</label><input id="' + id + '" class="tourIn" data-start="' + (startId || '') + '" inputmode="numeric" pattern="[0-9:]*" maxlength="5" autocomplete="off" placeholder="H:MM, e.g. 8:15" value="' + esc(val) + '">' +
+    return '<div class="field" id="' + id + 'Field"' + (hide ? ' hidden' : '') + '><label for="' + id + '">' + label + '</label><input id="' + id + '" class="tourIn" data-start="' + (startId || '') + '" inputmode="numeric" pattern="[0-9:]*" maxlength="5" autocomplete="off" placeholder="H:MM, e.g. 8:15" value="' + esc(val) + '">' +
       '<div class="picks">' + C.tourPicks.map(function (p) { return '<button type="button" class="pick' + (p === val ? ' on' : '') + '" data-act="tourPick" data-for="' + id + '" data-v="' + p + '">' + p + '</button>'; }).join('') + '</div>' +
       '<div class="hint" id="' + id + 'Prev">Tap a standard tour or type digits: 815 &rarr; 8:15, 1700 &rarr; 17:00 (up to 24:00).</div></div>';
   }
@@ -11306,17 +11320,18 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '<div class="steadyalt">' +
       '<button type="button" class="altbtn' + (flip ? ' on' : '') + '" data-act="steadyAltPick" data-px="' + px + '" data-alt="yes" aria-pressed="' + (flip ? 'true' : 'false') + '">Yes</button>' +
       '<button type="button" class="altbtn' + (steady ? ' on' : '') + '" data-act="steadyAltPick" data-px="' + px + '" data-alt="no" aria-pressed="' + (steady ? 'true' : 'false') + '">No</button></div>' +
+      flipPanelHtml(px, flip ? c : null) +
       '<div class="field steadyrdo-field"><label for="' + px + 'SteadyRdo">Pick your RDOs</label>' +
       '<select id="' + px + 'SteadyRdo" class="steadyrdosel" data-px="' + px + '" aria-label="Pick your RDOs"><option value="">Choose RDOs&hellip;</option>' +
       STEADY_RDO_ORDER.map(function (a) { var pv = steadyPairVal(a); return '<option value="' + pv + '"' + (rdoVal === pv ? ' selected' : '') + '>' + E.DOW3[a] + '/' + E.DOW3[(a + 1) % 7] + '</option>'; }).join('') +
       extraOpt + '</select></div>' +
-      flipPanelHtml(px, flip ? c : null) + '</div>' +
+      '</div>' +
       '<button type="button" class="steadybtn' + (pdu ? ' on' : '') + '" data-act="chartPick" data-px="' + px + '" data-key="pdu" style="background:' + PDU.color + ';color:' + PDU.ink + '">PDU (Precinct Detective Squad)</button>' +
       '<div id="' + px + 'Pdu" class="pdupanel"' + (pdu ? '' : ' hidden') + '><div class="muted" style="font-size:13px;margin-bottom:6px">Pick your PDU team:</div><div class="teams">' +
       PDU.teams.map(function (t) { var k = E.pduKey(t.id), rc = PDU.colors[Object.keys(t.map).filter(function (x) { return t.map[x] === 'rdo'; })[0]];
-        return '<button type="button" class="' + (key === k ? 'on' : '') + '" data-act="chartPick" data-px="' + px + '" data-key="' + k + '" aria-pressed="' + (key === k ? 'true' : 'false') + '"><span class="cdot" style="background:' + rc.color + '"></span>' + esc(t.name) +
+        return '<button type="button" class="pdubub' + (key === k ? ' on' : '') + '" data-act="chartPick" data-px="' + px + '" data-key="' + k + '" aria-pressed="' + (key === k ? 'true' : 'false') + '"><span class="pdu-hd"><span class="cdot" style="background:' + rc.color + '"></span>' + esc(t.name) + '</span>' +
           '<small>' + ['blue', 'yellow', 'green'].map(function (x) { return PDU.colors[x].name[0] + '=' + (t.map[x] === 'rdo' ? 'RDO' : t.map[x].toUpperCase()); }).join(' ') + '</small></button>'; }).join('') + '</div></div>' +
-      '<button type="button" class="t12btn' + (t12 ? ' on' : '') + '" data-act="chartPick" data-px="' + px + '" data-key="12hr" style="background:#E83020;color:#fff">12-hour tours</button>' +
+      '<button type="button" class="t12btn' + (t12 ? ' on' : '') + '" data-act="chartPick" data-px="' + px + '" data-key="12hr" style="background:#E83020;color:#fff">12-Hour Tours</button>' +
       '<div id="' + px + 'T12" class="t12panel"' + (t12 ? '' : ' hidden') + '><label>Squad</label><div class="seg t12seg">' +
       C.tour12.squads.map(function (s) { var k = E.tour12Key(s.id); return '<button type="button" class="' + (key === k ? 'on' : '') + '" data-act="chartPick" data-px="' + px + '" data-key="' + k + '" aria-pressed="' + (key === k ? 'true' : 'false') + '">' + esc(s.name) + '</button>'; }).join('') + '</div></div>' +
       '<button type="button" class="t17btn' + (t17 ? ' on' : '') + '" data-act="chartPick" data-px="' + px + '" data-key="17hr" style="background:#5818F8;color:#fff">17-Hour Tours</button>' +
@@ -11378,13 +11393,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '<div class="field"><label>Your chart</label>' + chartPicker('onb', ui.onbChart || '') + '</div>' +
       '<div id="onbPduInfo" class="pduinfo"' + (/^pdu:/.test(ui.onbChart || '') ? '' : ' hidden') + '><b>PDU tours are set by your chart</b><div>' + shiftText('pm') + '</div><div>' + shiftText('am') + '</div><div class="muted" style="font-size:12.5px;margin-top:4px">A PM day moved to a morning tour (court, detailed out, training) still counts 9:00. You can change any single day from the calendar.</div></div>' +
       '<div class="field"><label for="onbEff">Effective date</label><input id="onbEff" type="date" class="dateIn" value=""><div class="hint">The date this rank, command and chart started. Leave blank to use your hire date. Add promotions and transfers later in Settings.</div><div class="err" id="onbEff-err"></div></div>' +
-      '<div id="onbTourWrap"' + (/^pdu:/.test(ui.onbChart || '') ? ' hidden' : '') + '>' + tourField('onbTour', '', 'Regular tour length', 'onbStart') +
+      '<div id="onbTourWrap"' + (/^pdu:/.test(ui.onbChart || '') ? ' hidden' : '') + '>' + tourField('onbTour', '', 'Regular tour length', 'onbStart', /^(pdu|12hr|17hr):/.test(ui.onbChart || '')) +
       '<div class="field"><label for="onbStart">Tour start time (optional)</label><input id="onbStart" class="timeIn" inputmode="numeric" pattern="[0-9:]*" maxlength="5" autocomplete="off" placeholder="HH:MM"><div class="hint">Lets the app show when your tour ends, including overnight tours.</div></div></div>' +
       '<div class="field"><label for="onbRate">Own hourly rate ($, optional)</label><input id="onbRate" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Leave blank to use the pay chart"><div class="hint">Leave blank and your rate comes from the pay chart for your rank, hire date and promotion date (P.O., Det., Sgt., S.D.S./S.S.A.). You can change this in Settings.</div></div>' +
       '<button class="btn primary block" data-act="onbSave">Get started</button></form></div>';
   }
 
-  function onbTourToggle(k) { var pdu = /^pdu/.test(k || ''), a = document.getElementById('onbTourWrap'), b = document.getElementById('onbPduInfo'); if (a) a.hidden = pdu; if (b) b.hidden = !pdu; }
+  function onbTourToggle(k) { var pdu = /^pdu/.test(k || ''), hideLen = /^(pdu|12hr|17hr)/.test(k || ''), a = document.getElementById('onbTourWrap'), b = document.getElementById('onbPduInfo'), f = document.getElementById('onbTourField'); if (a) a.hidden = pdu; if (b) b.hidden = !pdu; if (f) f.hidden = hideLen; }
   function peekLabel(peek) {
     if (!peek) return '';
     if (peek.kind === 'all') {
@@ -11405,7 +11420,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     E.unit(U()).squads.forEach(function (sq) {
       h += '<button type="button" class="pick' + onKey(sq.id) + '" data-act="calPeek" data-kind="chart" data-key="' + sq.id + '" style="background:' + sq.color + ';color:' + sq.ink + '">' + esc(sq.name) + '</button>';
     });
-    h += '</div><div class="peek-gl">12-hour tours</div><div class="picks">';
+    h += '</div><div class="peek-gl">12-Hour Tours</div><div class="picks">';
     C.tour12.squads.forEach(function (sq) {
       var k = E.tour12Key(sq.id);
       h += '<button type="button" class="pick' + onKey(k) + '" data-act="calPeek" data-kind="chart" data-key="' + k + '" style="background:' + sq.color + ';color:' + sq.ink + '">' + esc(sq.name) + '</button>';
@@ -16638,7 +16653,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       (function () { var b = E.chartDayBlock(d, sq.id, u); return b ? '<span class="daypos" data-sec="6l">' + esc(b.label) + '</span>' : ''; })() +
       '<button type="button" class="btn sm othersquads-btn" data-act="otherSquads" data-sec="6j" aria-expanded="false" aria-controls="otherSquads">Other squads</button>' +
       '<div id="otherSquads" class="othersquads-box" hidden>' +
-      '<span class="chip">Off (' + (sq.type === '17hr' ? '17-Hour Tours' : sq.type === '12hr' ? '12-hour tours' : 'patrol') + '): ' + off.map(function (s) { return s.name; }).join(', ') + '</span><span class="chip">Working: ' + work.map(function (s) { return s.short; }).join(' & ') + '</span>' +
+      '<span class="chip">Off (' + (sq.type === '17hr' ? '17-Hour Tours' : sq.type === '12hr' ? '12-Hour Tours' : 'patrol') + '): ' + off.map(function (s) { return s.name; }).join(', ') + '</span><span class="chip">Working: ' + work.map(function (s) { return s.short; }).join(' & ') + '</span>' +
       (sq.type === '12hr' || sq.type === '17hr' ? '' : '<span class="chip"><span class="cdot" style="background:' + dcol.color + '"></span>&nbsp;PDU ' + dcol.name + ': PM ' + pon.pm.short + ' · AM ' + pon.am.short + ' · ' + pon.rdo.short + ' off</span>') + '</div></div>';
     var entry = E.dayEntryOf(d, sq.id, tourOpts());
     var curOpt = E.dayEntryOption(entry.id) || { id: entry.id, label: entry.id, color: '#334155' };
@@ -23228,9 +23243,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
   function chartInfoSheet() {
     closeDrawer();
-    var r = recAt(T) || {}, pdu = /^pdu:/.test(r.chart || '');
+    var r = recAt(T) || {}, pdu = /^pdu:/.test(r.chart || ''), hideLen = /^(pdu|12hr|17hr):/.test(r.chart || '');
     openSheet('Chart Information', '<div class="field" data-sec="10e"><label>Chart</label>' + chartPicker('ci', r.chart || '', r.subSquad || '') + '</div>' +
-      '<div id="ciTourWrap" data-sec="10f"' + (pdu ? ' hidden' : '') + '>' + tourField('ciTour', E.fmtHM(r.tourLen || 480), 'Default tour length', 'ciStart') +
+      '<div id="ciTourWrap" data-sec="10f"' + (pdu ? ' hidden' : '') + '>' + tourField('ciTour', E.fmtHM(r.tourLen || 480), 'Default tour length', 'ciStart', hideLen) +
       '<div class="field"><label for="ciStart">Tour start time (optional)</label><input id="ciStart" class="timeIn" inputmode="numeric" pattern="[0-9:]*" maxlength="5" autocomplete="off" placeholder="HH:MM" value="' + esc(r.tourStart || '') + '"></div></div>' +
       '<div id="ciBalWrap">' + balancesHtml() + '</div>' +
       '<div class="savefoot"><button class="btn primary block" data-act="chartInfoSave" id="ciSave" style="min-height:44px">Save chart information</button></div>', 'Chart Information');
@@ -23749,7 +23764,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var rk = '<div class="field" data-sec="10c"><label for="heRank">Rank <span class="req">*</span></label><select id="heRank" data-pf="rank"><option value="">Choose rank&hellip;</option>' +
       C.ranks.map(function (r) { return '<option value="' + r.id + '"' + (base.rank === r.id ? ' selected' : '') + '>' + esc(r.label) + '</option>'; }).join('') + '</select><div class="err" id="heRank-err"></div></div>' +
       '<div class="field" id="heRankOtherWrap"' + (base.rank === 'other' ? '' : ' hidden') + '><label for="heRankOther">Rank / title <span class="req">*</span></label><input id="heRankOther" value="' + esc(base.rankOther || '') + '" placeholder="e.g. Assistant Chief"><div class="err" id="heRankOther-err"></div></div>';
-    var pduNow = /^pdu:/.test(base.chart || '');
+    var pduNow = /^pdu:/.test(base.chart || ''), hideLenNow = /^(pdu|12hr|17hr):/.test(base.chart || '');
     openSheet(isNew ? 'New entry: promotion / transfer' : 'Edit entry',
       '<div id="histEd" data-id="' + esc(rec ? rec.id : '') + '" data-prev="' + esc(prev ? prev.id : '') + '">' +
       (prev ? '<div class="histprev" id="histPrev" data-sec="10a"><div class="hp-t">' + (isNew ? 'Your previous entry' : 'Entry before this one') + ' &middot; effective ' + esc(fmt(E.toDay(prev.effective), 'mdy')) + '</div>' + histRows(prev) + '<div class="muted" style="font-size:12.5px;margin-top:4px">' + (isNew ? 'Everything below starts as a copy. Change what\'s new (rank, command, chart or tour) and set the date it starts.' : '') + '</div></div>' : '') +
@@ -23762,7 +23777,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '<div class="hint">Detectives in an investigative assignment do not accrue chart time.</div></div>' +
       cmdPicker('he', base.command, { sec: '10d' }) +
       '<div class="field" data-sec="10e"><label>Chart</label>' + chartPicker('he', base.chart || '', base.subSquad || '') + '</div>' +
-      '<div id="heTourWrap" data-sec="10f"' + (pduNow ? ' hidden' : '') + '>' + tourField('heTour', E.fmtHM(base.tourLen || 480), 'Default tour length', 'heStart') +
+      '<div id="heTourWrap" data-sec="10f"' + (pduNow ? ' hidden' : '') + '>' + tourField('heTour', E.fmtHM(base.tourLen || 480), 'Default tour length', 'heStart', hideLenNow) +
       '<div class="field"><label for="heStart">Tour start time (optional)</label><input id="heStart" class="timeIn" inputmode="numeric" pattern="[0-9:]*" maxlength="5" autocomplete="off" placeholder="HH:MM" value="' + esc(base.tourStart || '') + '"><div class="hint">Used for every day of this entry. You can still change one day from the calendar.</div></div></div>' +
       '<div class="hdiff" id="heDiff" role="status" aria-live="polite"></div>' +
       '<button class="btn block" data-act="histBack" style="margin-top:8px">Back to Settings</button></div>' +
@@ -24030,9 +24045,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         var tl17 = document.getElementById(px === 'he' ? 'heTour' : px === 'onb' ? 'onbTour' : px === 'ci' ? 'ciTour' : ''); if (tl17) { tl17.value = '17:00'; tourPrev(tl17.id); }
         var ts17 = document.getElementById(px === 'he' ? 'heStart' : px === 'onb' ? 'onbStart' : px === 'ci' ? 'ciStart' : ''); if (ts17) ts17.value = '06:00';
       }
-      if (px === 'onb') onbTourToggle(inp.value || (k === 'pdu' ? 'pdu:' : k === '12hr' ? '12hr:' : k === '17hr' ? '17hr:' : ''));
-      if (px === 'he') { var hw = document.getElementById('heTourWrap'); if (hw) hw.hidden = /^pdu/.test(inp.value || (k === 'pdu' ? 'pdu:' : '')); histDiffLine(); }
-      if (px === 'ci') { var cw = document.getElementById('ciTourWrap'); if (cw) cw.hidden = /^pdu/.test(inp.value || (k === 'pdu' ? 'pdu:' : '')); }
+      var effK = inp.value || (k === 'pdu' ? 'pdu:' : k === '12hr' ? '12hr:' : k === '17hr' ? '17hr:' : '');
+      if (px === 'onb') onbTourToggle(effK);
+      if (px === 'he') { var hw = document.getElementById('heTourWrap'), hf = document.getElementById('heTourField'); if (hw) hw.hidden = /^pdu/.test(effK); if (hf) hf.hidden = /^(pdu|12hr|17hr)/.test(effK); histDiffLine(); }
+      if (px === 'ci') { var cw = document.getElementById('ciTourWrap'), cf = document.getElementById('ciTourField'); if (cw) cw.hidden = /^pdu/.test(effK); if (cf) cf.hidden = /^(pdu|12hr|17hr)/.test(effK); }
       subSquadSync(px);
       syncHelpButtons(box);
       chartHint(px); if (px === 'onb') ui.onbChart = inp.value;
