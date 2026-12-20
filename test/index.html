@@ -2025,6 +2025,70 @@ html[data-theme="dark"] .ot7b-split{background:var(--card,#1a2230)}html[data-the
 .bk .bkacts{display:flex;gap:8px;margin-top:12px;position:sticky;bottom:0;background:var(--card,#fff);padding:8px 0}.bk .bkacts .btn{flex:1;min-height:44px;margin:0}
 </style>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<style id="r211-local-css">
+/* r211 local UI cleanup */
+.profsum-card,.sup-sum-card{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid var(--border,#dce2ec);border-radius:14px;background:var(--card-bg,#fff);margin-bottom:10px}
+.profsum-txt,.sup-sum-txt{min-width:0;flex:1}
+.profsum-l1{font-weight:800;font-size:16px;color:var(--ink,#0f172a);line-height:1.3;overflow-wrap:anywhere}
+.profsum-l2{font-size:14px;color:var(--muted,#64748b);margin-top:3px;line-height:1.3}
+.profsum-l2 b{color:var(--ink,#0f172a);font-weight:800}
+.sup-sum-lbl{font-size:12.5px;color:var(--muted,#64748b);font-weight:600;margin-bottom:2px}
+.sup-sum-val{font-size:16px;font-weight:800;color:var(--ink,#0f172a);overflow-wrap:anywhere}
+.sup-sum-val.none{color:var(--muted,#64748b);font-weight:600}
+.profsum-card .btn,.sup-sum-card .btn,.sigprev-card .btn,.ci-sum-card .btn,.balhead-row .btn,.tour-sum-row .btn,.profedit-head .btn{min-height:40px;min-width:64px;padding:0 14px;flex-shrink:0}
+.profedit-wrap{border:1px solid var(--border,#dce2ec);border-radius:14px;padding:10px 12px 12px;background:var(--card-bg,#fff);margin-bottom:12px}
+.profedit-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:8px;margin-bottom:6px;border-bottom:1px solid var(--border,#dce2ec)}
+.profedit-head span{font-weight:800;font-size:14px;color:var(--ink,#0f172a)}
+.profedit-wrap .pedfld{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--border,#eef1f6)}
+.profedit-wrap .pedfld[hidden]{display:none!important}
+.profedit-wrap .pedfld:last-of-type{border-bottom:0}
+.profedit-wrap .pedfld > label{flex:0 0 42%;font-size:13.5px;font-weight:700;color:var(--ink,#0f172a);margin:0;line-height:1.25}
+.profedit-wrap .pedfld > input,.profedit-wrap .pedfld > select,.profedit-wrap .pedfld > .pedcmdwrap{flex:1;min-width:0}
+.profedit-wrap .pedfld input,.profedit-wrap .pedfld select{min-height:40px;width:100%;box-sizing:border-box}
+.profedit-wrap .err{font-size:12px;margin-top:2px}
+.sighead-row{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.sighead-row h3{margin:0}
+.sigprev-card{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid var(--border,#dce2ec);border-radius:12px;background:var(--card-bg,#fff);cursor:pointer;min-height:76px}
+.sigprev-canvas{flex:1;min-width:0;max-width:250px;height:58px;display:block;pointer-events:none}
+.sigtap-btn{width:100%;min-height:76px;border:1.5px dashed var(--border,#cbd5e1);border-radius:12px;background:transparent;color:var(--muted,#475569);font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+.sigmodal-bg,.supmodal-bg{position:fixed;inset:0;z-index:960;background:rgba(15,23,42,.55);display:flex;align-items:flex-end;justify-content:center}
+.sigmodal-sheet,.supmodal-sheet{width:100%;max-width:540px;background:var(--sheet-bg,#fff);border-radius:20px 20px 0 0;padding:10px 16px 20px;box-shadow:0 -8px 32px rgba(0,0,0,.22);max-height:90vh;overflow-y:auto}
+.sigmodal-grab{width:42px;height:5px;border-radius:99px;background:var(--border,#cbd5e1);margin:0 auto 10px}
+.sigmodal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.sigmodal-head h3{margin:0;font-size:20px;font-weight:900;color:var(--ink,#0f172a)}
+.sigmodal-acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.sigmodal-acts .btn{min-height:42px}
+.supmodal-acts{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;margin-top:14px}
+.supmodal-acts .btn{min-height:44px}
+.ci-sum-card{border:1px solid var(--border,#dce2ec);border-left:4px solid var(--ci-accent,#1d4ed8);border-radius:14px;background:var(--card-bg,#fff);margin-bottom:14px;overflow:hidden}
+.ci-sum-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px}
+.ci-sum-main{display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-width:0}
+.ci-sum-name{font-weight:800;font-size:16px;color:var(--ink,#0f172a)}
+.ci-cur-pill{display:inline-block;padding:2px 8px;border-radius:999px;background:#dcfce7;color:#166534;font-size:12px;font-weight:700}
+.ci-hist-toggle{width:100%;min-height:40px;padding:8px 14px;border:0;border-top:1px solid var(--border,#dce2ec);background:transparent;display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:14px;color:var(--ink,#0f172a);cursor:pointer}
+.ci-hist-list{border-top:1px solid var(--border,#dce2ec)}
+.ci-hist-row{padding:10px 14px;border-bottom:1px solid var(--border,#eef1f6);display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;font-weight:600;color:var(--ink,#0f172a)}
+.ci-hist-row:last-child{border-bottom:0}
+.ci-hist-dt{font-size:12.5px;color:var(--muted,#64748b);font-weight:500}
+.sqpick > .scooterbtn{grid-column:1/-1;min-height:52px;background:#0f172a;color:#fff}
+.sqpick > .scooterpanel{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sqpick > .scooterpanel[hidden]{display:none}
+.sqpick > .scooterpanel > button{min-height:52px;border-radius:12px;border:3px solid transparent;font-weight:900;font-size:16px;cursor:pointer}
+.sqpick > .scooterpanel > button.on{border-color:var(--ink,#0f172a);box-shadow:0 0 0 2px #fff inset}
+.sqpick > .scooterpanel > button.on::before{content:"\2713\00a0";font-weight:900}
+.sqpick > .scooterpanel > .subsqrow{grid-column:1/-1}
+.sqpick > .chart-show-all-wrap{grid-column:1/-1;display:flex;justify-content:center;margin-top:4px}
+.sqpick > .chart-show-all-wrap[hidden]{display:none}
+.chart-show-all-btn{min-height:40px;padding:0 18px;border-radius:999px;border:1.5px solid var(--border,#94a3b8);background:var(--soft,#eef1f6);color:var(--ink,#0f172a);font-weight:800;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;box-shadow:0 1px 2px rgba(15,23,42,.08)}
+.tour-sum-row{display:flex;align-items:center;gap:10px}
+#ciTourPicks[hidden],.picks[hidden],#stProfEditWrap[hidden],#ciBalBody[hidden],#histSec9c[hidden],.sqpick > [hidden]{display:none!important}
+.tour-sum-row input{flex:1;min-width:0}
+.balhead-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;margin-bottom:6px}
+.balhead-row h3{margin:0}
+html[data-theme="dark"] .profsum-card,html[data-theme="dark"] .sup-sum-card,html[data-theme="dark"] .profedit-wrap,html[data-theme="dark"] .sigprev-card,html[data-theme="dark"] .ci-sum-card{background:var(--card,#1e293b);border-color:var(--border,#334155)}
+html[data-theme="dark"] .sigmodal-sheet,html[data-theme="dark"] .supmodal-sheet{background:var(--sheet-bg,#0f172a)}
+html[data-theme="dark"] .chart-show-all-btn{background:#1e293b;border-color:#64748b;color:#f8fafc}
+</style>
 <style id="testBarOffset">:root{--safe-top:calc(env(safe-area-inset-top, 0px) + 4px) !important}
 html body{padding-top:4px}
 .topstack{top:4px !important}
@@ -10381,7 +10445,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   try { E.otStamp(S, Date.now()); } catch (e) {} // r176: baseline for OT guideline sync (no timestamp change on an untouched install)
   var T = E.today(), tp = E.parts(T);
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-test-15a76f5357cc'; }
+  function buildTag() { return 'Build r180 · patrol-test-c5ec43348688'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, payOpen: {}, calPeek: null, calPeekPicker: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -10449,6 +10513,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         '<input id="dayLen" class="tourIn" data-start="' + (startId || '') + '" inputmode="numeric" pattern="[0-9:]*" maxlength="5" autocomplete="off" placeholder="H:MM, e.g. 8:20" aria-label="Custom tour length for this day only" value="' + esc(val) + '"' + (custom ? '' : ' hidden') + '>' +
         '<div class="hint" id="' + id + 'Prev">' + DAYLEN_HINT + '</div></div>';
     }
+    if (id === 'ciTour') {
+      return '<div class="field" id="' + id + 'Field"' + (hide ? ' hidden' : '') + '><label for="' + id + '">' + label + '</label>' +
+        '<div class="tour-sum-row"><input id="' + id + '" class="tourIn" data-start="' + (startId || '') + '" inputmode="numeric" pattern="[0-9:]*" maxlength="5" autocomplete="off" placeholder="H:MM, e.g. 8:15" value="' + esc(val) + '" readonly>' +
+        '<button type="button" class="btn sm" data-act="ciTourEditToggle" id="ciTourEditBtn" aria-expanded="false">Edit</button></div>' +
+        '<div class="picks" id="ciTourPicks" hidden>' + C.tourPicks.map(function (p) { return '<button type="button" class="pick' + (p === val ? ' on' : '') + '" data-act="tourPick" data-for="' + id + '" data-v="' + p + '">' + p + '</button>'; }).join('') + '</div>' +
+        '<div class="hint" id="' + id + 'Prev">Tap a standard tour or type digits: 815 &rarr; 8:15, 1700 &rarr; 17:00 (up to 24:00).</div></div>';
+    }
     return '<div class="field" id="' + id + 'Field"' + (hide ? ' hidden' : '') + '><label for="' + id + '">' + label + '</label><input id="' + id + '" class="tourIn" data-start="' + (startId || '') + '" inputmode="numeric" pattern="[0-9:]*" maxlength="5" autocomplete="off" placeholder="H:MM, e.g. 8:15" value="' + esc(val) + '">' +
       '<div class="picks">' + C.tourPicks.map(function (p) { return '<button type="button" class="pick' + (p === val ? ' on' : '') + '" data-act="tourPick" data-for="' + id + '" data-v="' + p + '">' + p + '</button>'; }).join('') + '</div>' +
       '<div class="hint" id="' + id + 'Prev">Tap a standard tour or type digits: 815 &rarr; 8:15, 1700 &rarr; 17:00 (up to 24:00).</div></div>';
@@ -10470,7 +10541,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function tourPrev(id) {
     var inp = document.getElementById(id), el = document.getElementById(id + 'Prev'); if (!inp || !el) return;
     var m = E.parseHM(inp.value), st = inp.dataset.start && document.getElementById(inp.dataset.start), sv = st ? E.normTime(st.value) || '' : '';
-    Array.prototype.forEach.call(inp.parentNode.querySelectorAll('.pick'), function (b) { b.classList.toggle('on', m !== null && E.parseHM(b.dataset.v) === m); });
+    var pfld = inp.closest ? (inp.closest('.field') || inp.parentNode) : inp.parentNode;
+    Array.prototype.forEach.call(pfld.querySelectorAll('.pick'), function (b) { b.classList.toggle('on', m !== null && E.parseHM(b.dataset.v) === m); });
     if (id === 'dayLen' && typeof syncDayLenSel === 'function') syncDayLenSel(false);
     if (!inp.value.trim()) { el.textContent = id === 'dayLen' && document.getElementById('dayLenSel') ? DAYLEN_HINT : 'Tap a standard tour or type digits: 815 → 8:15, 1700 → 17:00 (up to 24:00).'; el.style.color = ''; return; }
     var er = E.tourLenError(inp.value);
@@ -11099,11 +11171,16 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (x.left < 0) return '<div class="balrem neg" role="alert" data-state="neg">\u26a0 ' + lab + ' is negative: <b>' + esc(full) + '</b><div style="font-weight:500;font-size:12.5px">' + esc(calc) + '. You have used more than your starting balance. Check the number above.</div></div>';
     return '<div class="balrem" data-state="ok">Remaining <b>' + esc(full) + '</b><div style="font-weight:500;font-size:12.5px;color:var(--muted)">' + esc(calc) + '</div></div>';
   }
-  function balancesHtml() {
+  function balancesHtml(opts) {
+    opts = opts || {};
     var b = E.leaveBalances(S), list = E.shortLeaveEntries(S), dayMin = b.comp && b.comp.dayMinutes || E.bankDayMinutes(S);
-    return '<h3 style="margin-top:6px" id="balHead" data-sec="9e">Leave balances</h3><div class="muted" style="font-size:13px;margin-bottom:6px">Starting balances in hours and minutes (H:MM). Your balance goes down as you mark leave: Remaining = starting balance minus time used (whole days from the schedule plus partial time). 1 day = ' + E.fmtHM(dayMin) + ', your default tour length. These balances stay on this device and are not synced.</div><div class="balgrid">' +
+    var body = '<div class="muted" style="font-size:13px;margin-bottom:6px">Starting balances in hours and minutes (H:MM). Your balance goes down as you mark leave: Remaining = starting balance minus time used (whole days from the schedule plus partial time). 1 day = ' + E.fmtHM(dayMin) + ', your default tour length. These balances stay on this device and are not synced.</div><div class="balgrid">' +
       C.shortLeaveTypes.map(function (k) { var x = b[k]; return '<div class="balrow" data-bank="' + k + '" data-used="' + x.used + '" data-earned="' + x.earned + '" data-day="' + dayMin + '"><label for="lb-' + k + '">' + esc(C.shortLeaveLabels[k]) + '</label><input id="lb-' + k + '" inputmode="decimal" autocomplete="off" placeholder="H:MM" value="' + (x.set ? E.fmtHM(x.start) : '') + '" aria-describedby="lbrem-' + k + '"><div class="balinfo">' + bankLine(k, x, dayMin) + '</div><div id="lbrem-' + k + '" class="balremw" aria-live="polite">' + balRemHtml(k, x, dayMin) + '</div></div>'; }).join('') + '</div>' +
       (list.length ? '<details class="baldet"><summary>Early tour ends (' + list.length + ')</summary><div class="list">' + list.map(function (e) { return '<button type="button" class="item" data-act="day" data-d="' + E.toDay(e.iso) + '"><div class="main"><div class="t1">' + esc(fmt(E.toDay(e.iso), 'md')) + ' &middot; ' + E.fmtHM(e.minutes) + '</div><div class="t2">' + esc(C.shortLeaveLabels[e.type]) + (e.end ? ' &middot; ended ' + esc(e.end) : '') + '</div></div></button>'; }).join('') + '</div></details>' : '');
+    if (opts.collapsible) {
+      return '<div class="balhead-row" data-sec="9e"><h3 id="balHead">Leave balances</h3><button type="button" class="btn sm" data-act="ciBalToggle" id="ciBalEditBtn" aria-expanded="false">Edit</button></div><div id="ciBalBody" hidden>' + body + '</div>';
+    }
+    return '<h3 style="margin-top:6px" id="balHead" data-sec="9e">Leave balances</h3>' + body;
   }
   function svcLine(p) { var si = E.serviceInfo(p); return (si.service ? 'Service: <b>' + esc(si.service.text) + '</b>' : 'Leave promotion blank if you haven\'t been promoted.') + (si.inRank && si.service ? ' &middot; In rank: <b>' + esc(si.inRank.text) + '</b>' : '') + '<br>Used for your pay step and longevity.'; }
   // Command picker (precinct / PSA / transit district, or Other)
@@ -11160,10 +11237,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (!c || c.id === 'other') return c && c.id === 'other' ? '<div class="cmdcard"><div><b>Other / not listed</b></div><button type="button" class="btn sm" data-act="cmdClear" data-px="' + px + '">Change</button></div>' : '';
     var k = E.commandById(c.id);
     if (k && !k.address) { // address not published: the user types it
-      return '<div class="cmdcard"><div class="cmdtx"><b>' + esc(k.name) + '</b><span>Address not listed</span></div><button type="button" class="btn sm" data-act="cmdClear" data-px="' + px + '">Change</button></div>' +
+      return '<div class="cmdcard"><div class="cmdtx"><b>' + esc(abbrCmd(k)) + '</b><span>Address not listed</span></div><button type="button" class="btn sm" data-act="cmdClear" data-px="' + px + '">Change</button></div>' +
         '<div class="field cmdua"><label for="' + px + 'CmdUAddr">Command address</label><input id="' + px + 'CmdUAddr" class="acIn" data-ac="cmd" value="' + esc(c.address && c.id === k.id ? c.address : '') + '" placeholder="Street, city, ZIP" autocomplete="off"></div>';
     }
-    return '<div class="cmdcard"><div class="cmdtx"><b>' + esc(k ? k.name : c.name) + '</b><span>' + esc(c.address) + '</span></div><button type="button" class="btn sm" data-act="cmdClear" data-px="' + px + '">Change</button></div>';
+    return '<div class="cmdcard"><div class="cmdtx"><b>' + esc(abbrCmd(k || c)) + '</b><span>' + esc(c.address) + '</span></div><button type="button" class="btn sm" data-act="cmdClear" data-px="' + px + '">Change</button></div>';
   }
   function cmdResults(px, q) {
     var list = document.getElementById(px + 'CmdList'); if (!list) return; q = String(q || '').trim();
@@ -11303,16 +11380,46 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     w.hidden = false;
   }
   function subSquadRead(px) { var inp = document.getElementById(px + 'Chart'), hid = document.getElementById(px + 'SubSqVal'); return inp && hid && E.subSquadOk(inp.value, hid.value) ? hid.value : ''; }
+  function chartInitGroup(key) {
+    if (!key) return '';
+    if (key === 'scooter' || /^[123]$/.test(key)) return 'scooter';
+    if (key === 'steady' || /^steady:/.test(key) || /^flip:/.test(key)) return 'steady';
+    if (key === 'pdu' || /^pdu:/.test(key)) return 'pdu';
+    if (key === '12hr' || /^12hr:/.test(key)) return '12hr';
+    if (key === '17hr' || /^17hr:/.test(key)) return '17hr';
+    var c = E.parseChart(key);
+    if (!c) return '';
+    if (c.type === 'squad') return 'scooter';
+    if (c.type === 'steady' || c.type === 'flip') return 'steady';
+    return c.type || '';
+  }
+  function chartSyncInitOptions(px, activeGroup) {
+    var box = document.getElementById(px + 'ChartBox'); if (!box) return;
+    box.dataset.activeGroup = activeGroup || '';
+    var hasActive = !!activeGroup;
+    Array.prototype.forEach.call(box.querySelectorAll('[data-init-opt]'), function (b) {
+      b.hidden = hasActive && b.dataset.initOpt !== activeGroup;
+    });
+    var sc = document.getElementById(px + 'Scooter'); if (sc) sc.hidden = activeGroup !== 'scooter';
+    var saw = document.getElementById(px + 'ShowAllWrap'); if (saw) saw.hidden = !hasActive;
+  }
   function chartPicker(px, key, sub) {
-    var c = key ? E.parseChart(key) : null, steady = !!(c && c.type === 'steady'), flip = !!(c && c.type === 'flip'), steadyOpen = steady || flip;
+    var c = key ? E.parseChart(key) : null, scooter = !!(c && c.type === 'squad');
+    var steady = !!(c && c.type === 'steady'), flip = !!(c && c.type === 'flip'), steadyOpen = steady || flip;
     var pdu = !!(c && c.type === 'pdu'), t12 = !!(c && c.type === '12hr'), t17 = !!(c && c.type === '17hr');
+    var activeGroup = chartInitGroup(key);
+    var hid = function (g) { return (activeGroup && activeGroup !== g) ? ' hidden' : ''; };
     var rdoVal = steadyValFromChart(c), stdVals = STEADY_RDO_ORDER.map(steadyPairVal);
     var extraOpt = (rdoVal && stdVals.indexOf(rdoVal) < 0) ? '<option value="' + esc(rdoVal) + '" selected>' + esc(rdoVal.split('-').map(function (d) { return E.DOW3[+d] || d; }).join('/')) + '</option>' : '';
-    var h = '<div id="' + px + 'ChartBox"><div class="sqpick">' + E.unit(U()).squads.map(function (s) {
-      return '<button type="button" data-act="chartPick" data-px="' + px + '" data-key="' + s.id + '" class="' + (key === s.id ? 'on' : '') + '" style="background:' + s.color + ';color:' + s.ink + '">' + esc(s.name) + '</button>';
-    }).join('') +
+    var h = '<div id="' + px + 'ChartBox" data-active-group="' + esc(activeGroup) + '"><div class="sqpick">' +
+      '<button type="button" class="scooterbtn' + (scooter ? ' on' : '') + '" data-act="chartPick" data-px="' + px + '" data-key="scooter" data-init-opt="scooter"' + hid('scooter') + '>Scooter Chart<span class="sqchev" aria-hidden="true">' + (scooter ? ' &#9662;' : '') + '</span></button>' +
+      '<div id="' + px + 'Scooter" class="scooterpanel"' + (scooter ? '' : ' hidden') + '>' +
+      E.unit(U()).squads.map(function (s) {
+        return '<button type="button" data-act="chartPick" data-px="' + px + '" data-key="' + s.id + '" class="' + (key === s.id ? 'on' : '') + '" style="background:' + s.color + ';color:' + s.ink + '">' + esc(s.name) + '</button>';
+      }).join('') +
       subSquadHtml(px, key, sub) +
-      '<button type="button" class="steadybtn' + (steadyOpen ? ' on' : '') + '" data-act="chartPick" data-px="' + px + '" data-key="steady" style="background:' + C.steady.color + ';color:' + C.steady.ink + '">Steady RDO<span class="sqchev" aria-hidden="true">' + (steadyOpen ? ' &#9662;' : '') + '</span></button>' +
+      '</div>' +
+      '<button type="button" class="steadybtn' + (steadyOpen ? ' on' : '') + '" data-act="chartPick" data-px="' + px + '" data-key="steady" data-init-opt="steady" style="background:' + C.steady.color + ';color:' + C.steady.ink + '"' + hid('steady') + '>Steady RDO<span class="sqchev" aria-hidden="true">' + (steadyOpen ? ' &#9662;' : '') + '</span></button>' +
       '<div id="' + px + 'Steady" class="steadypanel"' + (steadyOpen ? '' : ' hidden') + '>' +
       '<div class="steadyhd"><div class="steadyq">Do you have alternating or flip-flop schedules?</div>' +
       '<button type="button" class="helpbtn" data-act="helpOpen" data-help-for="' + px + 'SteadyHelp" aria-label="Help: alternating or flip-flop schedules" aria-expanded="false" aria-haspopup="dialog">?</button></div>' +
@@ -11326,17 +11433,18 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       STEADY_RDO_ORDER.map(function (a) { var pv = steadyPairVal(a); return '<option value="' + pv + '"' + (rdoVal === pv ? ' selected' : '') + '>' + E.DOW3[a] + '/' + E.DOW3[(a + 1) % 7] + '</option>'; }).join('') +
       extraOpt + '</select></div>' +
       '</div>' +
-      '<button type="button" class="steadybtn' + (pdu ? ' on' : '') + '" data-act="chartPick" data-px="' + px + '" data-key="pdu" style="background:' + PDU.color + ';color:' + PDU.ink + '">PDU (Precinct Detective Squad)</button>' +
+      '<button type="button" class="steadybtn' + (pdu ? ' on' : '') + '" data-act="chartPick" data-px="' + px + '" data-key="pdu" data-init-opt="pdu" style="background:' + PDU.color + ';color:' + PDU.ink + '"' + hid('pdu') + '>PDU (Precinct Detective Squad)</button>' +
       '<div id="' + px + 'Pdu" class="pdupanel"' + (pdu ? '' : ' hidden') + '><div class="muted" style="font-size:13px;margin-bottom:6px">Pick your PDU team:</div><div class="teams">' +
       PDU.teams.map(function (t) { var k = E.pduKey(t.id), rc = PDU.colors[Object.keys(t.map).filter(function (x) { return t.map[x] === 'rdo'; })[0]];
         return '<button type="button" class="pdubub' + (key === k ? ' on' : '') + '" data-act="chartPick" data-px="' + px + '" data-key="' + k + '" aria-pressed="' + (key === k ? 'true' : 'false') + '"><span class="pdu-hd"><span class="cdot" style="background:' + rc.color + '"></span>' + esc(t.name) + '</span>' +
           '<small>' + ['blue', 'yellow', 'green'].map(function (x) { return PDU.colors[x].name[0] + '=' + (t.map[x] === 'rdo' ? 'RDO' : t.map[x].toUpperCase()); }).join(' ') + '</small></button>'; }).join('') + '</div></div>' +
-      '<button type="button" class="t12btn' + (t12 ? ' on' : '') + '" data-act="chartPick" data-px="' + px + '" data-key="12hr" style="background:#E83020;color:#fff">12-Hour Tours</button>' +
+      '<button type="button" class="t12btn' + (t12 ? ' on' : '') + '" data-act="chartPick" data-px="' + px + '" data-key="12hr" data-init-opt="12hr" style="background:#E83020;color:#fff"' + hid('12hr') + '>12-Hour Tours</button>' +
       '<div id="' + px + 'T12" class="t12panel"' + (t12 ? '' : ' hidden') + '><label>Squad</label><div class="seg t12seg">' +
       C.tour12.squads.map(function (s) { var k = E.tour12Key(s.id); return '<button type="button" class="' + (key === k ? 'on' : '') + '" data-act="chartPick" data-px="' + px + '" data-key="' + k + '" aria-pressed="' + (key === k ? 'true' : 'false') + '">' + esc(s.name) + '</button>'; }).join('') + '</div></div>' +
-      '<button type="button" class="t17btn' + (t17 ? ' on' : '') + '" data-act="chartPick" data-px="' + px + '" data-key="17hr" style="background:#5818F8;color:#fff">17-Hour Tours</button>' +
+      '<button type="button" class="t17btn' + (t17 ? ' on' : '') + '" data-act="chartPick" data-px="' + px + '" data-key="17hr" data-init-opt="17hr" style="background:#5818F8;color:#fff"' + hid('17hr') + '>17-Hour Tours</button>' +
       '<div id="' + px + 'T17" class="t17panel"' + (t17 ? '' : ' hidden') + '><label>Squad</label><div class="seg t17seg">' +
       C.tour17.squads.map(function (s) { var k = E.tour17Key(s.id); return '<button type="button" class="' + (key === k ? 'on' : '') + '" data-act="chartPick" data-px="' + px + '" data-key="' + k + '" aria-pressed="' + (key === k ? 'true' : 'false') + '">' + esc(s.name) + '</button>'; }).join('') + '</div></div>' +
+      '<div class="chart-show-all-wrap" id="' + px + 'ShowAllWrap"' + (activeGroup ? '' : ' hidden') + '><button type="button" class="chart-show-all-btn" data-act="chartShowAll" data-px="' + px + '" id="' + px + 'ShowAllBtn">Show all chart options <span aria-hidden="true">&#9662;</span></button></div>' +
       '</div><input type="hidden" id="' + px + 'Chart" value="' + esc(key || '') + '"><div class="hint" id="' + px + 'ChartHint"></div><div class="err" id="' + px + 'Chart-err"></div></div>';
     return h;
   }
@@ -16612,7 +16720,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }
     NAV.cur = p || { key: 'anon|' + title, fn: null };
     var pg = SHEET_PAGES[(NAV.cur.key || '').split('|')[0]] || '';
-    var back = NAV.stack.length ? '<button type="button" class="sback" data-act="navBack" id="sheetBack" aria-label="Back">&lsaquo; Back</button>' : '';
+    var back = '<button type="button" class="sback" data-act="navBack" id="sheetBack" aria-label="Back">&lsaquo; Back</button>';
     sheetRoot.innerHTML = '<div class="sheet-bg" data-act="sheetBg"><div class="sheet' + (back ? ' sub' : '') + '" role="dialog" aria-modal="true" aria-label="' + esc(title) + '"><div class="sbar"><button type="button" class="grab" data-act="closeSheet" aria-label="Close"></button><div class="shead"' + (pg ? ' data-sec="' + pg + '"' : '') + '>' + back + '<h3>' + esc(title) + '</h3><div class="shead-acts">' + sug + '<button class="x" data-act="closeSheet" aria-label="' + (back ? 'Close and go back' : 'Close') + '">&times;</button></div></div></div>' + body + '</div></div>';
     bindHelpTips(sheetRoot);
     syncNearestBtn();
@@ -22497,11 +22605,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   // Profile signature pad (9q). Strokes are stored as integer points on a 600 x 200 canvas; private (private_profile.prefs), never in user_records.
   function sigPadHtml() {
     var has = !!(S.profile && S.profile.signature && S.profile.signature.s && S.profile.signature.s.length);
-    return '<div class="pedgrp pedsig" id="pedSigBox" data-sec="9q"><h3 id="sigHead">OT slip signature</h3>' +
-      '<div class="muted" style="font-size:13px;margin-bottom:6px">Draw your signature with your finger, a stylus or a mouse. It goes on your overtime slips next to your rank. Kept private: on this device and in your own account only.</div>' +
-      '<div class="sigpad"><canvas id="sigPad" width="600" height="200" aria-label="Signature pad"></canvas><div class="sigline" aria-hidden="true"></div></div>' +
-      '<div class="row sigacts"><button type="button" class="btn" data-act="sigUndo" id="sigUndo">Undo</button><button type="button" class="btn" data-act="sigClear" id="sigClear">Clear</button><button type="button" class="btn primary" data-act="sigSave" id="sigSave">Save signature</button></div>' +
-      '<div class="hint" id="sigStat" role="status">' + (has ? 'Signature saved.' : 'No signature saved yet.') + '</div></div>';
+    var inner = has
+      ? '<div class="sigprev-card" data-act="sigOpenModal" id="sigPrevCard" role="button" tabindex="0" aria-label="Change OT slip signature"><canvas id="sigPreview" class="sigprev-canvas" width="600" height="200" aria-label="Saved signature preview"></canvas><button type="button" class="btn sm" data-act="sigOpenModal" id="sigChangeBtn">Change</button></div>'
+      : '<button type="button" class="sigtap-btn" data-act="sigOpenModal" id="sigTapToSign"><span aria-hidden="true">&#9998;</span> Tap to sign</button>';
+    return '<div class="pedgrp pedsig" id="pedSigBox" data-sec="9q"><div class="sighead-row"><h3 id="sigHead">OT slip signature</h3><button type="button" class="helpbtn" data-act="helpOpen" data-help-for="sig9qHelp" aria-label="Help: OT slip signature" aria-expanded="false" aria-haspopup="dialog">?</button></div>' +
+      '<div id="sig9qHelp" class="ot8jhelp-src" aria-hidden="true">Your signature goes on your overtime slips next to your rank. Tap the signature to sign or change it in a separate window. Kept private: on this device and in your own account only.</div>' +
+      inner + '</div>';
   }
   var sigDraft = null;
   function sigDraw(cv, sg) {
@@ -22513,16 +22622,35 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     S.profile = S.profile || {};
     if (sg && sg.s && sg.s.length) S.profile.signature = { v: 1, w: 600, h: 200, s: sg.s.map(function (st) { return st.slice(); }) }; else delete S.profile.signature;
     save(); if (typeof privEdited === 'function') privEdited();
-    var m = document.getElementById('sigStat'); if (m) m.textContent = S.profile.signature ? 'Signature saved.' : 'Signature cleared.';
+  }
+  function sigPreviewRefresh() {
+    var box = document.getElementById('pedSigBox');
+    if (box) { var tmp = document.createElement('div'); tmp.innerHTML = sigPadHtml(); var next = tmp.firstElementChild; if (next && box.parentNode) { box.parentNode.replaceChild(next, box); syncHelpButtons(next); } }
+    var pv = document.getElementById('sigPreview'); if (pv && S.profile && S.profile.signature) sigDraw(pv, S.profile.signature);
   }
   function sigPadInit() {
-    var cv = document.getElementById('sigPad'); if (!cv || cv.dataset.on) return; cv.dataset.on = '1';
+    var pv = document.getElementById('sigPreview'); if (pv && S.profile && S.profile.signature) sigDraw(pv, S.profile.signature);
+  }
+  function sigCloseModal() { var m = document.getElementById('sigModal'); if (m) m.remove(); sigDraft = null; }
+  function sigOpenModal() {
+    sigCloseModal();
+    var m = document.createElement('div'); m.id = 'sigModal'; m.className = 'sigmodal-bg';
+    m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-label', 'OT slip signature');
+    m.innerHTML = '<div class="sigmodal-sheet"><div class="sigmodal-grab" aria-hidden="true"></div>' +
+      '<div class="sigmodal-head"><h3>OT slip signature</h3><button type="button" class="x" data-act="sigCancel" aria-label="Close">&times;</button></div>' +
+      '<div class="muted" style="font-size:13.5px;margin-bottom:10px">Sign on the screen with your finger, a stylus or a mouse. Nothing changes on your profile until you tap Save.</div>' +
+      '<div class="sigpad"><canvas id="sigPad" width="600" height="200" aria-label="Signature pad"></canvas><div class="sigline" aria-hidden="true"></div></div>' +
+      '<div class="sigmodal-acts"><button type="button" class="btn" data-act="sigUndo" id="sigUndo">Undo</button><button type="button" class="btn" data-act="sigClear" id="sigClear">Clear</button><button type="button" class="btn" data-act="sigCancel" id="sigCancel">Cancel</button></div>' +
+      '<button type="button" class="btn primary block" data-act="sigSave" id="sigSave" style="min-height:44px;margin-top:10px">Save</button></div>';
+    m.addEventListener('click', function (ev) { if (ev.target === m) sigCloseModal(); });
+    document.body.appendChild(m);
+    var cv = document.getElementById('sigPad'); if (!cv) return;
     var cur = S.profile && S.profile.signature; sigDraft = { s: cur && cur.s ? cur.s.map(function (st) { return st.slice(); }) : [] }; sigDraw(cv, sigDraft);
     var drawing = null;
     function pt(ev) { var r = cv.getBoundingClientRect(); return [Math.round((ev.clientX - r.left) * cv.width / Math.max(1, r.width)), Math.round((ev.clientY - r.top) * cv.height / Math.max(1, r.height))]; }
     cv.addEventListener('pointerdown', function (ev) { ev.preventDefault(); try { cv.setPointerCapture(ev.pointerId); } catch (x) {} drawing = pt(ev); sigDraft.s.push(drawing.slice()); sigDraw(cv, sigDraft); });
     cv.addEventListener('pointermove', function (ev) { if (!drawing) return; ev.preventDefault(); var q = pt(ev), st = sigDraft.s[sigDraft.s.length - 1], lx = st[st.length - 2], ly = st[st.length - 1]; if (Math.abs(q[0] - lx) + Math.abs(q[1] - ly) < 3) return; st.push(q[0], q[1]); sigDraw(cv, sigDraft); });
-    function end() { if (!drawing) return; drawing = null; sigStore(sigDraft); }
+    function end() { if (!drawing) return; drawing = null; }
     cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end); cv.addEventListener('pointerleave', end);
   }
   function otFieldsHtml(e, opts) {
@@ -22884,10 +23012,28 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return ' <span class="payraise" id="payNextRaise">+$' + d.toLocaleString('en-US') + '/yr</span>';
   }
   function abbrCmd(s) {
-    return String(s || '')
-      .replace(/\bPrecinct\b/gi, 'PCT')
-      .replace(/\bTransit District\b/gi, 'TD')
-      .replace(/\bDetective Squad\b/gi, 'PDU');
+    if (!s) return '';
+    if (typeof s === 'object') {
+      if (s.abbr) return String(s.abbr);
+      if (s.id && typeof E !== 'undefined' && E.commandById) { var ko = E.commandById(s.id); if (ko && ko.abbr) return String(ko.abbr); }
+      s = s.name || '';
+    }
+    var t = String(s || '').trim(); if (!t) return '';
+    if (typeof CONFIG !== 'undefined' && CONFIG.commands) {
+      for (var i = 0; i < CONFIG.commands.length; i++) { var cc = CONFIG.commands[i]; if (cc.name === t && cc.abbr) return cc.abbr; }
+    }
+    var pm = t.match(/\(([^()]+)\)\s*$/);
+    if (pm) { var inside = pm[1].trim(); if (/^(\d+\s*(?:PCT|PDU)|TD\s*\d+|PSA\s*\d+)$/i.test(inside)) return inside.replace(/\s+/g, ' ').toUpperCase(); }
+    var mPdu = t.match(/^(\d+)(?:st|nd|rd|th)?\s+(?:(?:Precinct|PCT)\s+)?(?:Detective\s+Squad|PDU)$/i);
+    if (mPdu) return mPdu[1] + ' PDU';
+    var mPct = t.match(/^(\d+)(?:st|nd|rd|th)?\s+(?:Precinct|PCT)$/i);
+    if (mPct) return mPct[1] + ' PCT';
+    var mTd = t.match(/^Transit\s+District\s+(\d+)$/i);
+    if (mTd) return 'TD ' + mTd[1];
+    var mPsa = t.match(/^(?:Housing\s+)?PSA\s+(\d+)$/i);
+    if (mPsa) return 'PSA ' + mPsa[1];
+    var out = t.replace(/\bPrecinct\s+Detective\s+Squad\b/gi, 'PDU').replace(/\bPrecinct\b/gi, 'PCT').replace(/\bTransit\s+District\b/gi, 'TD').replace(/\bDetective\s+Squad\b/gi, 'PDU');
+    return out.replace(/\s+/g, ' ').trim();
   }
   function payStepDisplay(pl) {
     if (!pl) return '';
@@ -23090,11 +23236,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
   function pedCmdResolve(name, pickedId) {
     var k = pickedId ? E.commandById(pickedId) : null;
-    if (k && (k.name === name || abbrCmd(k.name) === name)) return { id: k.id, name: k.name, address: k.address || '' };
+    if (k && (k.name === name || abbrCmd(k) === name || abbrCmd(k.name) === name)) return { id: k.id, name: k.name, address: k.address || '' };
     var n = String(name || '').toLowerCase().replace(/\s+/g, ' ').trim();
     var m = CONFIG.commands.filter(function (c) {
       var cn = String(c.name).toLowerCase().replace(/\s+/g, ' ').trim();
-      return cn === n || abbrCmd(c.name).toLowerCase().replace(/\s+/g, ' ').trim() === n;
+      var ca = String(c.abbr || '').toLowerCase().replace(/\s+/g, ' ').trim();
+      return cn === n || (ca && ca === n) || abbrCmd(c).toLowerCase().replace(/\s+/g, ' ').trim() === n;
     });
     if (m.length === 1) return { id: m[0].id, name: m[0].name, address: m[0].address || '' };
     return { id: 'other', name: name, address: '' };
@@ -23173,23 +23320,43 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     openSheet('Pedigree records', '<div class="muted" style="font-size:13px;margin:2px 0 8px">Each pedigree page is kept as history. Tap a record to see all its fields.</div><div class="grp pedlist">' + pedSummaryHtml() + '</div>' +
       '<button type="button" class="btn block" data-act="pedCopy" id="pedCopyList" style="margin-top:12px;min-height:44px">+ Copy to new pedigree</button>', 'Pedigree');
   }
+  function pedHistMatch(r) {
+    var hist = (S.profile && Array.isArray(S.profile.assignHist)) ? S.profile.assignHist : [];
+    if (!hist.length || !r) return null;
+    if (r.srcHist) { var byId = hist.filter(function (x) { return x.id === r.srcHist; })[0]; if (byId) return byId; }
+    if (r.current) return E.histAt(hist, E.toISO(T));
+    if (r.effective) { var byEff = hist.filter(function (x) { return x.effective === r.effective; })[0]; if (byEff) return byEff; }
+    return null;
+  }
   function pedRecordSheet(id, edit) {
     var r = pedRecords().filter(function (x) { return x.id === id; })[0]; if (!r) return;
+    var hr = pedHistMatch(r);
     var note = '<div class="muted" id="pedRecNote" style="font-size:13px;margin:2px 0 8px">Effective ' + esc(pedFmt(r.effective) || 'not set') + (r.current ? ' &middot; current' : ' &middot; earlier record (history)') + '</div>';
-    var back = '<button type="button" class="btn" data-act="pedBack" id="pedBack" style="min-height:40px;margin:0 0 6px">&lsaquo; Back to Profile</button>';
-    if (!edit) { openSheet('Profile record', back + note + '<div class="pedfull" data-sec="24b" id="pedRecordFull">' + pedFieldsHtml(r) + '</div>', 'Profile'); return; }
+    NAV.pending = { key: 'pedRec|' + id + '|' + (edit ? '1' : '0') };
+    if (!edit) {
+      var extraChart = hr && hr.chart ? '<div class="pedfrow"><span class="k">' + pedNo(13) + 'Chart</span><span class="v">' + esc((E.chartInfo(hr.chart, U()) || {}).name || hr.chart) + '</span></div>' : '';
+      openSheet('Profile record', note + '<div class="pedfull" data-sec="24b" id="pedRecordFull">' + pedFieldsHtml(r) + extraChart + '</div>', 'Profile');
+      NAV.pending = null; return;
+    }
     var locked = pedShieldLocked(r.rank);
     var inp = function (f, label, val, attrs, n, star, extra) { return '<div class="pedfld"><label for="pe' + f + '">' + pedNo(n) + label + (star === 'shield' ? '<span id="peShieldStar"' + (locked ? ' hidden' : '') + '>' + pedStar(true) + '</span>' : pedStar(star)) + (extra || '') + '</label><input id="pe' + f + '" value="' + esc(val || '') + '" autocomplete="off"' + (attrs || '') + '></div>'; };
     var opts = C.ranks.map(function (x) { return '<option value="' + esc(x.label) + '"' + (r.rank === x.label ? ' selected' : '') + '>' + esc(x.label) + '</option>'; }).join('');
     if (r.rank && !C.ranks.some(function (x) { return x.label === r.rank; })) opts = '<option value="' + esc(r.rank) + '" selected>' + esc(r.rank) + '</option>' + opts;
-    var h = back + note + '<div class="pedform" data-sec="24b" id="pedRecForm" data-id="' + esc(r.id) + '">' +
+    var cmdRaw = r.command || '', cmdDisp = abbrCmd(cmdRaw);
+    var chartRow = hr ? '<div class="pedfld"><label for="peChart">' + pedNo(13) + 'Chart</label><select id="peChart">' +
+      ['1', '2', '3'].map(function (sqId) { var sq = E.unit(U()).squads.filter(function (s) { return s.id === sqId; })[0]; return '<option value="' + sqId + '"' + (hr.chart === sqId ? ' selected' : '') + '>' + esc(sq ? sq.name : ('Squad ' + sqId)) + '</option>'; }).join('') +
+      (hr.chart && !/^[123]$/.test(hr.chart) ? '<option value="' + esc(hr.chart) + '" selected>' + esc((E.chartInfo(hr.chart, U()) || {}).name || hr.chart) + '</option>' : '') +
+      '</select></div>' : '';
+    var h = note + '<div class="pedform" data-sec="24b" id="pedRecForm" data-id="' + esc(r.id) + '">' +
       '<div class="pedfld"><label for="peRank">' + pedNo(1) + 'Rank' + pedStar(true) + '</label><select id="peRank"><option value="">Choose rank&hellip;</option>' + opts + '</select></div>' +
       inp('First', 'First name', r.firstName, '', 2, true) + inp('Last', 'Last name', r.lastName, '', 3, true) + inp('MI', 'Middle initial', r.middleInitial, ' maxlength="1" autocapitalize="characters"', 4, false) +
       inp('Shield', 'Shield number', r.shieldNumber, ' inputmode="numeric"' + (locked ? ' disabled class="pedlocked"' : ''), 5, 'shield', '<small class="pedhint" id="peShieldNote"' + (locked ? '' : ' hidden') + '>Not used for lieutenant and above</small>') + inp('Tax', 'Tax number', r.taxNumber, ' inputmode="numeric"', 6, true) + inp('Ref', 'Reference number', r.refNumber, ' inputmode="numeric"', 7, false, '<small class="pedhint">Recommended</small>') +
-      '<div class="pedfld"><label for="peCmd">' + pedNo(8) + 'Command' + pedStar(true) + '</label><div class="pedcmdwrap"><input id="peCmd" class="pedcmdq" value="' + esc(r.command || '') + '" autocomplete="off" placeholder="Start typing: 75, Detective Bureau&hellip;"><div class="cmdlist pedcmdlist" id="peCmdList" hidden></div></div></div>' + inp('Sup', 'Supervisor rank/name', r.supervisorRankName, '', 9, false) + inp('SupCmd', 'Supervisor command', r.supervisorCommand, '', 10, false) + inp('Exec', 'Authorizing executive', r.authorizingExecutive, '', 11, false) +
+      '<div class="pedfld"><label for="peCmd">' + pedNo(8) + 'Command' + pedStar(true) + '</label><div class="pedcmdwrap"><input id="peCmd" class="pedcmdq" value="' + esc(cmdDisp) + '" data-orig-disp="' + esc(cmdDisp) + '" data-orig-raw="' + esc(cmdRaw) + '" autocomplete="off" placeholder="Start typing: 75, Detective Bureau&hellip;"><div class="cmdlist pedcmdlist" id="peCmdList" hidden></div></div></div>' + inp('Sup', 'Supervisor rank/name', r.supervisorRankName, '', 9, false) + inp('SupCmd', 'Supervisor command', r.supervisorCommand, '', 10, false) + inp('Exec', 'Authorizing executive', r.authorizingExecutive, '', 11, false) +
       '<div class="pedfld"><label for="peEff">' + pedNo(12) + 'Effective date' + pedStar(true) + '</label><input id="peEff" type="date" class="dateIn" value="' + esc(r.effective || '') + '"></div>' +
+      chartRow +
       '<button type="button" class="btn primary block" data-act="pedRecSave" data-id="' + esc(r.id) + '" id="pedRecSave" style="min-height:44px;margin-top:8px">Save</button><div class="pederr" id="peErr" role="alert" hidden></div></div>';
     openSheet('Edit profile record', h, 'Profile');
+    NAV.pending = null;
   }
   function pedRecSave(id) {
     var g = function (f) { var e = document.getElementById('pe' + f); return e ? e.value.trim() : ''; };
@@ -23207,8 +23374,22 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       p.firstName = vals.firstName; p.lastName = vals.lastName; p.middleInitial = vals.middleInitial;
       p.shieldNumber = vals.shieldNumber; p.taxNumber = vals.taxNumber; p.refNumber = vals.refNumber;
       p.name = E.formatFullName(p) || p.name;
-      var old = p.command && p.command.name ? p.command.name : '';
-      if (vals.command !== old) { var ce2 = document.getElementById('peCmd'); p.command = vals.command ? pedCmdResolve(vals.command, ce2 && ce2.dataset.cmdid) : null; }
+      var ce2 = document.getElementById('peCmd');
+      var unchangedCmd = ce2 && vals.command === (ce2.dataset.origDisp || '');
+      if (unchangedCmd) { vals.command = ce2.dataset.origRaw || (p.command && p.command.name ? p.command.name : vals.command); }
+      else { p.command = vals.command ? pedCmdResolve(vals.command, ce2 && ce2.dataset.cmdid) : null; if (p.command && p.command.name) vals.command = p.command.name; var hrc = E.histAt(p.assignHist, E.toISO(T)); if (hrc) hrc.command = p.command; }
+    } else {
+      var ce3 = document.getElementById('peCmd');
+      if (ce3 && vals.command === (ce3.dataset.origDisp || '')) { vals.command = ce3.dataset.origRaw || vals.command; }
+      else if (vals.command) { var rcmd = pedCmdResolve(vals.command, ce3 && ce3.dataset.cmdid); if (rcmd && rcmd.name) vals.command = rcmd.name; }
+    }
+    var hrEdit = pedHistMatch(r);
+    if (hrEdit) {
+      var ro2 = C.ranks.filter(function (x) { return x.label === vals.rank; })[0]; if (ro2) hrEdit.rank = ro2.id;
+      if (ef) hrEdit.effective = ef;
+      if (vals.command) hrEdit.command = pedCmdResolve(vals.command, document.getElementById('peCmd') && document.getElementById('peCmd').dataset.cmdid);
+      var peChartEl = document.getElementById('peChart'); if (peChartEl && peChartEl.value && E.validChartKey(peChartEl.value, U())) hrEdit.chart = peChartEl.value;
+      E.syncHist(p);
     }
     var pages = pedPages(); if (!pages.length) { var f0 = pedSnap(p); f0.created = 1; f0.id = r.id === 'live' ? f0.id : r.id; pages.push(f0); }
     var st = pages.filter(function (x) { return x.id === r.id; })[0] || pedSorted()[0];
@@ -23241,13 +23422,37 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         settingsSheet('profile'); toast('New profile page created, effective ' + pedFmt(eff));
       } });
   }
+  function chartInfoSummaryHtml(curRec) {
+    var curCi = curRec && curRec.chart ? E.chartInfo(curRec.chart, U()) : null;
+    var curName = curCi ? curCi.name : (curRec && curRec.chart ? curRec.chart : 'Not set');
+    if (curRec && curRec.subSquad && E.subSquadOk(curRec.chart, curRec.subSquad)) curName += ' \u00b7 ' + curRec.subSquad;
+    var accent = (curCi && curCi.color) ? curCi.color : '#1d4ed8';
+    var hist = E.sortHist((S.profile && S.profile.assignHist) || []).slice().reverse();
+    var earlier = hist.filter(function (x) { return x.id !== (curRec && curRec.id) && x.chart; });
+    var n = earlier.length;
+    var histToggle = n
+      ? '<button type="button" class="ci-hist-toggle" data-act="ciHistToggle" id="ciHistToggle" aria-expanded="false"><span id="ciHistLbl">Show ' + n + ' earlier ' + (n === 1 ? 'chart' : 'charts') + '</span><span id="ciHistChev" aria-hidden="true">&#9662;</span></button>' +
+        '<div class="ci-hist-list" id="ciHistList" hidden>' + earlier.map(function (x) {
+          var ci = E.chartInfo(x.chart, U()); var nm = ci ? ci.name : x.chart;
+          if (x.subSquad && E.subSquadOk(x.chart, x.subSquad)) nm += ' \u00b7 ' + x.subSquad;
+          return '<div class="ci-hist-row"><span>' + esc(nm) + '</span>' + (x.effective ? '<span class="ci-hist-dt">' + esc(pedFmt(x.effective)) + '</span>' : '') + '</div>';
+        }).join('') + '</div>'
+      : '';
+    return '<div class="field" style="margin-bottom:4px"><label>Chart</label>' +
+      '<div class="ci-sum-card" id="ciSumCard" style="--ci-accent:' + esc(accent) + '">' +
+      '<div class="ci-sum-top"><div class="ci-sum-main"><span class="ci-sum-name" id="ciSumName">' + esc(curName) + '</span><span class="ci-cur-pill">Current</span></div>' +
+      '<button type="button" class="btn sm" data-act="ciSumEdit" id="ciSumEditBtn">Edit</button></div>' +
+      histToggle + '</div></div>';
+  }
   function chartInfoSheet() {
     closeDrawer();
-    var r = recAt(T) || {}, pdu = /^pdu:/.test(r.chart || ''), hideLen = /^(pdu|12hr|17hr):/.test(r.chart || '');
-    openSheet('Chart Information', '<div class="field" data-sec="10e"><label>Chart</label>' + chartPicker('ci', r.chart || '', r.subSquad || '') + '</div>' +
-      '<div id="ciTourWrap" data-sec="10f"' + (pdu ? ' hidden' : '') + '>' + tourField('ciTour', E.fmtHM(r.tourLen || 480), 'Default tour length', 'ciStart', hideLen) +
+    var r = recAt(T) || {}, hideLen = /^(12hr|17hr):/.test(r.chart || '');
+    openSheet('Chart Information',
+      chartInfoSummaryHtml(r) +
+      '<div class="field" data-sec="10e"><label>Chart</label>' + chartPicker('ci', r.chart || '', r.subSquad || '') + '</div>' +
+      '<div id="ciTourWrap" data-sec="10f">' + tourField('ciTour', E.fmtHM(r.tourLen || 480), 'Default tour length', 'ciStart', hideLen) +
       '<div class="field"><label for="ciStart">Tour start time (optional)</label><input id="ciStart" class="timeIn" inputmode="numeric" pattern="[0-9:]*" maxlength="5" autocomplete="off" placeholder="HH:MM" value="' + esc(r.tourStart || '') + '"></div></div>' +
-      '<div id="ciBalWrap">' + balancesHtml() + '</div>' +
+      '<div id="ciBalWrap">' + balancesHtml({ collapsible: true }) + '</div>' +
       '<div class="savefoot"><button class="btn primary block" data-act="chartInfoSave" id="ciSave" style="min-height:44px">Save chart information</button></div>', 'Chart Information');
     chartHint('ci'); syncPickerPressed('ci'); tourPrev('ciTour');
   }
@@ -23257,7 +23462,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (rec && rec.id) {
       if (!ck || !E.validChartKey(ck, U())) return toast('Finish picking your chart option before saving');
       var tl = E.parseHM(g('ciTour')) || rec.tourLen;
-      var f = Object.assign({}, rec, { chart: ck, subSquad: subSquadRead('ci'), tourLen: tl, tourStart: /^pdu:/.test(ck) ? '' : (E.normTime(g('ciStart')) || '') });
+      var f = Object.assign({}, rec, { chart: ck, subSquad: subSquadRead('ci'), tourLen: tl, tourStart: E.normTime(g('ciStart')) || '' });
       var errs = E.validateHistRec(f, E.sortHist(S.profile.assignHist), rec.id);
       if (errs.chart || errs.tourLen) return toast(errs.chart || errs.tourLen);
       S.profile.assignHist = S.profile.assignHist.map(function (x) { return x.id === rec.id ? E.cleanHistRec(f) : x; });
@@ -23278,7 +23483,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var rows = [
       ['Rank', v(E.rankLabel(p))], ['First name', v(p.firstName)], ['Last name', v(p.lastName)], ['Middle initial', v(p.middleInitial)],
       ['Shield number', v(p.shieldNumber)], ['Tax number', v(p.taxNumber)], ['Reference number', v(p.refNumber)],
-      ['Command', v(p.command && p.command.name ? p.command.name : '')],
+      ['Command', v(p.command ? abbrCmd(p.command) : '')],
       ['Supervisor rank/name', NS], ['Supervisor command', NS], ['Authorizing executive', NS],
       ['Effective date', v(effTxt)]
     ];
@@ -23287,7 +23492,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function drawerHtml() {
     var p = S.profile || {}, nm = String(p.name || '').trim() || 'Your profile';
     var ini = nm.split(/\s+/).filter(Boolean).slice(0, 2).map(function (w) { return w.charAt(0).toUpperCase(); }).join('') || '?';
-    var sub = [E.rankLabel(p), p.command && p.command.name ? p.command.name : ''].filter(Boolean).join(' \u00b7 ');
+    var sub = [E.rankLabel(p), p.command ? abbrCmd(p.command) : ''].filter(Boolean).join(' \u00b7 ');
     var h = '<div class="dwdim" data-act="menuClose"></div><aside class="drawer" role="dialog" aria-modal="true" aria-label="Menu">' +
       '<div class="dhead"><div class="mt"><b>Menu</b><span class="vtop" id="drVersion">' + APP_VERSION_TXT + '</span></div><button type="button" class="dx" data-act="menuClose" id="drClose" aria-label="Close menu">&times;</button></div>' +
       '<div class="dscroll" id="drScroll">';
@@ -23347,15 +23552,43 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (mode === 'profile') pedRecsExpanded = false;
     var curPed = pedRecords()[0] || {};
     var stHid = function (n) { return mode === n ? '' : ' hidden'; };
+    var rankTxt = E.rankLabel(p) || '';
+    var miTxt = E.normMiddleInitial(p.middleInitial || '');
+    var fullNameTxt = [p.firstName || '', miTxt ? (miTxt + '.') : '', p.lastName || ''].filter(Boolean).join(' ').trim() || String(p.name || '').trim() || 'Not set';
+    var line1Txt = [rankTxt, fullNameTxt].filter(Boolean).join(' \u00b7 ');
+    var line2Parts = [];
+    if (!pedShieldLocked(p.rank) || p.shieldNumber) line2Parts.push('Shield <b>' + esc(p.shieldNumber || 'Not set') + '</b>');
+    line2Parts.push('Tax <b>' + esc(p.taxNumber || 'Not set') + '</b>');
+    var profSummaryHtml = '<div class="profsum-card" id="profSumCard"><div class="profsum-txt"><div class="profsum-l1" id="profSumLine1">' + esc(line1Txt) + '</div><div class="profsum-l2" id="profSumLine2">' + line2Parts.join(' &middot; ') + '</div></div><button type="button" class="btn sm" data-act="profEditToggle" id="profEditBtn" aria-expanded="false">Edit</button></div>';
+    var stRankOpts = C.ranks.map(function (r) { return '<option value="' + r.id + '"' + (p.rank === r.id ? ' selected' : '') + '>' + esc(r.label) + '</option>'; }).join('');
+    var stLocked = pedShieldLocked(p.rank);
+    var stCmdRaw = p.command && p.command.name ? p.command.name : '';
+    var stCmdDisp = abbrCmd(p.command || stCmdRaw);
+    var profEdit24bHtml = '<div class="profedit-wrap" id="stProfEditWrap" hidden>' +
+      '<div class="pedfld"><label for="stRank">' + pedNo(1) + 'Rank' + pedStar(true) + '</label><select id="stRank" data-pf="rank"><option value="">Choose rank&hellip;</option>' + stRankOpts + '</select></div><div class="err" id="stRank-err"></div>' +
+      '<div class="pedfld" id="stRankOtherWrap"' + (p.rank === 'other' ? '' : ' hidden') + '><label for="stRankOther">Rank / title' + pedStar(true) + '</label><input id="stRankOther" value="' + esc(p.rankOther || '') + '" placeholder="e.g. Assistant Chief"></div><div class="err" id="stRankOther-err"></div>' +
+      '<div class="pedfld"><label for="stFirst">' + pedNo(2) + 'First name' + pedStar(true) + '</label><input id="stFirst" autocomplete="given-name" value="' + esc(p.firstName || '') + '"></div><div class="err" id="stFirst-err"></div>' +
+      '<div class="pedfld"><label for="stLast">' + pedNo(3) + 'Last name' + pedStar(true) + '</label><input id="stLast" autocomplete="family-name" value="' + esc(p.lastName || '') + '"></div><div class="err" id="stLast-err"></div>' +
+      '<div class="pedfld"><label for="stMI">' + pedNo(4) + 'Middle initial</label><input id="stMI" autocomplete="additional-name" maxlength="1" autocapitalize="characters" spellcheck="false" placeholder="A" value="' + esc(miTxt) + '"></div><div class="err" id="stMI-err"></div>' +
+      '<div class="pedfld"><label for="stShield">' + pedNo(5) + 'Shield number<span class="req" id="stShieldStar"' + (stLocked ? ' hidden' : '') + '> *</span><small class="pedhint" id="stShieldNote"' + (stLocked ? '' : ' hidden') + '>Not used for lieutenant and above</small></label><input id="stShield" autocomplete="off" inputmode="numeric" pattern="[0-9]*" value="' + esc(p.shieldNumber || '') + '"' + (stLocked ? ' disabled class="pedlocked"' : '') + '></div><div class="err" id="stShield-err"></div>' +
+      '<div class="pedfld"><label for="stTax">' + pedNo(6) + 'Tax number' + pedStar(true) + '</label><input id="stTax" autocomplete="off" inputmode="numeric" pattern="[0-9]*" maxlength="' + C.taxNumberDigits + '" value="' + esc(p.taxNumber || '') + '"></div><div class="err" id="stTax-err"></div>' +
+      '<div class="pedfld"><label for="stRef">' + pedNo(7) + 'Reference number' + pedStar(true) + '</label><input id="stRef" autocomplete="off" inputmode="numeric" pattern="[0-9]*" maxlength="7" placeholder="7 digits" value="' + esc(p.refNumber || '') + '"></div><div class="err" id="stRef-err"></div>' +
+      '<div class="pedfld"><label for="stCmd">' + pedNo(8) + 'Command' + pedStar(true) + '</label><div class="pedcmdwrap"><input id="stCmd" class="pedcmdq" value="' + esc(stCmdDisp) + '" data-orig-disp="' + esc(stCmdDisp) + '" data-orig-raw="' + esc(stCmdRaw) + '" data-cmdid="' + esc(p.command && p.command.id ? p.command.id : '') + '" autocomplete="off" placeholder="Start typing: 75, Detective Bureau&hellip;"><div class="cmdlist pedcmdlist" id="stCmdList" hidden></div></div></div><div class="err" id="stCmd-err"></div>' +
+      '<div class="pedfld"><label for="stEff">' + pedNo(9) + 'Effective date' + pedStar(true) + '</label><input id="stEff" type="date" class="dateIn" value="' + esc((curPed && curPed.effective) || '') + '"></div><div class="err" id="stEff-err"></div>' +
+      '<div class="pedfld"><label for="stHire">' + pedNo(10) + 'Hire date</label><input id="stHire" type="date" class="dateIn" max="' + E.toISO(E.today()) + '" value="' + esc(p.hireDate || '') + '"></div><div class="err" id="stHire-err"></div>' +
+      '<div class="pedfld"><label for="stPromo">' + pedNo(11) + 'Most recent promotion date</label><input id="stPromo" type="date" class="dateIn" max="' + E.toISO(E.today()) + '" value="' + esc(p.promotionDate || '') + '"></div><div class="err" id="stPromo-err"></div><div class="hint" id="stSvcLine">' + svcLine(p) + '</div>' +
+      '<div class="pedfld"><label for="stRetire">' + pedNo(12) + 'Scheduled retirement date</label><input id="stRetire" type="date" class="dateIn" value="' + esc(p.retirementDate || '') + '"></div><div class="err" id="stRetire-err"></div>' +
+      '</div>';
+    var supNameDisp = String(curPed.supervisorRankName || '').trim();
     var supHtml = '<h3 id="supHead" style="margin-top:16px">Supervisor &amp; authorizing executive</h3>' +
-      '<div class="field"><label for="stSup">Supervisor rank/name</label><input id="stSup" autocomplete="off" placeholder="Not set" value="' + esc(curPed.supervisorRankName || '') + '"></div>' +
-      '<div class="field"><label for="stSupCmd">Supervisor command</label><input id="stSupCmd" autocomplete="off" placeholder="Not set" value="' + esc(curPed.supervisorCommand || '') + '"></div>' +
-      '<div class="field"><label for="stExec">Authorizing executive</label><input id="stExec" autocomplete="off" placeholder="Not set" value="' + esc(curPed.authorizingExecutive || '') + '"></div>';
+      '<div class="sup-sum-card" id="supSumCard"><div class="sup-sum-txt"><div class="sup-sum-lbl">Supervisor</div><div class="sup-sum-val' + (supNameDisp ? '' : ' none') + '" id="supSumName">' + esc(supNameDisp || 'Not set') + '</div></div>' +
+      '<button type="button" class="btn sm" data-act="supEditOpen" id="supEditBtn">Edit</button></div>' +
+      '<div hidden><input id="stSup" value="' + esc(curPed.supervisorRankName || '') + '"><input id="stSupCmd" value="' + esc(curPed.supervisorCommand || '') + '"><input id="stExec" value="' + esc(curPed.authorizingExecutive || '') + '"></div>';
     openSheet(mode === 'more' ? 'Settings' : 'Profile',
       '<div class="stpart" data-part="profile"' + stHid('profile') + '>' +
-      '<h3 data-sec="9b" style="margin-top:6px">Profile</h3>' + profileFields('st', p, 'row') + homeField('st', p) +
+      '<h3 data-sec="9b" style="margin-top:6px">Profile</h3>' + profSummaryHtml + profEdit24bHtml +
       pedOtSlipHtml() + sigPadHtml() + supHtml +
-      '<h3 id="histHead" data-sec="9c">Rank &amp; assignment</h3><div id="histWrap">' + histPanel() + '</div>' +
+      '<div id="histSec9c" hidden><h3 id="histHead" data-sec="9c">Rank &amp; assignment</h3><div id="histWrap">' + histPanel() + '</div></div>' +
       '<h3 id="payHead" data-sec="9d" style="margin-top:18px">Pay</h3><div class="paycard" id="payCard">' + payCardHtml(profNow()) + '</div>' +
       '<div class="ovrow"><label class="chk ovchk"><input type="checkbox" id="stOverride"' + (p.rateOverride ? ' checked' : '') + '> Use my own hourly rate instead of the pay chart</label><button type="button" class="helpbtn" data-act="helpOpen" data-help-for="stOvHelp" aria-label="Help: own hourly rate" aria-expanded="false" aria-haspopup="dialog">?</button></div><div id="stOvHelp" class="ot8jhelp-src" aria-hidden="true">Tick this to enter your own hourly rate and OT multiplier instead of using the pay chart.</div>' +
       '<div class="row" id="stOvWrap"' + (p.rateOverride || !E.payPlacement(profNow()).ok || !(E.payPlacement(profNow()).cashOT || E.payPlacement(profNow()).ceaOT) ? '' : ' hidden') + '><div class="field"><label for="stRate">Own hourly rate ($)</label><input id="stRate" type="number" inputmode="decimal" min="0" step="0.01" value="' + esc(p.rate) + '"></div>' +
@@ -24019,14 +24252,19 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         }
         panel.hidden = false;
         steadyApply(px);
+      } else if (k === 'scooter') {
+        if (!/^[123]$/.test(inp.value)) inp.value = '';
       } else if (k === 'pdu' || k === '12hr' || k === '17hr') {
         if (inp.value.indexOf(k + ':') !== 0) inp.value = '';
       } else inp.value = k;
-      var steadyShow = (k === 'steady' || !!flipTour || /^steady:/.test(inp.value) || /^flip:/.test(inp.value));
+      var activeGroup = flipTour ? 'steady' : chartInitGroup(k || inp.value);
+      var scooterShow = activeGroup === 'scooter';
+      var steadyShow = activeGroup === 'steady';
       panel.hidden = !steadyShow;
-      pp.hidden = !(k === 'pdu' || /^pdu:/.test(inp.value));
-      if (t12p) t12p.hidden = !(k === '12hr' || /^12hr:/.test(inp.value));
-      if (t17p) t17p.hidden = !(k === '17hr' || /^17hr:/.test(inp.value));
+      pp.hidden = activeGroup !== 'pdu';
+      if (t12p) t12p.hidden = activeGroup !== '12hr';
+      if (t17p) t17p.hidden = activeGroup !== '17hr';
+      chartSyncInitOptions(px, activeGroup);
       if (flipP) {
         var isAltNow = !!(panel && panel.querySelector('[data-act="steadyAltPick"][data-alt="yes"].on'));
         flipP.hidden = !(steadyShow && isAltNow);
@@ -24034,10 +24272,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       Array.prototype.forEach.call(box.querySelectorAll('[data-act="chartPick"]'), function (b) {
         if (b.hasAttribute('data-flip-tour')) return;
         var bk = b.dataset.key;
-        b.classList.toggle('on', bk === inp.value || (bk === 'steady' && !panel.hidden) || (bk === 'pdu' && !pp.hidden) || (bk === '12hr' && t12p && !t12p.hidden) || (bk === '17hr' && t17p && !t17p.hidden));
+        b.classList.toggle('on', bk === inp.value || (bk === 'scooter' && scooterShow) || (bk === 'steady' && !panel.hidden) || (bk === 'pdu' && !pp.hidden) || (bk === '12hr' && t12p && !t12p.hidden) || (bk === '17hr' && t17p && !t17p.hidden));
       });
       var chev = box.querySelector('.steadybtn .sqchev');
       if (chev) chev.innerHTML = !panel.hidden ? ' &#9662;' : '';
+      var schev = box.querySelector('.scooterbtn .sqchev');
+      if (schev) schev.innerHTML = scooterShow ? ' &#9662;' : '';
       if (flipP && !flipP.hidden) syncFlipChips(px);
       syncPickerPressed(px);
       if (/^12hr:/.test(inp.value)) { var tl = document.getElementById(px === 'he' ? 'heTour' : px === 'onb' ? 'onbTour' : px === 'ci' ? 'ciTour' : ''); if (tl) { tl.value = '12:00'; tourPrev(tl.id); } }
@@ -24048,7 +24288,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       var effK = inp.value || (k === 'pdu' ? 'pdu:' : k === '12hr' ? '12hr:' : k === '17hr' ? '17hr:' : '');
       if (px === 'onb') onbTourToggle(effK);
       if (px === 'he') { var hw = document.getElementById('heTourWrap'), hf = document.getElementById('heTourField'); if (hw) hw.hidden = /^pdu/.test(effK); if (hf) hf.hidden = /^(pdu|12hr|17hr)/.test(effK); histDiffLine(); }
-      if (px === 'ci') { var cw = document.getElementById('ciTourWrap'), cf = document.getElementById('ciTourField'); if (cw) cw.hidden = /^pdu/.test(effK); if (cf) cf.hidden = /^(pdu|12hr|17hr)/.test(effK); }
+      if (px === 'ci') { var cw = document.getElementById('ciTourWrap'), cf = document.getElementById('ciTourField'); if (cw) cw.hidden = false; if (cf) cf.hidden = /^(12hr|17hr)/.test(effK); }
       subSquadSync(px);
       syncHelpButtons(box);
       chartHint(px); if (px === 'onb') ui.onbChart = inp.value;
@@ -24100,7 +24340,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     },
     pedCmdPick: function (t) {
       var inp = document.getElementById(t.dataset.for), k = E.commandById(t.dataset.id); if (!inp || !k) return;
-      inp.value = inp.id === 'stCmd' ? abbrCmd(k.name) : k.name; inp.dataset.cmdid = k.id; inp.classList.remove('pedbad');
+      inp.value = abbrCmd(k); inp.dataset.cmdid = k.id; inp.classList.remove('pedbad');
       var list = document.getElementById(inp.id + 'List'); if (list) { list.innerHTML = ''; list.hidden = true; }
     },
     cmdClear: function (t) {
@@ -25454,9 +25694,78 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     },
     otIncMode: function (t) { otIncSetMode(t.dataset.m === 'eot' ? 'eot' : 'time'); },
     otAuthMode: function (t) { otAuthSetMode(t.dataset.m === 'override' ? 'override' : 'default'); },
-    sigUndo: function () { var cv = document.getElementById('sigPad'); if (!sigDraft || !Array.isArray(sigDraft.s) || !sigDraft.s.length) return; sigDraft.s.pop(); if (cv) sigDraw(cv, sigDraft); sigStore(sigDraft); },
-    sigClear: function () { var cv = document.getElementById('sigPad'); sigDraft = { s: [] }; if (cv) sigDraw(cv, sigDraft); sigStore(sigDraft); },
-    sigSave: function () { sigStore(sigDraft || { s: [] }); toast(S.profile && S.profile.signature ? 'Signature saved' : 'Draw your signature first'); },
+    sigOpenModal: function () { sigOpenModal(); },
+    sigCancel: function () { sigCloseModal(); },
+    sigUndo: function () { var cv = document.getElementById('sigPad'); if (!sigDraft || !Array.isArray(sigDraft.s) || !sigDraft.s.length) return; sigDraft.s.pop(); if (cv) sigDraw(cv, sigDraft); },
+    sigClear: function () { var cv = document.getElementById('sigPad'); sigDraft = { s: [] }; if (cv) sigDraw(cv, sigDraft); },
+    sigSave: function () {
+      var had = !!(S.profile && S.profile.signature && S.profile.signature.s && S.profile.signature.s.length);
+      var hasNow = !!(sigDraft && sigDraft.s && sigDraft.s.length);
+      sigStore(sigDraft || { s: [] }); sigCloseModal(); sigPreviewRefresh();
+      toast(hasNow ? 'Signature saved' : (had ? 'Signature cleared' : 'No signature drawn'));
+    },
+    profEditToggle: function () {
+      var w = document.getElementById('stProfEditWrap'), b = document.getElementById('profEditBtn'); if (!w) return;
+      var open = w.hidden; w.hidden = !open;
+      if (b) { b.textContent = open ? 'Done' : 'Edit'; b.setAttribute('aria-expanded', open ? 'true' : 'false'); }
+      if (!open) {
+        var pf = readProfile('st'); var rLbl = E.rankLabel(pf) || E.rankLabel(S.profile) || '';
+        var fn = [pf.firstName, pf.middleInitial ? (pf.middleInitial + '.') : '', pf.lastName].filter(Boolean).join(' ').trim() || 'Not set';
+        var l1 = document.getElementById('profSumLine1'), l2 = document.getElementById('profSumLine2');
+        if (l1) l1.textContent = [rLbl, fn].filter(Boolean).join(' \u00b7 ');
+        if (l2) { var pts = []; if (!pedShieldLocked(pf.rank) || pf.shieldNumber) pts.push('Shield <b>' + esc(pf.shieldNumber || 'Not set') + '</b>'); pts.push('Tax <b>' + esc(pf.taxNumber || 'Not set') + '</b>'); l2.innerHTML = pts.join(' &middot; '); }
+      }
+    },
+    supEditOpen: function () {
+      var old = document.getElementById('supModal'); if (old) old.remove();
+      var supV = (document.getElementById('stSup') || {}).value || '', cmdV = (document.getElementById('stSupCmd') || {}).value || '', exV = (document.getElementById('stExec') || {}).value || '';
+      var m = document.createElement('div'); m.id = 'supModal'; m.className = 'supmodal-bg';
+      m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-label', 'Supervisor & authorizing executive');
+      m.innerHTML = '<div class="supmodal-sheet"><div class="sigmodal-grab" aria-hidden="true"></div>' +
+        '<div class="sigmodal-head"><h3>Supervisor &amp; authorizing executive</h3><button type="button" class="x" data-act="supEditCancel" aria-label="Close">&times;</button></div>' +
+        '<div class="field"><label for="supModName">Supervisor rank/name</label><input id="supModName" autocomplete="off" placeholder="Not set" value="' + esc(supV) + '"></div>' +
+        '<div class="field"><label for="supModCmd">Supervisor command</label><input id="supModCmd" autocomplete="off" placeholder="Not set" value="' + esc(abbrCmd(cmdV)) + '"></div>' +
+        '<div class="field"><label for="supModExec">Authorizing executive</label><input id="supModExec" autocomplete="off" placeholder="Not set" value="' + esc(exV) + '"></div>' +
+        '<div class="supmodal-acts"><button type="button" class="btn" data-act="supEditCancel" id="supModCancel">Cancel</button><button type="button" class="btn primary" data-act="supEditSave" id="supModSave">Save</button></div></div>';
+      m.addEventListener('click', function (ev) { if (ev.target === m) m.remove(); });
+      document.body.appendChild(m);
+    },
+    supEditCancel: function () { var m = document.getElementById('supModal'); if (m) m.remove(); },
+    supEditSave: function () {
+      var nEl = document.getElementById('supModName'), cEl = document.getElementById('supModCmd'), eEl = document.getElementById('supModExec');
+      var nv = nEl ? nEl.value.trim() : '', cv = cEl ? abbrCmd(cEl.value.trim()) : '', ev2 = eEl ? eEl.value.trim() : '';
+      var s1 = document.getElementById('stSup'), s2 = document.getElementById('stSupCmd'), s3 = document.getElementById('stExec');
+      if (s1) s1.value = nv; if (s2) s2.value = cv; if (s3) s3.value = ev2;
+      var sum = document.getElementById('supSumName'); if (sum) { sum.textContent = nv || 'Not set'; sum.classList.toggle('none', !nv); }
+      var pages = pedPages(); if (!pages.length) { var f0 = pedSnap(S.profile); f0.created = 1; pages.push(f0); }
+      var curRec = pedSorted()[0]; if (curRec) { curRec.supervisorRankName = nv; curRec.supervisorCommand = cv; curRec.authorizingExecutive = ev2; }
+      save(); var m = document.getElementById('supModal'); if (m) m.remove(); toast('Supervisor updated');
+    },
+    chartShowAll: function (t) {
+      var px = t.dataset.px; var box = document.getElementById(px + 'ChartBox'); if (!box) return;
+      Array.prototype.forEach.call(box.querySelectorAll('[data-init-opt]'), function (b) { b.hidden = false; });
+      var saw = document.getElementById(px + 'ShowAllWrap'); if (saw) saw.hidden = true;
+    },
+    ciSumEdit: function () {
+      var box = document.getElementById('ciChartBox');
+      if (box) { Array.prototype.forEach.call(box.querySelectorAll('[data-init-opt]'), function (b) { b.hidden = false; }); var saw = document.getElementById('ciShowAllWrap'); if (saw) saw.hidden = true; if (box.scrollIntoView) box.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    },
+    ciHistToggle: function () {
+      var list = document.getElementById('ciHistList'), btn = document.getElementById('ciHistToggle'), lbl = document.getElementById('ciHistLbl'), chev = document.getElementById('ciHistChev');
+      if (!list || !btn) return; var open = list.hidden; list.hidden = !open; btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      var n = list.querySelectorAll('.ci-hist-row').length; if (lbl) lbl.textContent = (open ? 'Hide ' : 'Show ') + n + ' earlier ' + (n === 1 ? 'chart' : 'charts');
+      if (chev) chev.innerHTML = open ? '&#9652;' : '&#9662;';
+    },
+    ciTourEditToggle: function () {
+      var picks = document.getElementById('ciTourPicks'), inp = document.getElementById('ciTour'), btn = document.getElementById('ciTourEditBtn');
+      if (!picks || !btn) return; var open = picks.hidden; picks.hidden = !open; if (inp) inp.readOnly = !open;
+      btn.textContent = open ? 'Done' : 'Edit'; btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    },
+    ciBalToggle: function () {
+      var body = document.getElementById('ciBalBody'), btn = document.getElementById('ciBalEditBtn');
+      if (!body || !btn) return; var open = body.hidden; body.hidden = !open;
+      btn.textContent = open ? 'Done' : 'Edit'; btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    },
     otSave: function () {
       var f = document.getElementById('otForm'), x = otFormEntry(), date = document.getElementById('otDate').value, sameFlag = otSameDayFlag(x);
       if (!date) return toast('Pick a date');
@@ -25759,7 +26068,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       var pf = readProfile('st'), r = parseFloat(document.getElementById('stRate').value), m = parseFloat(document.getElementById('stMult').value);
       if (document.getElementById('stRank')) {
         // Linked to the Rank & assignment record in effect today — not a second rank field.
-        if (!showProfileErrors('st', E.validateProfile(pf))) return fail('Please fix the highlighted fields');
+        if (!showProfileErrors('st', E.validateProfile(pf))) { var pw = document.getElementById('stProfEditWrap'), pb = document.getElementById('profEditBtn'); if (pw) pw.hidden = false; if (pb) { pb.textContent = 'Done'; pb.setAttribute('aria-expanded', 'true'); } return fail('Please fix the highlighted fields'); }
         var rec = E.histAt(S.profile.assignHist, E.toISO(T));
         if (rec) { rec.rank = pf.rank; rec.rankOther = pf.rank === 'other' ? (pf.rankOther || '') : ''; }
         S.profile.rank = pf.rank; S.profile.rankOther = pf.rank === 'other' ? (pf.rankOther || '') : '';
@@ -25772,7 +26081,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       if (ov && !(r > 0)) { if (hiddenProf) stRevealProfile(); document.getElementById('stOvWrap').hidden = false; document.getElementById('stRate').focus(); return fail('Enter your own hourly rate, or untick "Use my own hourly rate"'); }
       if (!(m >= 1)) return fail('Multiplier must be at least 1');
       var keepShield = pedShieldLocked(pf.rank || S.profile.rank) ? (S.profile.shieldNumber || '') : pf.shieldNumber;
-      Object.assign(S.profile, { firstName: pf.firstName, middleInitial: pf.middleInitial, lastName: pf.lastName, name: E.formatFullName(pf), taxNumber: pf.taxNumber, refNumber: pf.refNumber, shieldNumber: keepShield, hireDate: pf.hireDate, promotionDate: pf.promotionDate, retirementDate: pf.retirementDate, homeAddress: (document.getElementById('stHome') || { value: '' }).value.trim() }); S.profile.rate = r; S.profile.rateOverride = ov;
+      Object.assign(S.profile, { firstName: pf.firstName, middleInitial: pf.middleInitial, lastName: pf.lastName, name: E.formatFullName(pf), taxNumber: pf.taxNumber, refNumber: pf.refNumber, shieldNumber: keepShield, hireDate: pf.hireDate, promotionDate: pf.promotionDate, retirementDate: pf.retirementDate, homeAddress: (function () { var he = document.getElementById('stHome'); return he ? he.value.trim() : (S.profile.homeAddress || ''); })() }); S.profile.rate = r; S.profile.rateOverride = ov;
       var cmdEl = document.getElementById('stCmd');
       if (cmdEl) {
         var cmdVal = cmdEl.value.trim();
