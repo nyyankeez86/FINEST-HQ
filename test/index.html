@@ -2079,10 +2079,16 @@ html[data-theme="dark"] .ot7b-split{background:var(--card,#1a2230)}html[data-the
 .sqpick > .scooterpanel > .subsqrow{grid-column:1/-1}
 .sqpick > .chart-show-all-wrap{grid-column:1/-1;display:flex;justify-content:center;margin-top:4px}
 .sqpick > .chart-show-all-wrap[hidden]{display:none}
-.chart-show-all-btn{min-height:40px;padding:0 18px;border-radius:999px;border:1.5px solid var(--border,#94a3b8);background:var(--soft,#eef1f6);color:var(--ink,#0f172a);font-weight:800;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;box-shadow:0 1px 2px rgba(15,23,42,.08)}
+#ciDetails[hidden]{display:none!important}.ci-det-head{margin:4px 0 10px}.ci-det-acts{display:flex;gap:8px}.ci-neweff[hidden]{display:none!important}#ciDetAddNewBtn[hidden]{display:none!important}#ciDetails.ci-viewonly #ciChartBox,#ciDetails.ci-viewonly #ciTourWrap,#ciDetails.ci-viewonly #ciBalWrap{pointer-events:none}#ciDetails.ci-viewonly #ciChartBox{opacity:.92}.chart-show-all-btn{min-height:40px;padding:0 18px;border-radius:999px;border:1.5px solid var(--border,#94a3b8);background:var(--soft,#eef1f6);color:var(--ink,#0f172a);font-weight:800;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;box-shadow:0 1px 2px rgba(15,23,42,.08)}
 .tour-sum-row{display:flex;align-items:center;gap:10px}
-#ciTourPicks[hidden],.picks[hidden],#stProfEditWrap[hidden],#ciBalBody[hidden],#histSec9c[hidden],.sqpick > [hidden]{display:none!important}
+#ciTourPicks[hidden],.picks[hidden],#stProfEditWrap[hidden],#stProfViewWrap[hidden],#ciBalBody[hidden],#histSec9c[hidden],.sqpick > [hidden]{display:none!important}
 .tour-sum-row input{flex:1;min-width:0}
+.ci-line{justify-content:flex-start;gap:10px;min-height:44px}.ci-line-lbl{flex:0 1 auto;margin:0;font-weight:700}.ci-line-val{flex:1;min-width:0;font-size:16px;font-weight:800;text-align:right;padding-right:4px}.ci-line-in{flex:1;min-width:0;max-width:140px;margin-left:auto}
+.ci-line-val[hidden],.ci-line-in[hidden],#ciDetAddNewBtn[hidden]{display:none!important}
+.ci-bal-view .balro{display:inline-block;min-width:64px;text-align:right;font-weight:800}
+.ci-bal-view:not(.ci-bal-editing) .balrow input{display:none!important}
+.ci-bal-view.ci-bal-editing .balro{display:none!important}
+.ci-bal-head{margin-bottom:8px}
 .balhead-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;margin-bottom:6px}
 .balhead-row h3{margin:0}
 html[data-theme="dark"] .profsum-card,html[data-theme="dark"] .sup-sum-card,html[data-theme="dark"] .profedit-wrap,html[data-theme="dark"] .sigprev-card,html[data-theme="dark"] .ci-sum-card{background:var(--card,#1e293b);border-color:var(--border,#334155)}
@@ -2120,7 +2126,7 @@ body.sugpick #sheetRoot .sheet-bg{padding-top:calc(60px + env(safe-area-inset-to
   <main id="view"></main>
 </div>
 <nav class="tabs" id="tabs" hidden><div class="wrap">
-  <button data-act="tab" data-tab="schedule"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span class="tablbl">Schedule</span></button>
+  <button data-act="tab" data-tab="schedule"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span class="tablbl">Calendar</span></button>
   <button data-act="tab" data-tab="overtime"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="tablbl">Overtime &amp;<br>Paid Detail</span></button>
   <button data-act="tab" data-tab="pay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg><span class="tablbl">Pay</span></button>
   <button data-act="tab" data-tab="map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3L3 6v15l6-3 6 3 6-3V3l-6 3-6-3z"/><path d="M9 3v15M15 6v15"/></svg><span class="tablbl">Map</span></button>
@@ -10445,7 +10451,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   try { E.otStamp(S, Date.now()); } catch (e) {} // r176: baseline for OT guideline sync (no timestamp change on an untouched install)
   var T = E.today(), tp = E.parts(T);
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-test-c5ec43348688'; }
+  function buildTag() { return 'Build r180 · patrol-test-cfb4069dc2c9'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, payOpen: {}, calPeek: null, calPeekPicker: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -10514,8 +10520,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         '<div class="hint" id="' + id + 'Prev">' + DAYLEN_HINT + '</div></div>';
     }
     if (id === 'ciTour') {
-      return '<div class="field" id="' + id + 'Field"' + (hide ? ' hidden' : '') + '><label for="' + id + '">' + label + '</label>' +
-        '<div class="tour-sum-row"><input id="' + id + '" class="tourIn" data-start="' + (startId || '') + '" inputmode="numeric" pattern="[0-9:]*" maxlength="5" autocomplete="off" placeholder="H:MM, e.g. 8:15" value="' + esc(val) + '" readonly>' +
+      return '<div class="field" id="' + id + 'Field"' + (hide ? ' hidden' : '') + '>' +
+        '<div class="tour-sum-row ci-line"><label for="' + id + '" class="ci-line-lbl">' + label + '</label><span class="ci-line-val" id="ciTourText" aria-live="polite">' + esc(val) + '</span>' +
+        '<input id="' + id + '" class="tourIn ci-line-in" data-start="' + (startId || '') + '" inputmode="numeric" pattern="[0-9:]*" maxlength="5" autocomplete="off" placeholder="H:MM, e.g. 8:15" value="' + esc(val) + '" hidden>' +
         '<button type="button" class="btn sm" data-act="ciTourEditToggle" id="ciTourEditBtn" aria-expanded="false">Edit</button></div>' +
         '<div class="picks" id="ciTourPicks" hidden>' + C.tourPicks.map(function (p) { return '<button type="button" class="pick' + (p === val ? ' on' : '') + '" data-act="tourPick" data-for="' + id + '" data-v="' + p + '">' + p + '</button>'; }).join('') + '</div>' +
         '<div class="hint" id="' + id + 'Prev">Tap a standard tour or type digits: 815 &rarr; 8:15, 1700 &rarr; 17:00 (up to 24:00).</div></div>';
@@ -10544,6 +10551,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var pfld = inp.closest ? (inp.closest('.field') || inp.parentNode) : inp.parentNode;
     Array.prototype.forEach.call(pfld.querySelectorAll('.pick'), function (b) { b.classList.toggle('on', m !== null && E.parseHM(b.dataset.v) === m); });
     if (id === 'dayLen' && typeof syncDayLenSel === 'function') syncDayLenSel(false);
+    if (id === 'ciTour') { var ct = document.getElementById('ciTourText'); if (ct) ct.textContent = inp.value; }
     if (!inp.value.trim()) { el.textContent = id === 'dayLen' && document.getElementById('dayLenSel') ? DAYLEN_HINT : 'Tap a standard tour or type digits: 815 → 8:15, 1700 → 17:00 (up to 24:00).'; el.style.color = ''; return; }
     var er = E.tourLenError(inp.value);
     if (er.msg || m === null) { el.textContent = er.msg || 'Use H:MM, e.g. 8:15'; el.style.color = er.partial ? 'var(--muted)' : 'var(--danger)'; return; }
@@ -11175,10 +11183,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     opts = opts || {};
     var b = E.leaveBalances(S), list = E.shortLeaveEntries(S), dayMin = b.comp && b.comp.dayMinutes || E.bankDayMinutes(S);
     var body = '<div class="muted" style="font-size:13px;margin-bottom:6px">Starting balances in hours and minutes (H:MM). Your balance goes down as you mark leave: Remaining = starting balance minus time used (whole days from the schedule plus partial time). 1 day = ' + E.fmtHM(dayMin) + ', your default tour length. These balances stay on this device and are not synced.</div><div class="balgrid">' +
-      C.shortLeaveTypes.map(function (k) { var x = b[k]; return '<div class="balrow" data-bank="' + k + '" data-used="' + x.used + '" data-earned="' + x.earned + '" data-day="' + dayMin + '"><label for="lb-' + k + '">' + esc(C.shortLeaveLabels[k]) + '</label><input id="lb-' + k + '" inputmode="decimal" autocomplete="off" placeholder="H:MM" value="' + (x.set ? E.fmtHM(x.start) : '') + '" aria-describedby="lbrem-' + k + '"><div class="balinfo">' + bankLine(k, x, dayMin) + '</div><div id="lbrem-' + k + '" class="balremw" aria-live="polite">' + balRemHtml(k, x, dayMin) + '</div></div>'; }).join('') + '</div>' +
+      C.shortLeaveTypes.map(function (k) { var x = b[k]; return '<div class="balrow" data-bank="' + k + '" data-used="' + x.used + '" data-earned="' + x.earned + '" data-day="' + dayMin + '"><label for="lb-' + k + '">' + esc(C.shortLeaveLabels[k]) + '</label><span class="balro">' + (x.set ? esc(E.fmtHM(x.start)) : 'Not set') + '</span><input id="lb-' + k + '" inputmode="decimal" autocomplete="off" placeholder="H:MM" value="' + (x.set ? E.fmtHM(x.start) : '') + '" aria-describedby="lbrem-' + k + '"><div class="balinfo">' + bankLine(k, x, dayMin) + '</div><div id="lbrem-' + k + '" class="balremw" aria-live="polite">' + balRemHtml(k, x, dayMin) + '</div></div>'; }).join('') + '</div>' +
       (list.length ? '<details class="baldet"><summary>Early tour ends (' + list.length + ')</summary><div class="list">' + list.map(function (e) { return '<button type="button" class="item" data-act="day" data-d="' + E.toDay(e.iso) + '"><div class="main"><div class="t1">' + esc(fmt(E.toDay(e.iso), 'md')) + ' &middot; ' + E.fmtHM(e.minutes) + '</div><div class="t2">' + esc(C.shortLeaveLabels[e.type]) + (e.end ? ' &middot; ended ' + esc(e.end) : '') + '</div></div></button>'; }).join('') + '</div></details>' : '');
     if (opts.collapsible) {
-      return '<div class="balhead-row" data-sec="9e"><h3 id="balHead">Leave balances</h3><button type="button" class="btn sm" data-act="ciBalToggle" id="ciBalEditBtn" aria-expanded="false">Edit</button></div><div id="ciBalBody" hidden>' + body + '</div>';
+      return '<div class="balhead-row" data-sec="9e"><h3 id="balHead">Leave balances</h3><button type="button" class="btn sm" data-act="ciBalToggle" id="ciBalViewBtn" aria-expanded="false" aria-controls="ciBalBody">View</button></div><div id="ciBalBody" class="ci-bal-view" data-editing="0" hidden><div class="profedit-head ci-bal-head" id="ciBalRO"><span>Your leave balances</span><button type="button" class="btn sm" data-act="ciBalEdit" id="ciBalEditBtn">Edit</button></div>' + body + '</div>';
     }
     return '<h3 style="margin-top:6px" id="balHead" data-sec="9e">Leave balances</h3>' + body;
   }
@@ -11402,6 +11410,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     });
     var sc = document.getElementById(px + 'Scooter'); if (sc) sc.hidden = activeGroup !== 'scooter';
     var saw = document.getElementById(px + 'ShowAllWrap'); if (saw) saw.hidden = !hasActive;
+    var sab = document.getElementById(px + 'ShowAllBtn'); if (sab) { sab.dataset.expanded = '0'; sab.setAttribute('aria-expanded', 'false'); sab.innerHTML = 'Show all chart options <span aria-hidden="true">&#9662;</span>'; }
   }
   function chartPicker(px, key, sub) {
     var c = key ? E.parseChart(key) : null, scooter = !!(c && c.type === 'squad');
@@ -16515,7 +16524,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   // A sheet opened from another sheet is a sub-page: it gets a Back button, and Back / X / Escape / tapping outside return to the
   // page it came from (kept as it was, typed values included). Saving in a sub-page returns to a fresh copy of the page before it.
   // Only a top-level sheet closes to the main screen.
-  var NAV = { stack: [], cur: null, pending: null };
+  var NAV = { stack: [], cur: null, pending: null, fromMenu: false, menuLaunch: false }; // FHA-186: fromMenu = the top-level page was opened from the side menu
   // Beta section numbers: pages 1-5 are the bottom tabs (1 Schedule, 2 Overtime, 3 Pay, 4 Map, 5 Directory); sheets have fixed numbers here (see SECTION-NUMBERS.md). Never computed from order. Lookup (former page 5, 5a–5e) is vacated from the tab bar; those letters are not reused. Directory uses 5f–5i.
   var SHEET_PAGES = { day: '6', sum: '7', ot: '8', settings: '9', hist: '10', suggest: '11', inbox: '12', admin: '13', adminRec: '13', leaveNew: '14', sync: '15', x15: '16', x15ed: '17', chart: '18', pd: '19', pdTax: '20', messages: '21', payOt: '22', dirAccess: '23' };
   var TAB_PAGES = { schedule: '1', overtime: '2', pay: '3', leave: '4', map: '4', directory: '5' };
@@ -16712,7 +16721,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (mustResetOn()) return; // r183a
     closeHelp();
     var sug = '', p = NAV.pending, open = !!sheetRoot.firstElementChild;
-    if (!open) NAV.stack = [];
+    if (!open) { NAV.stack = []; NAV.fromMenu = !!NAV.menuLaunch; }
     else if (NAV.cur && p && NAV.cur.key !== p.key) {
       var top = NAV.stack[NAV.stack.length - 1];
       if (top && top.key === p.key) NAV.stack.pop(); // going back to the page under this one
@@ -16720,7 +16729,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }
     NAV.cur = p || { key: 'anon|' + title, fn: null };
     var pg = SHEET_PAGES[(NAV.cur.key || '').split('|')[0]] || '';
-    var back = '<button type="button" class="sback" data-act="navBack" id="sheetBack" aria-label="Back">&lsaquo; Back</button>';
+    var back = '<button type="button" class="sback" data-act="sheetBack" id="sheetBack" aria-label="Back">&lsaquo; Back</button>';
     sheetRoot.innerHTML = '<div class="sheet-bg" data-act="sheetBg"><div class="sheet' + (back ? ' sub' : '') + '" role="dialog" aria-modal="true" aria-label="' + esc(title) + '"><div class="sbar"><button type="button" class="grab" data-act="closeSheet" aria-label="Close"></button><div class="shead"' + (pg ? ' data-sec="' + pg + '"' : '') + '>' + back + '<h3>' + esc(title) + '</h3><div class="shead-acts">' + sug + '<button class="x" data-act="closeSheet" aria-label="' + (back ? 'Close and go back' : 'Close') + '">&times;</button></div></div></div>' + body + '</div></div>';
     bindHelpTips(sheetRoot);
     syncNearestBtn();
@@ -16738,6 +16747,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     syncBodyScrollLock();
   }
   // After a save / delete in a sheet: a sub-page returns to a fresh copy of the page it came from; a top-level sheet closes.
+  // FHA-186: "‹ Back" on a page opened from the side menu returns to that menu (the previous screen) when there is no page under it.
+  function sheetBack() {
+    if (NAV.stack && NAV.stack.length) return navBack();
+    var backToMenu = !!NAV.fromMenu && !!sheetRoot.firstElementChild;
+    navBack();
+    if (backToMenu && !sheetRoot.firstElementChild) openDrawer();
+  }
   function closeSheet() {
     var prev = NAV.stack[NAV.stack.length - 1];
     if (prev && prev.fn) { NAV.cur = { key: '' }; prev.node = null; sheetRoot.innerHTML = '<div></div>'; prev.fn(); syncNearestBtn(); return; }
@@ -23431,7 +23447,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var earlier = hist.filter(function (x) { return x.id !== (curRec && curRec.id) && x.chart; });
     var n = earlier.length;
     var histToggle = n
-      ? '<button type="button" class="ci-hist-toggle" data-act="ciHistToggle" id="ciHistToggle" aria-expanded="false"><span id="ciHistLbl">Show ' + n + ' earlier ' + (n === 1 ? 'chart' : 'charts') + '</span><span id="ciHistChev" aria-hidden="true">&#9662;</span></button>' +
+      ? '<button type="button" class="ci-hist-toggle" data-act="ciHistToggle" id="ciHistToggle" aria-expanded="false"><span id="ciHistLbl">Show earlier charts</span><span id="ciHistChev" aria-hidden="true">&#9662;</span></button>' +
         '<div class="ci-hist-list" id="ciHistList" hidden>' + earlier.map(function (x) {
           var ci = E.chartInfo(x.chart, U()); var nm = ci ? ci.name : x.chart;
           if (x.subSquad && E.subSquadOk(x.chart, x.subSquad)) nm += ' \u00b7 ' + x.subSquad;
@@ -23441,24 +23457,54 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return '<div class="field" style="margin-bottom:4px"><label>Chart</label>' +
       '<div class="ci-sum-card" id="ciSumCard" style="--ci-accent:' + esc(accent) + '">' +
       '<div class="ci-sum-top"><div class="ci-sum-main"><span class="ci-sum-name" id="ciSumName">' + esc(curName) + '</span><span class="ci-cur-pill">Current</span></div>' +
-      '<button type="button" class="btn sm" data-act="ciSumEdit" id="ciSumEditBtn">Edit</button></div>' +
+      '<button type="button" class="btn sm" data-act="ciSumEdit" id="ciSumEditBtn" aria-expanded="false" aria-controls="ciDetails">View</button></div>' +
       histToggle + '</div></div>';
   }
+  function ciStartDisp(v) { var t = E.normTime(v || ''); return t ? t.replace(':', '') : (v ? String(v) : 'Not set'); }
   function chartInfoSheet() {
     closeDrawer();
     var r = recAt(T) || {}, hideLen = /^(12hr|17hr):/.test(r.chart || '');
+    // FHA-186: one "Chart" heading only (the duplicate label above 10E is removed).
+    // Chart already entered: details below the summary start collapsed; View on the summary expands them read-only, and Edit there unlocks editing.
+    // No chart entered yet: details start expanded and editable so a chart can be chosen.
+    var ciEntered = !!(r.chart && E.validChartKey(r.chart, U()));
     openSheet('Chart Information',
-      chartInfoSummaryHtml(r) +
-      '<div class="field" data-sec="10e"><label>Chart</label>' + chartPicker('ci', r.chart || '', r.subSquad || '') + '</div>' +
+      chartInfoSummaryHtml(r).replace('aria-expanded="false" aria-controls="ciDetails">View<', 'aria-expanded="' + (ciEntered ? 'false' : 'true') + '" aria-controls="ciDetails">' + (ciEntered ? 'View' : 'Hide') + '<') +
+      '<div id="ciDetails"' + (ciEntered ? ' hidden class="ci-viewonly"' : '') + '>' +
+      (ciEntered ? '<div class="profedit-head ci-det-head" id="ciDetHead"><span>Chart details</span><span class="ci-det-acts"><button type="button" class="btn sm" data-act="ciDetEdit" id="ciDetEditBtn">Edit</button><button type="button" class="btn sm" data-act="ciDetAddNew" id="ciDetAddNewBtn">Add new</button></span></div>' +
+      '<div class="field ci-neweff" id="ciNewEffWrap" hidden><label for="ciNewEff">Effective date of the new chart</label><input id="ciNewEff" type="date" class="dateIn" value="' + esc(E.toISO(E.today())) + '"><div class="hint">Your current chart stays saved as an earlier chart. The new chart applies from this date on.</div><div class="err" id="ciNewEff-err"></div></div>' : '') +
+      '<input type="hidden" id="ciAddMode" value="">' +
+      '<div class="field" data-sec="10e">' + chartPicker('ci', r.chart || '', r.subSquad || '') + '</div>' +
       '<div id="ciTourWrap" data-sec="10f">' + tourField('ciTour', E.fmtHM(r.tourLen || 480), 'Default tour length', 'ciStart', hideLen) +
-      '<div class="field"><label for="ciStart">Tour start time (optional)</label><input id="ciStart" class="timeIn" inputmode="numeric" pattern="[0-9:]*" maxlength="5" autocomplete="off" placeholder="HH:MM" value="' + esc(r.tourStart || '') + '"></div></div>' +
+      '<div class="field ci-start-field"><div class="tour-sum-row ci-line"><label for="ciStart" class="ci-line-lbl">Tour start time (optional)</label><span class="ci-line-val" id="ciStartText">' + esc(ciStartDisp(r.tourStart || '')) + '</span><input id="ciStart" class="timeIn ci-line-in" inputmode="numeric" pattern="[0-9:]*" maxlength="5" autocomplete="off" placeholder="HH:MM" value="' + esc(r.tourStart || '') + '" hidden><button type="button" class="btn sm" data-act="ciStartEditToggle" id="ciStartEditBtn" aria-expanded="false">Edit</button></div></div></div>' +
       '<div id="ciBalWrap">' + balancesHtml({ collapsible: true }) + '</div>' +
+      '</div>' +
       '<div class="savefoot"><button class="btn primary block" data-act="chartInfoSave" id="ciSave" style="min-height:44px">Save chart information</button></div>', 'Chart Information');
+    // FHA-190: start time is read-only text until its Edit is tapped.
     chartHint('ci'); syncPickerPressed('ci'); tourPrev('ciTour');
   }
   function chartInfoSave() {
     var g = function (id) { var e = document.getElementById(id); return e ? e.value.trim() : ''; };
     var rec = recAt(T), ck = g('ciChart');
+    var addMode = document.getElementById('ciAddMode');
+    if (addMode && addMode.value === '1' && rec && rec.id) {
+      if (!ck || !E.validChartKey(ck, U())) return toast('Finish picking your chart option before saving');
+      var neff = g('ciNewEff');
+      var tlN = E.parseHM(g('ciTour')) || rec.tourLen;
+      var nr = Object.assign({}, rec, { id: uid(), effective: neff, chart: ck, subSquad: subSquadRead('ci'), tourLen: tlN, tourStart: E.normTime(g('ciStart')) || '' });
+      var lN = E.sortHist(S.profile.assignHist || []);
+      var errsN = E.validateHistRec(nr, lN, '');
+      var ee = document.getElementById('ciNewEff-err'); if (ee) ee.textContent = errsN.effective || '';
+      if (errsN.effective) return toast(errsN.effective);
+      if (errsN.chart || errsN.tourLen) return toast(errsN.chart || errsN.tourLen);
+      var lbN = {}, lbBadN = ''; C.shortLeaveTypes.forEach(function (k) { var el = document.getElementById('lb-' + k); var v = el ? el.value.trim() : ''; if (!v) return; var mn = E.parseBalanceHM(v); if (mn === null) lbBadN = C.shortLeaveLabels[k]; else lbN[k] = mn; });
+      if (lbBadN) return toast(lbBadN + ' balance: use H:MM (e.g. 40:00)');
+      S.profile.assignHist = lN.concat([E.cleanHistRec(nr)]);
+      S.settings.leaveBalances = lbN;
+      syncProfileHist(); save(); closeSheet(); render();
+      toast('New chart saved, effective ' + pedFmt(neff) + ' \u00b7 previous chart kept as an earlier chart');
+      return;
+    }
     if (rec && rec.id) {
       if (!ck || !E.validChartKey(ck, U())) return toast('Finish picking your chart option before saving');
       var tl = E.parseHM(g('ciTour')) || rec.tourLen;
@@ -23544,6 +23590,29 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     setTimeout(function () { var c = document.getElementById('vdirCard') || document.querySelector('.card.vdir'); if (c && c.scrollIntoView) c.scrollIntoView({ block: 'center' }); }, 120);
   }
   function reopenMaps() { ui.fold9f = true; settingsSheet('more'); var h = document.getElementById('mapsHead'); if (h && h.scrollIntoView) h.scrollIntoView({ block: 'start' }); }
+  // FHA-186: read-only profile fields, numbered like the 24B edit form (labels left, values right). Home address stays hidden.
+  function profViewFieldsHtml(pf, ped) {
+    var row = function (k, x, n) { x = x == null ? '' : String(x).trim(); return '<div class="pedfrow"><span class="k">' + pedNo(n) + k + '</span>' + (x ? '<span class="v">' + esc(x) + '</span>' : '<span class="none">Not set</span>') + '</div>'; };
+    var rk = pf.rank === 'other' && pf.rankOther ? pf.rankOther : (E.rankLabel(pf) || '');
+    var cmd = pf.command ? abbrCmd(pf.command) : (typeof pf.commandText === 'string' ? pf.commandText : '');
+    return row('Rank', rk, 1) + row('First name', pf.firstName, 2) + row('Last name', pf.lastName, 3) + row('Middle initial', E.normMiddleInitial(pf.middleInitial || ''), 4) +
+      row('Shield number', pf.shieldNumber, 5) + row('Tax number', pf.taxNumber, 6) + row('Reference number', pf.refNumber, 7) + row('Command', cmd, 8) +
+      row('Effective date', pedFmt(ped && ped.effective), 9) + row('Hire date', pedFmt(pf.hireDate), 10) + row('Most recent promotion date', pedFmt(pf.promotionDate), 11) + row('Scheduled retirement date', pedFmt(pf.retirementDate), 12);
+  }
+  function profViewRefreshFromForm() {
+    var box = document.getElementById('stProfViewFields'); if (!box || !document.getElementById('stRank')) return;
+    var pf = readProfile('st'), ce = document.getElementById('stCmd');
+    pf.commandText = ce ? ce.value.trim() : '';
+    box.innerHTML = profViewFieldsHtml(pf, { effective: (document.getElementById('stEff') || {}).value || '' });
+  }
+  function profSummaryRefreshFromForm() {
+    if (!document.getElementById('stRank')) return;
+    var pf = readProfile('st'); var rLbl = E.rankLabel(pf) || E.rankLabel(S.profile) || '';
+    var fn = [pf.firstName, pf.middleInitial ? (pf.middleInitial + '.') : '', pf.lastName].filter(Boolean).join(' ').trim() || 'Not set';
+    var l1 = document.getElementById('profSumLine1'), l2 = document.getElementById('profSumLine2');
+    if (l1) l1.textContent = [rLbl, fn].filter(Boolean).join(' \u00b7 ');
+    if (l2) { var pts = []; if (!pedShieldLocked(pf.rank) || pf.shieldNumber) pts.push('Shield <b>' + esc(pf.shieldNumber || 'Not set') + '</b>'); pts.push('Tax <b>' + esc(pf.taxNumber || 'Not set') + '</b>'); l2.innerHTML = pts.join(' &middot; '); }
+  }
   function settingsSheet(mode) {
     var p = S.profile, s = S.settings;
     // r182d: one sheet, two screens. 'profile' = Profile (name, rank & assignment, pay, balances); 'more' = Settings: Calendar, Backup, Maps key & more.
@@ -23559,12 +23628,15 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var line2Parts = [];
     if (!pedShieldLocked(p.rank) || p.shieldNumber) line2Parts.push('Shield <b>' + esc(p.shieldNumber || 'Not set') + '</b>');
     line2Parts.push('Tax <b>' + esc(p.taxNumber || 'Not set') + '</b>');
-    var profSummaryHtml = '<div class="profsum-card" id="profSumCard"><div class="profsum-txt"><div class="profsum-l1" id="profSumLine1">' + esc(line1Txt) + '</div><div class="profsum-l2" id="profSumLine2">' + line2Parts.join(' &middot; ') + '</div></div><button type="button" class="btn sm" data-act="profEditToggle" id="profEditBtn" aria-expanded="false">Edit</button></div>';
+    var profSummaryHtml = '<div class="profsum-card" id="profSumCard"><div class="profsum-txt"><div class="profsum-l1" id="profSumLine1">' + esc(line1Txt) + '</div><div class="profsum-l2" id="profSumLine2">' + line2Parts.join(' &middot; ') + '</div></div><button type="button" class="btn sm" data-act="profEditToggle" id="profEditBtn" aria-expanded="false" aria-controls="stProfViewWrap">View</button></div>';
     var stRankOpts = C.ranks.map(function (r) { return '<option value="' + r.id + '"' + (p.rank === r.id ? ' selected' : '') + '>' + esc(r.label) + '</option>'; }).join('');
     var stLocked = pedShieldLocked(p.rank);
     var stCmdRaw = p.command && p.command.name ? p.command.name : '';
     var stCmdDisp = abbrCmd(p.command || stCmdRaw);
-    var profEdit24bHtml = '<div class="profedit-wrap" id="stProfEditWrap" hidden>' +
+    // FHA-186: View expands a read-only numbered list of all profile fields; its Edit button opens the editable 24B form.
+    var profViewHtml = '<div class="profedit-wrap profview-wrap" id="stProfViewWrap" hidden><div class="profedit-head"><span>Profile details</span><button type="button" class="btn sm" data-act="profViewEdit" id="profViewEditBtn">Edit</button></div><div class="pedfull" id="stProfViewFields">' + profViewFieldsHtml(p, curPed) + '</div></div>';
+    var profEdit24bHtml = profViewHtml + '<div class="profedit-wrap" id="stProfEditWrap" hidden>' +
+      '<div class="profedit-head"><span>Edit profile</span><button type="button" class="btn sm" data-act="profEditDone" id="profEditDoneBtn">Done</button></div>' +
       '<div class="pedfld"><label for="stRank">' + pedNo(1) + 'Rank' + pedStar(true) + '</label><select id="stRank" data-pf="rank"><option value="">Choose rank&hellip;</option>' + stRankOpts + '</select></div><div class="err" id="stRank-err"></div>' +
       '<div class="pedfld" id="stRankOtherWrap"' + (p.rank === 'other' ? '' : ' hidden') + '><label for="stRankOther">Rank / title' + pedStar(true) + '</label><input id="stRankOther" value="' + esc(p.rankOther || '') + '" placeholder="e.g. Assistant Chief"></div><div class="err" id="stRankOther-err"></div>' +
       '<div class="pedfld"><label for="stFirst">' + pedNo(2) + 'First name' + pedStar(true) + '</label><input id="stFirst" autocomplete="given-name" value="' + esc(p.firstName || '') + '"></div><div class="err" id="stFirst-err"></div>' +
@@ -25704,17 +25776,28 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       sigStore(sigDraft || { s: [] }); sigCloseModal(); sigPreviewRefresh();
       toast(hasNow ? 'Signature saved' : (had ? 'Signature cleared' : 'No signature drawn'));
     },
+    // FHA-186: collapsed summary -> View expands read-only details -> Edit opens the edit form -> Done returns to the read-only details.
     profEditToggle: function () {
-      var w = document.getElementById('stProfEditWrap'), b = document.getElementById('profEditBtn'); if (!w) return;
-      var open = w.hidden; w.hidden = !open;
-      if (b) { b.textContent = open ? 'Done' : 'Edit'; b.setAttribute('aria-expanded', open ? 'true' : 'false'); }
-      if (!open) {
-        var pf = readProfile('st'); var rLbl = E.rankLabel(pf) || E.rankLabel(S.profile) || '';
-        var fn = [pf.firstName, pf.middleInitial ? (pf.middleInitial + '.') : '', pf.lastName].filter(Boolean).join(' ').trim() || 'Not set';
-        var l1 = document.getElementById('profSumLine1'), l2 = document.getElementById('profSumLine2');
-        if (l1) l1.textContent = [rLbl, fn].filter(Boolean).join(' \u00b7 ');
-        if (l2) { var pts = []; if (!pedShieldLocked(pf.rank) || pf.shieldNumber) pts.push('Shield <b>' + esc(pf.shieldNumber || 'Not set') + '</b>'); pts.push('Tax <b>' + esc(pf.taxNumber || 'Not set') + '</b>'); l2.innerHTML = pts.join(' &middot; '); }
-      }
+      var v = document.getElementById('stProfViewWrap'), w = document.getElementById('stProfEditWrap'), b = document.getElementById('profEditBtn'); if (!v) return;
+      var open = v.hidden && !(w && !w.hidden); // editing counts as expanded, so Hide collapses it
+      if (open) profViewRefreshFromForm();
+      else if (w && !w.hidden) { w.hidden = true; profViewRefreshFromForm(); profSummaryRefreshFromForm(); }
+      v.hidden = !open;
+      if (b) { b.textContent = open ? 'Hide' : 'View'; b.setAttribute('aria-expanded', open ? 'true' : 'false'); }
+    },
+    profViewEdit: function () {
+      var v = document.getElementById('stProfViewWrap'), w = document.getElementById('stProfEditWrap'), b = document.getElementById('profEditBtn'); if (!w) return;
+      if (v) v.hidden = true;
+      w.hidden = false;
+      if (b) { b.textContent = 'Hide'; b.setAttribute('aria-expanded', 'true'); }
+      var f = document.getElementById('stRank'); if (f && f.focus) try { f.focus({ preventScroll: true }); } catch (e) {}
+    },
+    profEditDone: function () {
+      var v = document.getElementById('stProfViewWrap'), w = document.getElementById('stProfEditWrap'), b = document.getElementById('profEditBtn'); if (!w) return;
+      w.hidden = true;
+      profViewRefreshFromForm(); profSummaryRefreshFromForm();
+      if (v) v.hidden = false;
+      if (b) { b.textContent = 'Hide'; b.setAttribute('aria-expanded', 'true'); }
     },
     supEditOpen: function () {
       var old = document.getElementById('supModal'); if (old) old.remove();
@@ -25742,29 +25825,102 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       save(); var m = document.getElementById('supModal'); if (m) m.remove(); toast('Supervisor updated');
     },
     chartShowAll: function (t) {
+      // FHA-190: toggles. Expanded, the same bubble reads "Show fewer chart options" and collapses back to the selected option.
       var px = t.dataset.px; var box = document.getElementById(px + 'ChartBox'); if (!box) return;
-      Array.prototype.forEach.call(box.querySelectorAll('[data-init-opt]'), function (b) { b.hidden = false; });
-      var saw = document.getElementById(px + 'ShowAllWrap'); if (saw) saw.hidden = true;
+      var btn = document.getElementById(px + 'ShowAllBtn');
+      var expanded = btn && btn.dataset.expanded === '1';
+      if (expanded) chartSyncInitOptions(px, box.dataset.activeGroup || '');
+      else {
+        Array.prototype.forEach.call(box.querySelectorAll('[data-init-opt]'), function (b) { b.hidden = false; });
+        var saw = document.getElementById(px + 'ShowAllWrap'); if (saw) saw.hidden = false;
+        if (btn) { btn.dataset.expanded = '1'; btn.setAttribute('aria-expanded', 'true'); btn.innerHTML = 'Show fewer chart options <span aria-hidden="true">&#9652;</span>'; }
+      }
+    },
+    ciDetSetEditing: function (on) {
+      var d = document.getElementById('ciDetails'); if (!d) return;
+      d.classList.toggle('ci-viewonly', !on);
+      var st = document.getElementById('ciStart'); if (st) st.readOnly = !on;
+      var b = document.getElementById('ciDetEditBtn'); if (b) b.textContent = on ? 'Done' : 'Edit';
+      var h = document.querySelector('#ciDetHead span'); if (h) h.textContent = on ? 'Edit chart details' : 'Chart details';
+    },
+    ciDetEdit: function () {
+      var d = document.getElementById('ciDetails'); if (!d) return;
+      var am = document.getElementById('ciAddMode');
+      if (am && am.value === '1') { chartInfoSheet(); return; } // leave Add new without saving: back to the saved chart, collapsed
+      A.ciDetSetEditing(d.classList.contains('ci-viewonly'));
+    },
+    // FHA-190: Add new keeps the current chart as an earlier chart and starts a fresh chart from an effective date.
+    ciDetAddNew: function () {
+      var d = document.getElementById('ciDetails'); if (!d) return;
+      d.hidden = false; d.classList.remove('ci-viewonly');
+      var am = document.getElementById('ciAddMode'); if (am) am.value = '1';
+      var ew = document.getElementById('ciNewEffWrap'); if (ew) ew.hidden = false;
+      var st = document.getElementById('ciStart'); if (st) st.readOnly = false;
+      var h = document.querySelector('#ciDetHead span'); if (h) h.textContent = 'New chart';
+      var eb = document.getElementById('ciDetEditBtn'); if (eb) eb.textContent = 'Cancel';
+      var ab = document.getElementById('ciDetAddNewBtn'); if (ab) ab.hidden = true;
+      var box = document.getElementById('ciChartBox');
+      if (box) {
+        Array.prototype.forEach.call(box.querySelectorAll('[data-init-opt]'), function (b) { b.hidden = false; b.classList.remove('on'); });
+        Array.prototype.forEach.call(box.querySelectorAll('.on'), function (b) { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); });
+        ['ciScooter', 'ciSteady', 'ciPdu', 'ciT12', 'ciT17'].forEach(function (id) { var p = document.getElementById(id); if (p) p.hidden = true; });
+        box.dataset.activeGroup = '';
+        var saw = document.getElementById('ciShowAllWrap'); if (saw) saw.hidden = true;
+      }
+      var ck = document.getElementById('ciChart'); if (ck) ck.value = '';
+      var sv = document.getElementById('ciSubSqVal'); if (sv) sv.value = '';
+      var sb = document.getElementById('ciSumEditBtn'); if (sb) { sb.textContent = 'Hide'; sb.setAttribute('aria-expanded', 'true'); }
+      chartHint('ci');
+      if (d.scrollIntoView) d.scrollIntoView({ behavior: 'smooth', block: 'start' });
     },
     ciSumEdit: function () {
+      var det = document.getElementById('ciDetails'), sb = document.getElementById('ciSumEditBtn');
+      if (det) {
+        var open = det.hidden; det.hidden = !open;
+        if (sb) { sb.textContent = open ? 'Hide' : 'View'; sb.setAttribute('aria-expanded', open ? 'true' : 'false'); }
+        if (!open) return;
+        if (det.classList.contains('ci-viewonly')) { if (det.scrollIntoView) det.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); return; }
+      }
       var box = document.getElementById('ciChartBox');
       if (box) { Array.prototype.forEach.call(box.querySelectorAll('[data-init-opt]'), function (b) { b.hidden = false; }); var saw = document.getElementById('ciShowAllWrap'); if (saw) saw.hidden = true; if (box.scrollIntoView) box.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
     },
     ciHistToggle: function () {
       var list = document.getElementById('ciHistList'), btn = document.getElementById('ciHistToggle'), lbl = document.getElementById('ciHistLbl'), chev = document.getElementById('ciHistChev');
       if (!list || !btn) return; var open = list.hidden; list.hidden = !open; btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-      var n = list.querySelectorAll('.ci-hist-row').length; if (lbl) lbl.textContent = (open ? 'Hide ' : 'Show ') + n + ' earlier ' + (n === 1 ? 'chart' : 'charts');
+      var n = list.querySelectorAll('.ci-hist-row').length; if (lbl) lbl.textContent = open ? 'Hide earlier charts' : 'Show earlier charts';
       if (chev) chev.innerHTML = open ? '&#9652;' : '&#9662;';
     },
     ciTourEditToggle: function () {
       var picks = document.getElementById('ciTourPicks'), inp = document.getElementById('ciTour'), btn = document.getElementById('ciTourEditBtn');
-      if (!picks || !btn) return; var open = picks.hidden; picks.hidden = !open; if (inp) inp.readOnly = !open;
+      if (!picks || !btn) return; var open = picks.hidden; picks.hidden = !open; if (inp) inp.hidden = !open;
+      var tx = document.getElementById('ciTourText'); if (tx) { tx.hidden = open; if (!open && inp) tx.textContent = inp.value; }
+      if (open && inp && inp.focus) try { inp.focus({ preventScroll: true }); } catch (e) {}
       btn.textContent = open ? 'Done' : 'Edit'; btn.setAttribute('aria-expanded', open ? 'true' : 'false');
     },
-    ciBalToggle: function () {
-      var body = document.getElementById('ciBalBody'), btn = document.getElementById('ciBalEditBtn');
-      if (!body || !btn) return; var open = body.hidden; body.hidden = !open;
+    ciStartEditToggle: function () {
+      var inp = document.getElementById('ciStart'), tx = document.getElementById('ciStartText'), btn = document.getElementById('ciStartEditBtn'); if (!inp || !btn) return;
+      var open = inp.hidden; inp.hidden = !open; if (tx) tx.hidden = open;
       btn.textContent = open ? 'Done' : 'Edit'; btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) { try { inp.focus({ preventScroll: true }); } catch (e) {} }
+      else if (tx) { var raw = inp.value.trim(), n = E.normTime(raw); if (n) inp.value = n; tx.textContent = ciStartDisp(inp.value); }
+    },
+    ciBalEdit: function () {
+      var body = document.getElementById('ciBalBody'), eb = document.getElementById('ciBalEditBtn'), ro = document.getElementById('ciBalRO'); if (!body) return;
+      var editing = body.dataset.editing === '1';
+      if (editing) { // Done: back to read-only values
+        Array.prototype.forEach.call(body.querySelectorAll('.balrow'), function (row) { var i = row.querySelector('input'), v = row.querySelector('.balro'); if (i && v) v.textContent = i.value.trim() || 'Not set'; });
+        body.dataset.editing = '0';
+      } else body.dataset.editing = '1';
+      body.classList.toggle('ci-bal-editing', !editing);
+      if (eb) eb.textContent = editing ? 'Edit' : 'Done';
+      if (ro) ro.hidden = false;
+    },
+    ciBalToggle: function () {
+      var body = document.getElementById('ciBalBody'), btn = document.getElementById('ciBalViewBtn');
+      if (!body || !btn) return; var open = body.hidden; body.hidden = !open;
+      if (open) { body.dataset.editing = '0'; body.classList.remove('ci-bal-editing'); var eb0 = document.getElementById('ciBalEditBtn'); if (eb0) eb0.textContent = 'Edit';
+        Array.prototype.forEach.call(body.querySelectorAll('.balrow'), function (row) { var i = row.querySelector('input'), v = row.querySelector('.balro'); if (i && v) v.textContent = i.value.trim() || 'Not set'; }); }
+      btn.textContent = open ? 'Hide' : 'View'; btn.setAttribute('aria-expanded', open ? 'true' : 'false');
     },
     otSave: function () {
       var f = document.getElementById('otForm'), x = otFormEntry(), date = document.getElementById('otDate').value, sameFlag = otSameDayFlag(x);
@@ -26068,7 +26224,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       var pf = readProfile('st'), r = parseFloat(document.getElementById('stRate').value), m = parseFloat(document.getElementById('stMult').value);
       if (document.getElementById('stRank')) {
         // Linked to the Rank & assignment record in effect today — not a second rank field.
-        if (!showProfileErrors('st', E.validateProfile(pf))) { var pw = document.getElementById('stProfEditWrap'), pb = document.getElementById('profEditBtn'); if (pw) pw.hidden = false; if (pb) { pb.textContent = 'Done'; pb.setAttribute('aria-expanded', 'true'); } return fail('Please fix the highlighted fields'); }
+        if (!showProfileErrors('st', E.validateProfile(pf))) { var pw = document.getElementById('stProfEditWrap'), pb = document.getElementById('profEditBtn'); if (pw) pw.hidden = false; var pv = document.getElementById('stProfViewWrap'); if (pv) pv.hidden = true; if (pb) { pb.textContent = 'Hide'; pb.setAttribute('aria-expanded', 'true'); } return fail('Please fix the highlighted fields'); }
         var rec = E.histAt(S.profile.assignHist, E.toISO(T));
         if (rec) { rec.rank = pf.rank; rec.rankOther = pf.rank === 'other' ? (pf.rankOther || '') : ''; }
         S.profile.rank = pf.rank; S.profile.rankOther = pf.rank === 'other' ? (pf.rankOther || '') : '';
@@ -26563,7 +26719,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     },
     sheetBg: function (t, ev) { if (ev.target === t) navBack(); },
     closeSheet: function () { navBack(); },
-    navBack: function () { navBack(); }
+    navBack: function () { navBack(); },
+    sheetBack: function () { sheetBack(); }
   };
 
   var otEditArmed = 0;
@@ -26732,9 +26889,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (t.dataset.act === 'otEditDetails' && Date.now() - otEditArmed < 1000) { ev.preventDefault(); ev.stopPropagation(); return; }
     var fn = A[t.dataset.act]; if (!fn) return;
     if (mustResetOn() && !(t.closest && t.closest('#forceReset'))) { ev.preventDefault(); ev.stopPropagation(); return; } // r183a: nothing else until the new password is set
-    if (t.closest && t.closest('#drawerRoot') && t.dataset.act !== 'syncNowBtn' && t.dataset.act !== 'menuClose') closeDrawer(); // r182d: every menu item closes the drawer, then does its existing action
+    var fromMenuItem = !!(t.closest && t.closest('#drawerRoot') && t.dataset.act !== 'syncNowBtn' && t.dataset.act !== 'menuClose');
+    if (fromMenuItem) closeDrawer(); // r182d: every menu item closes the drawer, then does its existing action
+    if (fromMenuItem) NAV.menuLaunch = true; // FHA-186: a page opened here came from the menu
     if (t.dataset.act !== 'sheetBg' && !(t.tagName === 'INPUT' && (t.type === 'checkbox' || t.type === 'radio'))) ev.preventDefault(); // r180c: cancelling a checkbox/radio click undoes its tick
-    fn(t, ev);
+    try { fn(t, ev); } finally { if (fromMenuItem) NAV.menuLaunch = false; }
   });
   document.addEventListener('submit', function (ev) {
     var id = ev.target && ev.target.id;
