@@ -10459,7 +10459,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   try { E.otStamp(S, Date.now()); } catch (e) {} // r176: baseline for OT guideline sync (no timestamp change on an untouched install)
   var T = E.today(), tp = E.parts(T);
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-test-4a6b030b9288'; }
+  function buildTag() { return 'Build r180 · patrol-test-403ec9f23dea'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, payOpen: {}, calPeek: null, calPeekPicker: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -23262,7 +23262,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var k = pickedId ? E.commandById(pickedId) : null;
     if (k && (k.name === name || abbrCmd(k) === name || abbrCmd(k.name) === name)) return { id: k.id, name: k.name, address: k.address || '' };
     var n = String(name || '').toLowerCase().replace(/\s+/g, ' ').trim();
-    var m = CONFIG.commands.filter(function (c) {
+    var m = C.commands.filter(function (c) { // 24B Save fix: CONFIG lives in the engine scope; the app uses C = E.CONFIG
       var cn = String(c.name).toLowerCase().replace(/\s+/g, ' ').trim();
       var ca = String(c.abbr || '').toLowerCase().replace(/\s+/g, ' ').trim();
       return cn === n || (ca && ca === n) || abbrCmd(c).toLowerCase().replace(/\s+/g, ' ').trim() === n;
