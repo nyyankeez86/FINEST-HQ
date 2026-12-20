@@ -1010,6 +1010,14 @@ body.sugpick #app{padding-top:56px}
 .dateIn,input[type="date"]{display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;-webkit-appearance:none;appearance:none;text-align:center}
 input[type="date"]::-webkit-date-and-time-value,input[type="date"]::-webkit-datetime-edit{min-width:0;max-width:100%;width:100%;text-align:center}
 #stShield,#onbShield{text-align:center}
+/* Profile edit (9B) and 24B profile record edit: date boxes match the other fields (white, same border) and every value is left-aligned. */
+#stProfEditWrap .pedfld input[type="date"],#pedRecForm .pedfld input[type="date"]{-webkit-appearance:none;appearance:none;background:#fff;background-color:#fff;border:1px solid var(--line);border-radius:10px;color:var(--ink);text-align:left;padding:0 10px;min-height:40px;height:40px}
+#stProfEditWrap .pedfld input[type="date"]::-webkit-date-and-time-value,#pedRecForm .pedfld input[type="date"]::-webkit-date-and-time-value,#stProfEditWrap .pedfld input[type="date"]::-webkit-datetime-edit,#pedRecForm .pedfld input[type="date"]::-webkit-datetime-edit{text-align:left;margin:0;padding:0}
+/* Profile edit (9B) text/select fields get the same explicit border, corners, padding and background as the 24B fields, so the date boxes match them. */
+#stProfEditWrap .pedfld input,#stProfEditWrap .pedfld select{box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:0 10px;font:inherit;font-size:15px;background:var(--input-bg,#fff);color:var(--ink);min-height:40px;height:40px}
+#stProfEditWrap .pedfld input,#pedRecForm .pedfld input{text-align:left}
+#stProfEditWrap #stShield,#pedRecForm #peShield{text-align:left}
+html[data-theme="dark"] #stProfEditWrap .pedfld input[type="date"],html[data-theme="dark"] #pedRecForm .pedfld input[type="date"]{background:var(--input-bg);background-color:var(--input-bg);color:var(--ink);border-color:var(--line)}
 .field{min-width:0;max-width:100%}
 .sebox .hint{font-size:12.5px;line-height:1.35}.startpicks{margin:2px 0 6px}.startpicks .pick{min-height:36px;font-size:13px}
 .dateframe{position:relative;display:block;width:100%;margin:0 0 2px}
@@ -9852,7 +9860,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       if (maxX >= minX) {
         var x0 = Math.max(lastRankEnd, layout.text[42][0]) + L.gap, bw = L.x1 - x0, bh = L.bottom - L.top, sw = Math.max(1, maxX - minX), sh = Math.max(1, maxY - minY);
         var sc = Math.min(bw / sw, bh / sh), ox = x0, oy = L.top + (bh - sh * sc) / 2;
-        o += 'q 0.06 0.1 0.36 RG ' + pdfNum(Math.max(0.6, Math.min(1.2, sc * 4))) + ' w 1 J 1 j\n';
+        o += 'q 0 0 0 RG ' + pdfNum(Math.max(0.6, Math.min(1.2, sc * 4))) + ' w 1 J 1 j\n';
         sg.s.forEach(function (st) {
           if (st.length < 2) return;
           var px = function (i) { return pdfNum(ox + (st[i] - minX) * sc) + ' ' + pdfNum(H - (oy + (st[i + 1] - minY) * sc)); };
@@ -10451,7 +10459,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   try { E.otStamp(S, Date.now()); } catch (e) {} // r176: baseline for OT guideline sync (no timestamp change on an untouched install)
   var T = E.today(), tp = E.parts(T);
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-test-cfb4069dc2c9'; }
+  function buildTag() { return 'Build r180 · patrol-test-4a6b030b9288'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, payOpen: {}, calPeek: null, calPeekPicker: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -10521,7 +10529,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }
     if (id === 'ciTour') {
       return '<div class="field" id="' + id + 'Field"' + (hide ? ' hidden' : '') + '>' +
-        '<div class="tour-sum-row ci-line"><label for="' + id + '" class="ci-line-lbl">' + label + '</label><span class="ci-line-val" id="ciTourText" aria-live="polite">' + esc(val) + '</span>' +
+        '<div class="tour-sum-row ci-line"><label for="' + id + '" class="ci-line-lbl">' + label + ' <span class="req" id="ciTourStar" aria-label="required">*</span></label><span class="ci-line-val" id="ciTourText" aria-live="polite">' + esc(val) + '</span>' +
         '<input id="' + id + '" class="tourIn ci-line-in" data-start="' + (startId || '') + '" inputmode="numeric" pattern="[0-9:]*" maxlength="5" autocomplete="off" placeholder="H:MM, e.g. 8:15" value="' + esc(val) + '" hidden>' +
         '<button type="button" class="btn sm" data-act="ciTourEditToggle" id="ciTourEditBtn" aria-expanded="false">Edit</button></div>' +
         '<div class="picks" id="ciTourPicks" hidden>' + C.tourPicks.map(function (p) { return '<button type="button" class="pick' + (p === val ? ' on' : '') + '" data-act="tourPick" data-for="' + id + '" data-v="' + p + '">' + p + '</button>'; }).join('') + '</div>' +
@@ -22631,7 +22639,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   var sigDraft = null;
   function sigDraw(cv, sg) {
     var c = cv.getContext('2d'); if (!c) return; c.clearRect(0, 0, cv.width, cv.height);
-    c.strokeStyle = '#0f1a5c'; c.lineWidth = 3.2; c.lineCap = 'round'; c.lineJoin = 'round';
+    c.strokeStyle = '#000000'; c.lineWidth = 3.2; c.lineCap = 'round'; c.lineJoin = 'round';
     ((sg && sg.s) || []).forEach(function (st) { if (st.length < 2) return; c.beginPath(); c.moveTo(st[0], st[1]); if (st.length < 4) c.lineTo(st[0] + 0.5, st[1]); for (var i = 2; i + 1 < st.length; i += 2) c.lineTo(st[i], st[i + 1]); c.stroke(); });
   }
   function sigStore(sg) {
@@ -23485,6 +23493,18 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
   function chartInfoSave() {
     var g = function (id) { var e = document.getElementById(id); return e ? e.value.trim() : ''; };
+    // Default tour length (10F) is required whenever its field applies; it is hidden for 12-Hour and 17-Hour Tours.
+    var tlf = document.getElementById('ciTourField'), tli = document.getElementById('ciTour');
+    if (tlf && tli && !tlf.hidden) {
+      var tlv = tli.value.trim();
+      if (!tlv || !E.parseHM(tlv)) {
+        var det0 = document.getElementById('ciDetails'); if (det0 && det0.hidden) { det0.hidden = false; var sb0 = document.getElementById('ciSumEditBtn'); if (sb0) { sb0.textContent = 'Hide'; sb0.setAttribute('aria-expanded', 'true'); } }
+        var tx0 = document.getElementById('ciTourText'), pk0 = document.getElementById('ciTourPicks');
+        if (pk0 && !pk0.hidden) { if (tx0) tx0.hidden = true; } else if (tx0) tx0.textContent = 'Not set';
+        if (tlf.scrollIntoView) tlf.scrollIntoView({ block: 'center' });
+        return toast('Default tour length is required');
+      }
+    }
     var rec = recAt(T), ck = g('ciChart');
     var addMode = document.getElementById('ciAddMode');
     if (addMode && addMode.value === '1' && rec && rec.id) {
@@ -23590,6 +23610,34 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     setTimeout(function () { var c = document.getElementById('vdirCard') || document.querySelector('.card.vdir'); if (c && c.scrollIntoView) c.scrollIntoView({ block: 'center' }); }, 120);
   }
   function reopenMaps() { ui.fold9f = true; settingsSheet('more'); var h = document.getElementById('mapsHead'); if (h && h.scrollIntoView) h.scrollIntoView({ block: 'start' }); }
+  // FHA-186: Supervisor & authorizing executive uses the same View -> read-only details -> Edit inline pattern (no popup).
+  function supVals() {
+    var g = function (id) { var e = document.getElementById(id); return e ? e.value.trim() : ''; };
+    return { name: g('stSup'), cmd: abbrCmd(g('stSupCmd')), exec: g('stExec') };
+  }
+  function supViewFieldsHtml(ped) {
+    ped = ped || {};
+    var v = document.getElementById('stSup') ? supVals() : { name: String(ped.supervisorRankName || '').trim(), cmd: abbrCmd(String(ped.supervisorCommand || '').trim()), exec: String(ped.authorizingExecutive || '').trim() };
+    var row = function (k, x, id) { return '<div class="pedfrow"><span class="k">' + k + '</span>' + (x ? '<span class="v" id="' + id + '">' + esc(x) + '</span>' : '<span class="none" id="' + id + '">Not set</span>') + '</div>'; };
+    return row('Supervisor rank/name', v.name, 'supViewName') + row('Supervisor command', v.cmd, 'supViewCmd') + row('Authorizing executive', v.exec, 'supViewExec');
+  }
+  function supViewRefresh() { var box = document.getElementById('supViewFields'); if (box && document.getElementById('stSup')) box.innerHTML = supViewFieldsHtml(); }
+  function supFillInputs() {
+    var v = supVals(), set = function (id, x) { var e = document.getElementById(id); if (e) e.value = x; };
+    set('supInName', v.name); set('supInCmd', v.cmd); set('supInExec', v.exec);
+  }
+  // Writes the inline edit fields to the hidden fields, the summary and the current profile record, then saves (same as the old popup's Save).
+  function supCommitEdits() {
+    var w = document.getElementById('supEditWrap'); if (!w || w.hidden) return false;
+    var g = function (id) { var e = document.getElementById(id); return e ? e.value.trim() : ''; };
+    var nv = g('supInName'), cv = abbrCmd(g('supInCmd')), ev2 = g('supInExec');
+    var s1 = document.getElementById('stSup'), s2 = document.getElementById('stSupCmd'), s3 = document.getElementById('stExec');
+    if (s1) s1.value = nv; if (s2) s2.value = cv; if (s3) s3.value = ev2;
+    var sum = document.getElementById('supSumName'); if (sum) { sum.textContent = nv || 'Not set'; sum.classList.toggle('none', !nv); }
+    var pages = pedPages(); if (!pages.length) { var f0 = pedSnap(S.profile); f0.created = 1; pages.push(f0); }
+    var curRec = pedSorted()[0]; if (curRec) { curRec.supervisorRankName = nv; curRec.supervisorCommand = cv; curRec.authorizingExecutive = ev2; }
+    save(); return true;
+  }
   // FHA-186: read-only profile fields, numbered like the 24B edit form (labels left, values right). Home address stays hidden.
   function profViewFieldsHtml(pf, ped) {
     var row = function (k, x, n) { x = x == null ? '' : String(x).trim(); return '<div class="pedfrow"><span class="k">' + pedNo(n) + k + '</span>' + (x ? '<span class="v">' + esc(x) + '</span>' : '<span class="none">Not set</span>') + '</div>'; };
@@ -23634,7 +23682,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var stCmdRaw = p.command && p.command.name ? p.command.name : '';
     var stCmdDisp = abbrCmd(p.command || stCmdRaw);
     // FHA-186: View expands a read-only numbered list of all profile fields; its Edit button opens the editable 24B form.
-    var profViewHtml = '<div class="profedit-wrap profview-wrap" id="stProfViewWrap" hidden><div class="profedit-head"><span>Profile details</span><button type="button" class="btn sm" data-act="profViewEdit" id="profViewEditBtn">Edit</button></div><div class="pedfull" id="stProfViewFields">' + profViewFieldsHtml(p, curPed) + '</div></div>';
+    var profViewHtml = '<div class="profedit-wrap profview-wrap" id="stProfViewWrap" hidden><div class="profedit-head"><span>Profile details</span><span class="ci-det-acts"><button type="button" class="btn sm" data-act="profViewEdit" id="profViewEditBtn">Edit</button><button type="button" class="btn sm" data-act="profViewAddNew" id="profViewAddNewBtn">Add new</button></span></div><div class="pedfull" id="stProfViewFields">' + profViewFieldsHtml(p, curPed) + '</div></div>';
     var profEdit24bHtml = profViewHtml + '<div class="profedit-wrap" id="stProfEditWrap" hidden>' +
       '<div class="profedit-head"><span>Edit profile</span><button type="button" class="btn sm" data-act="profEditDone" id="profEditDoneBtn">Done</button></div>' +
       '<div class="pedfld"><label for="stRank">' + pedNo(1) + 'Rank' + pedStar(true) + '</label><select id="stRank" data-pf="rank"><option value="">Choose rank&hellip;</option>' + stRankOpts + '</select></div><div class="err" id="stRank-err"></div>' +
@@ -23654,7 +23702,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var supNameDisp = String(curPed.supervisorRankName || '').trim();
     var supHtml = '<h3 id="supHead" style="margin-top:16px">Supervisor &amp; authorizing executive</h3>' +
       '<div class="sup-sum-card" id="supSumCard"><div class="sup-sum-txt"><div class="sup-sum-lbl">Supervisor</div><div class="sup-sum-val' + (supNameDisp ? '' : ' none') + '" id="supSumName">' + esc(supNameDisp || 'Not set') + '</div></div>' +
-      '<button type="button" class="btn sm" data-act="supEditOpen" id="supEditBtn">Edit</button></div>' +
+      '<button type="button" class="btn sm" data-act="supViewToggle" id="supEditBtn" aria-expanded="false" aria-controls="supViewWrap">View</button></div>' +
+      '<div class="profedit-wrap profview-wrap" id="supViewWrap" hidden><div class="profedit-head"><span>Supervisor details</span><button type="button" class="btn sm" data-act="supViewEdit" id="supViewEditBtn">Edit</button></div><div id="supViewFields">' + supViewFieldsHtml(curPed) + '</div></div>' +
+      '<div class="profedit-wrap" id="supEditWrap" hidden><div class="profedit-head"><span>Edit supervisor</span><button type="button" class="btn sm" data-act="supEditDone" id="supEditDoneBtn">Done</button></div>' +
+      '<div class="pedfld"><label for="supInName">Supervisor rank/name</label><input id="supInName" autocomplete="off" placeholder="Not set" value="' + esc(supNameDisp) + '"></div>' +
+      '<div class="pedfld"><label for="supInCmd">Supervisor command</label><input id="supInCmd" autocomplete="off" placeholder="Not set" value="' + esc(abbrCmd(String(curPed.supervisorCommand || '').trim())) + '"></div>' +
+      '<div class="pedfld"><label for="supInExec">Authorizing executive</label><input id="supInExec" autocomplete="off" placeholder="Not set" value="' + esc(String(curPed.authorizingExecutive || '').trim()) + '"></div></div>' +
       '<div hidden><input id="stSup" value="' + esc(curPed.supervisorRankName || '') + '"><input id="stSupCmd" value="' + esc(curPed.supervisorCommand || '') + '"><input id="stExec" value="' + esc(curPed.authorizingExecutive || '') + '"></div>';
     openSheet(mode === 'more' ? 'Settings' : 'Profile',
       '<div class="stpart" data-part="profile"' + stHid('profile') + '>' +
@@ -24260,6 +24313,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       pedSyncCurrent(); save(); render(); pedPage(false); toast('Pedigree saved');
     },
     pedCopy: function () { pedCopyAsk(); },
+    // Profile details Add new: same flow as + New record in Profile records.
+    profViewAddNew: function () { pedCopyAsk(); },
     pedOpen: function (t) { pedRecordSheet(t.dataset.id); },
     pedEditRec: function (t) { pedTopOpen = true; pedRecordSheet(t.dataset.id, true); },
     pedDelRec: function (t) { pedDelAsk(t.dataset.id); },
@@ -25799,30 +25854,29 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       if (v) v.hidden = false;
       if (b) { b.textContent = 'Hide'; b.setAttribute('aria-expanded', 'true'); }
     },
-    supEditOpen: function () {
-      var old = document.getElementById('supModal'); if (old) old.remove();
-      var supV = (document.getElementById('stSup') || {}).value || '', cmdV = (document.getElementById('stSupCmd') || {}).value || '', exV = (document.getElementById('stExec') || {}).value || '';
-      var m = document.createElement('div'); m.id = 'supModal'; m.className = 'supmodal-bg';
-      m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-label', 'Supervisor & authorizing executive');
-      m.innerHTML = '<div class="supmodal-sheet"><div class="sigmodal-grab" aria-hidden="true"></div>' +
-        '<div class="sigmodal-head"><h3>Supervisor &amp; authorizing executive</h3><button type="button" class="x" data-act="supEditCancel" aria-label="Close">&times;</button></div>' +
-        '<div class="field"><label for="supModName">Supervisor rank/name</label><input id="supModName" autocomplete="off" placeholder="Not set" value="' + esc(supV) + '"></div>' +
-        '<div class="field"><label for="supModCmd">Supervisor command</label><input id="supModCmd" autocomplete="off" placeholder="Not set" value="' + esc(abbrCmd(cmdV)) + '"></div>' +
-        '<div class="field"><label for="supModExec">Authorizing executive</label><input id="supModExec" autocomplete="off" placeholder="Not set" value="' + esc(exV) + '"></div>' +
-        '<div class="supmodal-acts"><button type="button" class="btn" data-act="supEditCancel" id="supModCancel">Cancel</button><button type="button" class="btn primary" data-act="supEditSave" id="supModSave">Save</button></div></div>';
-      m.addEventListener('click', function (ev) { if (ev.target === m) m.remove(); });
-      document.body.appendChild(m);
+    // FHA-186: collapsed summary -> View expands read-only details inline -> Edit makes them editable inline -> Done saves and returns to the details. Hide collapses from either state.
+    supViewToggle: function () {
+      var v = document.getElementById('supViewWrap'), w = document.getElementById('supEditWrap'), b = document.getElementById('supEditBtn'); if (!v) return;
+      var open = v.hidden && !(w && !w.hidden);
+      if (!open && w && !w.hidden) { supCommitEdits(); w.hidden = true; }
+      if (open) supViewRefresh();
+      v.hidden = !open;
+      if (b) { b.textContent = open ? 'Hide' : 'View'; b.setAttribute('aria-expanded', open ? 'true' : 'false'); }
     },
-    supEditCancel: function () { var m = document.getElementById('supModal'); if (m) m.remove(); },
-    supEditSave: function () {
-      var nEl = document.getElementById('supModName'), cEl = document.getElementById('supModCmd'), eEl = document.getElementById('supModExec');
-      var nv = nEl ? nEl.value.trim() : '', cv = cEl ? abbrCmd(cEl.value.trim()) : '', ev2 = eEl ? eEl.value.trim() : '';
-      var s1 = document.getElementById('stSup'), s2 = document.getElementById('stSupCmd'), s3 = document.getElementById('stExec');
-      if (s1) s1.value = nv; if (s2) s2.value = cv; if (s3) s3.value = ev2;
-      var sum = document.getElementById('supSumName'); if (sum) { sum.textContent = nv || 'Not set'; sum.classList.toggle('none', !nv); }
-      var pages = pedPages(); if (!pages.length) { var f0 = pedSnap(S.profile); f0.created = 1; pages.push(f0); }
-      var curRec = pedSorted()[0]; if (curRec) { curRec.supervisorRankName = nv; curRec.supervisorCommand = cv; curRec.authorizingExecutive = ev2; }
-      save(); var m = document.getElementById('supModal'); if (m) m.remove(); toast('Supervisor updated');
+    supViewEdit: function () {
+      var v = document.getElementById('supViewWrap'), w = document.getElementById('supEditWrap'); if (!w) return;
+      supFillInputs();
+      if (v) v.hidden = true;
+      w.hidden = false;
+      var f = document.getElementById('supInName'); if (f && f.focus) try { f.focus({ preventScroll: true }); } catch (e) {}
+    },
+    supEditDone: function () {
+      var v = document.getElementById('supViewWrap'), w = document.getElementById('supEditWrap'); if (!w) return;
+      var changed = supCommitEdits();
+      w.hidden = true;
+      supViewRefresh();
+      if (v) v.hidden = false;
+      if (changed) toast('Supervisor updated');
     },
     chartShowAll: function (t) {
       // FHA-190: toggles. Expanded, the same bubble reads "Show fewer chart options" and collapses back to the selected option.
@@ -26249,6 +26303,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           E.syncHist(S.profile);
         }
       }
+      supCommitEdits(); // FHA-186: Save settings while the inline supervisor edit is open keeps those edits
       var effEl = document.getElementById('stEff'), supEl = document.getElementById('stSup'), supCmdEl = document.getElementById('stSupCmd'), execEl = document.getElementById('stExec');
       if (effEl || supEl || supCmdEl || execEl) {
         var pages = pedPages(); if (!pages.length) { var f0 = pedSnap(S.profile); f0.created = 1; pages.push(f0); }
