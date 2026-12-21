@@ -10745,7 +10745,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   try { E.otStamp(S, Date.now()); } catch (e) {} // r176: baseline for OT guideline sync (no timestamp change on an untouched install)
   var T = E.today(), tp = E.parts(T);
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-test-c1d4b032d3ea'; }
+  function buildTag() { return 'Build r180 · patrol-test-fe6980ab43e6'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, payOpen: {}, calPeek: null, calPeekPicker: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -21458,7 +21458,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var rawS = ((document.getElementById('dayStart') || {}).value || '').trim(), rawE = ((document.getElementById('dayEnd') || {}).value || '').trim();
     // A time still being typed (under 4 digits, e.g. "2" or "20") is not a time yet: never read it as 02:00 / 20:00,
     // which made the OT check fire mid-typing, open Overtime and collapse the Tour section (hiding the focused field).
-    var typedFull = function (raw) { return String(raw || '').replace(/\D/g, '').length >= 3; };
+    var typedFull = function (raw) { return String(raw || '').replace(/\D/g, '').length >= 4; };
     return { startDate: dateIso('workedStartDate'), start: completeNorm(rawS) || (typedFull(rawS) ? rawS : ''), endDate: dateIso('workedEndDate'), end: completeNorm(rawE) || (typedFull(rawE) ? rawE : ''), startComplete: timeComplete(rawS), endComplete: timeComplete(rawE) };
   }
   // r205: a scheduled window saved with a linked OT entry is either "derived" (it was the default tour because the tour
@@ -21631,6 +21631,14 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (!box || box.dataset.d == null || box.dataset.d === '') return null;
     var rec = recAt(+box.dataset.d);
     return E.defaultTourWindow(E.toISO(+box.dataset.d), box.dataset.ss || (rec && rec.tourStart), +box.dataset.sl || (rec && rec.tourLen) || 0);
+  }
+  // While a Tour time field (Time From / Time To) is focused with a partial entry (under 4 digits, trailing colon) ,
+  // Page 6 leaves the Overtime section exactly as it is: no auto-expand, no reset, no Tour collapse.
+  function p6PartialTourTimeFocus() {
+    var a = document.activeElement;
+    if (!a || (a.id !== 'dayStart' && a.id !== 'dayEnd') || !document.getElementById('p6List')) return false;
+    var raw = String(a.value || '').trim();
+    return String(raw).replace(/\D/g, '').length < 4; // empty counts as incomplete too
   }
   function endCheck(start, len) {
     var ei = document.getElementById('dayEnd'), note = document.getElementById('endNote'), sb = document.getElementById('shortBox'), er = document.getElementById('dayEnd-err'); if (!ei || !note || !sb) return null;
@@ -23568,8 +23576,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }
     p6SyncSummaries();
   }
+  function p6SyncSummariesPartial() {
+    var wh = document.getElementById('p6WorkHrs'), wmn = document.getElementById('p6WorkMin');
+    if (wh) wh.textContent = '—'; if (wmn) wmn.textContent = '—';
+  }
   function p6OnUpdateEnd(c, box) {
     if (!document.getElementById('p6List')) return;
+    if (p6PartialTourTimeFocus()) { p6SyncSummariesPartial(); return; }
     var wr = (typeof readWorkedTimes === 'function') ? readWorkedTimes() : null;
     var wm = (wr && wr.start && wr.end) ? (E.tourSpanMinutes(wr.startDate || '', wr.start, wr.endDate || wr.startDate || '', wr.end) || 0) : 0;
     var wh = document.getElementById('p6WorkHrs'), wmn = document.getElementById('p6WorkMin');
@@ -23603,7 +23616,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
             if (host) host.dataset.draft = '1';
           }
         }
-        if (wasOff) { p6SetSecOpen('ot', true); var aeP6 = document.activeElement; if (!(aeP6 && (aeP6.id === 'dayStart' || aeP6.id === 'dayEnd'))) p6SetSecOpen('tour', false); }
+        if (wasOff) { p6SetSecOpen('ot', true); } // never collapse Tour when Overtime auto-expands
       }
     }
     p6SyncSummaries();
