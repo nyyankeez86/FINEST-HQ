@@ -30,7 +30,7 @@
 html,body{margin:0;background:var(--navy);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
 button,input,select,textarea{font:inherit;color:inherit}
 #app{max-width:560px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink)}#safeTop{position:fixed;top:0;left:0;right:0;height:var(--safe-top,0px);background:var(--navy);background-image:none;z-index:100000;pointer-events:none}
-.topstack{position:sticky;top:0;z-index:20;flex:none;background:var(--navy);background-image:none}.payban-host[hidden]{display:none!important}.payban-host{background:var(--bg);min-width:0}header.top{position:relative;top:auto;z-index:auto;background:var(--navy);background-image:none;color:#fff;padding:calc(10px + var(--safe-top, env(safe-area-inset-top, 0px))) 16px 10px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.topstack{position:sticky;top:0;z-index:20;flex:none;background:var(--navy);background-image:none}.segwrap[hidden],.payban-host[hidden]{display:none!important}.segwrap{background:var(--bg);padding:14px 14px 0;overflow:hidden;min-width:0}.segwrap .otviewseg{margin:0 0 10px}.payban-host{background:var(--bg);min-width:0}header.top{position:relative;top:auto;z-index:1;background:var(--navy);background-image:none;color:#fff;padding:calc(10px + var(--safe-top, env(safe-area-inset-top, 0px))) 16px 10px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 6px rgba(0,0,0,.25)}
 header.top .brand{display:flex;align-items:center;gap:10px;min-width:0}header.top .hdrlogo{width:36px;height:36px;border-radius:8px;background:#0b1f3a;flex-shrink:0;display:block;object-fit:cover}header.top h1{margin:0;font-size:20px;letter-spacing:.2px;line-height:1;align-self:center}
 .iconbtn{background:transparent;border:0;color:#fff;width:48px;height:48px;border-radius:12px;display:grid;place-items:center;cursor:pointer}
 .iconbtn:active{background:var(--navy2)}
@@ -82,7 +82,7 @@ button.sugthumb-btn:focus-visible{outline:3px solid #3b82f6;outline-offset:2px}
 .pushhint{font-size:12.5px;color:var(--muted);margin:6px 0 10px}
 .chkline{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:700}
 main{flex:1;padding:14px 14px calc(var(--tabh) + 24px + env(safe-area-inset-bottom))}
-nav.tabs[hidden],#headActs[hidden],#btnMenu[hidden],#btnInbox[hidden],#inboxBadge[hidden],#inboxBadgeSheet[hidden],#sugPop[hidden],#sugPreview[hidden],#sugClear[hidden]{display:none!important}nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:20;background:var(--tab-bg,#fff);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs[hidden],nav.tabs button[hidden],#headActs[hidden],#btnMenu[hidden],#btnInbox[hidden],#inboxBadge[hidden],#inboxBadgeSheet[hidden],#sugPop[hidden],#sugPreview[hidden],#sugClear[hidden]{display:none!important}nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:20;background:var(--tab-bg,#fff);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
 nav.tabs .wrap{display:flex;width:100%;max-width:560px}
 nav.tabs button{flex:1;height:var(--tabh);border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:1px;font-size:12px;font-weight:600;color:var(--tab-fg,#5b6678);cursor:pointer;padding:5px 2px 2px;position:relative}
 nav.tabs button svg{width:22px;height:22px;flex:0 0 22px;display:block}
@@ -592,6 +592,13 @@ html[data-theme="dark"] .pednew{color:#f8fafc !important}
 #drawerRoot .drfields{padding:0 12px 10px;font-size:12px;color:var(--muted);line-height:1.5}
 #drawerRoot .drgrp label.keeprow{margin:0;padding:6px 12px;min-height:46px;border-top:1px solid var(--line);box-sizing:border-box}
 #drawerRoot .drgrp .drow.about{min-height:44px;font-size:14px}
+#drawerRoot .drow.pdtoggle{display:block;cursor:pointer;padding:10px 12px}
+#drawerRoot .pdtoggle-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#drawerRoot .pdtoggle-sub{display:block;font-weight:500;font-size:11px;color:var(--muted);margin-top:4px;line-height:1.3;white-space:normal}
+#drawerRoot .pdsw{flex:none;width:50px;height:30px;border-radius:15px;background:#cbd5e1;position:relative;transition:background .18s ease}
+#drawerRoot .pdsw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .18s ease}
+#drawerRoot .drow.pdtoggle[aria-checked="true"] .pdsw{background:var(--chip-on,#0b1f3a)}
+#drawerRoot .drow.pdtoggle[aria-checked="true"] .pdsw::after{transform:translateX(20px)}
 html[data-theme="dark"] #drawerRoot .drawer{background:var(--bg)}
 .stpart[hidden]{display:none!important}
 .sheet:has(.savefoot){scroll-padding-bottom:calc(84px + var(--kb, 0px));padding-bottom:calc(18px + var(--safe-bottom, env(safe-area-inset-bottom, 0px)) + var(--kb, 0px))}
@@ -1543,7 +1550,9 @@ html[data-theme="dark"] .authtabs{background:var(--soft)}
 html[data-theme="dark"] .authtabs button.on{background:var(--card);color:var(--ink)}
 html[data-theme="dark"] .onb .hero{background:var(--navy);color:#fff}
 html[data-theme="dark"] .suggestbtn{background:var(--card);color:var(--ink);border-color:var(--line)}
-html[data-theme="dark"] .payban-host{background:var(--bg)}
+html[data-theme="dark"] .segwrap,html[data-theme="dark"] .payban-host{background:var(--bg)}
+html[data-theme="dark"] #drawerRoot .pdsw{background:#475569}
+html[data-theme="dark"] #drawerRoot .drow.pdtoggle[aria-checked="true"] .pdsw{background:var(--accent)}
 html[data-theme="dark"] .travsum,.travchip{color:#5eead4;border-color:#115e59;background:#042f2e}
 html[data-theme="dark"] .nowtag{background:#1e3a5f;color:#93c5fd}
 html[data-theme="dark"] [style*="background:#fff"],html[data-theme="dark"] [style*="background: #fff"]{background:var(--card)!important}
@@ -2146,14 +2155,15 @@ body.sugpick #sheetRoot .sheet-bg{padding-top:calc(60px + env(safe-area-inset-to
       <button class="iconbtn" id="btnMenu" data-act="menuOpen" aria-label="Menu" aria-haspopup="dialog" aria-expanded="false"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     </div>
   </header>
+  <div id="otSegHost" class="segwrap" hidden></div>
   <div id="payBannerHost" class="payban-host" hidden></div>
   </div>
   <main id="view"></main>
 </div>
 <nav class="tabs" id="tabs" hidden><div class="wrap">
   <button data-act="tab" data-tab="schedule"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span class="tablbl">Calendar</span></button>
-  <button data-act="tab" data-tab="overtime"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="tablbl">Overtime &amp;<br>Paid Detail</span></button>
-  <button data-act="tab" data-tab="pay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg><span class="tablbl">Pay</span></button>
+  <button data-act="tab" data-tab="overtime"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="tablbl">Overtime &amp;<br>Pay</span></button>
+  <button data-act="tab" data-tab="paidDetail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg><span class="tablbl">Paid<br>Detail</span></button>
   <button data-act="tab" data-tab="map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3L3 6v15l6-3 6 3 6-3V3l-6 3-6-3z"/><path d="M9 3v15M15 6v15"/></svg><span class="tablbl">Map</span></button>
   <button data-act="tab" data-tab="directory"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M8 7h8M8 11h8M8 15h5"/></svg><span class="tablbl">Directory</span></button>
 </div></nav>
@@ -10427,7 +10437,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 
   function defaultState() {
     return { app: 'patrol-schedule', version: 1, profile: null,
-      settings: { unit: C.defaultUnit, multiplier: 1.5, calendarView: 'mine', defaultCalendar: 'google', fuelFilter: ['unleaded'] }, // paydays and the 80:00 regular target are fixed (CONFIG.payday), not settings
+      settings: { unit: C.defaultUnit, multiplier: 1.5, calendarView: 'mine', defaultCalendar: 'google', fuelFilter: ['unleaded'], showPaidDetail: true }, // paydays and the 80:00 regular target are fixed (CONFIG.payday), not settings
       overtime: [], leave: {}, tours: {}, extra15: {}, assignments: {}, slips: {} };
   }
   function normalize(d) {
@@ -10473,10 +10483,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function save(quiet) { if (!quiet) S.updatedAt = new Date().toISOString(); try { E.otStamp(S, Date.now()); } catch (e) {} try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Could not save on this device'); } if (typeof PSM !== 'undefined' && PSM) shotPrune(); if (typeof touchPrivateProfile === 'function') touchPrivateProfile(); if (typeof scheduleSync === 'function') scheduleSync(); }
 
   var S = load();
+  function showPaidDetailOn() { return !(S && S.settings && S.settings.showPaidDetail === false); }
   try { E.otStamp(S, Date.now()); } catch (e) {} // r176: baseline for OT guideline sync (no timestamp change on an untouched install)
   var T = E.today(), tp = E.parts(T);
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-6e35115fdb7b'; }
+  function buildTag() { return 'Build r180 · patrol-81ca3c566c4c'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, payOpen: {}, calPeek: null, calPeekPicker: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -11097,21 +11108,31 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var onb = !S.profile;
     document.getElementById('tabs').hidden = onb;
     var ha = document.getElementById('headActs'); if (ha) ha.hidden = onb;
-    if (onb) { stopRetireTick(); var appOnb = document.getElementById('app'); if (appOnb) appOnb.classList.remove('tab-map'); view.innerHTML = viewOnboarding(); chartHint('onb'); bindHelpTips(document); return; }
+    if (onb) { stopRetireTick(); var appOnb = document.getElementById('app'); if (appOnb) appOnb.classList.remove('tab-map'); var osOnb = document.getElementById('otSegHost'); if (osOnb) { osOnb.innerHTML = ''; osOnb.hidden = true; } var phOnb = document.getElementById('payBannerHost'); if (phOnb) { phOnb.innerHTML = ''; phOnb.hidden = true; } view.innerHTML = viewOnboarding(); chartHint('onb'); bindHelpTips(document); return; }
     if (ui.tab === 'leave') { ui.tab = 'schedule'; ui.leaveOpen = true; }
     if (ui.tab === 'lookup') { ui.tab = 'schedule'; }
+    if (ui.tab === 'pay') { ui.tab = 'overtime'; ui.otView = 'pay'; }
+    if (ui.tab === 'paidDetail' && !showPaidDetailOn()) { ui.tab = 'overtime'; }
+    var pdTabBtn = document.querySelector('nav.tabs button[data-tab="paidDetail"]');
+    if (pdTabBtn) pdTabBtn.hidden = !showPaidDetailOn();
     Array.prototype.forEach.call(document.querySelectorAll('nav.tabs button'), function (b) { b.classList.toggle('on', b.dataset.tab === ui.tab); b.setAttribute('aria-current', b.dataset.tab === ui.tab ? 'page' : 'false'); });
     if (dirMap) teardownDirMap();
     var appEl = document.getElementById('app'); if (appEl) { appEl.classList.toggle('tab-map', ui.tab === 'map'); appEl.classList.remove('tabs-search-off'); } var tabsEl = document.getElementById('tabs'); if (tabsEl) tabsEl.setAttribute('aria-hidden', 'false');
+    var otSegHost = document.getElementById('otSegHost');
+    if (otSegHost) {
+      if (ui.tab === 'overtime') { otSegHost.innerHTML = otViewSeg(); otSegHost.hidden = false; }
+      else { otSegHost.innerHTML = ''; otSegHost.hidden = true; }
+    }
     var payHost = document.getElementById('payBannerHost');
     if (payHost) { payHost.innerHTML = ''; payHost.hidden = true; }
-    view.innerHTML = ({ schedule: viewSchedule, overtime: viewOvertime, pay: viewPay, map: viewMap, directory: viewDirectory })[ui.tab]();
-    if (ui.tab === 'pay' && payHost) {
+    var isPaySub = ui.tab === 'overtime' && ui.otView === 'pay';
+    view.innerHTML = ({ schedule: viewSchedule, overtime: viewOvertime, paidDetail: viewPaidDetail, map: viewMap, directory: viewDirectory })[ui.tab]();
+    if (isPaySub && payHost) {
       var payBanEl = document.getElementById('payBanner');
       if (payBanEl) { payHost.appendChild(payBanEl); payHost.hidden = false; }
     }
     if (CL.enabled && S.profile && !S.profile.taxNumber && !ui.privDismiss) view.insertAdjacentHTML('afterbegin', '<div class="privbanner" id="privBanner">&#128274; Add your tax and reference numbers in your Profile. They\'re stored in your account and visible only to you, so they come back on a new device. <button class="btn sm" data-act="settings">Profile</button> <button class="linkbtn" data-act="privDismiss">Later</button></div>');
-    if (ui.tab === 'pay') {
+    if (isPaySub) {
       syncPayBannerSticky();
       if (ui.scrollPay != null) {
         var pdJump = ui.scrollPay; ui.scrollPay = null; ui.scrollCurrent = false;
@@ -12038,10 +12059,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     ui.otCollapse[k] = !otCollapsed(kind, key);
   }
   function otViewSeg() {
-    var v = ui.otView === 'pd' ? 'pd' : 'ot';
-    return '<div class="otviewseg" data-sec="2e" id="otViewSeg" role="tablist" aria-label="Overtime or Paid Detail">' +
+    var v = ui.otView === 'pay' ? 'pay' : 'ot';
+    return '<div class="otviewseg" data-sec="2e" id="otViewSeg" role="tablist" aria-label="Overtime or Pay Period">' +
       '<button type="button" class="btn' + (v === 'ot' ? ' on' : '') + '" data-act="otView" data-v="ot" role="tab" aria-selected="' + (v === 'ot' ? 'true' : 'false') + '">Overtime</button>' +
-      '<button type="button" class="btn' + (v === 'pd' ? ' on' : '') + '" data-act="otView" data-v="pd" role="tab" aria-selected="' + (v === 'pd' ? 'true' : 'false') + '">Paid Detail</button>' +
+      '<button type="button" class="btn' + (v === 'pay' ? ' on' : '') + '" data-act="otView" data-v="pay" role="tab" aria-selected="' + (v === 'pay' ? 'true' : 'false') + '">Pay Period</button>' +
       '</div>';
   }
   function otGroupByYearMonth(items, dateOf) {
@@ -12503,15 +12524,18 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       otTypeTotalsHtml(list);
   }
   function viewOvertime() {
-    var html = suggestBar('Overtime') + otViewSeg();
-    if (ui.otView === 'pd') return html + '<button type="button" class="btn primary block" data-act="pdNew" id="pdNewBtn" style="margin:0 0 8px">+ Paid detail</button>' +
-      '<div class="pdtoolrow" style="display:flex;gap:8px;margin:0 0 10px"><button type="button" class="btn" data-act="pdImportPick" id="pdImportBtn" style="flex:1;min-height:44px;margin:0">Import from Excel</button><button type="button" class="btn" data-act="pdVendorEdit" id="pdVendorEditBtn" style="flex:1;min-height:44px;margin:0">Edit vendor names</button></div><input type="file" id="pdImportFile" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" hidden>' + viewPaidDetailLog(); /* r180o */
+    if (ui.otView === 'pay') return viewPay();
+    var html = suggestBar('Overtime');
     html += otAccrualHtml();
     html += '<button class="btn primary block" data-act="otNew" data-sec="2b" style="margin-bottom:10px">+ Log overtime</button>';
     html += '<button type="button" class="btn block otanbtn" data-act="otAnOpen" id="otAnBtn">\ud83d\udcca Overtime Analysis</button>';
     html += otTools();
     html += otLogHtml(S.overtime);
     return html;
+  }
+  function viewPaidDetail() {
+    return suggestBar('Paid Detail') + '<button type="button" class="btn primary block" data-act="pdNew" id="pdNewBtn" style="margin:0 0 8px">+ Paid detail</button>' +
+      '<div class="pdtoolrow" style="display:flex;gap:8px;margin:0 0 10px"><button type="button" class="btn" data-act="pdImportPick" id="pdImportBtn" style="flex:1;min-height:44px;margin:0">Import from Excel</button><button type="button" class="btn" data-act="pdVendorEdit" id="pdVendorEditBtn" style="flex:1;min-height:44px;margin:0">Edit vendor names</button></div><input type="file" id="pdImportFile" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" hidden>' + viewPaidDetailLog();
   }
 
   // r180q: Overtime Analysis popup (under 2B) + Pay Detail Analysis (under 2D). Self-contained SVG/CSS charts, no library.
@@ -12964,7 +12988,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
               ? '<span class="otbadge paid" data-act="otPaidChip" data-kind="pd" data-id="' + esc(x.iso) + '" role="button" aria-label="Remove paid">' + pLbl + '</span>'
               : '<span class="otbadge unpaid">' + pLbl + '</span>';
             html += '<div class="swrow' + (pon ? ' sw-sel' : '') + '" data-swipe="pd" data-iso="' + esc(x.iso) + '"><button class="item otitem" data-act="' + pact + '" data-d="' + E.toDay(x.iso) + '" data-iso="' + esc(x.iso) + '"' + (ui.pdSel ? ' aria-pressed="' + (pon ? 'true' : 'false') + '"' : '') + '>' + pchk + '<div class="main"><div class="t1">' + esc(x.pd.vendor || 'Paid Detail') + (x.pd.id ? ' · #' + esc(x.pd.id) : ' · ' + pdIdNeededMark()) + pBadge + '</div>' +
-              '<div class="t2">' + fmt(E.toDay(x.work)) + (x.pd.start ? ' · ' + esc(hhmm(x.pd.start)) + (x.pd.end ? '–' + esc(hhmm(x.pd.end)) : '') : '') + '</div></div>' +
+              '<div class="t2">' + fmt(E.toDay(x.work)) + (x.pd.start ? ' · ' + esc(hhmm(x.pd.start)) + (x.pd.end ? ' X ' + esc(hhmm(x.pd.end)) : '') : '') + '</div></div>' +
               '<div class="right">' + E.fmtHM(x.minutes) + '<small>' + (x.amount ? money(x.amount) : '') + '</small></div></button></div>';
           });
           html += '</div>';
@@ -13419,7 +13443,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
   function syncBannerSuggest() {
     var b = document.getElementById('btnSuggest'); if (!b) return;
-    var names = { schedule: 'Calendar', overtime: 'Overtime', pay: 'Pay', leave: 'Leave', map: 'Map', directory: 'Directory', lookup: 'Lookup' };
+    var names = { schedule: 'Calendar', overtime: 'Overtime & Pay', paidDetail: 'Paid Detail', pay: 'Overtime & Pay', leave: 'Leave', map: 'Map', directory: 'Directory', lookup: 'Lookup' };
     var sec = TAB_PAGES[ui.tab] || '';
     if (sec) b.setAttribute('data-sec', sec); else b.removeAttribute('data-sec');
     b.setAttribute('data-section', names[ui.tab] || 'App');
@@ -16552,7 +16576,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   var NAV = { stack: [], cur: null, pending: null, fromMenu: false, menuLaunch: false }; // FHA-186: fromMenu = the top-level page was opened from the side menu
   // Beta section numbers: pages 1-5 are the bottom tabs (1 Schedule, 2 Overtime, 3 Pay, 4 Map, 5 Directory); sheets have fixed numbers here (see SECTION-NUMBERS.md). Never computed from order. Lookup (former page 5, 5a–5e) is vacated from the tab bar; those letters are not reused. Directory uses 5f–5i.
   var SHEET_PAGES = { day: '6', sum: '7', ot: '8', settings: '9', hist: '10', suggest: '11', inbox: '12', admin: '13', adminRec: '13', leaveNew: '14', sync: '15', x15: '16', x15ed: '17', chart: '18', pd: '19', pdTax: '20', messages: '21', payOt: '22', dirAccess: '23' };
-  var TAB_PAGES = { schedule: '1', overtime: '2', pay: '3', leave: '4', map: '4', directory: '5' };
+  var TAB_PAGES = { schedule: '1', overtime: '2', paidDetail: '3', pay: '2', leave: '4', map: '4', directory: '5' };
   function navable(name, f, keyFn) {
     return function () {
       var a = arguments, prev = NAV.pending, me = { key: name + '|' + (keyFn ? keyFn.apply(null, a) : String(a[0] == null ? '' : a[0])) };
@@ -17468,7 +17492,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     pdImpClose(); pdImp = null;
     if (n) { save(); }
     if (n && list.length) { var d0 = list[0].pd.date; ui.pdY = +d0.slice(0, 4); ui.pdM = +d0.slice(5, 7); }
-    ui.otView = 'pd';
+    if (showPaidDetailOn()) ui.tab = 'paidDetail';
     render();
     toast(n ? 'Imported ' + n + ' paid detail' + (n === 1 ? '' : 's') : 'Nothing imported');
   }
@@ -18864,7 +18888,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (btn && btn.dataset.section) return btn.dataset.section;
     var h = document.querySelector('#sheetRoot .sheet .shead h3');
     if (h && h.textContent) return h.textContent.trim().slice(0, 80);
-    return ({ schedule: 'Calendar', overtime: 'Overtime/Paid Detail', pay: 'Pay', leave: 'Leave', map: 'Map', directory: 'Directory', lookup: 'Lookup' })[ui.tab] || 'App';
+    return ({ schedule: 'Calendar', overtime: 'Overtime & Pay', paidDetail: 'Paid Detail', pay: 'Overtime & Pay', leave: 'Leave', map: 'Map', directory: 'Directory', lookup: 'Lookup' })[ui.tab] || 'App';
   }
   function functionsUrl(name) { return String((CL.cfg && CL.cfg.SUPABASE_URL) || '').replace(/\/$/, '') + '/functions/v1/' + name; }
   function sugUid() { try { return (crypto.randomUUID && crypto.randomUUID()) || ''; } catch (e) { return ''; } }
@@ -23769,7 +23793,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         drRow('menuSyncInfo', 'drSyncInfo', 'Cloud sync', { small: 'Backs up your schedule &amp; chores' }) +
         (CS.uid ? drRow('deleteMyData', 'drDelete', 'Delete my account &amp; cloud data', { red: true }) : '') + '</div>';
     }
+    var pdOn = showPaidDetailOn();
     h += drSec('settings', 'Settings') + '<div class="drgrp" id="drSettings">' +
+      '<button type="button" class="drow pdtoggle" id="drPaidDetailToggle" data-act="togglePaidDetail" role="switch" aria-checked="' + (pdOn ? 'true' : 'false') + '">' +
+        '<div class="pdtoggle-top"><span class="drt">Show Paid Detail page</span><span class="pdsw" aria-hidden="true"></span></div>' +
+        '<small class="pdtoggle-sub">Hide or show the Paid Detail tab; your saved data stays intact</small>' +
+      '</button>' +
       drRow('menuAppearance', 'drAppearance', 'Appearance') + drRow('menuMore', 'drMore', 'Calendar, backup, Maps key &amp; more') + '</div>';
     h += drSec('about', 'About &amp; help') + '<div class="drgrp" id="drAbout">' +
       '<a class="drow about" id="drPolicy" href="' + PRIVACY_POLICY_URL + '" target="_blank" rel="noopener"><span class="drt">Privacy policy</span><span class="drchev" aria-hidden="true">&rsaquo;</span></a>' +
@@ -23781,7 +23810,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     closeHelp();
     d.innerHTML = drawerHtml();
     syncBodyScrollLock();
-    var ts = document.getElementById('topStack'), top = ts ? Math.max(0, Math.round(ts.getBoundingClientRect().bottom)) : 0;
+    var ts = document.querySelector('header.top') || document.getElementById('topStack'), top = ts ? Math.max(0, Math.round(ts.getBoundingClientRect().bottom)) : 0;
     var dim = d.querySelector('.dwdim'), dr = d.querySelector('.drawer');
     if (dim) dim.style.top = top + 'px'; if (dr) dr.style.top = top + 'px';
     var b = document.getElementById('btnMenu'); if (b) b.setAttribute('aria-expanded', 'true');
@@ -24475,7 +24504,16 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   var A = {
     helpOpen: function (t) { openHelp(t); },
     helpClose: function () { closeHelp(); },
-    tab: function (t) { ui.tab = t.dataset.tab; ui.scrollCurrent = ui.tab === 'pay'; if (ui.tab === 'pay') { var ny = payDayYear(E.nextPayday(T, payOpts())); if (payYearHasPeriods(ny)) ui.payYear = ny; ui.payFocus = null; } closeAll(); window.scrollTo(0, 0); render(); }, // r182a: open Pay on the year of the next payday
+    tab: function (t) { ui.tab = t.dataset.tab; if (ui.tab === 'paidDetail' && !showPaidDetailOn()) ui.tab = 'overtime'; var isPay = ui.tab === 'overtime' && ui.otView === 'pay'; ui.scrollCurrent = isPay; if (isPay) { var ny = payDayYear(E.nextPayday(T, payOpts())); if (payYearHasPeriods(ny)) ui.payYear = ny; ui.payFocus = null; } closeAll(); window.scrollTo(0, 0); render(); },
+    togglePaidDetail: function (t) {
+      S.settings = S.settings || {};
+      var next = !showPaidDetailOn();
+      S.settings.showPaidDetail = next;
+      save();
+      if (!next && ui.tab === 'paidDetail') { ui.tab = 'overtime'; window.scrollTo(0, 0); }
+      if (t) t.setAttribute('aria-checked', next ? 'true' : 'false');
+      render();
+    },
     menuOpen: function () { openDrawer(); },
     menuClose: function () { closeDrawer(); },
     menuProfile: function () { closeDrawer(); settingsSheet('profile'); },
@@ -26284,7 +26322,21 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       if (!confirm(overtimeDeleteMessage(e))) return;
       commitOvertimeDelete(id, true);
     },
-    otView: function (t) { ui.otView = t.dataset.v === 'pd' ? 'pd' : 'ot'; ui.otSel = false; ui.otSelIds = {}; ui.pdSel = false; ui.pdSelIds = {}; render(); },
+    otView: function (t) {
+      var next = t.dataset.v === 'pay' ? 'pay' : 'ot';
+      ui.otView = next;
+      ui.otSel = false; ui.otSelIds = {}; ui.pdSel = false; ui.pdSelIds = {};
+      if (next === 'pay') {
+        var ny = payDayYear(E.nextPayday(T, payOpts()));
+        if (payYearHasPeriods(ny)) ui.payYear = ny;
+        ui.payFocus = null;
+        ui.scrollCurrent = true;
+      } else {
+        ui.scrollCurrent = false;
+        window.scrollTo(0, 0);
+      }
+      render();
+    },
     otScope: function (t) {
       ui.otScope = t.dataset.v || 'month';
       ensureOtScope();
@@ -26652,6 +26704,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     glanceToggle: function () { var on = !(ui.todayOpen || ui.glanceOpen); ui.todayOpen = ui.glanceOpen = on; render(); },
     otFromGlance: function () {
       ui.tab = 'overtime';
+      ui.otView = 'ot';
       ui.otScope = 'month';
       var mk = currentOtMonthKey(), p = (mk || '').split('-');
       if (p.length === 2) { ui.otScopeY = +p[0]; ui.otScopeM = +p[1]; }
@@ -27167,7 +27220,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (t.dataset.act === 'otEditDetails' && Date.now() - otEditArmed < 1000) { ev.preventDefault(); ev.stopPropagation(); return; }
     var fn = A[t.dataset.act]; if (!fn) return;
     if (mustResetOn() && !(t.closest && t.closest('#forceReset'))) { ev.preventDefault(); ev.stopPropagation(); return; } // r183a: nothing else until the new password is set
-    var fromMenuItem = !!(t.closest && t.closest('#drawerRoot') && t.dataset.act !== 'syncNowBtn' && t.dataset.act !== 'menuClose');
+    var fromMenuItem = !!(t.closest && t.closest('#drawerRoot') && t.dataset.act !== 'syncNowBtn' && t.dataset.act !== 'menuClose' && t.dataset.act !== 'togglePaidDetail');
     if (fromMenuItem) closeDrawer(); // r182d: every menu item closes the drawer, then does its existing action
     if (fromMenuItem) NAV.menuLaunch = true; // FHA-186: a page opened here came from the menu
     if (t.dataset.act !== 'sheetBg' && !(t.tagName === 'INPUT' && (t.type === 'checkbox' || t.type === 'radio'))) ev.preventDefault(); // r180c: cancelling a checkbox/radio click undoes its tick
