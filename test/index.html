@@ -2451,7 +2451,7 @@ body.sugpick #sheetRoot .sheet-bg{padding-top:calc(60px + env(safe-area-inset-to
 <body>
 <div id="testBuildBanner" role="note" aria-label="Test build &middot; not the live app" title="Test build &middot; not the live app" style="position:fixed;left:0;right:0;top:env(safe-area-inset-top, 0px);height:4px;background:#dc2626;z-index:2147483647;pointer-events:none"></div>
 <div id="safeTop" aria-hidden="true"></div>
-<div id="bootSplash" role="img" aria-label="On The Job"><img id="bootSplashPoster" src="icons/finest-hq-in-shield.png" alt="On The Job"><img id="bootSplashAnim" src="startup.webp" alt="" aria-hidden="true"><video id="bootSplashVideo" muted playsinline webkit-playsinline autoplay preload="auto" controls="false" disablepictureinpicture controlslist="nodownload nofullscreen noremoteplayback" data-src="startup.mp4" aria-hidden="true"></video></div>
+<div id="bootSplash" role="img" aria-label="On The Job"><img id="bootSplashAnim" class="is-on" src="startup.webp" alt="" aria-hidden="true"><video id="bootSplashVideo" muted playsinline webkit-playsinline autoplay preload="auto" controls="false" disablepictureinpicture controlslist="nodownload nofullscreen noremoteplayback" data-src="startup.mp4" aria-hidden="true"></video></div>
 <div id="app">
   <div id="topStack" class="topstack">
   <header class="top">
@@ -10887,7 +10887,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   try { E.otStamp(S, Date.now()); } catch (e) {} // r176: baseline for OT guideline sync (no timestamp change on an untouched install)
   var T = E.today(), tp = E.parts(T);
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-test-56cd242207ee'; }
+  function buildTag() { return 'Build r180 · patrol-test-8250fae668ab'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, payOpen: {}, calPeek: null, calPeekPicker: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -29141,7 +29141,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     try { reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) {}
     try { replay = sessionStorage.getItem('otj.startupPlayed') === '1'; } catch (e) {}
     var automated = !force && typeof navigator !== 'undefined' && !!navigator.webdriver;
-    var MIN = 1000, TARGET = 1000, MAX = 1500, STALL = 400;
+    var MIN = 2000, TARGET = 2000, MAX = 2000, STALL = 400; // splash plays 2s, then fades out
     var shownAt = Date.now();
     try { el.dataset.shownAt = String(shownAt); } catch (e0) {}
     var finished = false, faded = false, played = false;
