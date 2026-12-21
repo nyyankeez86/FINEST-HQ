@@ -2211,6 +2211,8 @@ html[data-theme="dark"] #p6List #otTypePicker .pdvopt{background:#1e293b;border-
 #p6List #p6OtBlock .p6btnrow [data-act="p6AddOt"] svg{width:12px;height:12px}
 #p6List #p6OtSlipBtn{border-top-right-radius:0;border-bottom-right-radius:0;margin-right:-6px}
 #p6List .p6slipcaret{border-top-left-radius:0;border-bottom-left-radius:0;padding-left:7px;padding-right:8px;border-left:1px solid rgba(255,255,255,.35);font-size:12px;line-height:1}
+/* 375px: OT slip caret ran past the Tour card edge; trim side padding so the row fits on one line */
+@media (max-width:389px){#p6List #p6OtBlock .p6btnrow{gap:5px}#p6List #p6OtBlock .p6btnrow .p6mini{padding-left:7px;padding-right:7px}#p6List #p6OtBlock .p6btnrow [data-act="p6AddOt"]{padding-left:6px;padding-right:7px}#p6List #p6OtSlipBtn{margin-right:-5px}#p6List #p6OtBlock .p6btnrow .p6slipcaret{padding-left:6px;padding-right:6px}}
 
 #p6List #p6BackWrap{margin-top:6px}
 #p6List #p6BackWrap .otbackcard{margin:0;min-height:36px;padding:6px 12px;border-radius:9px;font-size:14px}
@@ -2319,6 +2321,13 @@ html[data-theme="dark"] #p6List #p6LocBand #otCmd>label,html[data-theme="dark"] 
 #p6List #p6IncBand #otIncSeg{grid-column:1;min-width:0;display:flex}
 #p6List #p6IncBand #otIncSeg button{flex:1 1 0;min-width:0;white-space:nowrap;padding:4px 6px}
 #p6List #p6IncBand #otIncTime{grid-column:2;width:100%;min-width:0;box-sizing:border-box;font-size:16px!important}
+/* 8O: line 1 = Incident time (?) + [Enter time | End of tour]; line 2 = HH:MM time field */
+#p6List #p6IncBand #otIncField{grid-template-columns:auto minmax(0,1fr);gap:5px 8px}
+#p6List #p6IncBand #otIncField>.lblrow{grid-column:1;grid-row:1;gap:4px;white-space:nowrap}
+#p6List #p6IncBand #otIncField>.lblrow>label{white-space:nowrap;flex-wrap:nowrap}
+#p6List #p6IncBand #otIncSeg{grid-column:2;grid-row:1}
+#p6List #p6IncBand #otIncSeg button{padding:4px 6px;font-size:13px}
+#p6List #p6IncBand #otIncTime{grid-column:1 / -1;grid-row:2;width:100%;justify-self:stretch}
 
 .p6g2 .field{margin:0}
 .p6g2 label{font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:3px;display:block}
@@ -10904,7 +10913,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   try { E.otStamp(S, Date.now()); } catch (e) {} // r176: baseline for OT guideline sync (no timestamp change on an untouched install)
   var T = E.today(), tp = E.parts(T);
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-test-614dd61ddc61'; }
+  function buildTag() { return 'Build r180 · patrol-test-9d6e0aeb2424'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, payOpen: {}, calPeek: null, calPeekPicker: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -22811,10 +22820,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var mode = custom ? 'time' : 'eot';
     var eot = otIncidentEotTime(e);
     var tv = custom ? (inc.time || '') : eot;
-    return '<div class="field otincfld" data-sec="8o" id="otIncField"><label for="otIncTime">Incident time <span class="muted otopt">(optional)</span></label>' +
+    return '<div class="field otincfld" data-sec="8o" id="otIncField"><label for="otIncTime">Incident time</label>' +
       '<div class="seg" id="otIncSeg" data-mode="' + mode + '" data-eot="' + esc(eot) + '" role="radiogroup" aria-label="Incident time">' +
       '<button type="button" data-act="otIncMode" data-m="time" class="' + (mode === 'time' ? 'on' : '') + '" role="radio" aria-checked="' + (mode === 'time') + '">Enter time</button>' +
-      '<button type="button" data-act="otIncMode" data-m="eot" class="' + (mode === 'eot' ? 'on' : '') + '" role="radio" aria-checked="' + (mode === 'eot') + '">Overtime start</button></div>' +
+      '<button type="button" data-act="otIncMode" data-m="eot" class="' + (mode === 'eot' ? 'on' : '') + '" role="radio" aria-checked="' + (mode === 'eot') + '">End of tour</button></div>' +
       '<input id="otIncTime" class="timeIn" inputmode="numeric" pattern="[0-9:]*" maxlength="5" autocomplete="off" placeholder="HH:MM" value="' + esc(tv) + '"' + (mode === 'eot' ? ' readonly aria-readonly="true" data-eotview="1"' : '') + '>' +
       '<div class="hint" id="otIncHint">' + (mode === 'eot' ? 'Uses the time the overtime starts (pre-tour OT: actual start; post-tour OT: scheduled finish).' : 'Actual time of occurrence, printed on the overtime slip.') + '</div></div>';
   }
