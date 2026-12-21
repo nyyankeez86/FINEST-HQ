@@ -2232,6 +2232,20 @@ html[data-theme="dark"] #p6List #p6BackWrap .otbacknote{background:#172554;borde
 #p6List .p6cg input,#p6List .p6tg .h input{padding-left:1px;padding-right:1px}
 /* allow pinch-zoom back out inside sheets (pan-y alone blocks pinch on iOS) */
 .sheet{touch-action:pan-y pinch-zoom}
+
+/* 8B: saved-codes chevron inside the right end of the OT Reason input */
+#p6List #otTypeField .p6reasonwrap{position:relative}
+#p6List #otTypeField .p6reasonwrap #otTypeInput{padding-right:42px;width:100%;box-sizing:border-box}
+#p6List #otTypeField .p6reasoncaret{position:absolute;right:2px;top:50%;transform:translateY(-50%);width:38px;height:32px;min-height:0;padding:0;border:0;border-radius:8px;background:transparent;color:var(--navy,#0b1f3a);display:flex;align-items:center;justify-content:center;cursor:pointer}
+#p6List #otTypeField .p6reasoncaret[aria-expanded="true"] svg{transform:rotate(180deg)}
+html[data-theme="dark"] #p6List #otTypeField .p6reasoncaret{color:#cbd5e1}
+/* 8C: command name stays on one line */
+#p6List #p6LocBand .cmdtx b,#p6List #p6LocBand .cmdtx span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;word-break:normal}
+#p6List #p6LocBand .cmdcard>div:not(.cmdtx){min-width:0}
+#p6List #p6LocBand .cmdcard>div:not(.cmdtx)>b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* footer: Paid Detail caption on one line, same size as the other captions */
+nav.tabs button[data-tab="paidDetail"] .tablbl{white-space:nowrap;align-items:flex-start}
+@media (max-width:430px){nav.tabs button[data-tab="paidDetail"] .tablbl{font-size:10.5px;letter-spacing:-.01em}}
 /* v3: condensed slip-style Tour card */
 #p6List #seBox .p6sg>div,#p6List #otSchedBox .p6sg>div{padding:2px 7px 2px}
 #p6List #seBox .p6sg .k,#p6List #otSchedBox .p6sg .k{line-height:1.1}
@@ -2408,6 +2422,10 @@ html[data-theme="dark"] .profsum-card,html[data-theme="dark"] .sup-sum-card,html
 html[data-theme="dark"] .sigmodal-sheet,html[data-theme="dark"] .supmodal-sheet{background:var(--sheet-bg,#0f172a)}
 html[data-theme="dark"] .chart-show-all-btn{background:#1e293b;border-color:#64748b;color:#f8fafc}
 /* elastic bounce scrolling (app-wide) */
+#ptrInd{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);z-index:9000;transform:translate(-50%,-60px);padding:7px 14px;border-radius:999px;background:#0b1f3a;color:#fff;font:600 13px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);pointer-events:none;opacity:0;transition:opacity .15s}
+#ptrInd.show{opacity:1}
+html[data-theme="dark"] #ptrInd{background:#e2e8f0;color:#0b1f3a}
+
 html,body{overscroll-behavior-y:none}
 .sheet,#drawerRoot .dscroll,.cfm,.sugpop .sugcard,.mcal,#vdirPdfStage,#vlistList,.nearest-panel.map-mode,.nearest-panel.list-mode,.nearest-panel.list-mode #nearestFuelList,.otanbody,#otSlipPages,#sugAttachStage,.frwrap,.pdimpbody,.pdfmenu,.payban-menu,.daysel-list,.pdvlist,.cmdlist,.acdrop,#vdirPdfResults,.map-cover,#nearestFuelList,.sigmodal-sheet,.supmodal-sheet{overscroll-behavior-y:none}
 .ebounce-on{will-change:transform}
@@ -2455,7 +2473,7 @@ body.sugpick #sheetRoot .sheet-bg{padding-top:calc(60px + env(safe-area-inset-to
 <nav class="tabs" id="tabs" hidden><div class="wrap">
   <button data-act="tab" data-tab="schedule"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span class="tablbl">Calendar</span></button>
   <button data-act="tab" data-tab="overtime"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="tablbl">Overtime &amp;<br>Pay</span></button>
-  <button data-act="tab" data-tab="paidDetail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg><span class="tablbl">Paid<br>Detail</span></button>
+  <button data-act="tab" data-tab="paidDetail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg><span class="tablbl">Paid Detail</span></button>
   <button data-act="tab" data-tab="map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3L3 6v15l6-3 6 3 6-3V3l-6 3-6-3z"/><path d="M9 3v15M15 6v15"/></svg><span class="tablbl">Map</span></button>
   <button data-act="tab" data-tab="directory"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M8 7h8M8 11h8M8 15h5"/></svg><span class="tablbl">Directory</span></button>
 </div></nav>
@@ -10869,7 +10887,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   try { E.otStamp(S, Date.now()); } catch (e) {} // r176: baseline for OT guideline sync (no timestamp change on an untouched install)
   var T = E.today(), tp = E.parts(T);
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-test-3efae7e00c3b'; }
+  function buildTag() { return 'Build r180 · patrol-test-56cd242207ee'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, payOpen: {}, calPeek: null, calPeekPicker: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -11080,12 +11098,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function otShowTypes(on) {
     var p = document.getElementById('otTypePicker'); if (!p) return;
     p.hidden = !on;
-    var cb = document.getElementById('otCodesBtn'); if (cb && cb.classList.contains('p6savedpill')) cb.setAttribute('aria-expanded', on ? 'true' : 'false');
+    var cb = document.getElementById('otCodesBtn'); if (cb && (cb.classList.contains('p6savedpill') || cb.classList.contains('p6reasoncaret'))) cb.setAttribute('aria-expanded', on ? 'true' : 'false');
     if (on) {
       var q = document.getElementById('otTypeQ');
       if (q) { q.value = ''; q.parentNode.hidden = E.otTypes(otCodesStored()).length < 6; }
       otRenderTypes('');
-      if (q && !q.parentNode.hidden) q.focus();
+      // No auto-focus of the saved-codes search: on iPhone that popped the keyboard (and used to zoom in) as soon as the list opened.
     }
   }
   function otUsedCodes(exceptId) {
@@ -23511,8 +23529,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       h += travelField(e); // hidden 8f data store for the slip-style Travel Time row (kept display:none on Page 6)
       h += '<div class="p6band p6incband" id="p6IncBand">' + otIncidentFieldHtml(e) + '</div>';
       h += '<div class="p6g2 p6g1">' +
-        '<div class="field" data-sec="8b" id="otTypeField"><div class="p6reasonhd"><label for="otTypeInput">OT Reason</label><button type="button" class="p6savedpill" data-act="otCodes" id="otCodesBtn" aria-expanded="false" aria-controls="otTypePicker">Saved OT codes</button></div>' +
-        '<input id="otTypeInput" value="' + esc(curT.label || '') + '" autocomplete="off" autocapitalize="words" placeholder="e.g. Arrest"' + (used.length ? ' list="otRecentCodes"' : '') + '>' +
+        '<div class="field" data-sec="8b" id="otTypeField"><div class="p6reasonhd"><label for="otTypeInput">OT Reason</label></div>' +
+        '<div class="p6reasonwrap"><input id="otTypeInput" value="' + esc(curT.label || '') + '" autocomplete="off" autocapitalize="words" placeholder="e.g. Arrest"' + (used.length ? ' list="otRecentCodes"' : '') + '>' +
+        '<button type="button" class="p6reasoncaret" data-act="otCodes" id="otCodesBtn" aria-label="Saved OT codes" aria-expanded="false" aria-controls="otTypePicker"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>' +
         '<input type="hidden" id="otType" value="' + esc(curT.id || '') + '">' + dataHtml +
         '<div class="err" id="otTypeErr" role="alert"></div></div>' +
         '</div>' +
@@ -27044,6 +27063,27 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     otSlipViewDl: function () { var x = otSlipOverlayBlob; if (x) { downloadBlob(x.blob, x.name); var st = document.getElementById('otSlipViewStat'); if (st) st.textContent = 'Saved ' + x.name; } },
     otBackOpen: function () {
       var f = document.getElementById('otForm'), id = f && f.dataset.id, e = overtimeById(id), n = document.getElementById('otBackNote');
+      if (!e && f && document.getElementById('p6List')) {
+        // Page 6: save the day (same as "Save day"), reopen it, then go straight into Edit Back of Slip.
+        var sb = document.querySelector('#sheetRoot [data-act="lvSave"]');
+        if (!sb) return toast('Save the entry first');
+        var dNum = sb.dataset.d, isoB = E.toISO(+dNum), beforeIds = (S.overtime || []).map(function (o) { return String(o.id); });
+        var feB = null; try { feB = otFormEntry(); } catch (x0) {}
+        A.lvSave(sb);
+        if (document.getElementById('p6List')) return; // save was blocked (validation message already shown)
+        var listB = S.overtime || [];
+        var pick = listB.filter(function (o) { return beforeIds.indexOf(String(o.id)) < 0; })[0] ||
+          listB.filter(function (o) { return o.linkedTour === isoB || o.linkedEnd === isoB || o.linkedDate === isoB || o.date === isoB; }).pop();
+        if (!pick) return toast('Enter overtime times first');
+        var btnB = document.createElement('button'); btnB.dataset.act = 'dayEdit'; btnB.dataset.d = String(dNum); document.body.appendChild(btnB); btnB.click(); btnB.remove();
+        var f2 = document.getElementById('otForm');
+        if (f2 && String(f2.dataset.id) !== String(pick.id)) {
+          var alt = listB.filter(function (o) { return String(o.id) === String(f2.dataset.id); })[0];
+          if (alt) pick = alt;
+        }
+        f = document.getElementById('otForm'); id = pick.id; e = pick; n = document.getElementById('otBackNote');
+        if (f && !f.dataset.id) f.dataset.id = pick.id;
+      }
       if (!e) return toast('Save the entry first');
       var type = otCurSlipType(e), notice = '';
       if (type === 'jttf') { if (n) { n.hidden = false; n.textContent = 'JTTF is a 1-page slip. There is no back page to edit.'; } return; }
@@ -29235,6 +29275,23 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 (function () {
   if (window.__elasticBounce) return; window.__elasticBounce = true;
   var MAX = 64, K = 110, active = null;
+  // Pull down from the top of a page to refresh it (reload, which also checks for an updated version).
+  var PTR_AT = 72, ptrEl = null;
+  function ptrShow(pr, hide, busy) {
+    if (!ptrEl) { ptrEl = document.createElement('div'); ptrEl.id = 'ptrInd'; ptrEl.setAttribute('aria-hidden', 'true'); document.body.appendChild(ptrEl); }
+    if (hide || (!pr && !busy)) { ptrEl.classList.remove('show', 'armed', 'busy'); ptrEl.style.transform = 'translate(-50%,-60px)'; return; }
+    var y = Math.min(pr * 0.5, 56);
+    ptrEl.textContent = busy ? 'Refreshing\u2026' : pr >= PTR_AT ? 'Release to refresh' : 'Pull to refresh';
+    ptrEl.classList.add('show'); ptrEl.classList.toggle('armed', pr >= PTR_AT || !!busy); ptrEl.classList.toggle('busy', !!busy);
+    ptrEl.style.transform = 'translate(-50%,' + (busy ? 14 : y - 44) + 'px)';
+  }
+  function ptrRun() {
+    var go = function () { try { location.reload(); } catch (e) {} };
+    if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) {
+      var t = setTimeout(go, 2500);
+      navigator.serviceWorker.getRegistration().then(function (r) { return r ? r.update() : null; }).catch(function () {}).then(function () { clearTimeout(t); go(); });
+    } else go();
+  }
   function rubber(d) { var a = Math.abs(d); var y = MAX * (1 - Math.exp(-a / K)); return d < 0 ? -y : y; }
   function isDoc(el) { return el === document.scrollingElement || el === document.documentElement || el === document.body; }
   function scrollable(el) {
@@ -29317,9 +29374,18 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       // start bouncing only once the scroller sits at the edge and the finger keeps pulling past it
       if (dy > 0 && atTop(a.sc)) {
         if (a.onBar) { active = null; return; } // sheet header pull-down keeps its drag-to-close gesture
+        if (isDoc(a.sc) && !document.querySelector('.sheet, #vlistWrap')) { a.mode = 'refresh'; a.edge = 'top'; a.anchor = y; a.armed = false; ptrShow(0); return; } // page top: pull down to refresh
         a.mode = 'bounce'; a.edge = 'top'; a.anchor = y;
       } else if (dy < 0 && atBottom(a.sc)) { a.mode = 'bounce'; a.edge = 'bottom'; a.anchor = y; }
       else return;
+    }
+    if (a.mode === 'refresh') {
+      var pr = y - a.anchor;
+      if (pr <= 0) { ptrShow(0, true); a.mode = 'vertical'; a.y0 = y; return; }
+      if (ev.cancelable) ev.preventDefault();
+      a.armed = pr >= PTR_AT;
+      ptrShow(pr);
+      return;
     }
     if (a.mode === 'bounce') {
       var pull = y - a.anchor;
@@ -29333,7 +29399,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       apply(a, rubber(pull));
     }
   }, { passive: false, capture: true });
-  function end() { var a = active; active = null; if (a && a.mode === 'bounce') springBack(a); else if (a && a.y) springBack(a); }
+  function end() { var a = active; active = null; if (a && a.mode === 'refresh') { if (a.armed) { ptrShow(PTR_AT, false, true); ptrRun(); } else ptrShow(0, true); return; } if (a && a.mode === 'bounce') springBack(a); else if (a && a.y) springBack(a); }
   document.addEventListener('touchend', end, { passive: true, capture: true });
   document.addEventListener('touchcancel', end, { passive: true, capture: true });
 })();
