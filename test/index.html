@@ -2246,6 +2246,17 @@ html[data-theme="dark"] #p6List #otTypeField .p6reasoncaret{color:#cbd5e1}
 /* footer: Paid Detail caption on one line, same size as the other captions */
 nav.tabs button[data-tab="paidDetail"] .tablbl{white-space:nowrap;align-items:flex-start}
 @media (max-width:430px){nav.tabs button[data-tab="paidDetail"] .tablbl{font-size:10.5px;letter-spacing:-.01em}}
+
+/* 8F: travel Hrs./Min. blank + grayed out until Time or Cash is checked */
+#p6List #p6TravBand .p6trav-hm:disabled{opacity:1;color:transparent;-webkit-text-fill-color:transparent;cursor:default}
+#p6List #p6TravBand.p6trav-off .p6tg .h{background:#e5e7eb}
+#p6List #p6TravBand:not(.p6trav-off) .p6tg .h{background:#fff}
+html[data-theme="dark"] #p6List #p6TravBand:not(.p6trav-off) .p6tg .h{background:var(--input-bg,#0f172a)}
+#p6List #p6TravBand.p6trav-off .p6tg .h .k{color:#9ca3af}
+#p6List #p6TravBand.p6trav-off .p6tg{background:#f3f4f6}
+html[data-theme="dark"] #p6List #p6TravBand.p6trav-off .p6tg .h{background:#1f2937}
+html[data-theme="dark"] #p6List #p6TravBand.p6trav-off .p6tg .h .k{color:#64748b}
+html[data-theme="dark"] #p6List #p6TravBand.p6trav-off .p6tg{background:#0b1220}
 /* v3: condensed slip-style Tour card */
 #p6List #seBox .p6sg>div,#p6List #otSchedBox .p6sg>div{padding:2px 7px 2px}
 #p6List #seBox .p6sg .k,#p6List #otSchedBox .p6sg .k{line-height:1.1}
@@ -10887,7 +10898,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   try { E.otStamp(S, Date.now()); } catch (e) {} // r176: baseline for OT guideline sync (no timestamp change on an untouched install)
   var T = E.today(), tp = E.parts(T);
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-test-8250fae668ab'; }
+  function buildTag() { return 'Build r180 · patrol-test-047c52dc5e91'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, payOpen: {}, calPeek: null, calPeekPicker: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -17360,9 +17371,6 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var hasInitOt = ots.length > 0;
     var initTourState = hasInitOt ? '' : 'open';
     var initOtState = hasInitOt ? 'open' : 'off';
-    var hasDel = E.dayHasEntries(S, iso);
-    var delPillHtml = '<button type="button" class="p6mini del" id="dayDelBtn" data-sec="6h" data-act="dayDelAsk" data-d="' + d + '"' + (hasDel ? '' : ' disabled aria-disabled="true"') + '>' +
-      '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg> Delete this entry</button>';
     var accListHtml = '<div class="p6list' + (hasInitOt ? ' p6hasot' : '') + '" id="p6List" data-d="' + d + '" data-iso="' + esc(iso) + '">' +
       p6Acc('tour', '#e8eefb', '#1d4ed8', icTour, 'Tour', 'p6SumTour', 'Not set', tourSection(d, sheetOpts) + otBodyHtml, 'open') +
       p6Acc('asg', '#e0f2fe', '#0369a1', icAsg, 'Assignment', 'p6SumAsg', 'None', asgBodyHtml, '') +
@@ -17370,7 +17378,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       p6Acc('leave', '#fef3e2', '#b45309', icLv, 'Leave / RDO', 'p6SumLeave', esc(curOpt.label), leaveBodyHtml, '') +
       p6Acc('slips', '#eef1f6', '#475569', icSl, 'Slips & Notes', 'p6SumSlips', 'None', slipsBodyHtml, '') +
       '</div>' +
-      '<div class="p6util">' + calendarDay(d) + delPillHtml + '</div>' +
+      '<div class="p6util">' + calendarDay(d) + '</div>' +
       '<div class="p6foot"><button class="btn primary block" data-act="lvSave" data-d="' + d + '">Save day</button></div>';
     openSheet(fmt(d, 'long'), status + pdNotesHtml(d, dt) + accListHtml);
     pduKeep(); updateEnd(false); attachPlaces(); syncPicks(); refreshSlip(); pdRemind(); syncDayEntry();
@@ -21468,8 +21476,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         '<div class="c1 r1"><span class="k">Date From</span>' + dateCap(prefix + 'StartDate', startDate) + '</div>' +
         '<div class="c1 r1"><span class="k">Date To</span>' + dateCap(prefix + 'EndDate', endDate) + '</div>' +
         '<div class="hm"><div><span class="k">Hrs.</span><span class="n" id="p6WorkHrs">' + wHrs0 + '</span></div><div><span class="k">Min.</span><span class="n" id="p6WorkMin">' + wMin0 + '</span></div></div>' +
-        '<div class="c1"><label class="k" for="' + startId + '">Time From</label><input id="' + startId + '" class="timeIn p6in" inputmode="numeric" enterkeyhint="next" maxlength="13" autocomplete="off" placeholder="HHMM" value="' + esc(startVal ? hhmm(startVal) : '') + '"><div class="err" id="' + startId + '-err"></div></div>' +
-        '<div class="c1"><label class="k" for="' + endId + '">Time To</label><input id="' + endId + '" class="timeIn p6in" inputmode="numeric" pattern="[0-9:]*" maxlength="5" autocomplete="off" placeholder="HHMM" value="' + esc(endVal ? hhmm(endVal) : '') + '"><div class="err" id="' + endId + '-err"></div></div>' +
+        '<div class="c1"><label class="k" for="' + startId + '">Time From</label><input id="' + startId + '" class="timeIn p6in" inputmode="numeric" enterkeyhint="next" maxlength="13" autocomplete="off" placeholder="HH:MM" value="' + esc(startVal || '') + '"><div class="err" id="' + startId + '-err"></div></div>' +
+        '<div class="c1"><label class="k" for="' + endId + '">Time To</label><input id="' + endId + '" class="timeIn p6in" inputmode="numeric" pattern="[0-9:]*" maxlength="5" autocomplete="off" placeholder="HH:MM" value="' + esc(endVal || '') + '"><div class="err" id="' + endId + '-err"></div></div>' +
         '</div></div>' +
         '<div class="p6btnrow"><button type="button" class="p6mini schedfill" data-act="fillSched" data-for="' + prefix + '">Default Tour</button>' + '</div></div>';
     };
@@ -22408,7 +22416,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (comp !== 'split') { if (err) err.textContent = ''; if (typeof p6SyncCompGrid === 'function') p6SyncCompGrid(otMin, opts); return; }
     opts = opts || {};
     var src = opts.splitSrc || (document.getElementById('otForm') || { dataset: {} }).dataset.splitSrc || '';
-    function splitDurComplete(raw) { return /^\d{1,2}:\d{2}$/.test(String(raw || '').trim()); }
+    function splitDurComplete(raw) { return /^\d{1,2}(:\d{1,2})?$/.test(String(raw || '').trim()); }
     var cashRaw = ((document.getElementById('otCashH') || {}).value || '');
     var timeRaw = ((document.getElementById('otTimeDur') || {}).value || '');
     var cashH = splitDurComplete(cashRaw) ? E.parseHM(cashRaw) : null;
@@ -23049,7 +23057,6 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         inner += bkRows(BK_DB[sec], sec + '.', b[sec] || {}, b);
         h += bkCard(esc(lab) + ' &middot; page 1 bottom + page 2', inner, ' id="bkDbCard"');
       }
-      h += '<div class="sup"><b>Left blank for the Squad / Unit Commander:</b> the court subsection completed by the Squad / Unit Commander and the Final Endorsement (Approved / Disapproved, Rank / Signature).</div>';
     } else if (type === 'highway') {
       var hs = b.secs || [], p1 = b.p1 || {}, rows = p1.rows || [];
       h += bkCard('Overtime Data Report &middot; page 2 header', bkRows(BK_HWY.hdr, 'hdr.', b.hdr || {}, b));
@@ -23491,8 +23498,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         '<div class="c1 r1"><span class="k">Date From</span>' + dateCap('otSchedStartDate', sSD) + '</div>' +
         '<div class="c1 r1"><span class="k">Date To</span>' + dateCap('otSchedEndDate', sED) + '</div>' +
         '<div class="hm"><div><span class="k">Hrs.</span><span class="n" id="p6SchedHrs">' + (sMin ? Math.floor(sMin / 60) : '—') + '</span></div><div><span class="k">Min.</span><span class="n" id="p6SchedMin">' + (sMin ? String(sMin % 60).padStart(2, '0') : '—') + '</span></div></div>' +
-        '<div class="c1"><label class="k" for="otSchedStart">Time From</label><input id="otSchedStart" class="timeIn p6in" inputmode="numeric" enterkeyhint="next" maxlength="13" autocomplete="off" placeholder="HHMM" value="' + esc(sSt ? hhmm(sSt) : '') + '"></div>' +
-        '<div class="c1"><label class="k" for="otSchedEnd">Time To</label><input id="otSchedEnd" class="timeIn p6in" inputmode="numeric" pattern="[0-9:]*" maxlength="5" autocomplete="off" placeholder="HHMM" value="' + esc(sEn ? hhmm(sEn) : '') + '"></div>' +
+        '<div class="c1"><label class="k" for="otSchedStart">Time From</label><input id="otSchedStart" class="timeIn p6in" inputmode="numeric" enterkeyhint="next" maxlength="13" autocomplete="off" placeholder="HH:MM" value="' + esc(sSt || '') + '"></div>' +
+        '<div class="c1"><label class="k" for="otSchedEnd">Time To</label><input id="otSchedEnd" class="timeIn p6in" inputmode="numeric" pattern="[0-9:]*" maxlength="5" autocomplete="off" placeholder="HH:MM" value="' + esc(sEn || '') + '"></div>' +
         '</div>' +
         '<div class="p6sched-pills otstartmode" id="otSchedStartMode" data-mode="' + esc(schedMode) + '" role="radiogroup" aria-label="Which start time to use">' +
         '<button type="button" class="p6mini' + (schedMode === 'default' ? ' on' : '') + '" data-act="otSchedStartMode" data-v="default" aria-pressed="' + (schedMode === 'default' ? 'true' : 'false') + '">Default tour</button>' +
@@ -23517,13 +23524,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         '<div class="err" id="otSplitErr"></div>' +
         '<div id="otSplitMismatch" class="ddpair" hidden style="margin-top:6px"><div id="otSplitMismatchMsg"></div><div class="p6btnrow"><button type="button" class="p6mini" id="otSplitRemTime" data-act="otSplitRemTime">Add remainder to time</button><button type="button" class="p6mini" id="otSplitRemCash" data-act="otSplitRemCash">Add remainder to cash</button></div></div>' +
         '</div>';
-      h += '<div class="p6band" id="p6TravBand" data-sec="8f"><div class="p6sl">Travel Time <small>(If applicable, time or cash only)</small></div>' +
+      h += '<div class="p6band' + (trOn ? '' : ' p6trav-off') + '" id="p6TravBand" data-sec="8f"><div class="p6sl">Travel Time <small>(If applicable, time or cash only)</small></div>' +
         '<div class="p6tg"><div class="opts">' +
         '<button type="button" class="topt" id="p6TravTime" data-act="p6TravToggle" data-v="time" role="checkbox" aria-checked="' + (trOn && trComp === 'time' ? 'true' : 'false') + '"><span class="p6cb' + (trOn && trComp === 'time' ? ' on' : '') + '">' + (trOn && trComp === 'time' ? cbSvg : '') + '</span>Time</button>' +
         '<button type="button" class="topt" id="p6TravCash" data-act="p6TravToggle" data-v="cash" role="checkbox" aria-checked="' + (trOn && trComp === 'cash' ? 'true' : 'false') + '"><span class="p6cb' + (trOn && trComp === 'cash' ? ' on' : '') + '">' + (trOn && trComp === 'cash' ? cbSvg : '') + '</span>Cash</button>' +
         '</div>' +
-        '<div class="h"><span class="k">Hrs.</span><input id="p6TravHrs" class="p6trav-hm" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="—" value="' + esc(trH0) + '" aria-label="Travel Hours"></div>' +
-        '<div class="h"><span class="k">Min.</span><input id="p6TravMin" class="p6trav-hm" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="—" value="' + esc(trM0) + '" aria-label="Travel Minutes"></div>' +
+        '<div class="h"><span class="k">Hrs.</span><input id="p6TravHrs" class="p6trav-hm" inputmode="numeric" maxlength="1" autocomplete="off" placeholder="" value="' + esc(trOn ? trH0 : '') + '"' + (trOn ? '' : ' disabled') + ' aria-label="Travel Hours"></div>' +
+        '<div class="h"><span class="k">Min.</span><input id="p6TravMin" class="p6trav-hm" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="" value="' + esc(trOn ? trM0 : '') + '"' + (trOn ? '' : ' disabled') + ' aria-label="Travel Minutes"></div>' +
         '</div></div>';
       h += '<div class="p6band p6locband" id="p6LocBand">' + otLocPicker(e) + '</div>';
       h += travelField(e); // hidden 8f data store for the slip-style Travel Time row (kept display:none on Page 6)
@@ -23626,12 +23633,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
   function otInlineCollapse() { otInlineSetOpen(false); }
   function p6HHMM(t) { return t ? String(t).replace(':', '') : ''; }
+  function p6Clock(t) { var n = t ? (E.normTime(String(t).trim()) || String(t)) : ''; return n; } // HH:MM for entry fields
   function p6HhmmSched() {
     if (!document.getElementById('p6CompGrid')) return;
     ['otSchedStart', 'otSchedEnd'].forEach(function (id) {
       var el = document.getElementById(id); if (!el || document.activeElement === el) return;
       var n = E.normTime(String(el.value || '').trim());
-      if (n && el.value !== p6HHMM(n)) el.value = p6HHMM(n);
+      if (n && el.value !== p6Clock(n)) el.value = p6Clock(n);
     });
   }
   function p6SetSecOpen(key, on) {
@@ -23664,8 +23672,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       if (wED && (wr.endDate || wr.startDate)) wED.textContent = E.fmtMDY(wr.endDate || wr.startDate);
       var actId = document.activeElement && document.activeElement.id;
       var wS = document.getElementById('p6OtWorkStart'), wE = document.getElementById('p6OtWorkEnd');
-      if (wS && actId !== 'p6OtWorkStart') wS.value = wr.start ? p6HHMM(wr.start) : '';
-      if (wE && actId !== 'p6OtWorkEnd') wE.value = wr.end ? p6HHMM(wr.end) : '';
+      if (wS && actId !== 'p6OtWorkStart') wS.value = wr.start ? p6Clock(wr.start) : '';
+      if (wE && actId !== 'p6OtWorkEnd') wE.value = wr.end ? p6Clock(wr.end) : '';
       var wm = (wr.start && wr.end) ? (E.tourSpanMinutes(wr.startDate || '', wr.start, wr.endDate || wr.startDate || '', wr.end) || 0) : 0;
       var owh = document.getElementById('p6OtWorkHrs'), owm = document.getElementById('p6OtWorkMin');
       if (owh) owh.textContent = wm ? String(Math.floor(wm / 60)) : '—';
@@ -23681,13 +23689,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         var firstMin = firstIsTime ? tHv : (cHv || 0), remMin = Math.max(0, om - firstMin);
         var pa = win.segs ? p6SegPiece(win.segs, 0, firstMin) : [win.start, otShift(win.startDate || '', win.start, firstMin).time];
         var pb = remMin > 0 ? (win.segs ? p6SegPiece(win.segs, firstMin, remMin) : [otShift(win.startDate || '', win.start, firstMin).time, win.end]) : null;
-        var setT = function (id, v) { var el = document.getElementById(id); if (el && document.activeElement !== el) el.value = v ? p6HHMM(v) : ''; };
+        var setT = function (id, v) { var el = document.getElementById(id); if (el && document.activeElement !== el) el.value = v ? p6Clock(v) : ''; };
         if (firstIsTime) { if (pa) { setT('otTimeFrom', pa[0]); setT('otTimeTo', pa[1]); } if (pb) { setT('otCashFrom', pb[0]); setT('otCashTo', pb[1]); } }
         else { if (pa) { setT('otCashFrom', pa[0]); setT('otCashTo', pa[1]); } if (pb) { setT('otTimeFrom', pb[0]); setT('otTimeTo', pb[1]); } }
       }
     }
-    var wFrom = win && win.start ? p6HHMM(win.start) : '';
-    var wTo = win && win.end ? p6HHMM(win.end) : '';
+    var wFrom = win && win.start ? p6Clock(win.start) : '';
+    var wTo = win && win.end ? p6Clock(win.end) : '';
     var act = document.activeElement ? document.activeElement.id : '';
     var cFrom = document.getElementById('otCashFrom'), cTo = document.getElementById('otCashTo'), cH = document.getElementById('p6CashHrs'), cM = document.getElementById('p6CashMin');
     var tFrom = document.getElementById('otTimeFrom'), tTo = document.getElementById('otTimeTo'), tH = document.getElementById('p6TimeHrs'), tM = document.getElementById('p6TimeMin');
@@ -23706,10 +23714,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       if (cFrom) cFrom.value = ''; if (cTo) cTo.value = ''; if (cH) cH.value = ''; if (cM) cM.value = '';
     } else {
       setRead([cFrom, cTo, cH, cM], false); setRead([tFrom, tTo, tH, tM], false);
-      if (cFrom && act !== 'otCashFrom' && cFrom.value) cFrom.value = p6HHMM(cFrom.value);
-      if (cTo && act !== 'otCashTo' && cTo.value) cTo.value = p6HHMM(cTo.value);
-      if (tFrom && act !== 'otTimeFrom' && tFrom.value) tFrom.value = p6HHMM(tFrom.value);
-      if (tTo && act !== 'otTimeTo' && tTo.value) tTo.value = p6HHMM(tTo.value);
+      if (cFrom && act !== 'otCashFrom' && cFrom.value) cFrom.value = p6Clock(cFrom.value);
+      if (cTo && act !== 'otCashTo' && cTo.value) cTo.value = p6Clock(cTo.value);
+      if (tFrom && act !== 'otTimeFrom' && tFrom.value) tFrom.value = p6Clock(tFrom.value);
+      if (tTo && act !== 'otTimeTo' && tTo.value) tTo.value = p6Clock(tTo.value);
       var cMin = E.parseHM(((document.getElementById('otCashH') || {}).value || ''));
       var tMin = E.parseHM(((document.getElementById('otTimeDur') || {}).value || ''));
       if (cH && act !== 'p6CashHrs') cH.value = cMin != null ? String(Math.floor(cMin / 60)) : '';
@@ -23782,7 +23790,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     else txt = 'OT' + (totMin ? ' ' + E.fmtHM(totMin) : '') + ' · Saved';
     pill.textContent = txt; pill.hidden = false;
   }
+  // Hrs./Min. cells: select the current value on focus so typing replaces it (e.g. "00" -> "40").
+  document.addEventListener('focusin', function (ev) {
+    var t = ev.target; if (!t || !t.classList || !(t.classList.contains('p6split-hm') || t.classList.contains('p6trav-hm'))) return;
+    setTimeout(function () { try { if (document.activeElement === t && t.value) t.select(); } catch (x) {} }, 0);
+  });
   function p6NoColon6C() {
+    return; // Zee (Dec 21): clock-time entry fields show HH:MM with a colon everywhere.
     if (!document.getElementById('p6List')) return;
     (document.getElementById('p6IncBand') ? ['dayStart', 'dayEnd', 'otIncTime'] : ['dayStart', 'dayEnd']).forEach(function (id) {
       var el = document.getElementById(id); if (!el || el.value.indexOf(':') < 0) return;
@@ -27657,7 +27671,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       if (isOn && amt && amt.value && th && !th.value && tm && !tm.value) {
         var pm = E.parseHM(amt.value);
         if (pm) { th.value = String(Math.floor(pm / 60)); tm.value = String(pm % 60).padStart(2, '0'); }
-      } else if (!isOn) { if (th) th.value = ''; if (tm) tm.value = ''; }
+      } else if (!isOn) { if (th) th.value = ''; if (tm) tm.value = ''; if (amt) amt.value = ''; w.dataset.touched = '1'; w.dataset.each = ''; } // cleared: re-checking starts blank
+      [th, tm].forEach(function (el) { if (el) el.disabled = !isOn; });
+      var bandT = document.getElementById('p6TravBand'); if (bandT) bandT.classList.toggle('p6trav-off', !isOn);
       otPreview();
     },
     p6MoreOtToggle: function (t) {
@@ -28765,6 +28781,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       if (pasted.length < 4) return;
     }
     var endId = timePairEndId(el.id);
+    if ((el.id === 'otCashFrom' || el.id === 'otTimeFrom') && document.getElementById('p6CompGrid')) endId = ''; // 8E: stay in the field so it can be free-filled / corrected
     if (endId) {
       var end = document.getElementById(endId);
       if (end) { try { end.focus(); } catch (e) {}
@@ -28855,7 +28872,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         if (!hv && !mv) hiddenEl.value = '';
         else hiddenEl.value = (parseInt(hv || '0', 10) || 0) + ':' + String(Math.min(59, parseInt(mv || '0', 10) || 0)).padStart(2, '0');
       }
-      ['otCashFrom', 'otCashTo', 'otTimeFrom', 'otTimeTo'].forEach(function (id) { var el = document.getElementById(id); if (el) delete el.dataset.manual; });
+      // keep manual flags: Time From/To the user typed stay as typed when Hrs./Min. change
       var formP6 = document.getElementById('otForm');
       if (formP6) formP6.dataset.splitSrc = side === 'cash' ? 'cash-h' : 'time-h';
       otPreview();
@@ -28863,8 +28880,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (ev.target.classList.contains('p6trav-hm')) {
       var th = document.getElementById('p6TravHrs'), tm = document.getElementById('p6TravMin'), amt = document.getElementById('otTravAmt'), tw = document.getElementById('otTravWrap');
       var hv2 = String((th && th.value) || '').replace(/\D/g, ''), mv2 = String((tm && tm.value) || '').replace(/\D/g, '');
+      if (ev.target === th) { hv2 = hv2.slice(-1); if (th.value !== hv2) th.value = hv2; }
+      if (ev.target === tm) { mv2 = mv2.slice(0, 2); if (tm.value !== mv2) tm.value = mv2; }
       if (amt) amt.value = (!hv2 && !mv2) ? '' : ((parseInt(hv2 || '0', 10) || 0) + ':' + String(Math.min(59, parseInt(mv2 || '0', 10) || 0)).padStart(2, '0'));
       if (tw) tw.dataset.touched = '1';
+      if (ev.target === th && hv2.length === 1 && (!ev.inputType || ev.inputType.indexOf('delete') !== 0) && tm && !tm.disabled) { try { tm.focus(); tm.select(); } catch (x1) {} }
       otPreview();
     }
     if (ev.target.id === 'p6OtWorkStart' || ev.target.id === 'p6OtWorkEnd') {
