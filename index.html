@@ -620,6 +620,12 @@ body.scroll-lock{position:fixed;left:0;right:0;width:100%;overflow:hidden;oversc
 .sheet .sbar .shead{display:flex;justify-content:space-between;align-items:center;margin-bottom:0;background:var(--sheet-bg,#fff);background-image:none}.sheet .sbar .shead h3{color:var(--ink)}
 .sheet .sback{min-height:40px;padding:0 12px 0 8px;margin-right:8px;border-radius:10px;border:0;background:var(--soft,#eef1f6);font-weight:800;font-size:15px;color:var(--ink,#0f172a);cursor:pointer;flex-shrink:0}
 .sheet .sbar .shead h3{flex:1;min-width:0;color:var(--ink)}
+/* FHA-222: patrol borough abbreviation directly below the precinct name in the precinct sheet header */
+.sheet .sbar .shead.pct-pb-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"back title acts" "back pb acts";align-items:center;column-gap:8px}
+.sheet .sbar .shead.pct-pb-head > .sback{grid-area:back}
+.sheet .sbar .shead.pct-pb-head > h3{grid-area:title;align-self:end}
+.sheet .sbar .shead.pct-pb-head > .shead-acts{grid-area:acts}
+.sheet .sbar .shead.pct-pb-head > .pct-pb{grid-area:pb;align-self:start;margin:1px 0 0;font-size:12.5px;font-weight:700;letter-spacing:.06em;line-height:1.2;color:var(--muted);white-space:nowrap}
 
 .otnight-hint{margin:2px 0 0;font-size:12.5px;color:var(--muted,#4b5a70);font-weight:600;line-height:1.35}
 .otpaycard.otpay-compact{padding:8px 14px;margin-bottom:var(--block-mb)}
@@ -10590,7 +10596,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   try { E.otStamp(S, Date.now()); } catch (e) {} // r176: baseline for OT guideline sync (no timestamp change on an untouched install)
   var T = E.today(), tp = E.parts(T);
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-87e43970c540'; }
+  function buildTag() { return 'Build r180 · patrol-ddddfc302e9f'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, payOpen: {}, calPeek: null, calPeekPicker: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -13777,7 +13783,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function syncEvAttribution() {
     if (!dirMap || !dirMap.attributionControl) return;
     if (evLayerOn() && !dirEvAttrOn) {
-      dirMap.attributionControl.addAttribution(EV_ATTR);
+      /* FHA-222: EV charger source credit kept off the map; listed on the Privacy Policy */
       dirEvAttrOn = true;
     } else if (!evLayerOn() && dirEvAttrOn) {
       dirMap.attributionControl.removeAttribution(EV_ATTR);
@@ -13810,7 +13816,6 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var body = '<div data-sec="4p"><p style="margin:0 0 6px">' + esc(loc.address || '') + '</p>' +
       '<p style="margin:0 0 6px"><strong>' + esc(total) + '</strong></p>' +
       (lines.length ? '<ul style="margin:0 0 8px;padding:0 0 0 18px">' + lines.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>' : '') +
-      '<p class="muted" style="margin:0 0 8px;font-size:12px">Counts are chargers (dataset rows) and ports (no_of_ports).</p>' +
       (agencies ? '<p style="margin:0 0 6px"><strong>Agency:</strong> ' + esc(agencies) + '</p>' : '') +
       (notes.length ? '<p style="margin:0 0 8px">' + notes.map(esc).join('<br>') + '</p>' : '') +
       navLinks(loc) + '</div>';
@@ -13897,7 +13902,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var total = chargers + (chargers === 1 ? ' charger' : ' chargers') + ' (' + ports + (ports === 1 ? ' port' : ' ports') + ')';
     return '<div class="cmd-ev" data-sec="4p"><p style="margin:8px 0 6px"><strong>Fleet EV chargers:</strong> ' + esc(total) + '</p>' +
       (lines.length ? '<ul style="margin:0 0 8px;padding:0 0 0 18px">' + lines.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>' : '') +
-      '<p class="muted" style="margin:0 0 8px;font-size:12px">NYC Open Data, DCAS. Counts are chargers (dataset rows) and ports (no_of_ports).</p></div>';
+      '</div>';
   }
   function commandFuelHtml(cmd) {
     var site = fuelSiteMergedTo(cmd);
@@ -13952,7 +13957,6 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (!h.trauma || !h.trauma.label) return '';
     var extra = '';
     if (h.trauma.source_name && h.trauma.source_name !== h.name) {
-      extra = '<div class="muted" style="font-size:13px;margin:0 0 8px">NYS DOH list: ' + esc(h.trauma.source_name) + '</div>';
     }
     return '<p style="margin:0 0 6px"><strong>Trauma:</strong> ' + esc(h.trauma.label) + '</p>' + extra;
   }
@@ -14961,7 +14965,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function syncSectorAttribution() {
     if (!dirMap || !dirMap.attributionControl) return;
     try { dirMap.attributionControl.removeAttribution(SECTOR_ATTR); } catch (e) {}
-    if (ui.dirSectorsOn) dirMap.attributionControl.addAttribution(SECTOR_ATTR);
+    /* FHA-222: sector source credit kept off the map; listed on the Privacy Policy */
   }
   function sectorMsg(t) { var m = document.getElementById('sectorMsg'); if (m) m.textContent = t; }
   function showSectorCard(s, note) {
@@ -15092,6 +15096,20 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       commandFuelHtml(c) + commandEvHtml(c) +
       '<div class="dir-actions"><button type="button" class="btn primary sm" data-act="dirJump" data-id="' + esc(id) + '">View in Directory</button></div></div>';
     openSheet(name, body, ui.tab === 'directory' ? 'Directory' : 'Map');
+    showPctPatrolBorough(n); // FHA-222: patrol borough abbreviation directly below the precinct name
+  }
+  // FHA-222: abbreviated patrol borough (today's map, so Bronx precincts show PBXS / PBXN since the 2026-05-20 split) under the sheet title.
+  function showPctPatrolBorough(n) {
+    var b = E.patrolBoroughOf(+n);
+    var h = sheetRoot.querySelector('.sheet .shead h3');
+    if (!b || !b.abbr || !h) return;
+    var old = h.parentNode.querySelector('.pct-pb'); if (old) old.remove();
+    var line = document.createElement('div');
+    line.className = 'pct-pb'; line.setAttribute('data-pb', b.abbr);
+    line.textContent = b.abbr;
+    if (b.name) line.setAttribute('aria-label', b.name);
+    h.insertAdjacentElement('afterend', line);
+    h.parentNode.classList.add('pct-pb-head');
   }
   // r180t: map search for Highway commands ("hwy", "hwy 2", "highway unit 1", ...). Units 1/2/3/5 are at their map shield positions.
   function highwayMapHits(q) {
@@ -15376,7 +15394,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         '<div class="ni-nav">' + navLinks(s) +
         ' <button type="button" class="linkbtn" data-act="fuelOpen" data-id="' + esc(s.id) + '">Details</button></div>' +
         '</div>';
-    }).join('') + '<p class="fuel-src">EV chargers: NYC Open Data, DCAS. Harbor A is not accessible by automobile and is left out of Nearest. Distances are straight-line, not driving routes.</p>';
+    }).join('') + '<p class="fuel-src">Harbor A is not accessible by automobile and is left out of Nearest. Distances are straight-line, not driving routes.</p>';
   }
   function paintNearestMarkers() {
     clearNearestMarkers();
@@ -27674,9 +27692,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         : (src[s.source] || '');
       return '<div class="acopt" role="option" id="' + inp.id + '-ac' + i + '" data-i="' + i + '" aria-selected="false"><b>' + esc(s.value) + '</b>' +
         '<span>' + (s.label && s.label !== 'Intersection' ? esc(s.label) + ' · ' : '') + origin + '</span></div>';
-    }).join('') + (status ? '<div class="acnote">' + esc(status) + '</div>' : '') +
-      (items.some(function (s) { return s.source === 'photon' && !s.nyc; }) ? '<div class="acnote">Outside-NYC results © OpenStreetMap contributors</div>' :
-        items.some(function (s) { return s.source === 'photon'; }) ? '<div class="acnote">Intersection results © OpenStreetMap contributors</div>' : '');
+    }).join('') + (status ? '<div class="acnote">' + esc(status) + '</div>' : '');
     d.hidden = !items.length && !status; inp.setAttribute('aria-expanded', d.hidden ? 'false' : 'true');
     if (!d.hidden) acReveal(inp, d);
     if (!d.hidden && inp.id === 'fuelOriginAddr') nearestAcFit(inp, d);
