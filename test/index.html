@@ -2313,6 +2313,12 @@ html[data-theme="dark"] #p6List #p6LocBand #otCmd>label,html[data-theme="dark"] 
 #p6List #p6IncBand #otIncSeg{margin:0}
 #p6List #p6IncBand #otIncSeg button{min-height:34px;padding:4px 6px;font-size:13px}
 #p6List #p6IncBand #otIncTime{min-height:34px;padding:4px 6px;border-radius:9px;font-size:14.5px;font-weight:600;text-align:center;margin:0}
+/* 8O: the (?) help button wraps the label in .lblrow, which took column 1 and squeezed the toggle into the 84px column. Label row on top, toggle + time input side by side below. */
+#p6List #p6IncBand #otIncField>.lblrow{grid-column:1 / -1;display:flex;align-items:center;gap:6px;min-width:0}
+#p6List #p6IncBand #otIncField>.lblrow>label{margin:0 0 0 2px}
+#p6List #p6IncBand #otIncSeg{grid-column:1;min-width:0;display:flex}
+#p6List #p6IncBand #otIncSeg button{flex:1 1 0;min-width:0;white-space:nowrap;padding:4px 6px}
+#p6List #p6IncBand #otIncTime{grid-column:2;width:100%;min-width:0;box-sizing:border-box;font-size:16px!important}
 
 .p6g2 .field{margin:0}
 .p6g2 label{font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:3px;display:block}
@@ -10898,7 +10904,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   try { E.otStamp(S, Date.now()); } catch (e) {} // r176: baseline for OT guideline sync (no timestamp change on an untouched install)
   var T = E.today(), tp = E.parts(T);
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-test-cb472c643b8e'; }
+  function buildTag() { return 'Build r180 · patrol-test-614dd61ddc61'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, payOpen: {}, calPeek: null, calPeekPicker: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
