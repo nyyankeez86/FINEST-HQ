@@ -2182,6 +2182,50 @@ html[data-theme="dark"] .p6cg .tot .n{color:#f1f5f9}
 .p6g2{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px}
 .p6g2.p6g1{grid-template-columns:1fr}
 
+
+/* 8b: existing Saved OT codes control moved next to the OT Reason label */
+#p6List #otTypeField .p6reasonhd{display:flex;align-items:center;gap:8px;margin:0 0 4px 2px}
+#p6List #otTypeField .p6reasonhd>label{margin:0}
+#p6List .p6savedpill{flex:none;display:inline-flex;align-items:center;min-height:20px;height:20px;padding:0 8px;border-radius:999px;border:1px solid var(--line,#cfd6e2);background:var(--soft,#eef1f6);color:var(--navy,#0b1f3a);font-size:10.5px;font-weight:700;line-height:1;letter-spacing:0;text-transform:none;cursor:pointer;white-space:nowrap}
+#p6List .p6savedpill[aria-expanded="true"]{background:var(--chip-on,var(--navy));border-color:var(--chip-on,var(--navy));color:var(--chip-on-fg,#fff)}
+html[data-theme="dark"] #p6List .p6savedpill{background:#1e293b;border-color:#475569;color:#e2e8f0}
+html[data-theme="dark"] #p6List .p6savedpill[aria-expanded="true"]{background:#6D28D9;border-color:#6D28D9;color:#fff}
+#p6List #otTypePicker{margin:6px 0 0;padding:6px;border-radius:9px}
+#p6List #otTypePicker .pdvopt{padding:6px 9px;min-height:32px;border-radius:8px;font-size:13.5px;margin-top:4px}
+#p6List #otTypePicker .pdvopt:first-child{margin-top:0}
+#p6List #otTypePicker input[type=search]{min-height:32px;font-size:13.5px}
+html[data-theme="dark"] #p6List #otTypePicker{background:#0f172a;border-color:#334155}
+html[data-theme="dark"] #p6List #otTypePicker .pdvopt{background:#1e293b;border-color:#334155;color:#e2e8f0}
+
+/* 8j on Page 6: one single line */
+#p6List #p6MoreOtBox .ottotal[data-sec="8j"]{flex-wrap:nowrap;align-items:center;gap:8px;padding:6px 10px;margin-bottom:6px;border-radius:10px;min-height:0}
+#p6List #p6MoreOtBox .ottotal[data-sec="8j"] .ottotal-txt{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap}
+#p6List #p6MoreOtBox .ottotal[data-sec="8j"] b{display:inline;font-size:12px;white-space:nowrap}
+#p6List #p6MoreOtBox .ottotal[data-sec="8j"] .ottotal-sum{margin-top:0;font-size:14px;white-space:nowrap;flex:none}
+#p6List #p6MoreOtBox .ottotal[data-sec="8j"] .ottotal-help.helpbtn{width:18px;height:18px;min-height:0}
+
+/* action row under 8h: three compact pills on one row, OT slip with slip-type caret */
+#p6List #p6OtBlock .p6btnrow{flex-wrap:nowrap;gap:6px}
+#p6List #p6OtBlock .p6btnrow .p6mini{white-space:nowrap;flex:none}
+#p6List #p6OtBlock .p6btnrow [data-act="p6AddOt"]{padding-left:8px;padding-right:9px;gap:3px}
+#p6List #p6OtBlock .p6btnrow [data-act="p6AddOt"] svg{width:12px;height:12px}
+#p6List #p6OtSlipBtn{border-top-right-radius:0;border-bottom-right-radius:0;margin-right:-6px}
+#p6List .p6slipcaret{border-top-left-radius:0;border-bottom-left-radius:0;padding-left:7px;padding-right:8px;border-left:1px solid rgba(255,255,255,.35);font-size:12px;line-height:1}
+
+#p6List #p6BackWrap{margin-top:6px}
+#p6List #p6BackWrap .otbackcard{margin:0;min-height:36px;padding:6px 12px;border-radius:9px;font-size:14px}
+html[data-theme="dark"] #p6List #p6BackWrap .otbackcard{background:#1e293b;color:#e2e8f0;border-color:#475569}
+html[data-theme="dark"] #p6List #p6BackWrap .otbackchev{color:#94a3b8}
+html[data-theme="dark"] #p6List #p6BackWrap .otbacknote{background:#172554;border-color:#1e40af;color:#dbeafe}
+
+/* tighten 8i -> Default tour/Actual start -> 8e */
+#p6List #otSchedBox .p6sched-pills{margin-top:2px;margin-bottom:0}
+#p6List #otSchedBox .p6sched-pills .p6mini{min-height:24px;padding:1px 9px}
+#p6List #otCompWrap.p6band{margin-top:3px}
+/* 8q: keep Default Supv. / Other Supv. on one line */
+#p6List #p6AuthBand #otAuthField{grid-template-columns:auto minmax(0,1fr)}
+#p6List #p6AuthBand #otAuthSeg{flex-wrap:nowrap}
+#p6List #p6AuthBand #otAuthSeg button{white-space:nowrap;padding:4px 8px;flex:none}
 /* v3: condensed slip-style Tour card */
 #p6List #seBox .p6sg>div,#p6List #otSchedBox .p6sg>div{padding:2px 7px 2px}
 #p6List #seBox .p6sg .k,#p6List #otSchedBox .p6sg .k{line-height:1.1}
@@ -10819,7 +10863,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   try { E.otStamp(S, Date.now()); } catch (e) {} // r176: baseline for OT guideline sync (no timestamp change on an untouched install)
   var T = E.today(), tp = E.parts(T);
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-test-2e8b3083ce68'; }
+  function buildTag() { return 'Build r180 · patrol-test-122b3d12f86b'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, payOpen: {}, calPeek: null, calPeekPicker: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -11030,6 +11074,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function otShowTypes(on) {
     var p = document.getElementById('otTypePicker'); if (!p) return;
     p.hidden = !on;
+    var cb = document.getElementById('otCodesBtn'); if (cb && cb.classList.contains('p6savedpill')) cb.setAttribute('aria-expanded', on ? 'true' : 'false');
     if (on) {
       var q = document.getElementById('otTypeQ');
       if (q) { q.value = ''; q.parentNode.hidden = E.otTypes(otCodesStored()).length < 6; }
@@ -22747,8 +22792,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var ov = otAuthOverride(e), mode = ov ? 'override' : 'default';
     return '<div class="field otauthfld" data-sec="8q" id="otAuthField"><label for="otAuthSup">Authorizing supervisor</label>' +
       '<div class="seg" id="otAuthSeg" data-mode="' + mode + '" data-def="' + esc(def) + '" role="radiogroup" aria-label="Authorizing supervisor">' +
-      '<button type="button" data-act="otAuthMode" data-m="default" class="' + (mode === 'default' ? 'on' : '') + '" role="radio" aria-checked="' + (mode === 'default') + '">Default supervisor</button>' +
-      '<button type="button" data-act="otAuthMode" data-m="override" class="' + (mode === 'override' ? 'on' : '') + '" role="radio" aria-checked="' + (mode === 'override') + '">Other Supervisor</button></div>' +
+      '<button type="button" data-act="otAuthMode" data-m="default" class="' + (mode === 'default' ? 'on' : '') + '" role="radio" aria-checked="' + (mode === 'default') + '">Default Supv.</button>' +
+      '<button type="button" data-act="otAuthMode" data-m="override" class="' + (mode === 'override' ? 'on' : '') + '" role="radio" aria-checked="' + (mode === 'override') + '">Other Supv.</button></div>' +
       '<input id="otAuthSup" maxlength="60" autocomplete="off" value="' + esc(mode === 'override' ? ov : def) + '"' +
       (mode === 'default' ? ' readonly aria-readonly="true" data-defview="1" placeholder="Not set in Pedigree"' : ' placeholder="Supervisor for this entry only"') + '>' +
       '<div class="hint keep-hint" id="otAuthHint">' + (mode === 'default'
@@ -23081,7 +23126,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   document.addEventListener('click', function (ev) {
     if (!ot7bPop) return;
     var t = ev.target;
-    if (t.closest && (t.closest('#ot7bPop') || t.closest('[data-act="ot7bMenu"]'))) return;
+    if (t.closest && (t.closest('#ot7bPop') || t.closest('[data-act="ot7bMenu"]') || t.closest('[data-act="p6OtSlipMenu"]'))) return;
     ot7bClose();
   }, true);
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && ot7bPop) ot7bClose(); });
@@ -23460,27 +23505,29 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       h += travelField(e); // hidden 8f data store for the slip-style Travel Time row (kept display:none on Page 6)
       h += '<div class="p6band p6incband" id="p6IncBand">' + otIncidentFieldHtml(e) + '</div>';
       h += '<div class="p6g2 p6g1">' +
-        '<div class="field" data-sec="8b" id="otTypeField"><label for="otTypeInput">OT Reason</label>' +
+        '<div class="field" data-sec="8b" id="otTypeField"><div class="p6reasonhd"><label for="otTypeInput">OT Reason</label><button type="button" class="p6savedpill" data-act="otCodes" id="otCodesBtn" aria-expanded="false" aria-controls="otTypePicker">Saved OT codes</button></div>' +
         '<input id="otTypeInput" value="' + esc(curT.label || '') + '" autocomplete="off" autocapitalize="words" placeholder="e.g. Arrest"' + (used.length ? ' list="otRecentCodes"' : '') + '>' +
         '<input type="hidden" id="otType" value="' + esc(curT.id || '') + '">' + dataHtml +
         '<div class="err" id="otTypeErr" role="alert"></div></div>' +
-        '</div>';
+        '</div>' +
+        '<div class="pdvpick" id="otTypePicker" hidden><div' + (types.length < 6 ? ' hidden' : '') + '><input id="otTypeQ" type="search" autocomplete="off" placeholder="Search codes"></div><div id="otTypeList"></div></div>' +
+        '';
       h += '<div class="p6band p6authband" id="p6AuthBand">' + otAuthFieldHtml(e) + '</div>';
+      h += '<div class="p6band p6backwrap" id="p6BackWrap">' + otBackCardHtml(e, true) + '</div>';
       h += '<div class="p6band p6notesband" id="p6NotesBand">' + '<div class="field" data-sec="8h"><label for="otNotes">OT Notes</label><textarea id="otNotes" placeholder="Case #, location, approving supervisor..." autocomplete="off">' + esc((e && e.id && !otSeedNote(e)) ? (e.notes || '') : '') + '</textarea></div>' + '</div>';
       h += '<div class="p6btnrow">' +
         '<button type="button" class="p6mini" id="p6MoreOtBtn" data-act="p6MoreOtToggle" aria-expanded="false" aria-controls="p6MoreOtBox">More OT details <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>' +
         '<span class="p6sp"></span>' +
-        '<button type="button" class="p6mini" data-act="p6AddOt"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg> Add overtime</button>' +
-        '<button type="button" class="p6mini pri" id="p6OtSlipBtn" data-act="p6OtSlip"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10v18l-2.5-1.5L12 21l-2.5-1.5L7 21z"/><path d="M10 8h4M10 12h4"/></svg> OT slip</button>' +
+        '<button type="button" class="p6mini" data-act="p6AddOt"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg> Add OT</button>' +
+        '<button type="button" class="p6mini pri" id="p6OtSlipBtn" data-act="p6OtSlip"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10v18l-2.5-1.5L12 21l-2.5-1.5L7 21z"/><path d="M10 8h4M10 12h4"/></svg> OT slip</button><button type="button" class="p6mini pri p6slipcaret" id="p6OtSlipCaret" data-act="p6OtSlipMenu" aria-haspopup="menu" aria-expanded="false" aria-label="Choose slip type">&#9662;</button>' +
         '</div>';
       h += '<div id="p6MoreOtBox" class="p6morebox" hidden>' +
         '<div class="ottotal" data-sec="8j" style="margin-bottom:8px"><div class="ottotal-txt"><b>Estimated pay &amp; rate</b><div class="ottotal-sum"><span id="otPreview" class="ottotal-pay">0:00 &middot; $0.00</span><button type="button" class="helpbtn ottotal-help" data-act="helpOpen" data-help-for="ot8jHelp" data-help-html="1" aria-label="Help: how this overtime and pay are calculated" aria-expanded="false" aria-haspopup="dialog">?</button></div></div></div>' +
         '<div class="otnxnote otnx-standalone" id="otNxNote" hidden></div>' +
         '<div id="ot8jHelp" class="ot8jhelp-src" aria-hidden="true"><div class="otrate" id="otRateLine"></div><div class="ot8jhelp-note">Worked time minus scheduled time. You can\'t edit this.</div></div>' +
-        (types.length ? '<div class="p6btnrow" style="margin:0 0 8px"><button type="button" class="btn sm" data-act="otCodes" id="otCodesBtn">Saved OT codes</button><button type="button" class="btn sm" data-act="otCatNew" id="otCatNewBtn" aria-expanded="false" aria-controls="otCatNew">+ New category</button></div>' : '') +
-        '<div class="pdvpick" id="otTypePicker" hidden><div' + (types.length < 6 ? ' hidden' : '') + '><input id="otTypeQ" type="search" autocomplete="off" placeholder="Search codes"></div><div id="otTypeList"></div></div>' +
-        '<div class="otcatrow" id="otCatNew" hidden style="margin-bottom:8px"><input id="otCatNewIn" maxlength="40" autocomplete="off" placeholder="New category, e.g. Arrest processing" aria-label="New OT category"><button type="button" class="btn sm primary" data-act="otCatAdd" id="otCatAdd">Save</button></div>' +
-        otBackCardHtml(e, !!e.id) + otMarkPaidHtml(e, !!e.id) + '</div>' +
+        '<div class="p6btnrow" style="margin:0 0 8px"><button type="button" class="btn sm" data-act="otCatNew" id="otCatNewBtn" aria-expanded="false" aria-controls="otCatNew">+ New category</button></div>' +
+                '<div class="otcatrow" id="otCatNew" hidden style="margin-bottom:8px"><input id="otCatNewIn" maxlength="40" autocomplete="off" placeholder="New category, e.g. Arrest processing" aria-label="New OT category"><button type="button" class="btn sm primary" data-act="otCatAdd" id="otCatAdd">Save</button></div>' +
+        otMarkPaidHtml(e, !!e.id) + '</div>' +
         '<div class="p6g2 p6g1 p6catbottom">' +
         '<div class="field otcatfld" data-sec="8n" id="otCatField"><label for="otCategory">OT Category</label>' +
         '<select id="otCategory" aria-label="OT Category">' + otCatOptions((e && e.otCategory) || '') + '</select></div>' +
@@ -27575,6 +27622,44 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       var list = document.getElementById('p6List'); if (!list) return;
       var d = +list.dataset.d, iso = list.dataset.iso || '';
       if (iso) otSheet(null, iso); else if (d) daySheet(d, { addEntry: true });
+    },
+    p6OtSlipMenu: function (t, ev) {
+      if (ev && ev.stopPropagation) ev.stopPropagation();
+      var f = document.getElementById('otForm'); if (!f) return toast('Enter overtime times first');
+      var id = f.dataset.id, e = id ? overtimeById(id) : null;
+      if (!e) {
+        var fe = otFormEntry(), h = fe.hours ? +fe.hours : E.entryHours(fe);
+        if (!(h > 0)) return toast('Enter overtime times first');
+        var sp = otSplitCheck(h); if (sp) return toast(sp);
+        window.__p6SlipDraft = Object.assign({ id: 'draft' }, fe);
+      } else window.__p6SlipDraft = null;
+      var was = ot7bPop && ot7bPop.dataset.id === (e ? id : 'draft');
+      ot7bClose();
+      if (was) return;
+      var useId = e ? id : 'draft', ent = e || window.__p6SlipDraft;
+      var def = otSlipDefaultAt(ent.countsFor || ent.date), cur = otSlipTypeOf(ent);
+      var pop = document.createElement('div'); pop.className = 'ot7b-pop'; pop.id = 'ot7bPop'; pop.dataset.id = useId; pop.dataset.p6 = '1'; pop.setAttribute('role', 'menu'); pop.setAttribute('aria-label', 'Generate slip as');
+      pop.innerHTML = '<div class="hd">Generate slip as</div>' + OT_SLIP_TYPES.map(function (ty) {
+        return '<button type="button" class="opt' + (ty === cur ? ' def' : '') + '" role="menuitem" data-act="p6OtSlipPick" data-slip="' + ty + '"><span>' + OT_SLIP_LABELS[ty] + (ty === def ? ' <small>(Default)</small>' : '') + '</span>' + (ty === cur ? '<span class="ck" aria-hidden="true">&#10003;</span>' : '') + '</button>';
+      }).join('');
+      document.body.appendChild(pop);
+      var sr = t.getBoundingClientRect(), pw = pop.offsetWidth, ph = pop.offsetHeight;
+      pop.style.left = Math.max(8, Math.min(sr.right - pw, window.innerWidth - pw - 8)) + 'px';
+      var top = sr.bottom + 6; if (top + ph > window.innerHeight - 8 && sr.top - 6 - ph >= 8) top = sr.top - 6 - ph;
+      pop.style.top = top + 'px';
+      t.setAttribute('aria-expanded', 'true');
+      ot7bPop = pop;
+    },
+    p6OtSlipPick: function (t, ev) {
+      if (ev && ev.stopPropagation) ev.stopPropagation();
+      ot7bClose();
+      var ty = t.dataset.slip; if (OT_SLIP_TYPES.indexOf(ty) < 0) return;
+      var f = document.getElementById('otForm'); if (!f) return;
+      var id = f.dataset.id, e = id ? overtimeById(id) : null;
+      if (!e) e = window.__p6SlipDraft; if (!e) return;
+      if (e.id !== 'draft') { if (ty === otSlipDefaultAt(e.countsFor || e.date)) delete e.slipType; else e.slipType = ty; e.updated = new Date().toISOString(); save(); }
+      else e.slipType = ty;
+      otGenSlipShare(e, ty);
     },
     p6OtSlip: function () {
       var f = document.getElementById('otForm'); if (!f) return toast('Enter overtime times first');
