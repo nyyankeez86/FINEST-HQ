@@ -10915,7 +10915,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   try { E.otStamp(S, Date.now()); } catch (e) {} // r176: baseline for OT guideline sync (no timestamp change on an untouched install)
   var T = E.today(), tp = E.parts(T);
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-test-ae9253a5cc53'; }
+  function buildTag() { return 'Build r180 · patrol-test-4965d8c972d4'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, payOpen: {}, calPeek: null, calPeekPicker: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -23100,6 +23100,27 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
   var BK_KEY = { db: 'dbBack', highway: 'hwyBack', long: 'longBack' };
   function bkSetPath(o, path, v) { var ps = path.split('.'), cur = o; for (var i = 0; i < ps.length - 1; i++) { var k = ps[i], nk = ps[i + 1]; if (cur[k] == null) cur[k] = /^\d+$/.test(nk) ? [] : {}; cur = cur[k]; } cur[ps[ps.length - 1]] = v; }
+  // Back of Slip: a Date next to a Day field (DB New Arrest 'new_arrest.date'/'new_arrest.day', Long 'arrest.date'/'arrest.day') fills the Day of week.
+  // Parsed as plain calendar numbers (YYYY-MM-DD or M/D/YYYY) and built with local Date(y, m-1, d), so no UTC off-by-one.
+  function bkWeekdayOf(v) {
+    v = String(v || '').trim(); var y, m, d, mm;
+    if ((mm = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(v))) { y = +mm[1]; m = +mm[2]; d = +mm[3]; }
+    else if ((mm = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(v))) { m = +mm[1]; d = +mm[2]; y = +mm[3]; }
+    else return null;
+    var dt = new Date(y, m - 1, d);
+    if (dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d) return null;
+    return ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][dt.getDay()];
+  }
+  function bkSyncDayOfWeek(dateEl) {
+    var key = dateEl.dataset.bk || '', dayKey = key === 'new_arrest.date' ? 'new_arrest.day' : key === 'arrest.date' ? 'arrest.day' : '';
+    if (!dayKey) return;
+    var root = document.getElementById('bkEditor'); if (!root) return;
+    var dayEl = root.querySelector('[data-bk="' + dayKey + '"]'); if (!dayEl) return;
+    if (!String(dateEl.value || '').trim()) { if (dayEl.dataset.seenManual !== '1') { dayEl.value = ''; delete dayEl.dataset.auto; } return; }
+    var wd = bkWeekdayOf(dateEl.value); if (!wd) return;
+    if (dayEl.value && dayEl.dataset.auto !== '1' && dayEl.dataset.seenManual === '1') return; // keep a Day the user typed by hand
+    dayEl.value = wd; dayEl.dataset.auto = '1';
+  }
   function bkRead(type) {
     var root = document.getElementById('bkEditor'), o = {}; if (!root) return null;
     root.querySelectorAll('[data-bk]').forEach(function (el) { var v = el.classList.contains('seg') ? (el.dataset.v || '') : String(el.value || ''); if (el.tagName !== 'TEXTAREA') v = v.trim(); if (v !== '') bkSetPath(o, el.dataset.bk, v); });
@@ -23383,6 +23404,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     try { render = otSlipPagesRender(r.bytes); } catch (x) { render = Promise.resolve(null); }
     Promise.resolve(render).then(function (imgs) { finish(imgs); }, function () { finish(null); });
   }
+  document.addEventListener('input', function (ev) {
+    var t = ev.target; if (!t || !t.dataset) return; var root = document.getElementById('bkEditor'); if (!root || !root.contains(t)) return;
+    if (t.classList && t.classList.contains('bkdate')) bkSyncDayOfWeek(t);
+    if (t.dataset.bk === 'new_arrest.day' || t.dataset.bk === 'arrest.day') { if (String(t.value || '').trim()) t.dataset.seenManual = '1'; else delete t.dataset.seenManual; delete t.dataset.auto; }
+  });
   document.addEventListener('change', function (ev) {
     var t = ev.target; if (!t) return;
     if (t.id === 'stOtSlip' || t.id === 'pedOtSlip') { var dv = otSlipSetDefault(t.value); toast('Default OT Slip: ' + OT_SLIP_LABELS[dv]); return; }
@@ -23390,6 +23416,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var root = document.getElementById('bkEditor'); if (!root || !root.contains(t)) return;
     if (t.id === 'bkDbSec') { var cur = bkRead('db') || {}; cur.section = t.value; bkRender('db', cur); return; }
     if (t.dataset.bksec) { var p = root.querySelector('[data-bkpanel="' + t.dataset.bksec + '"]'); if (p) p.hidden = !t.checked; bkSyncCopy(); return; }
+    if (t.classList && t.classList.contains('bkdate')) bkSyncDayOfWeek(t);
     if (t.dataset.bkuse) {
       var inp = t.closest('.bksq').querySelector('input[type="text"]'), e2 = overtimeById(root.dataset.id), mine = E.commandShort(pedCmdAt((e2 && (e2.countsFor || e2.date)) || E.toISO(T))) || '';
       if (t.checked) { if (mine) inp.value = mine; else { t.checked = false; toast('Set your command in Profile first'); } } else if (inp.value === mine) inp.value = '';
@@ -24027,7 +24054,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var t = otTravRead(); if (!t) return null;
     if (!t.comp) { toast('Travel time: pick Cash or Time'); return false; }
     if (!t.dir) { toast('Travel time: pick One way or Both ways'); return false; }
-    if (!(t.minutes > 0)) { var a = document.getElementById('otTravAmt'); if (a) a.focus(); toast('Travel time: enter the time, e.g. 1:30'); return false; }
+    if (!(t.minutes > 0)) {
+      // Page 6 8F: Time/Cash checked but Hrs./Min. left blank = no travel time. Save cleanly without travel instead of blocking or filling a default.
+      if (document.getElementById('p6TravBand')) return null;
+      var a = document.getElementById('otTravAmt'); if (a) a.focus(); toast('Travel time: enter the time, e.g. 1:30'); return false;
+    }
     return E.cleanTravel(t);
   }
   function otCmdRead() { var c = readCommand('ot'); if (c === undefined || !c) return null; if (E.commandError(c)) { checkCommand('ot'); return false; } return withPctCache(E.cleanCommand(c)) || null; }
@@ -27700,9 +27731,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       });
       otTravSync();
       var amt = document.getElementById('otTravAmt'), th = document.getElementById('p6TravHrs'), tm = document.getElementById('p6TravMin');
-      if (isOn && amt && amt.value && th && !th.value && tm && !tm.value) {
-        var pm = E.parseHM(amt.value);
-        if (pm) { th.value = String(Math.floor(pm / 60)); tm.value = String(pm % 60).padStart(2, '0'); }
+      // 8F: never auto-fill the suggested 1:30 (or any default) when Time/Cash is checked. Blank stays blank unless the user typed or saved a duration.
+      if (isOn) {
+        var typed = !!((th && th.value) || (tm && tm.value));
+        if (!typed && amt && w.dataset.touched !== '1') { amt.value = ''; }
+        if (!typed) { w.dataset.touched = '1'; if (amt && w.dataset.eachSrc === 'sug') amt.value = ''; }
       } else if (!isOn) { if (th) th.value = ''; if (tm) tm.value = ''; if (amt) amt.value = ''; w.dataset.touched = '1'; w.dataset.each = ''; } // cleared: re-checking starts blank
       [th, tm].forEach(function (el) { if (el) el.disabled = !isOn; });
       var bandT = document.getElementById('p6TravBand'); if (bandT) bandT.classList.toggle('p6trav-off', !isOn);
