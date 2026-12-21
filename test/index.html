@@ -2328,6 +2328,8 @@ html[data-theme="dark"] #p6List #p6LocBand #otCmd>label,html[data-theme="dark"] 
 #p6List #p6IncBand #otIncSeg{grid-column:2;grid-row:1}
 #p6List #p6IncBand #otIncSeg button{padding:4px 6px;font-size:13px}
 #p6List #p6IncBand #otIncTime{grid-column:1 / -1;grid-row:2;width:100%;justify-self:stretch}
+/* 8O: buttons sized by their text (the selected one adds a check mark), so "OT start time" never clips at 375px */
+#p6List #p6IncBand #otIncSeg button{flex:1 1 auto;padding-left:3px;padding-right:3px}
 
 .p6g2 .field{margin:0}
 .p6g2 label{font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:3px;display:block}
@@ -10913,7 +10915,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   try { E.otStamp(S, Date.now()); } catch (e) {} // r176: baseline for OT guideline sync (no timestamp change on an untouched install)
   var T = E.today(), tp = E.parts(T);
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-test-9d6e0aeb2424'; }
+  function buildTag() { return 'Build r180 · patrol-test-ae9253a5cc53'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, payOpen: {}, calPeek: null, calPeekPicker: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -22823,7 +22825,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return '<div class="field otincfld" data-sec="8o" id="otIncField"><label for="otIncTime">Incident time</label>' +
       '<div class="seg" id="otIncSeg" data-mode="' + mode + '" data-eot="' + esc(eot) + '" role="radiogroup" aria-label="Incident time">' +
       '<button type="button" data-act="otIncMode" data-m="time" class="' + (mode === 'time' ? 'on' : '') + '" role="radio" aria-checked="' + (mode === 'time') + '">Enter time</button>' +
-      '<button type="button" data-act="otIncMode" data-m="eot" class="' + (mode === 'eot' ? 'on' : '') + '" role="radio" aria-checked="' + (mode === 'eot') + '">End of tour</button></div>' +
+      '<button type="button" data-act="otIncMode" data-m="eot" class="' + (mode === 'eot' ? 'on' : '') + '" role="radio" aria-checked="' + (mode === 'eot') + '">OT start time</button></div>' +
       '<input id="otIncTime" class="timeIn" inputmode="numeric" pattern="[0-9:]*" maxlength="5" autocomplete="off" placeholder="HH:MM" value="' + esc(tv) + '"' + (mode === 'eot' ? ' readonly aria-readonly="true" data-eotview="1"' : '') + '>' +
       '<div class="hint" id="otIncHint">' + (mode === 'eot' ? 'Uses the time the overtime starts (pre-tour OT: actual start; post-tour OT: scheduled finish).' : 'Actual time of occurrence, printed on the overtime slip.') + '</div></div>';
   }
