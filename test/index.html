@@ -2300,7 +2300,13 @@ html[data-theme="dark"] #p6List #p6LocBand #otCmd>label,html[data-theme="dark"] 
 #p6List #p6LocBand,#p6List #p6IncBand{margin-top:8px}
 #p6List #p6LocBand #otCmd,#p6List #p6IncBand #otIncField{margin:0}
 #p6List #p6LocBand #otCmd{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:8px}
-#p6List #p6LocBand #otCmd>*:not(label):not(.otusecmd){grid-column:1 / -1}
+#p6List #p6LocBand #otCmd>*:not(label):not(.otusecmd):not(.lblrow){grid-column:1 / -1}
+/* 8C: "OT location (CMD / PCT) (?)" left, "[ ] Use my CMD (?)" right, one line; search / selected command full width below */
+#p6List #p6LocBand #otCmd{grid-template-columns:auto 1fr;column-gap:6px;row-gap:4px}
+#p6List #p6LocBand #otCmd>.lblrow{grid-column:1;display:inline-flex;align-items:center;gap:4px;flex-wrap:nowrap;white-space:nowrap;margin:0;min-width:0}
+#p6List #p6LocBand #otCmd>label,#p6List #p6LocBand #otCmd>.lblrow>label{white-space:nowrap;flex-wrap:nowrap;margin:0 0 0 2px}
+#p6List #p6LocBand #otCmd>.otusecmd{grid-column:2;justify-self:end;flex-wrap:nowrap;white-space:nowrap}
+#p6List #p6LocBand .otusecmd label{white-space:nowrap}
 #p6List #p6LocBand #otCmd>label,#p6List #p6IncBand #otIncField>label{font-size:11.5px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--navy,#0b1f3a);margin:0 0 4px 2px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 #p6List #p6IncBand #otIncField>label .otopt{text-transform:none;letter-spacing:0;font-weight:600}
 #p6List #p6LocBand .otusecmd{display:inline-flex;align-items:center;margin:0 0 0 auto;text-transform:none;letter-spacing:0;font-weight:600}
@@ -2328,6 +2334,15 @@ html[data-theme="dark"] #p6List #p6LocBand #otCmd>label,html[data-theme="dark"] 
 #p6List #p6IncBand #otIncSeg{grid-column:2;grid-row:1}
 #p6List #p6IncBand #otIncSeg button{padding:4px 6px;font-size:13px}
 #p6List #p6IncBand #otIncTime{grid-column:1 / -1;grid-row:2;width:100%;justify-self:stretch}
+/* 8O: INCIDENT TIME label directly above the toggle, time box under the toggle, whether or not the (?) help button wraps the label in .lblrow */
+#p6List #p6IncBand #otIncField{grid-template-columns:minmax(0,1fr);gap:5px}
+#p6List #p6IncBand #otIncField>label,#p6List #p6IncBand #otIncField>.lblrow{grid-column:1;grid-row:1;justify-self:start}
+#p6List #p6IncBand #otIncField>label{margin:0 0 0 2px;white-space:nowrap}
+#p6List #p6IncBand #otIncField>.lblrow{gap:4px;white-space:nowrap}
+#p6List #p6IncBand #otIncSeg{grid-column:1;grid-row:2;width:100%}
+#p6List #p6IncBand #otIncTime{grid-column:1;grid-row:3;width:100%;justify-self:stretch}
+#p6List #p6IncBand #otIncField>.lblrow>label,#p6List #p6LocBand #otCmd>.lblrow>label{font-size:11.5px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--navy,#0b1f3a);display:flex;align-items:center}
+html[data-theme="dark"] #p6List #p6IncBand #otIncField>.lblrow>label,html[data-theme="dark"] #p6List #p6LocBand #otCmd>.lblrow>label{color:#cbd5e1}
 /* 8O: buttons sized by their text (the selected one adds a check mark), so "OT start time" never clips at 375px */
 #p6List #p6IncBand #otIncSeg button{flex:1 1 auto;padding-left:3px;padding-right:3px}
 
@@ -10915,7 +10930,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   try { E.otStamp(S, Date.now()); } catch (e) {} // r176: baseline for OT guideline sync (no timestamp change on an untouched install)
   var T = E.today(), tp = E.parts(T);
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-test-4965d8c972d4'; }
+  function buildTag() { return 'Build r180 · patrol-test-a96e20a0c301'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, payOpen: {}, calPeek: null, calPeekPicker: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -22427,6 +22442,72 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (b && end != null && b.id !== active) b.value = end;
     if (d && durMin != null && d.id !== active && E.parseHM(d.value || '') !== (durMin || null)) d.value = durMin ? E.fmtHM(durMin) : '';
   }
+  // 8E split: both From times typed (e.g. Time From 18:15 + Cash From 20:00 on OT 18:15 X 22:55).
+  // The earlier From starts the first portion, the later From is the split point; each side gets its Hrs./Min. and To.
+  // Returns true when it handled the split.
+  function p6SplitFromPair(otMin, win, src) {
+    if (!win || !win.start || !win.end || !(otMin > 0)) return false;
+    if (!document.getElementById('p6CompGrid')) return false;
+    var ids = { cashFrom: 'otCashFrom', cashTo: 'otCashTo', timeFrom: 'otTimeFrom', timeTo: 'otTimeTo' };
+    var el = {}; Object.keys(ids).forEach(function (k) { el[k] = document.getElementById(ids[k]); });
+    if (!el.cashFrom || !el.timeFrom) return false;
+    var full = function (e) { var v = String((e && e.value) || '').trim(); return /^\d{1,2}:\d{2}$/.test(v) ? (E.normTime(v) || '') : ''; };
+    var cF = full(el.cashFrom), tF = full(el.timeFrom);
+    if (!cF || !tF) return false;
+    // If the user just completed a From + To pair on one side, keep the existing one-side logic.
+    if (src === 'cash-times' && document.activeElement === el.cashTo) return false;
+    if (src === 'time-times' && document.activeElement === el.timeTo) return false;
+    if (src === 'cash-times' && el.cashTo && el.cashTo.dataset.manual === '1' && full(el.cashTo) && el.cashFrom.dataset.manual === '1' && !(el.timeFrom.dataset.manual === '1')) return false;
+    if (src === 'time-times' && el.timeTo && el.timeTo.dataset.manual === '1' && full(el.timeTo) && el.timeFrom.dataset.manual === '1' && !(el.cashFrom.dataset.manual === '1')) return false;
+    var segs = win.segs && win.segs.length ? win.segs : null;
+    var base = segs ? segs[0][0] : null;
+    var dayMin = E.toDay(win.startDate || '') * 1440;
+    var toMin = function (hm) { var m = /^(\d{1,2}):(\d{2})$/.exec(hm); return m ? (+m[1]) * 60 + (+m[2]) : null; };
+    // offset (minutes) of a clock time from the OT start, walking the OT segments in order; null if outside
+    var offsetOf = function (hm) {
+      var t = toMin(hm); if (t == null) return null;
+      if (segs) {
+        var acc = 0;
+        for (var i = 0; i < segs.length; i++) {
+          var a = segs[i][0], b = segs[i][1];
+          for (var k = 0; k < 3; k++) { var abs = dayMin + t + k * 1440; if (abs >= a && abs <= b) return acc + (abs - a); }
+          acc += b - a;
+        }
+        return null;
+      }
+      var s0 = toMin(win.start), d = t - s0; if (d < 0) d += 1440;
+      return d <= otMin ? d : null;
+    };
+    var clockAt = function (off) {
+      if (segs) { var pc = p6SegPiece(segs, off, 1); if (off <= 0) return E.slipAbsHM(segs[0][0]); if (pc) return pc[0]; var last = segs[segs.length - 1][1]; return E.slipAbsHM(last); }
+      return otShift(win.startDate || '', win.start, off).time;
+    };
+    var oc = offsetOf(cF), ot = offsetOf(tF);
+    if (oc == null || ot == null || oc === ot) return false;
+    var cashFirst = oc < ot;
+    var splitAt = cashFirst ? ot : oc;
+    var firstStart = cashFirst ? oc : ot;
+    if (!(splitAt > firstStart) || splitAt >= otMin) return false;
+    var firstMin = splitAt - firstStart, secondMin = otMin - splitAt;
+    if (!(firstMin > 0) || !(secondMin > 0)) return false;
+    var active = document.activeElement;
+    var set = function (e, v) { if (e && e !== active) e.value = v; };
+    var startClock = clockAt(firstStart), midClock = clockAt(splitAt), endClock = win.end;
+    var cashH = document.getElementById('otCashH'), timeH = document.getElementById('otTimeDur');
+    if (cashFirst) {
+      set(el.cashFrom, startClock === cF ? el.cashFrom.value : startClock); set(el.cashTo, midClock);
+      set(el.timeFrom, midClock === tF ? el.timeFrom.value : midClock); set(el.timeTo, endClock);
+      if (cashH) cashH.value = E.fmtHM(firstMin);
+      if (timeH) timeH.value = E.fmtHM(secondMin);
+    } else {
+      set(el.timeFrom, startClock === tF ? el.timeFrom.value : startClock); set(el.timeTo, midClock);
+      set(el.cashFrom, midClock === cF ? el.cashFrom.value : midClock); set(el.cashTo, endClock);
+      if (timeH) timeH.value = E.fmtHM(firstMin);
+      if (cashH) cashH.value = E.fmtHM(secondMin);
+    }
+    [el.cashTo, el.timeTo].forEach(function (e) { if (e && e !== active) delete e.dataset.manual; });
+    return true;
+  }
   function otSyncSplit(otMin, opts) {
     var wrap = document.getElementById('otSplitWrap'); if (wrap) wrap.hidden = ((document.getElementById('otComp') || {}).dataset.comp !== 'split');
     var err = document.getElementById('otSplitErr');
@@ -22445,6 +22526,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var tTo = E.normTime(((document.getElementById('otTimeTo') || {}).value || '').trim()) || '';
     var win = otOtWindow(opts.snap);
     var iso = (win && win.startDate) || ((document.getElementById('otDate') || {}).value || '');
+    if ((src === 'cash-times' || src === 'time-times') && p6SplitFromPair(otMin, win, src)) { src = ''; }
     if (src === 'cash-times' && cFrom && cTo) cashH = Math.round(E.hoursBetween(cFrom, cTo) * 60) || cashH;
     if (src === 'time-times' && tFrom && tTo) timeH = Math.round(E.hoursBetween(tFrom, tTo) * 60) || timeH;
     if (src.indexOf('cash') === 0 && cashH != null && otMin) {
@@ -22671,7 +22753,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var checked = has && ((existing && sameCommand(entry.otCmd, mine)) || (!existing && otUseMyCmdPref()));
     var hint = has ? '' : '<button type="button" class="helpbtn" data-act="helpOpen" data-help-for="otUseMyCmdHint" aria-label="Help" aria-expanded="false" aria-haspopup="dialog">?</button><div class="hint" id="otUseMyCmdHint">Add your permanent command in Settings, under Rank &amp; assignment. Once it is saved, this box will fill the overtime location for you.</div>';
     return '<div class="otusecmd" id="otUseMyCmdRow">' +
-      '<label for="otUseMyCmd"><input type="checkbox" id="otUseMyCmd"' + (checked ? ' checked' : '') + '> Use my command</label>' +
+      '<label for="otUseMyCmd"><input type="checkbox" id="otUseMyCmd"' + (checked ? ' checked' : '') + '> Use my CMD</label>' +
       hint + '</div>';
   }
   function otUseMyCmdToggle(persist) {
@@ -22703,7 +22785,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return '<div class="hint keep-hint otnight-hint">If ' + esc(endLabel || 'Time to') + ' is past 2359, Date to moves to the next day automatically.</div>';
   }
   function otLocPicker(e) {
-    return cmdPicker('ot', (function () { var mine = myCommand(e.date || E.toISO(T)), existing = e.id && e.otCmd; if (existing) return e.otCmd; return (otUseMyCmdPref() && mine) ? mine : (e.otCmd || null); })(), { sec: '8c', label: 'Overtime location (command / precinct)', hint: 'Where the overtime was performed. Use to suggest travel time from your permanent command.', afterLabel: otUseMyCmdRow(e) });
+    return cmdPicker('ot', (function () { var mine = myCommand(e.date || E.toISO(T)), existing = e.id && e.otCmd; if (existing) return e.otCmd; return (otUseMyCmdPref() && mine) ? mine : (e.otCmd || null); })(), { sec: '8c', label: 'OT location (CMD / PCT)', hint: 'Where the overtime was performed. Use to suggest travel time from your permanent command.', afterLabel: otUseMyCmdRow(e) });
   }
   function otMarkPaidHtml(e, show) {
     if (!show) return '';
@@ -22820,6 +22902,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     // r202: with no saved custom incident time, 8o defaults to End of tour time (scheduled finish of the tour). A saved custom time is never replaced.
     var inc = e && e.incident, custom = !!(inc && inc.mode !== 'eot' && inc.time);
     var mode = custom ? 'time' : 'eot';
+    // Page 25 "Default incident time": new (unsaved) overtime entries pre-select the user's choice. Saved entries keep their own.
+    if (!(e && e.id) && !inc && S.settings && S.settings.otIncidentDefault === 'time') mode = 'time';
     var eot = otIncidentEotTime(e);
     var tv = custom ? (inc.time || '') : eot;
     return '<div class="field otincfld" data-sec="8o" id="otIncField"><label for="otIncTime">Incident time</label>' +
@@ -23737,6 +23821,19 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         var setT = function (id, v) { var el = document.getElementById(id); if (el && document.activeElement !== el) el.value = v ? p6Clock(v) : ''; };
         if (firstIsTime) { if (pa) { setT('otTimeFrom', pa[0]); setT('otTimeTo', pa[1]); } if (pb) { setT('otCashFrom', pb[0]); setT('otCashTo', pb[1]); } }
         else { if (pa) { setT('otCashFrom', pa[0]); setT('otCashTo', pa[1]); } if (pb) { setT('otTimeFrom', pb[0]); setT('otTimeTo', pb[1]); } }
+      }
+    }
+    // 8E: reopening a saved split restores the saved Cash/Time From/To windows (keeps Time-first order) while they are still blank.
+    if (comp === 'split') {
+      var fR = document.getElementById('otForm'), eR = fR && fR.dataset.id && typeof overtimeById === 'function' ? overtimeById(fR.dataset.id) : null;
+      var swR = eR && eR.comp === 'split' && eR.splitWin;
+      if (swR && fR.dataset.splitRestored !== eR.id) {
+        var idsR = { cashFrom: 'otCashFrom', cashTo: 'otCashTo', timeFrom: 'otTimeFrom', timeTo: 'otTimeTo' };
+        var blankR = !fR.dataset.splitSrc;
+        if (blankR && swR.cashFrom && swR.cashTo && swR.timeFrom && swR.timeTo) {
+          Object.keys(idsR).forEach(function (k) { var x = document.getElementById(idsR[k]); if (x) { x.value = p6Clock(swR[k]); x.dataset.manual = '1'; } });
+          fR.dataset.splitRestored = eR.id;
+        }
       }
     }
     var wFrom = win && win.start ? p6Clock(win.start) : '';
@@ -24743,6 +24840,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       (ciEntered ? '<div class="ci-edit-only" id="ciDetEditActs" hidden><button type="button" class="btn primary" data-act="chartInfoSave" id="ciDetSaveBtn">Save</button><button type="button" class="btn" data-act="ciDetCancel" id="ciDetCancelBtn">Cancel</button></div>' : '') +
       '<div id="ciBalWrap">' + balancesHtml({ collapsible: true }) + '</div>' +
       '</div>' +
+      (function () { var dm = (S.settings && S.settings.otIncidentDefault === 'time') ? 'time' : 'eot'; return '<div class="field" id="ciIncDefault" data-sec="25c" data-v="' + dm + '" style="margin-top:14px"><label id="ciIncDefaultLbl">Default incident time</label><div class="seg" role="radiogroup" aria-labelledby="ciIncDefaultLbl">' +
+        '<button type="button" data-act="ciIncDefault" data-v="time" class="' + (dm === 'time' ? 'on' : '') + '" role="radio" aria-checked="' + (dm === 'time') + '">Enter time</button>' +
+        '<button type="button" data-act="ciIncDefault" data-v="eot" class="' + (dm === 'eot' ? 'on' : '') + '" role="radio" aria-checked="' + (dm === 'eot') + '">OT start time</button></div></div>'; })() +
       '<div class="savefoot"><button class="btn primary block" data-act="chartInfoSave" id="ciSave" style="min-height:44px">Save chart information</button></div>', 'Chart Information');
     // FHA-190: start time is read-only text until its Edit is tapped.
     chartHint('ci'); syncPickerPressed('ci'); tourPrev('ciTour');
@@ -25663,6 +25763,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     pedBack: function () { pedListSheet(); },
     menuChart: function () { chartInfoSheet(); },
     chartInfoSave: function () { chartInfoSave(); },
+    ciIncDefault: function (t) {
+      var w = document.getElementById('ciIncDefault'); if (!w) return; var v = t.dataset.v === 'time' ? 'time' : 'eot';
+      w.dataset.v = v;
+      Array.prototype.forEach.call(w.querySelectorAll('[data-act="ciIncDefault"]'), function (b) { var on = b.dataset.v === v; b.classList.toggle('on', on); b.setAttribute('aria-checked', on ? 'true' : 'false'); });
+      S.settings = S.settings || {}; S.settings.otIncidentDefault = v; save();
+    },
     menuMore: function () { settingsSheet('more'); },
     menuAppearance: function () { appearanceSheet(); },
     menuSyncInfo: function () { syncInfoSheet(); },
