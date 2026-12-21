@@ -10930,7 +10930,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   try { E.otStamp(S, Date.now()); } catch (e) {} // r176: baseline for OT guideline sync (no timestamp change on an untouched install)
   var T = E.today(), tp = E.parts(T);
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-test-a96e20a0c301'; }
+  function buildTag() { return 'Build r180 · patrol-test-9ec29585cf0d'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, payOpen: {}, calPeek: null, calPeekPicker: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -21343,8 +21343,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (dayIsLeave(sel)) return false;
     var st = box.dataset.status || '';
     if (st === 'dd' || st === 'ddnew' || st === 'ddoff') return false;
-    // Typing a tour on an RDO is assumed to be a full RDO overtime tour unless they pick Day-for-day.
-    if (st !== 'work') box.dataset.status = 'work';
+    // FHA-227: typing a tour on an RDO asks Day-for-day vs Overtime (6C choice); nothing is assumed until they pick.
     setDaySel('working');
     box.dataset.asked = '1';
     syncDayEntry();
@@ -21782,10 +21781,25 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         if (box) showOtInlineChrome(E.toISO(+box.dataset.d));
         syncSchedBoxVisibility();
         refreshTourNow();
+        // FHA-227: tell Page 6 the RDO overtime tour so the Hrs./Min. cells fill and the inline overtime editor expands.
+        if (typeof p6OnUpdateEnd === 'function') p6OnUpdateEnd({ kind: 'ot', otMin: span.len, rdoOt: true }, box);
         return;
       }
       if (noteR) { noteR.hidden = true; setEndNote('', 'endnote'); }
       hideOtInlineChrome();
+      syncSchedBoxVisibility();
+      refreshTourNow();
+      // FHA-227: tell Page 6 the RDO overtime tour so the Hrs./Min. cells fill and the inline overtime editor expands.
+      if (typeof p6OnUpdateEnd === 'function') p6OnUpdateEnd(span ? { kind: 'ot', otMin: span.len, rdoOt: true } : null, box);
+      return;
+    }
+    if (tb && tb.dataset.rdo === '1' && document.getElementById('p6List') && !/^(dd|ddnew|ddoff)$/.test(tb.dataset.status || '') && !dayIsLeave(daySel())) {
+      // FHA-227: RDO tour typed but Day-for-day / Overtime not chosen yet: no overtime until they pick.
+      var sbP = document.getElementById('shortBox'); if (sbP) sbP.hidden = true;
+      pop.hidden = true; pop.innerHTML = '';
+      var noteP = document.getElementById('endNote'); if (noteP) { noteP.hidden = true; setEndNote('', 'endnote'); }
+      hideOtInlineChrome();
+      if (typeof p6OnUpdateEnd === 'function') p6OnUpdateEnd(null, box);
       syncSchedBoxVisibility();
       refreshTourNow();
       return;
@@ -22176,6 +22190,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (!E.isISODate(iso)) return { iso: iso, rdo: false, st: '', hideForRdo: false };
     var dayIso = otDayIsoFor(iso), d = E.toDay(dayIso), sq = mySquad(d), rdo = E.isRDO(d, sq.id, U());
     var st = ((S.tours[dayIso] || {}).status) || '';
+    // FHA-227: on the day page, a Day-for-day picked in 6C (ddnew) is not saved yet; use the live choice so the
+    // inline overtime preview measures against the scheduled tour (e.g. 12:00 X 22:15 -> 2:00), matching what Save day stores.
+    var tbM = document.getElementById('tourBox'), sbM = document.getElementById('seBox');
+    if (tbM && sbM && document.getElementById('p6List') && tbM.dataset.add !== '1' && sbM.dataset.d !== '' && sbM.dataset.d != null && E.toISO(+sbM.dataset.d) === dayIso && /^(dd|ddnew)$/.test(tbM.dataset.status || '')) st = tbM.dataset.status;
     return { iso: iso, dayIso: dayIso, d: d, rdo: rdo, st: st, hideForRdo: !!(rdo && st !== 'dd' && st !== 'ddnew') };
   }
   function otSyncDateFrames() {
@@ -26139,6 +26157,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         if (stt.modified) return toast(fmt(sd) + ' already has a change; reset it first');
         S.tours = E.setDayForDay(S.tours, iso, sw, { len: len, start: start }); msg = 'Day for day set: off ' + fmt(sd);
         if (S.tours[iso]) stampTimes(S.tours[iso]);
+        // FHA-227: keep the typed tour end on a Day-for-day working RDO, so reopening the day shows the saved end
+        // (e.g. 12:00 X 22:15) instead of the default tour end, and the inline overtime preview stays correct.
+        if (S.tours[iso] && end && timesSet) S.tours[iso].end = end;
       } else if (status === 'ddoffnew') {
         var swOff = document.getElementById('ddSwap').value; if (!swOff) return toast('Pick the RDO you will work');
         var sdOff = E.toDay(swOff), stOff = E.dayTour(sdOff, sq.id, tourOpts());
@@ -26158,6 +26179,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         ui.openRdoOt = swOt;
         msg = 'Workday marked off. Enter the overtime tour on ' + fmt(sdOt);
       } else if (status === 'dd') { var prevDd = S.tours[iso] || {}; S.tours[iso] = endX({ status: 'dd', swap: prevDd.swap, len: len, start: start, entries: prevDd.entries });
+        if (end && timesSet) S.tours[iso].end = end; // FHA-227: keep the typed tour end on a saved Day-for-day working RDO
       } else if (status === 'ddoff') { /* paired workday: only leave/note editable */
       } else {
         if (orig === 'dd' || orig === 'ddoff') S.tours = E.clearDayForDay(S.tours, iso);
