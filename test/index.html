@@ -10898,7 +10898,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   try { E.otStamp(S, Date.now()); } catch (e) {} // r176: baseline for OT guideline sync (no timestamp change on an untouched install)
   var T = E.today(), tp = E.parts(T);
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-test-047c52dc5e91'; }
+  function buildTag() { return 'Build r180 · patrol-test-43de814ac817'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, payOpen: {}, calPeek: null, calPeekPicker: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -17384,7 +17384,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     pduKeep(); updateEnd(false); attachPlaces(); syncPicks(); refreshSlip(); pdRemind(); syncDayEntry();
     if (hasInitOt) {
       var primOt = ots.filter(function (o) { return o.linkedEnd === iso || o.linkedTour === iso; })[0] || ots[0];
-      if (primOt) otInlineOpen(primOt);
+      var hostH = document.getElementById('otInlineDetails');
+      if (primOt && !(hostH && hostH.dataset.open === '1' && hostH.querySelector('#otForm'))) otInlineOpen(primOt); // updateEnd() may already have opened it; don't toggle it closed
     }
     p6SyncSummaries();
   }
@@ -26800,7 +26801,22 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     syncAllDay: function (t) { S.sync = Object.assign({}, S.sync || {}, { allDay: t.dataset.v === '1' }); save(true); refreshSync(); },
     syncExport: function (t) { doSyncExport(t.dataset.k); },
     otNew: function (t) { otSheet(null, t.dataset.date); },
-    otEdit: function (t) { var e = S.overtime.filter(function (x) { return x.id === t.dataset.id; })[0]; if (e) otSheet(e); },
+    otEdit: function (t) {
+      var e = S.overtime.filter(function (x) { return x.id === t.dataset.id; })[0]; if (!e) return;
+      // Page 7 (7b): open the combined Page 6 Tour card with this overtime entry hydrated, not the old standalone overtime sheet.
+      if (document.getElementById('daySum')) {
+        var isoE = e.linkedEnd || e.linkedTour || e.linkedDate || e.countsFor || e.date, dE = E.toDay(isoE);
+        daySheet(dE, { entryId: e.id });
+        var hostE = document.getElementById('otInlineDetails');
+        if (hostE && !(hostE.dataset.open === '1' && hostE.querySelector('#otForm') && hostE.querySelector('#otForm').dataset.id === e.id)) {
+          if (hostE.querySelector('#otForm')) { hostE.dataset.open = '0'; }
+          otInlineOpen(e);
+        }
+        var tc = document.getElementById('p6Sec_tour'); if (tc && !tc.classList.contains('open')) { tc.classList.add('open'); var hb = tc.querySelector('.p6ah'); if (hb) hb.setAttribute('aria-expanded', 'true'); }
+        return;
+      }
+      otSheet(e);
+    },
     otComp: function (t) { if (t.disabled) return; var seg = document.getElementById('otComp'); seg.dataset.comp = t.dataset.c; otPreview(); if (t.dataset.c === 'split') { var ci = document.getElementById('otCashH'); if (ci && !ci.value) ci.focus(); } },
     otTrav: function (t) { var w = document.getElementById('otTravWrap'); w.dataset.on = t.dataset.v; otPreview(); if (t.dataset.v === '1') { var b = document.getElementById('otTravBox'); if (b && b.scrollIntoView) b.scrollIntoView({ block: 'nearest' }); } },
     otTravComp: function (t) { document.getElementById('otTravWrap').dataset.comp = t.dataset.v; otPreview(); },
