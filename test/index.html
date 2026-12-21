@@ -2132,7 +2132,7 @@ html[data-theme="dark"] .p6acc.off .p6ai{background:rgba(51,65,85,.6)!important;
 .p6band.first{margin-top:0}
 .p6sl{font-size:11.5px;font-weight:800;letter-spacing:.5px;color:var(--navy,#0b1f3a);text-transform:uppercase;margin:0 0 4px 2px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 html[data-theme="dark"] .p6sl{color:#cbd5e1}
-.p6sl .p6tag{font-size:10px;font-weight:800;letter-spacing:0;color:var(--muted,#64748b);background:var(--soft,#eef1f6);border-radius:5px;padding:1px 5px}
+.p6sl .p6tag{display:none;font-size:10px;font-weight:800;letter-spacing:0;color:var(--muted,#64748b);background:var(--soft,#eef1f6);border-radius:5px;padding:1px 5px}
 .p6sl small{font-weight:600;letter-spacing:0;text-transform:none;color:var(--muted,#64748b);font-size:11.5px}
 .p6sg{display:grid;grid-template-columns:1fr 1fr 44px 44px;border:1px solid var(--line,#cfd6e2);border-radius:9px;overflow:hidden;background:var(--input-bg,#fff)}
 .p6sg>div{padding:4px 7px 5px;min-width:0}
@@ -2145,7 +2145,7 @@ html[data-theme="dark"] .p6sl{color:#cbd5e1}
 .p6sg input.p6in:focus{color:var(--accent,#1d4ed8)}
 html[data-theme="dark"] .p6sg input.p6in:focus{color:#60a5fa}
 .p6sg .hm{grid-column:3/5;grid-row:1/3;display:grid;grid-template-columns:1fr 1fr;background:var(--soft2,#f5f7fb);border-left:1px solid var(--line,#cfd6e2);padding:0}
-.p6sg .hm>div{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:4px 0}
+.p6sg .hm>div{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4px 0}
 .p6sg .hm>div+div{border-left:1px solid var(--line,#e2e8f0)}
 .p6sg .hm .n{font-size:18px;font-weight:800;line-height:1.85;font-variant-numeric:tabular-nums;color:var(--navy,#0b1f3a)}
 html[data-theme="dark"] .p6sg .hm .n{color:#f1f5f9}
@@ -10745,7 +10745,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   try { E.otStamp(S, Date.now()); } catch (e) {} // r176: baseline for OT guideline sync (no timestamp change on an untouched install)
   var T = E.today(), tp = E.parts(T);
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-test-0933df17bc38'; }
+  function buildTag() { return 'Build r180 · patrol-test-c1d4b032d3ea'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, payOpen: {}, calPeek: null, calPeekPicker: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -21322,7 +21322,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var wMin0 = wSpan0 ? String(wSpan0 % 60).padStart(2, '0') : '—';
     var timePair = function (prefix, startId, endId, startVal, endVal, startDate, endDate) {
       return '<div class="sebox"' + (prefix === 'worked' ? ' id="seBox" data-d="' + d + '" data-sl="' + (regLen || '') + '" data-ss="' + esc(defStart) + '"' : '') + '>' +
-        '<div class="p6band first"><div class="p6sl">Time Actually Worked <span class="p6tag">6C</span></div><div class="p6sg">' +
+        '<div class="p6band first"><div class="p6sl">Time Actually Worked</div><div class="p6sg">' +
         '<div class="c1 r1"><span class="k">Date From</span>' + dateCap(prefix + 'StartDate', startDate) + '</div>' +
         '<div class="c1 r1"><span class="k">Date To</span>' + dateCap(prefix + 'EndDate', endDate) + '</div>' +
         '<div class="hm"><div><span class="k">Hrs.</span><span class="n" id="p6WorkHrs">' + wHrs0 + '</span></div><div><span class="k">Min.</span><span class="n" id="p6WorkMin">' + wMin0 + '</span></div></div>' +
@@ -21456,7 +21456,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function otEditHtml(iso) { return '<div><button type="button" class="btn sm otedit" data-act="otEditDetails" data-iso="' + esc(iso) + '">Edit overtime details</button></div>'; }
   function readWorkedTimes() {
     var rawS = ((document.getElementById('dayStart') || {}).value || '').trim(), rawE = ((document.getElementById('dayEnd') || {}).value || '').trim();
-    return { startDate: dateIso('workedStartDate'), start: completeNorm(rawS) || rawS, endDate: dateIso('workedEndDate'), end: completeNorm(rawE) || rawE, startComplete: timeComplete(rawS), endComplete: timeComplete(rawE) };
+    // A time still being typed (under 4 digits, e.g. "2" or "20") is not a time yet: never read it as 02:00 / 20:00,
+    // which made the OT check fire mid-typing, open Overtime and collapse the Tour section (hiding the focused field).
+    var typedFull = function (raw) { return String(raw || '').replace(/\D/g, '').length >= 3; };
+    return { startDate: dateIso('workedStartDate'), start: completeNorm(rawS) || (typedFull(rawS) ? rawS : ''), endDate: dateIso('workedEndDate'), end: completeNorm(rawE) || (typedFull(rawE) ? rawE : ''), startComplete: timeComplete(rawS), endComplete: timeComplete(rawE) };
   }
   // r205: a scheduled window saved with a linked OT entry is either "derived" (it was the default tour because the tour
   // started at the default start, or it was the saved tour's own start + tour length) or "explicit" (the user picked
@@ -23341,7 +23344,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         '<div class="c1"><label class="k" for="p6OtWorkEnd">Time To</label><input id="p6OtWorkEnd" class="timeIn p6in" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="HHMM" value="' + esc(wEn ? hhmm(wEn) : '') + '"></div>' +
         '</div></div>';
       h += '<div class="p6band" id="otSlipTimes"><div id="otSchedBox" data-sec="8i" data-keep-shown="1"' + (e.id && e.schedStart ? ' data-frozen="1"' : '') + '>' +
-        '<div class="p6sl">Time Scheduled to Work <span class="p6tag">8I</span></div><div class="p6sg">' +
+        '<div class="p6sl">Time Scheduled to Work</div><div class="p6sg">' +
         '<div class="c1 r1"><span class="k">Date From</span>' + dateCap('otSchedStartDate', sSD) + '</div>' +
         '<div class="c1 r1"><span class="k">Date To</span>' + dateCap('otSchedEndDate', sED) + '</div>' +
         '<div class="hm"><div><span class="k">Hrs.</span><span class="n" id="p6SchedHrs">' + (sMin ? Math.floor(sMin / 60) : '—') + '</span></div><div><span class="k">Min.</span><span class="n" id="p6SchedMin">' + (sMin ? String(sMin % 60).padStart(2, '0') : '—') + '</span></div></div>' +
@@ -23351,7 +23354,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         '<div class="p6sched-pills otstartmode" id="otSchedStartMode" data-mode="' + esc(schedMode) + '" role="radiogroup" aria-label="Which start time to use">' +
         '<button type="button" class="p6mini' + (schedMode === 'default' ? ' on' : '') + '" data-act="otSchedStartMode" data-v="default" aria-pressed="' + (schedMode === 'default' ? 'true' : 'false') + '">Default tour</button>' +
         '<button type="button" class="p6mini' + (schedMode === 'actual' ? ' on' : '') + '" data-act="otSchedStartMode" data-v="actual" aria-pressed="' + (schedMode === 'actual' ? 'true' : 'false') + '">Actual start</button>' +
-        '<button type="button" class="p6mini" data-act="otFillTour" data-for="sched">Fill 8I</button></div>' +
+        '</div>' +
         '<div class="err" id="otSchedErr" role="alert"></div></div></div>';
       h += '<div class="p6band" id="otCompWrap" data-sec="8e"><div class="p6sl">Compensation Option</div>' +
         '<div class="p6cg" id="p6CompGrid">' +
@@ -23600,7 +23603,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
             if (host) host.dataset.draft = '1';
           }
         }
-        if (wasOff) { p6SetSecOpen('ot', true); p6SetSecOpen('tour', false); }
+        if (wasOff) { p6SetSecOpen('ot', true); var aeP6 = document.activeElement; if (!(aeP6 && (aeP6.id === 'dayStart' || aeP6.id === 'dayEnd'))) p6SetSecOpen('tour', false); }
       }
     }
     p6SyncSummaries();
@@ -27632,7 +27635,18 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     asgEntryEdit: function (t) { asgEntrySheet(+t.dataset.d, t.dataset.eid || ''); },
     asgEntrySave: function (t) { asgEntrySave(+t.dataset.d, t.dataset.eid || '', t.dataset.nid || ''); },
     asgEntryDel: function (t) { asgEntryDel(+t.dataset.d, t.dataset.eid || ''); },
-    fillSched: function (t) { fillScheduled(t.dataset.for); },
+    fillSched: function (t) {
+      fillScheduled(t.dataset.for);
+      // Page 6 "Default Tour": focus Time To synchronously (inside this tap) so iOS opens the keyboard,
+      // caret before the first digit, and arm one-shot overwrite so the next typed digits replace the prefilled end time.
+      if (t.dataset.for === 'worked' && document.getElementById('p6List')) {
+        var de = document.getElementById('dayEnd');
+        if (de && !de.disabled && !de.readOnly) {
+          try { de.focus({ preventScroll: true }); } catch (e) { try { de.focus(); } catch (e2) {} }
+          otjOwArm(de);
+        }
+      }
+    },
     otherSquads: function (t) {
       var box = document.getElementById('otherSquads'); if (!box) return;
       var open = box.hidden;
@@ -28451,6 +28465,40 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return '';
   }
   function timeInputDigits(el) { return String((el && el.value) || '').replace(/\D/g, ''); }
+  // One-shot overwrite on #dayEnd after Page 6 "Default Tour" focused it.
+  var OTJ_OW_IDS = { dayEnd: 1, otEnd: 1, otSchedEnd: 1, p6OtWorkEnd: 1, schedEnd: 1 };
+  function otjOwOn(el) { return !!(el && el.id && OTJ_OW_IDS[el.id] && el.dataset && el.dataset.otjOverwrite === '1'); }
+  function otjOwArm(el) { if (!el || el.disabled || el.readOnly) return; try { el.setSelectionRange(0, 0); } catch (e) {} if (String(el.value || '').trim()) { el.dataset.otjOverwrite = '1'; el.dataset.otjOverwriteVal = el.value; } else otjOwClear(el); }
+  function otjOwClear(el) { if (el && el.dataset) { delete el.dataset.otjOverwrite; delete el.dataset.otjOverwriteVal; } }
+  document.addEventListener('beforeinput', function (ev) {
+    var el = ev.target; if (!otjOwOn(el)) return;
+    var typ = ev.inputType || '';
+    if (/^delete/.test(typ)) { otjOwClear(el); return; }
+    if (/^insert/.test(typ) && typ !== 'insertLineBreak' && typ !== 'insertParagraph') {
+      el.value = ''; el.dataset.timeDigits = '0'; otjOwClear(el);
+      try { el.setSelectionRange(0, 0); } catch (e) {}
+    }
+  }, true);
+  document.addEventListener('input', function (ev) {
+    var el = ev.target; if (!otjOwOn(el)) return;
+    // Fallback (no usable beforeinput): the typed characters landed in front of / after the prefilled value.
+    var oldD = String(el.dataset.otjOverwriteVal || '').replace(/\D/g, ''), curD = String(el.value || '').replace(/\D/g, '');
+    otjOwClear(el);
+    if (/^delete/.test(ev.inputType || '')) return;
+    var typed = null;
+    if (oldD && curD.length > oldD.length && curD.slice(-oldD.length) === oldD) typed = curD.slice(0, curD.length - oldD.length);
+    else if (oldD && curD.length > oldD.length && curD.slice(0, oldD.length) === oldD) typed = curD.slice(oldD.length);
+    if (typed != null) { el.value = typed; el.dataset.timeDigits = String(typed.length); try { el.setSelectionRange(typed.length, typed.length); } catch (e) {} }
+  }, true);
+  document.addEventListener('keydown', function (ev) {
+    var el = ev.target; if (!otjOwOn(el)) return;
+    var k = ev.key || '';
+    if (/^[0-9]$/.test(k)) { el.value = ''; el.dataset.timeDigits = '0'; otjOwClear(el); try { el.setSelectionRange(0, 0); } catch (e) {} return; }
+    if (k === 'Backspace' || k === 'Delete' || k.indexOf('Arrow') === 0 || k === 'Home' || k === 'End' || k === 'Tab' || k === 'Enter') otjOwClear(el);
+  }, true);
+  document.addEventListener('pointerdown', function (ev) { var el = ev.target; if (otjOwOn(el)) otjOwClear(el); }, true);
+  document.addEventListener('mousedown', function (ev) { var el = ev.target; if (otjOwOn(el)) otjOwClear(el); }, true);
+  document.addEventListener('focusout', function (ev) { var el = ev.target; if (otjOwOn(el)) otjOwClear(el); }, true);
   function maybeAdvanceTimePair(el, ev) {
     if (!el || !el.classList || !el.classList.contains('timeIn')) return;
     var typ = (ev && ev.inputType) || '', deleting = /^delete/.test(typ);
@@ -28464,10 +28512,14 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var endId = timePairEndId(el.id);
     if (endId) {
       var end = document.getElementById(endId);
-      if (end) { try { end.focus(); if (typeof end.select === 'function') end.select(); } catch (e) {} }
+      if (end) { try { end.focus(); } catch (e) {}
+        // Caret before the first digit + one-shot overwrite, so typing replaces a prefilled Time To.
+        if (OTJ_OW_IDS[end.id]) otjOwArm(end); else { try { if (typeof end.select === 'function') end.select(); } catch (e) {} }
+      }
       return;
     }
-    if (timePairStartId(el.id)) { try { el.blur(); } catch (e) {} }
+    // Keep focus in Time To once 4 digits are typed (no keyboard collapse).
+    if (timePairStartId(el.id)) return;
   }
   document.addEventListener('change', function (ev) { // v7: shield star/lock follows the rank on Pedigree forms
     var t = ev.target; if (!t) return;
@@ -28586,6 +28638,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       if (String(ev.target.value || '').trim()) { openRdoKindPrompt(); if (ev.target.id === 'dayStart') asgExpand(); }
     }
     if (ev.target.id === 'dayStart' || ev.target.id === 'dayLen') { autoEndFromStart('dayStart', 'dayEnd', 'workedStartDate', 'workedEndDate'); pduKeep(); updateEnd(true); if (typeof otInlineActive === 'function' && otInlineActive()) otPreview(); }
+    // Time From -> Time To auto-advance: the end is auto-filled after focus moved, so arm caret-at-0 + overwrite once it is filled.
+    if (ev.target.classList && ev.target.classList.contains('timeIn') && !/^delete/.test(ev.inputType || '') && timeInputDigits(ev.target).length === 4) {
+      var owEndId = timePairEndId(ev.target.id), owEnd = owEndId && document.getElementById(owEndId);
+      if (owEnd && OTJ_OW_IDS[owEnd.id] && document.activeElement === owEnd) otjOwArm(owEnd);
+    }
     if (ev.target.id === 'dayEnd') { autoSuggestEnd('workedStartDate', ((document.getElementById('dayStart') || {}).value || ''), 'workedEndDate', ev.target.value); updateEnd(false); if (typeof otInlineActive === 'function' && otInlineActive()) otPreview(); }
     if (ev.target.id === 'schedStart' || ev.target.id === 'schedEnd') {
       if (ev.target.id === 'schedStart') {
