@@ -10898,7 +10898,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   try { E.otStamp(S, Date.now()); } catch (e) {} // r176: baseline for OT guideline sync (no timestamp change on an untouched install)
   var T = E.today(), tp = E.parts(T);
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-test-43de814ac817'; }
+  function buildTag() { return 'Build r180 · patrol-test-cb472c643b8e'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, payOpen: {}, calPeek: null, calPeekPicker: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -17372,7 +17372,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var initTourState = hasInitOt ? '' : 'open';
     var initOtState = hasInitOt ? 'open' : 'off';
     var accListHtml = '<div class="p6list' + (hasInitOt ? ' p6hasot' : '') + '" id="p6List" data-d="' + d + '" data-iso="' + esc(iso) + '">' +
-      p6Acc('tour', '#e8eefb', '#1d4ed8', icTour, 'Tour', 'p6SumTour', 'Not set', tourSection(d, sheetOpts) + otBodyHtml, 'open') +
+      p6Acc('tour', '#e8eefb', '#1d4ed8', icTour, 'Tour', 'p6SumTour', 'Not set', tourSection(d, sheetOpts) + otBodyHtml, sheetOpts.collapseTour ? '' : 'open') +
       p6Acc('asg', '#e0f2fe', '#0369a1', icAsg, 'Assignment', 'p6SumAsg', 'None', asgBodyHtml, '') +
       p6Acc('pd', '#f1ecfd', '#7c3aed', icPd, 'Paid Detail', 'p6SumPd', 'None', pdBodyHtml, '') +
       p6Acc('leave', '#fef3e2', '#b45309', icLv, 'Leave / RDO', 'p6SumLeave', esc(curOpt.label), leaveBodyHtml, '') +
@@ -25314,7 +25314,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         pill = '<span class="sdasg" id="sumAsg" data-act="dayEdit" data-d="' + d + '" data-focus="asg" role="button" aria-label="' + esc(E.assignmentLabel(a)) + '"><span class="sdmk sw" style="background:' + (mk.color || '#1d4ed8') + ';color:' + (mk.ink || '#fff') + '"><span class="sdmkt">' + esc(mk.short) + '</span></span><span class="sdasglbl">' + esc(E.assignmentLabel(a)) + '</span></span>';
       }
       var tourHtml = sub;
-      dayRow = '<button type="button" class="item sumrow sdwork" data-act="dayEdit" data-d="' + d + '" data-focus="day" id="sumDay">' + sw(dt.extra ? '#B45309' : opt.color).replace('class="sw"', 'class="sw sdsq"') +
+      dayRow = '<button type="button" class="item sumrow sdwork" data-act="dayEdit" data-d="' + d + '" data-focus="day" data-collapse-tour="1" id="sumDay">' + sw(dt.extra ? '#B45309' : opt.color).replace('class="sw"', 'class="sw sdsq"') +
         '<div class="sdmain"><div class="sdsub sdtop"><span class="sdtitle">' + kind + '</span>' + pill + '</div>' + (tourHtml ? (function () { var th = tourHtml.replace(/<\/div><div class="t2">/g, '<span class="t2x">').replace(/<\/div>/g, '</span>'), ai = th.indexOf('\u0001'), ad = ''; if (ai >= 0) { ad = th.slice(ai + 1); th = th.slice(0, ai).replace(/( &middot; |<span class="t2x">)$/, ''); } return '<div class="sdtour"><span class="sdl1">' + th + '</span>' + (ad ? '<span class="sdaddr">' + ad + '</span>' : '') + '</div>'; })() : '') + '</div>' +
         '<div class="sdedit">Edit &rsaquo;</div></button>';
     }
@@ -25796,7 +25796,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     },
     calPeekBack: function () { ui.calPeek = null; ui.calPeekPicker = false; render(); },
     day: function (t) { var d = +t.dataset.d, iso = E.toISO(d); if (E.dayHasEntries(S, iso) && !E.dayOnlyPaidDetail(S, iso)) daySummary(d); else daySheet(d); }, // r180: a paid detail alone never replaces page 6
-    dayEdit: function (t) { daySheet(+t.dataset.d, { addEntry: t.dataset.add === '1', entryId: t.dataset.eid || '' }); var f = t.dataset.focus, el = f === 'paid' ? document.getElementById('pdSec') : f === 'asg' ? document.getElementById('asgBox') : f === 'note' ? document.getElementById('lvNote') : document.getElementById('dayEntry'); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'start' }); if (f === 'paid') pdSheet(E.toISO(+t.dataset.d)); },
+    dayEdit: function (t) { daySheet(+t.dataset.d, { addEntry: t.dataset.add === '1', entryId: t.dataset.eid || '', collapseTour: t.dataset.collapseTour === '1' }); var f = t.dataset.focus, el = f === 'paid' ? document.getElementById('pdSec') : f === 'asg' ? document.getElementById('asgBox') : f === 'note' ? document.getElementById('lvNote') : document.getElementById('dayEntry'); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'start' }); if (f === 'paid') pdSheet(E.toISO(+t.dataset.d)); },
     lenToggle: function () {
       var b = document.getElementById('dayLenBox'), tg = document.getElementById('lenToggle'), i = document.getElementById('dayLen'); if (!b) return;
       var open = b.hidden; b.hidden = !open; tg.textContent = open ? 'Use my regular tour length' : 'Change tour length'; tg.setAttribute('aria-expanded', String(open));
@@ -26806,13 +26806,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       // Page 7 (7b): open the combined Page 6 Tour card with this overtime entry hydrated, not the old standalone overtime sheet.
       if (document.getElementById('daySum')) {
         var isoE = e.linkedEnd || e.linkedTour || e.linkedDate || e.countsFor || e.date, dE = E.toDay(isoE);
-        daySheet(dE, { entryId: e.id });
+        daySheet(dE, { entryId: e.id, collapseTour: true }); // same landing as 7A: Tour collapsed
         var hostE = document.getElementById('otInlineDetails');
         if (hostE && !(hostE.dataset.open === '1' && hostE.querySelector('#otForm') && hostE.querySelector('#otForm').dataset.id === e.id)) {
           if (hostE.querySelector('#otForm')) { hostE.dataset.open = '0'; }
           otInlineOpen(e);
         }
-        var tc = document.getElementById('p6Sec_tour'); if (tc && !tc.classList.contains('open')) { tc.classList.add('open'); var hb = tc.querySelector('.p6ah'); if (hb) hb.setAttribute('aria-expanded', 'true'); }
         return;
       }
       otSheet(e);
