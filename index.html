@@ -865,6 +865,16 @@ html[data-theme="dark"] .steadypanel label,html[data-theme="dark"] .t12panel > l
 .pdupanel .teams small{font-weight:600;font-size:10px;opacity:.9;margin-left:0;white-space:nowrap;line-height:1.1}
 html[data-theme="dark"] .pdupanel .teams button{background:var(--input-bg,#121821);color:var(--ink);border-color:var(--line)}
 html[data-theme="dark"] .pdupanel .teams button.on{background:var(--chip-on,#6D28D9);color:var(--chip-on-fg,#fff);border-color:var(--chip-on,#6D28D9)}
+/* FHA-229: two-step PDU team picker (group -> individual team) */
+.pdupanel .pdustep[hidden]{display:none!important}
+.pdupanel .pdustephd{display:flex;align-items:center;gap:8px;margin-bottom:8px;min-width:0}
+.pdupanel .pduback{flex:none;min-height:36px;padding:4px 12px;border-radius:999px;border:1.5px solid #c7d2fe;background:#fff;color:var(--ink,#0f172a);font-weight:800;font-size:13px;cursor:pointer;white-space:nowrap}
+.pdupanel .pdusteptitle{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--ink,#0f172a);min-width:0;white-space:nowrap}
+.pdupanel .pdusteptitle .cdot{width:11px;height:11px;border-radius:3px;border:1px solid rgba(0,0,0,.25);flex:none}
+.pdupanel .teams button.pdusub{font-size:15px}
+html[data-theme="dark"] .pdupanel .pduback{background:var(--input-bg,#121821);color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] .pdupanel .pdusteptitle{color:var(--ink)}
+.ci-optlbl{font-weight:400;color:var(--muted)}
 .cdot{display:inline-block;width:14px;height:14px;border-radius:4px;border:1px solid rgba(0,0,0,.25);vertical-align:-2px}
 .cell .tm{display:block;letter-spacing:0;font-size:9px;font-weight:700;opacity:.9;line-height:1.1}
 .pduinfo{border:2px solid #5818F8;background:#f3eeff;border-radius:12px;padding:10px 12px;margin:0 0 10px;font-size:14px}
@@ -2268,6 +2278,13 @@ html[data-theme="dark"] #p6List #p6TravBand.p6trav-off .p6tg{background:#0b1220}
 #p6List .p6sl{margin-bottom:2px}
 #p6List #workedBox{gap:3px}
 #p6List #p6OtBlock{margin-top:4px}
+/* FHA-228: force-open overtime / travel time from 6C, beside Default Tour */
+#p6List #workedBox .p6btnrow .p6forceot{gap:3px;padding-left:8px;padding-right:11px}
+#p6List #workedBox .p6btnrow .p6forceot[hidden]{display:none!important}
+#p6List #p6OtBlock .p6forcebar{margin:2px 0 4px;flex-wrap:nowrap}
+#p6List #p6OtBlock .p6forcebar[hidden]{display:none!important}
+#p6List #p6OtBlock .p6forcebar .p6forcet{font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted,#64748b)}
+#p6List #p6OtBlock .p6forcebar .p6sp{flex:1}
 #p6List #p6OtBlock #otInlineDetails.otinline{margin-top:0}
 #p6List #p6OtBlock .p6band{margin-top:5px}
 #p6List #otSchedBox .p6sched-pills{margin-top:3px}
@@ -2480,6 +2497,46 @@ html,body{overscroll-behavior-y:none}
 #sigModal.sig-wide .sigpad{flex:1 1 auto;min-height:0}
 #sigModal.sig-wide .sigpad canvas{width:100%;height:100%;aspect-ratio:auto}
 #sigModal.sig-wide .sigmodal-acts{margin-top:8px}
+/* FHA-230: dark mode visibility fixes */
+/* P1 Back of Slip: white slip card labels -> crisp dark slate (inputs/buttons keep dark-theme colors) */
+html[data-theme="dark"] .bk .bkcard{color:#1e293b}
+html[data-theme="dark"] .bk .bkcard label,
+html[data-theme="dark"] .bk .bkcard label.use,
+html[data-theme="dark"] .bk .bkcard .bkyn .q,
+html[data-theme="dark"] .bk .bkcard .lbl,
+html[data-theme="dark"] .bk .bkcard .chk,
+html[data-theme="dark"] .bk .bkcard .bksq .sqlbl,
+html[data-theme="dark"] .bk .bkcard details summary{color:#1e293b;-webkit-text-fill-color:#1e293b}
+html[data-theme="dark"] .bk .bkcard .muted,
+html[data-theme="dark"] .bk .bkcard .bkrowt,
+html[data-theme="dark"] .bk .bkcard .sup{color:#334155;-webkit-text-fill-color:#334155}
+html[data-theme="dark"] .bk .bkcard button{color:#e8eef6;-webkit-text-fill-color:#e8eef6}
+html[data-theme="dark"] .bk .bkcard input,
+html[data-theme="dark"] .bk .bkcard select,
+html[data-theme="dark"] .bk .bkcard textarea{color:#e8eef6;-webkit-text-fill-color:#e8eef6}
+/* P1 Back of Slip header "DB Slip" and P2 note on the dark sheet */
+html[data-theme="dark"] .bk .bkslip{color:var(--ink,#e8eef6)}
+html[data-theme="dark"] .bk .note{color:var(--muted,#9aa8bc)}
+/* P1 Profile OT slip signature preview: white card so black ink shows */
+html[data-theme="dark"] .sigprev-card{background:#ffffff;border-color:#cbd5e1}
+html[data-theme="dark"] .sigprev-card .btn{background:#f1f5f9;color:#0f172a;border-color:#94a3b8;-webkit-text-fill-color:#0f172a}
+/* P2 next-RDO text */
+html[data-theme="dark"] .nxtxt{color:#c4b5fd}
+/* P3 expected pay date, Page 6 Hrs./Min. labels in the disabled travel band */
+html[data-theme="dark"] .otexp{color:#94a3b8!important}
+html[data-theme="dark"] #p6List #p6TravBand.p6trav-off .p6tg .h .k{color:#94a3b8}
+/* P3 placeholders */
+html[data-theme="dark"] input::placeholder,html[data-theme="dark"] textarea::placeholder{color:#94a3b8;opacity:1;-webkit-text-fill-color:#94a3b8}
+html[data-theme="dark"] input::-webkit-input-placeholder,html[data-theme="dark"] textarea::-webkit-input-placeholder{color:#94a3b8;opacity:1;-webkit-text-fill-color:#94a3b8}
+/* P3 Calendar Court badge: light outline so it separates from the dark cell */
+html[data-theme="dark"] i.m-asg[style*="#374151" i]{box-shadow:0 0 0 1px #cbd5e1}
+/* New catch: RDO day Page 6 Tour "How do you want to record this tour?" */
+html[data-theme="dark"] .workkind .wkq{color:var(--ink,#e8eef6)}
+/* OT slip menu: header and "(Default)" */
+html[data-theme="dark"] .ot7b-pop .hd,html[data-theme="dark"] .ot7b-pop .opt small{color:var(--muted,#9aa8bc)}
+html[data-theme="dark"] .ot7b-pop .opt.def{background:#2a3648;color:var(--ink,#e8eef6)}
+html[data-theme="dark"] .ot7b-pop .opt .ck{color:var(--ink,#e8eef6)}
+
 </style>
 <style id="testBarOffset">:root{--safe-top:calc(env(safe-area-inset-top, 0px) + 4px) !important}
 html body{padding-top:4px}
@@ -6186,12 +6243,18 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   // r186 / r211: patrol squad designation printed in box 9 (Sqd. / Chart): Squad 1 -> A1, A2, A3; Squad 2 -> A2, B2, C2; Squad 3 -> A3, B3, C3.
   function subSquadPicks(chart) { return { '1': ['A1', 'A2', 'A3'], '2': ['A2', 'B2', 'C2'], '3': ['A3', 'B3', 'C3'] }[String(chart || '')] || []; }
   function subSquadLetter(chart) { return { '1': 'A', '2': 'B', '3': 'C' }[String(chart || '')] || ''; }
+  // FHA-229: PDU individual team (designation) inside the saved PDU group: pdu:1 -> 1, A, F; pdu:2 -> 2, B, C; pdu:3 -> 3, D, E.
+  // Stored in the history record's subSquad field; the chart key (pdu:1/2/3) is unchanged, so RDO / PM / AM math is identical.
+  function pduTeamPicks(chart) { return { 'pdu:1': ['1', 'A', 'F'], 'pdu:2': ['2', 'B', 'C'], 'pdu:3': ['3', 'D', 'E'] }[String(chart || '')] || []; }
+  function pduTeamOk(chart, v) { var p = pduTeamPicks(chart); return !!p.length && p.indexOf(String(v || '')) >= 0; }
+  // FHA-229: PDU + P.O. / Det. 1 / Det. 2 / Det. 3: Default tour length (10f) is optional (PDU schedule sets 8:15 / 9:15 tours).
+  function pduTourLenOptional(chart, rank) { return /^pdu:[123]$/.test(String(chart || '')) && /^(po|det1|det2|det3)$/.test(String(rank || '')); }
   function subSquadOk(chart, v) { var k = String(chart || ''), s = String(v || ''), p = subSquadPicks(k); if (!p.length) return false; if (p.indexOf(s) >= 0) return true; var L = subSquadLetter(k); return !!L && new RegExp('^' + L + '[123]$').test(s); }
   function cleanHistRec(r) {
     r = r || {}; var len = Math.round(+r.tourLen);
     return { id: String(r.id || ''), effective: isISODate(r.effective) ? r.effective : '', rank: String(r.rank || ''), rankOther: r.rank === 'other' ? String(r.rankOther || '') : '',
-      command: r.command && r.command.id ? copy(r.command) : null, chart: String(r.chart == null ? '' : r.chart), tourLen: len > 0 && len <= 1440 ? len : 480, tourStart: String(r.tourStart || ''),
-      promoted: isISODate(r.promoted) ? r.promoted : '', investigative: !!r.investigative, subSquad: /^[123]$/.test(String(r.chart == null ? '' : r.chart)) && subSquadOk(String(r.chart), r.subSquad) ? String(r.subSquad) : '' };
+      command: r.command && r.command.id ? copy(r.command) : null, chart: String(r.chart == null ? '' : r.chart), tourLen: len > 0 && len <= 1440 ? len : ((r.tourLen === 0 && pduTourLenOptional(r.chart, r.rank)) ? 0 : 480), tourStart: String(r.tourStart || ''),
+      promoted: isISODate(r.promoted) ? r.promoted : '', investigative: !!r.investigative, subSquad: /^[123]$/.test(String(r.chart == null ? '' : r.chart)) && subSquadOk(String(r.chart), r.subSquad) ? String(r.subSquad) : (pduTeamOk(String(r.chart == null ? '' : r.chart), r.subSquad) ? String(r.subSquad) : ''), tourLenUnset: (r.tourLen === 0 && pduTourLenOptional(r.chart, r.rank)) || undefined };
   }
   function sameRank(a, b) { return a.rank === b.rank && (a.rank !== 'other' || String(a.rankOther || '').trim() === String(b.rankOther || '').trim()); }
   function sameCommand(a, b) { var x = a.command, y = b.command; if (!x && !y) return true; if (!x || !y) return false; return x.id === y.id && (x.id !== 'other' || (x.name || '') === (y.name || '')); }
@@ -10176,6 +10239,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (!info) return '';
     if ((info.type === 'steady' || info.type === 'flip') && info.days) return info.days.map(function (d) { return SLIP_DOW[d]; }).join(' / ');
     if (info.type === 'squad' && subSquadOk(info.key, c.subSquad)) return String(c.subSquad);
+    if (info.type === 'pdu' && pduTeamOk(info.key, c.subSquad)) return String(c.subSquad); // FHA-229: PDU designation (1, A, F, 2, B, C, 3, D, E)
     return info.short || '';
   }
   // ctx: { entry, profile: { rank, lastName, firstName, middleInitial, taxNumber, refNumber, shieldNumber, command },
@@ -10783,7 +10847,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     steadyKey: steadyKey, parseChart: parseChart, validChartKey: validChartKey, chartInfo: chartInfo, sortCharts: sortCharts, chartAt: chartAt, chartChanges: chartChanges, nextOff: nextOff, nextOn: nextOn, reviewOverrides: reviewOverrides, DOW3: DOW3,
     stripAddrLabels: stripAddrLabels, paidAddressSuggestions: paidAddressSuggestions,
     rankAbbr: rankAbbr, rankLabel: rankLabel, displayName: displayName, formatFullName: formatFullName, normMiddleInitial: normMiddleInitial, migrateProfile: migrateProfile, validateProfile: validateProfile,
-    subSquadPicks: subSquadPicks, subSquadLetter: subSquadLetter, subSquadOk: subSquadOk, sortHist: sortHist, histAt: histAt, cleanHistRec: cleanHistRec, histCharts: histCharts, profileAt: profileAt, migrateHist: migrateHist, syncHist: syncHist, histChanges: histChanges, validateHistRec: validateHistRec, sameRank: sameRank, sameCommand: sameCommand,
+    subSquadPicks: subSquadPicks, subSquadLetter: subSquadLetter, subSquadOk: subSquadOk, pduTeamPicks: pduTeamPicks, pduTeamOk: pduTeamOk, pduTourLenOptional: pduTourLenOptional, sortHist: sortHist, histAt: histAt, cleanHistRec: cleanHistRec, histCharts: histCharts, profileAt: profileAt, migrateHist: migrateHist, syncHist: syncHist, histChanges: histChanges, validateHistRec: validateHistRec, sameRank: sameRank, sameCommand: sameCommand,
     icsEscape: icsEscape, foldLine: foldLine, buildEvents: buildEvents, toICS: toICS, googleLink: googleLink, TZID: TZID,
     patrolBoroughOf: patrolBoroughOf, pctNumFromId: pctNumFromId, isPrecinctNum: isPrecinctNum, commandPrecinct: commandPrecinct, commandAddress: commandAddress, commandNeedsPrecinct: commandNeedsPrecinct,
     travelEligible: travelEligible, travelSuggest: travelSuggest, travelMinutes: travelMinutes, cleanTravel: cleanTravel, travelPay: travelPay, precinctAt: precinctAt, precinctForAddress: precinctForAddress, inNycBox: inNycBox,
@@ -10928,7 +10992,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   try { E.otStamp(S, Date.now()); } catch (e) {} // r176: baseline for OT guideline sync (no timestamp change on an untouched install)
   var T = E.today(), tp = E.parts(T);
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-9ec29585cf0d'; }
+  function buildTag() { return 'Build r180 · patrol-7cf8205c553b'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, payOpen: {}, calPeek: null, calPeekPicker: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -10998,7 +11062,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }
     if (id === 'ciTour') {
       return '<div class="field" id="' + id + 'Field"' + (hide ? ' hidden' : '') + '>' +
-        '<div class="tour-sum-row ci-line"><label for="' + id + '" class="ci-line-lbl">' + label + ' <span class="req" id="ciTourStar" aria-label="required">*</span></label><span class="ci-line-val" id="ciTourText" aria-live="polite">' + esc(val) + '</span>' +
+        '<div class="tour-sum-row ci-line"><label for="' + id + '" class="ci-line-lbl">' + label + ' <span class="req" id="ciTourStar" aria-label="required">*</span><span class="ci-optlbl" id="ciTourOpt" hidden> (optional)</span></label><span class="ci-line-val" id="ciTourText" aria-live="polite">' + esc(val) + '</span>' +
         '<input id="' + id + '" class="tourIn ci-line-in" data-start="' + (startId || '') + '" inputmode="numeric" pattern="[0-9:]*" maxlength="5" autocomplete="off" placeholder="H:MM, e.g. 8:15" value="' + esc(val) + '" hidden>' +
         '<button type="button" class="btn sm" data-act="ciTourEditToggle" id="ciTourEditBtn" aria-expanded="false">Edit</button></div>' +
         '<div class="picks" id="ciTourPicks" hidden>' + C.tourPicks.map(function (p) { return '<button type="button" class="pick' + (p === val ? ' on' : '') + '" data-act="tourPick" data-for="' + id + '" data-v="' + p + '">' + p + '</button>'; }).join('') + '</div>' +
@@ -11835,7 +11899,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
   function syncPickerPressed(px) {
     var box = document.getElementById(px + 'ChartBox'); if (!box) return;
-    Array.prototype.forEach.call(box.querySelectorAll('[data-act="chartPick"],[data-act="subSquadPick"],[data-act="steadyAltPick"]'), function (b) {
+    Array.prototype.forEach.call(box.querySelectorAll('[data-act="chartPick"],[data-act="subSquadPick"],[data-act="steadyAltPick"],[data-act="pduTeamPick"]'), function (b) {
       b.setAttribute('aria-pressed', b.classList.contains('on') ? 'true' : 'false');
     });
   }
@@ -11875,7 +11939,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }
     w.hidden = false;
   }
-  function subSquadRead(px) { var inp = document.getElementById(px + 'Chart'), hid = document.getElementById(px + 'SubSqVal'); return inp && hid && E.subSquadOk(inp.value, hid.value) ? hid.value : ''; }
+  function subSquadRead(px) { var inp = document.getElementById(px + 'Chart'), hid = document.getElementById(px + 'SubSqVal');
+    if (inp && /^pdu:/.test(inp.value)) { var ph = document.getElementById(px + 'PduTeamVal'); return ph && E.pduTeamOk(inp.value, ph.value) ? ph.value : ''; } // FHA-229
+    return inp && hid && E.subSquadOk(inp.value, hid.value) ? hid.value : ''; }
   function chartInitGroup(key) {
     if (!key) return '';
     if (key === 'scooter' || /^[123]$/.test(key)) return 'scooter';
@@ -11900,6 +11966,52 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var saw = document.getElementById(px + 'ShowAllWrap'); if (saw) saw.hidden = !hasActive;
     var sab = document.getElementById(px + 'ShowAllBtn'); if (sab) { sab.dataset.expanded = '0'; sab.setAttribute('aria-expanded', 'false'); sab.innerHTML = 'Show all chart options <span aria-hidden="true">&#9662;</span>'; }
   }
+  // FHA-229: two-step PDU picker. Step 1 = the 3 PDU groups; tapping a group turns the box into that group's 3 individual teams + Back.
+  function pduRdoColor(t) { return PDU.colors[Object.keys(t.map).filter(function (x) { return t.map[x] === 'rdo'; })[0]]; }
+  function pduGroupBtnsHtml(px, key) {
+    return PDU.teams.map(function (t) { var k = E.pduKey(t.id), rc = pduRdoColor(t);
+      return '<button type="button" class="pdubub' + (key === k ? ' on' : '') + '" data-act="chartPick" data-px="' + px + '" data-key="' + k + '" aria-pressed="' + (key === k ? 'true' : 'false') + '"><span class="pdu-hd"><span class="cdot" style="background:' + rc.color + '"></span>' + esc(t.name) + '</span>' +
+        '<small>' + ['blue', 'yellow', 'green'].map(function (x) { return PDU.colors[x].name[0] + '=' + (t.map[x] === 'rdo' ? 'RDO' : t.map[x].toUpperCase()); }).join(' ') + '</small></button>'; }).join('');
+  }
+  function pduSubBtnsHtml(px, key, cur) {
+    return E.pduTeamPicks(key).map(function (v) {
+      return '<button type="button" class="pdubub pdusub' + (v === cur ? ' on' : '') + '" data-act="pduTeamPick" data-px="' + px + '" data-sub="' + v + '" aria-pressed="' + (v === cur ? 'true' : 'false') + '">Team ' + v + '</button>'; }).join('');
+  }
+  function pduStepHtml(px, key, cur) {
+    var c = key ? E.parseChart(key) : null, t = c && c.type === 'pdu' ? PDU.teams.filter(function (x) { return x.id === String(c.team); })[0] : null;
+    if (!t) return '';
+    var rc = pduRdoColor(t);
+    return '<div class="pdustephd"><button type="button" class="pduback" data-act="pduTeamBack" data-px="' + px + '" aria-label="Back to PDU groups">&#8249; Back</button>' +
+      '<span class="pdusteptitle"><span class="cdot" style="background:' + rc.color + '"></span>Pick your team (' + esc(t.name) + ')</span></div>' +
+      '<div class="teams">' + pduSubBtnsHtml(px, key, cur) + '</div>';
+  }
+  function pduPanelHtml(px, key, sub) {
+    var c = key ? E.parseChart(key) : null, pdu = !!(c && c.type === 'pdu');
+    var cur = pdu && E.pduTeamOk(key, sub) ? String(sub) : '', step2 = !!cur;
+    return '<div id="' + px + 'Pdu" class="pdupanel"' + (pdu ? '' : ' hidden') + '>' +
+      '<div class="pdustep" id="' + px + 'PduGroups"' + (step2 ? ' hidden' : '') + '><div class="muted" style="font-size:13px;margin-bottom:6px">Pick your PDU team:</div><div class="teams">' + pduGroupBtnsHtml(px, key) + '</div></div>' +
+      '<div class="pdustep" id="' + px + 'PduStep2"' + (step2 ? '' : ' hidden') + '>' + (step2 ? pduStepHtml(px, key, cur) : '') + '</div>' +
+      '<input type="hidden" id="' + px + 'PduTeamVal" value="' + esc(cur) + '" data-group="' + esc(pdu ? key : '') + '"></div>';
+  }
+  function pduStepShow(px, step2) {
+    var g = document.getElementById(px + 'PduGroups'), s2 = document.getElementById(px + 'PduStep2'), inp = document.getElementById(px + 'Chart');
+    if (!g || !s2 || !inp) return;
+    var key = inp.value, hid = document.getElementById(px + 'PduTeamVal');
+    var ok = /^pdu:[123]$/.test(key);
+    if (step2 && ok) { s2.innerHTML = pduStepHtml(px, key, hid && E.pduTeamOk(key, hid.value) ? hid.value : ''); s2.hidden = false; g.hidden = true; }
+    else { s2.hidden = true; g.hidden = false; }
+    Array.prototype.forEach.call(g.querySelectorAll('.pdubub'), function (b) { var on = b.dataset.key === key; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+  }
+  // Called after any chart pick: keep the individual team only while its PDU group stays selected; a newly tapped group opens step 2.
+  function pduPickSync(px, tappedKey) {
+    var inp = document.getElementById(px + 'Chart'), hid = document.getElementById(px + 'PduTeamVal'); if (!inp || !hid) return;
+    var key = inp.value;
+    if (hid.dataset.group !== key || !E.pduTeamOk(key, hid.value)) { hid.value = ''; }
+    hid.dataset.group = /^pdu:[123]$/.test(key) ? key : '';
+    if (/^pdu:[123]$/.test(tappedKey || '') && tappedKey === key) pduStepShow(px, true);
+    else if (/^pdu:[123]$/.test(key) && hid.value) pduStepShow(px, true);
+    else pduStepShow(px, false);
+  }
   function chartPicker(px, key, sub) {
     var c = key ? E.parseChart(key) : null, scooter = !!(c && c.type === 'squad');
     var steady = !!(c && c.type === 'steady'), flip = !!(c && c.type === 'flip'), steadyOpen = steady || flip;
@@ -11909,7 +12021,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var rdoVal = steadyValFromChart(c), stdVals = STEADY_RDO_ORDER.map(steadyPairVal);
     var extraOpt = (rdoVal && stdVals.indexOf(rdoVal) < 0) ? '<option value="' + esc(rdoVal) + '" selected>' + esc(rdoVal.split('-').map(function (d) { return E.DOW3[+d] || d; }).join('/')) + '</option>' : '';
     var h = '<div id="' + px + 'ChartBox" data-active-group="' + esc(activeGroup) + '"><div class="sqpick">' +
-      '<button type="button" class="scooterbtn' + (scooter ? ' on' : '') + '" data-act="chartPick" data-px="' + px + '" data-key="scooter" data-init-opt="scooter"' + hid('scooter') + '>Scooter Chart<span class="sqchev" aria-hidden="true">' + (scooter ? ' &#9662;' : '') + '</span></button>' +
+      '<button type="button" class="scooterbtn' + (scooter ? ' on' : '') + '" data-act="chartPick" data-px="' + px + '" data-key="scooter" data-init-opt="scooter"' + hid('scooter') + '>Scooter (Patrol) Chart<span class="sqchev" aria-hidden="true">' + (scooter ? ' &#9662;' : '') + '</span></button>' +
       '<div id="' + px + 'Scooter" class="scooterpanel"' + (scooter ? '' : ' hidden') + '>' +
       E.unit(U()).squads.map(function (s) {
         return '<button type="button" data-act="chartPick" data-px="' + px + '" data-key="' + s.id + '" class="' + (key === s.id ? 'on' : '') + '" style="background:' + s.color + ';color:' + s.ink + '">' + esc(s.name) + '</button>';
@@ -11931,10 +12043,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       extraOpt + '</select></div>' +
       '</div>' +
       '<button type="button" class="steadybtn' + (pdu ? ' on' : '') + '" data-act="chartPick" data-px="' + px + '" data-key="pdu" data-init-opt="pdu" style="background:' + PDU.color + ';color:' + PDU.ink + '"' + hid('pdu') + '>PDU (Precinct Detective Squad)</button>' +
-      '<div id="' + px + 'Pdu" class="pdupanel"' + (pdu ? '' : ' hidden') + '><div class="muted" style="font-size:13px;margin-bottom:6px">Pick your PDU team:</div><div class="teams">' +
-      PDU.teams.map(function (t) { var k = E.pduKey(t.id), rc = PDU.colors[Object.keys(t.map).filter(function (x) { return t.map[x] === 'rdo'; })[0]];
-        return '<button type="button" class="pdubub' + (key === k ? ' on' : '') + '" data-act="chartPick" data-px="' + px + '" data-key="' + k + '" aria-pressed="' + (key === k ? 'true' : 'false') + '"><span class="pdu-hd"><span class="cdot" style="background:' + rc.color + '"></span>' + esc(t.name) + '</span>' +
-          '<small>' + ['blue', 'yellow', 'green'].map(function (x) { return PDU.colors[x].name[0] + '=' + (t.map[x] === 'rdo' ? 'RDO' : t.map[x].toUpperCase()); }).join(' ') + '</small></button>'; }).join('') + '</div></div>' +
+      pduPanelHtml(px, key, sub) +
+
       '<button type="button" class="t12btn' + (t12 ? ' on' : '') + '" data-act="chartPick" data-px="' + px + '" data-key="12hr" data-init-opt="12hr" style="background:#E83020;color:#fff"' + hid('12hr') + '>12-Hour Tours</button>' +
       '<div id="' + px + 'T12" class="t12panel"' + (t12 ? '' : ' hidden') + '><label>Squad</label><div class="seg t12seg">' +
       C.tour12.squads.map(function (s) { var k = E.tour12Key(s.id); return '<button type="button" class="' + (key === k ? 'on' : '') + '" data-act="chartPick" data-px="' + px + '" data-key="' + k + '" aria-pressed="' + (key === k ? 'true' : 'false') + '">' + esc(s.name) + '</button>'; }).join('') + '</div></div>' +
@@ -17393,7 +17503,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         '<div class="hint keep-hint" id="vacRangeSummary" hidden></div>' +
         '<div class="hint keep-hint" id="vacRangeWarn" hidden></div></div></div>';
     var otSavedListHtml = ots.length > 1 ? '<div class="list" id="p6ExtraOtList" style="margin-top:8px">' + ots.map(otRow).join('') + '</div>' : '';
-    var otBodyHtml = '<div id="p6OtBlock" class="p6otblock"' + (hasInitOt ? '' : ' hidden') + '><div id="otInlineDetails" class="otinline" hidden></div>' + otSavedListHtml + '</div>';
+    var otBodyHtml = '<div id="p6OtBlock" class="p6otblock"' + (hasInitOt ? '' : ' hidden') + '><div class="p6btnrow p6forcebar" id="p6ForceOtBar" hidden><span class="p6forcet">Overtime / travel time</span><span class="p6sp"></span><button type="button" class="p6mini" id="p6ForceOtHide" data-act="p6ForceOtHide">Hide overtime</button></div><div id="otInlineDetails" class="otinline" hidden></div>' + otSavedListHtml + '</div>';
     var asgBodyHtml = asgSection(iso, d, dt, { noPaid: true }) + (sheetOpts.addEntry ? '' : asgEntryListHtml(iso, d) + asgEntryAddBtn(d));
     var pdBodyHtml = paidSection(aDay, iso, inPaidSlipDay ? slipHtml(iso, 'paiddetail') : '');
     var slipsBodyHtml = '<div class="field" data-sec="6f" style="margin:0"><label for="lvNote">Note (optional)</label><textarea id="lvNote" placeholder="e.g. Approved by Sgt. Zee">' + esc(lv.note || '') + '</textarea></div>' +
@@ -21509,7 +21619,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         '<div class="c1"><label class="k" for="' + startId + '">Time From</label><input id="' + startId + '" class="timeIn p6in" inputmode="numeric" enterkeyhint="next" maxlength="13" autocomplete="off" placeholder="HH:MM" value="' + esc(startVal || '') + '"><div class="err" id="' + startId + '-err"></div></div>' +
         '<div class="c1"><label class="k" for="' + endId + '">Time To</label><input id="' + endId + '" class="timeIn p6in" inputmode="numeric" pattern="[0-9:]*" maxlength="5" autocomplete="off" placeholder="HH:MM" value="' + esc(endVal || '') + '"><div class="err" id="' + endId + '-err"></div></div>' +
         '</div></div>' +
-        '<div class="p6btnrow"><button type="button" class="p6mini schedfill" data-act="fillSched" data-for="' + prefix + '">Default Tour</button>' + '</div></div>';
+        '<div class="p6btnrow"><button type="button" class="p6mini schedfill" data-act="fillSched" data-for="' + prefix + '">Default Tour</button>' + (prefix === 'worked' && !addEntry ? '<button type="button" class="p6mini p6forceot" id="p6ForceOtBtn" data-act="p6ForceOt" aria-expanded="false" aria-controls="p6OtBlock" hidden><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Overtime</button>' : '') + '</div></div>';
     };
     var workedBlock = '<div id="workedBox" class="tourblock" style="border-top:0;padding-top:0;margin-top:0"><h4>Time actually worked</h4>' +
       timePair('worked', 'dayStart', 'dayEnd', wStart, wEnd, wStartDate, wEndDate) +
@@ -23900,7 +24010,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var list = document.getElementById('p6List'), iso = list ? list.dataset.iso : '';
     var savedOts = iso ? S.overtime.filter(function (e) { return E.otOnDay(e, iso); }) : [];
     var otSec = document.getElementById('p6OtBlock');
-    var hasOt = !!(c && c.kind === 'ot') || savedOts.length > 0;
+    var realOt = !!(c && c.kind === 'ot') || savedOts.length > 0;
+    var forced = !realOt && !!otSec && otSec.dataset.force === '1'; // FHA-228
+    var hasOt = realOt || forced;
     if (otSec) {
       var wasOff = otSec.hidden;
       otSec.hidden = !hasOt;
@@ -23908,6 +24020,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       if (!hasOt) {
         var hostX = document.getElementById('otInlineDetails');
         if (hostX && hostX.dataset.draft === '1') { hostX.innerHTML = ''; hostX.hidden = true; hostX.dataset.open = '0'; delete hostX.dataset.draft; }
+      } else if (forced) {
+        var hostF = document.getElementById('otInlineDetails');
+        if (hostF && !hostF.querySelector('#otForm') && iso) p6ForceOtDraft(iso, box, wr);
       } else if ((c && c.kind === 'ot') || savedOts.length > 0) {
         var host = document.getElementById('otInlineDetails');
         if (!(host && host.querySelector('#otForm')) && iso) {
@@ -23930,6 +24045,42 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     p6SyncSummaries();
   }
   function c_unused() { return null; }
+  // FHA-228: open the inline overtime editor on a 0:00 draft (never stored until Save day; r209 saves it only with travel time).
+  function p6ForceOtDraft(iso, box, wr) {
+    var host = document.getElementById('otInlineDetails'); if (!host || !iso) return;
+    var rdoOt = !!(box && box.dataset.add !== '1' && box.dataset.rdo === '1' && box.dataset.status === 'work');
+    var draft = { id: '', date: iso, mode: 'times' };
+    if (rdoOt) draft.linkedTour = iso; else draft.linkedEnd = iso;
+    if (wr && wr.start) { draft.workStart = wr.start; draft.workStartDate = wr.startDate || iso; }
+    if (wr && wr.end) { draft.workEnd = wr.end; draft.workEndDate = wr.endDate || ''; }
+    var tour = S.tours[iso] || {};
+    if (tour.schedStart) { draft.schedStart = tour.schedStart; draft.schedEnd = tour.schedEnd || ''; draft.schedStartDate = tour.schedStartDate || ''; draft.schedEndDate = tour.schedEndDate || ''; }
+    if (host.dataset.open === '1' && host.querySelector('#otForm')) { host.dataset.open = '0'; }
+    otInlineOpen(draft);
+    host.dataset.draft = '1';
+  }
+  // FHA-228: show "+ Overtime" beside Default Tour only while 6C has no overtime showing and the editor is closed.
+  function p6ForceOtBtnSync() {
+    var btn = document.getElementById('p6ForceOtBtn'); if (!btn) return;
+    var list = document.getElementById('p6List'), blk = document.getElementById('p6OtBlock'), bar = document.getElementById('p6ForceOtBar'), tb = document.getElementById('tourBox');
+    var forced = !!(blk && blk.dataset.force === '1');
+    if (bar) bar.hidden = !(forced && blk && !blk.hidden);
+    var show = false;
+    if (list && blk && tb && !tb.hidden && blk.hidden && tb.dataset.add !== '1') {
+      var sel = (typeof daySel === 'function') ? daySel() : '';
+      var st = tb.dataset.status || '';
+      if (sel === 'working' || sel === 'rdo' || sel === '') {
+        show = true;
+        // RDO: wait until Day-for-day / Overtime is picked once the tour times are typed
+        if (tb.dataset.rdo === '1' && !st) {
+          var ds = document.getElementById('dayStart'), de = document.getElementById('dayEnd');
+          if ((ds && ds.value.trim()) || (de && de.value.trim())) show = false;
+        }
+        if (st === 'ddoff' || st === 'off') show = false;
+      }
+    }
+    btn.hidden = !show;
+  }
   // Compact green OT pill beside "Default Tour" in 6C.
   function p6OtPillSync() {
     var pill = document.getElementById('p6OtPill');
@@ -23998,6 +24149,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       elT.textContent = (otOn && st && en && otTxt && otTxt !== 'No overtime' && otTxt !== 'Overtime') ? (baseT + ' · ' + otTxt.replace(/^.*? · (?=\d+:\d\d )/, '')) : baseT;
     }
     p6OtPillSync(c_unused());
+    p6ForceOtBtnSync(); // FHA-228
     var asgBox = document.getElementById('asgBox'), elA = document.getElementById('p6SumAsg');
     if (elA && asgBox) {
       var asel = asgBox.dataset.sel || '', at = asel ? E.assignmentType(asel) : null;
@@ -24816,6 +24968,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var curCi = curRec && curRec.chart ? E.chartInfo(curRec.chart, U()) : null;
     var curName = curCi ? curCi.name : (curRec && curRec.chart ? curRec.chart : 'Not set');
     if (curRec && curRec.subSquad && E.subSquadOk(curRec.chart, curRec.subSquad)) curName += ' \u00b7 ' + curRec.subSquad;
+    if (pduTeamLabel(curRec)) curName += ' \u00b7 ' + pduTeamLabel(curRec);
     var accent = (curCi && curCi.color) ? curCi.color : '#1d4ed8';
     var hist = E.sortHist((S.profile && S.profile.assignHist) || []).slice().reverse();
     var earlier = hist.filter(function (x) { return x.id !== (curRec && curRec.id) && x.chart; });
@@ -24825,6 +24978,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         '<div class="ci-hist-list" id="ciHistList" data-sec="25c" hidden>' + earlier.map(function (x) {
           var ci = E.chartInfo(x.chart, U()); var nm = ci ? ci.name : x.chart;
           if (x.subSquad && E.subSquadOk(x.chart, x.subSquad)) nm += ' \u00b7 ' + x.subSquad;
+          if (pduTeamLabel(x)) nm += ' \u00b7 ' + pduTeamLabel(x);
           return '<button type="button" class="ci-hist-row" data-act="ciHistOpen" data-id="' + esc(x.id) + '"><span>' + esc(nm) + '</span><span class="ci-hist-side">' + (x.effective ? '<span class="ci-hist-dt">' + esc(pedFmt(x.effective)) + '</span>' : '') + '<span class="ci-hist-chev" aria-hidden="true">&rsaquo;</span></span></button>';
         }).join('') + '</div>'
       : '';
@@ -24834,6 +24988,39 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '<button type="button" class="btn sm" data-act="ciSumEdit" id="ciSumEditBtn" aria-expanded="false" aria-controls="ciDetails">View</button></div>' +
       histToggle + '</div></div>';
   }
+  // FHA-229: saved PDU individual team label ("Team A"), '' when none / not PDU.
+  function pduTeamLabel(r) { return r && r.subSquad && E.pduTeamOk(r.chart, r.subSquad) ? 'Team ' + r.subSquad : ''; }
+  // FHA-229: 10f optional rule for a picker prefix: PDU group selected + P.O. / Det. 1 / Det. 2 / Det. 3.
+  function tourLenOptionalFor(px, chart) {
+    var rank = '';
+    if (px === 'he') rank = (document.getElementById('heRank') || {}).value || '';
+    else if (px === 'eh') { var f = document.getElementById('ciEarlierForm'); var er = f && ciHistRecById(f.dataset.id); rank = er ? er.rank : ''; }
+    else { var cr = recAt(T) || {}; rank = cr.rank || (S.profile && S.profile.rank) || ''; }
+    return E.pduTourLenOptional(chart, rank);
+  }
+  function tourLenRuleSync(px) {
+    if (px !== 'ci' && px !== 'eh' && px !== 'he') return;
+    var inp = document.getElementById(px + 'Chart'); if (!inp) return;
+    var ck = inp.value, opt = tourLenOptionalFor(px, ck), pduOpen = false;
+    var pp = document.getElementById(px + 'Pdu'); if (pp && !pp.hidden && !ck) pduOpen = true; // PDU tapped, group not picked yet
+    if (px === 'ci') {
+      var star = document.getElementById('ciTourStar'), ol = document.getElementById('ciTourOpt');
+      if (star) star.hidden = opt; if (ol) ol.hidden = !opt;
+      var ct = document.getElementById('ciTourText'), ci = document.getElementById('ciTour');
+      if (ct && ci && !ci.value.trim()) ct.textContent = opt ? 'Not set' : ct.textContent;
+    } else {
+      var ol2 = document.getElementById(px + 'TourOpt'); if (ol2) ol2.hidden = !opt;
+    }
+    if (px === 'he') { // PDU used to hide the whole 10f block here; now only 12-/17-Hour hide the length, and PDU hides only its start time (as before)
+      var hw = document.getElementById('heTourWrap'), hf = document.getElementById('heTourField'), hs = document.getElementById('heStartField');
+      var isPdu = /^pdu/.test(ck) || pduOpen;
+      if (hw) hw.hidden = false;
+      if (hf) hf.hidden = /^(12hr|17hr)/.test(ck);
+      if (hs) hs.hidden = isPdu;
+    }
+  }
+  // FHA-229: an explicitly blank optional PDU tour length stays blank (never refilled with 8:00); everything else as before.
+  function tourLenFieldVal(r) { return r && r.tourLen === 0 && E.pduTourLenOptional(r.chart, r.rank) ? '' : E.fmtHM((r && r.tourLen) || 480); }
   function ciStartDisp(v) { var t = E.normTime(v || ''); return t ? t.replace(':', '') : (v ? String(v) : 'Not set'); }
   function chartInfoSheet() {
     closeDrawer();
@@ -24848,10 +25035,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       (ciEntered ? '<div class="profedit-head ci-det-head" id="ciDetHead"><span>Chart details</span><span class="ci-det-acts"><button type="button" class="btn sm" data-act="ciDetEdit" id="ciDetEditBtn">Edit</button><button type="button" class="btn sm" data-act="ciDetAddNew" id="ciDetAddNewBtn">Add new</button></span></div>' +
       '<div class="field ci-neweff" id="ciNewEffWrap" hidden><label for="ciNewEff">Effective date of the new chart</label><input id="ciNewEff" type="date" class="dateIn" value="' + esc(E.toISO(E.today())) + '"><div class="hint">Your current chart stays saved as an earlier chart. The new chart applies from this date on.</div><div class="err" id="ciNewEff-err"></div></div>' : '') +
       '<input type="hidden" id="ciAddMode" value="">' +
-      (ciEntered ? (function () { var ciN = r.chart ? E.chartInfo(r.chart, U()) : null, nmR = ciN ? ciN.name : (r.chart || ''); var rowR = function (k, v) { v = v == null ? '' : String(v).trim(); return '<div class="pedfrow"><span class="k">' + k + '</span>' + (v ? '<span class="v">' + esc(v) + '</span>' : '<span class="none">Not set</span>') + '</div>'; }; return '<div class="pedfull ci-ro-only" id="ciDetRO">' + rowR('Effective date', r.effective ? pedFmt(r.effective) : '') + rowR('Chart', nmR) + (E.subSquadPicks(r.chart).length ? rowR('Sub-squad', r.subSquad && E.subSquadOk(r.chart, r.subSquad) ? r.subSquad : '') : '') + (hideLen ? '' : rowR('Default tour length', r.tourLen ? E.fmtHM(r.tourLen) : '')) + rowR('Tour start time', r.tourStart ? ciStartDisp(r.tourStart) : '') + '</div>'; })() : '') +
+      (ciEntered ? (function () { var ciN = r.chart ? E.chartInfo(r.chart, U()) : null, nmR = ciN ? ciN.name : (r.chart || ''); var rowR = function (k, v) { v = v == null ? '' : String(v).trim(); return '<div class="pedfrow"><span class="k">' + k + '</span>' + (v ? '<span class="v">' + esc(v) + '</span>' : '<span class="none">Not set</span>') + '</div>'; }; return '<div class="pedfull ci-ro-only" id="ciDetRO">' + rowR('Effective date', r.effective ? pedFmt(r.effective) : '') + rowR('Chart', nmR) + (E.subSquadPicks(r.chart).length ? rowR('Sub-squad', r.subSquad && E.subSquadOk(r.chart, r.subSquad) ? r.subSquad : '') : '') + (/^pdu:/.test(r.chart || '') ? rowR('PDU team', pduTeamLabel(r)) : '') + (hideLen ? '' : rowR('Default tour length', r.tourLen ? E.fmtHM(r.tourLen) : '')) + rowR('Tour start time', r.tourStart ? ciStartDisp(r.tourStart) : '') + '</div>'; })() : '') +
       (ciEntered ? '<div class="field ci-edit-only" id="ciCurEffEdit" hidden><label for="ciCurEffIn">Effective date</label><input id="ciCurEffIn" type="date" class="dateIn" value="' + esc(r.effective || '') + '"><div class="err" id="ciCurEff-err" role="alert"></div></div>' : '') +
       '<div class="field' + (ciEntered ? ' ci-edit-only' : '') + '" data-sec="10e">' + chartPicker('ci', r.chart || '', r.subSquad || '') + '</div>' +
-      '<div id="ciTourWrap"' + (ciEntered ? ' class="ci-edit-only"' : '') + ' data-sec="10f">' + tourField('ciTour', E.fmtHM(r.tourLen || 480), 'Default tour length', 'ciStart', hideLen) +
+      '<div id="ciTourWrap"' + (ciEntered ? ' class="ci-edit-only"' : '') + ' data-sec="10f">' + tourField('ciTour', tourLenFieldVal(r), 'Default tour length', 'ciStart', hideLen) +
       '<div class="field ci-start-field"><div class="tour-sum-row ci-line"><label for="ciStart" class="ci-line-lbl">Tour start time (optional)</label><span class="ci-line-val" id="ciStartText">' + esc(ciStartDisp(r.tourStart || '')) + '</span><input id="ciStart" class="timeIn ci-line-in" inputmode="numeric" pattern="[0-9:]*" maxlength="5" autocomplete="off" placeholder="HH:MM" value="' + esc(r.tourStart || '') + '" hidden><button type="button" class="btn sm" data-act="ciStartEditToggle" id="ciStartEditBtn" aria-expanded="false">Edit</button></div></div></div>' +
       (ciEntered ? '<div class="ci-edit-only" id="ciDetEditActs" hidden><button type="button" class="btn primary" data-act="chartInfoSave" id="ciDetSaveBtn">Save</button><button type="button" class="btn" data-act="ciDetCancel" id="ciDetCancelBtn">Cancel</button></div>' : '') +
       '<div id="ciBalWrap">' + balancesHtml({ collapsible: true }) + '</div>' +
@@ -24861,7 +25048,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         '<button type="button" data-act="ciIncDefault" data-v="eot" class="' + (dm === 'eot' ? 'on' : '') + '" role="radio" aria-checked="' + (dm === 'eot') + '">OT start time</button></div></div>'; })() +
       '<div class="savefoot"><button class="btn primary block" data-act="chartInfoSave" id="ciSave" style="min-height:44px">Save chart information</button></div>', 'Chart Information');
     // FHA-190: start time is read-only text until its Edit is tapped.
-    chartHint('ci'); syncPickerPressed('ci'); tourPrev('ciTour');
+    chartHint('ci'); syncPickerPressed('ci'); tourPrev('ciTour'); tourLenRuleSync('ci');
     pedTagSheet('25'); // Chart Information page tag (beta), same pattern as Pedigree 24
   }
   // Earlier chart sub-page: tap an earlier chart under "Show earlier charts" to view it, Edit (left of X) to change it on the same page.
@@ -24877,7 +25064,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (!edit) {
       var vh = note + '<div class="pedfull ci-earlier" data-sec="25d" id="ciEarlierFull">' +
         row('Effective date', r.effective ? pedFmt(r.effective) : '') +
-        row('Chart', nm) + (E.subSquadPicks(r.chart).length ? row('Sub-squad', sub) : '') +
+        row('Chart', nm) + (E.subSquadPicks(r.chart).length ? row('Sub-squad', sub) : '') + (/^pdu:/.test(r.chart || '') ? row('PDU team', pduTeamLabel(r)) : '') +
         (hideLen ? '' : row('Default tour length', r.tourLen ? E.fmtHM(r.tourLen) : '')) +
         row('Tour start time', r.tourStart ? ciStartDisp(r.tourStart) : '') + '</div>';
       openSheet('Earlier chart', vh, 'Chart Information');
@@ -24888,13 +25075,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var h = note + '<div class="ci-earlier" data-sec="25d" id="ciEarlierForm" data-id="' + esc(r.id) + '">' +
       '<div class="field"><label for="ehEff">Effective date</label><input id="ehEff" type="date" class="dateIn" value="' + esc(r.effective || '') + '"><div class="err" id="ehEff-err" role="alert"></div></div>' +
       '<div class="field"><label>Chart</label>' + chartPicker('eh', r.chart || '', r.subSquad || '') + '<div class="err" id="ehChartErr" role="alert"></div></div>' +
-      tourField('ehTour', E.fmtHM(r.tourLen || 480), 'Default tour length', 'ehStart', hideLen) + '<div class="err" id="ehTour-err" role="alert"></div>' +
+      tourField('ehTour', tourLenFieldVal(r), 'Default tour length', 'ehStart', hideLen).replace('Default tour length</label>', 'Default tour length <span class="ci-optlbl" id="ehTourOpt" hidden>(optional)</span></label>') + '<div class="err" id="ehTour-err" role="alert"></div>' +
       '<div class="field"><label for="ehStart">Tour start time (optional)</label><input id="ehStart" class="timeIn" inputmode="numeric" pattern="[0-9:]*" maxlength="5" autocomplete="off" placeholder="HH:MM" value="' + esc(r.tourStart || '') + '"></div>' +
       '<button type="button" class="btn primary block" data-act="ciEarlierSave" data-id="' + esc(r.id) + '" id="ciEarlierSave" style="min-height:44px;margin-top:8px">Save</button>' +
       '<button type="button" class="btn block" data-act="ciEarlierCancel" data-id="' + esc(r.id) + '" id="ciEarlierCancel" style="min-height:44px;margin-top:8px">Cancel</button></div>';
     openSheet('Edit earlier chart', h, 'Chart Information');
     NAV.pending = null;
-    chartHint('eh'); syncPickerPressed('eh'); tourPrev('ehTour');
+    chartHint('eh'); syncPickerPressed('eh'); tourPrev('ehTour'); tourLenRuleSync('eh');
   }
   function ciEarlierSave(id) {
     var r = ciHistRecById(id); if (!r) return;
@@ -24907,9 +25094,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var tl = (hideLen || (tlf && tlf.hidden)) ? r.tourLen : E.parseHM(tlRaw);
     var l = E.sortHist(S.profile.assignHist || []);
     var f = Object.assign({}, r, { chart: ck, subSquad: subSquadRead('eh'), effective: eff, tourLen: tl || 0, tourStart: E.normTime(g('ehStart')) || '' });
+    if (f.tourLen === 0 && !E.pduTourLenOptional(f.chart, f.rank) && (hideLen || (tlf && tlf.hidden))) f.tourLen = r.tourLen;
     var errs = E.validateHistRec(f, l, r.id), bad = '';
     if (!ck || !E.validChartKey(ck, U())) { errs.chart = 'Pick your squad, steady RDO days, PDU team, or Flip-Flop chart'; }
-    if (!(hideLen || (tlf && tlf.hidden)) && (!tlRaw || !tl)) { errs.tourLen = 'Enter the default tour length, e.g. 8:15'; }
+    var ehOptBlank = !tlRaw && tourLenOptionalFor('eh', ck); // FHA-229
+    if (!(hideLen || (tlf && tlf.hidden)) && (!tlRaw || !tl) && !ehOptBlank) { errs.tourLen = 'Enter the default tour length, e.g. 8:15'; }
+    if (ehOptBlank) { tl = 0; delete errs.tourLen; }
+    if (ehOptBlank) f.tourLen = 0;
     if (errs.chart) { setErr('ehChartErr', errs.chart); bad = bad || errs.chart; }
     if (errs.effective) { setErr('ehEff-err', errs.effective); bad = bad || errs.effective; }
     if (errs.tourLen) { setErr('ehTour-err', errs.tourLen); bad = bad || errs.tourLen; }
@@ -24926,7 +25117,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var g = function (id) { var e = document.getElementById(id); return e ? e.value.trim() : ''; };
     // Default tour length (10F) is required whenever its field applies; it is hidden for 12-Hour and 17-Hour Tours.
     var tlf = document.getElementById('ciTourField'), tli = document.getElementById('ciTour');
-    if (tlf && tli && !tlf.hidden) {
+    var ciOptBlank = !!(tli && !tli.value.trim() && tourLenOptionalFor('ci', g('ciChart'))); // FHA-229: optional for PDU + P.O./Det. 1/2/3
+    if (tlf && tli && !tlf.hidden && !ciOptBlank) {
       var tlv = tli.value.trim();
       if (!tlv || !E.parseHM(tlv)) {
         var det0 = document.getElementById('ciDetails'); if (det0 && det0.hidden) { det0.hidden = false; var sb0 = document.getElementById('ciSumEditBtn'); if (sb0) { sb0.textContent = 'Hide'; sb0.setAttribute('aria-expanded', 'true'); } }
@@ -24941,12 +25133,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (addMode && addMode.value === '1' && rec && rec.id) {
       if (!ck || !E.validChartKey(ck, U())) return toast('Finish picking your chart option before saving');
       var neff = g('ciNewEff');
-      var tlN = E.parseHM(g('ciTour')) || rec.tourLen;
+      var tlN = ciOptBlank ? 0 : (E.parseHM(g('ciTour')) || rec.tourLen);
       var nr = Object.assign({}, rec, { id: uid(), effective: neff, chart: ck, subSquad: subSquadRead('ci'), tourLen: tlN, tourStart: E.normTime(g('ciStart')) || '' });
       var lN = E.sortHist(S.profile.assignHist || []);
       var errsN = E.validateHistRec(nr, lN, '');
       var ee = document.getElementById('ciNewEff-err'); if (ee) ee.textContent = errsN.effective || '';
       if (errsN.effective) return toast(errsN.effective);
+      if (ciOptBlank) delete errsN.tourLen;
       if (errsN.chart || errsN.tourLen) return toast(errsN.chart || errsN.tourLen);
       var lbN = {}, lbBadN = ''; C.shortLeaveTypes.forEach(function (k) { var el = document.getElementById('lb-' + k); var v = el ? el.value.trim() : ''; if (!v) return; var mn = E.parseBalanceHM(v); if (mn === null) lbBadN = C.shortLeaveLabels[k]; else lbN[k] = mn; });
       if (lbBadN) return toast(lbBadN + ' balance: use H:MM (e.g. 40:00)');
@@ -24958,12 +25151,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }
     if (rec && rec.id) {
       if (!ck || !E.validChartKey(ck, U())) return toast('Finish picking your chart option before saving');
-      var tl = E.parseHM(g('ciTour')) || rec.tourLen;
+      var tl = ciOptBlank ? 0 : (E.parseHM(g('ciTour')) || rec.tourLen);
       var effIn = document.getElementById('ciCurEffEdit'), effNew = effIn && !effIn.hidden ? g('ciCurEffIn') : rec.effective;
       var f = Object.assign({}, rec, { chart: ck, subSquad: subSquadRead('ci'), tourLen: tl, tourStart: E.normTime(g('ciStart')) || '', effective: effNew });
       var errs = E.validateHistRec(f, E.sortHist(S.profile.assignHist), rec.id);
       var efe = document.getElementById('ciCurEff-err'); if (efe) efe.textContent = (effIn && !effIn.hidden && errs.effective) || '';
       if (effIn && !effIn.hidden && errs.effective) return toast(errs.effective);
+      if (ciOptBlank) delete errs.tourLen;
       if (errs.chart || errs.tourLen) return toast(errs.chart || errs.tourLen);
       S.profile.assignHist = S.profile.assignHist.map(function (x) { return x.id === rec.id ? E.cleanHistRec(f) : x; });
       syncProfileHist();
@@ -25568,7 +25762,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var rk = '<div class="field" data-sec="10c"><label for="heRank">Rank <span class="req">*</span></label><select id="heRank" data-pf="rank"><option value="">Choose rank&hellip;</option>' +
       C.ranks.map(function (r) { return '<option value="' + r.id + '"' + (base.rank === r.id ? ' selected' : '') + '>' + esc(r.label) + '</option>'; }).join('') + '</select><div class="err" id="heRank-err"></div></div>' +
       '<div class="field" id="heRankOtherWrap"' + (base.rank === 'other' ? '' : ' hidden') + '><label for="heRankOther">Rank / title <span class="req">*</span></label><input id="heRankOther" value="' + esc(base.rankOther || '') + '" placeholder="e.g. Assistant Chief"><div class="err" id="heRankOther-err"></div></div>';
-    var pduNow = /^pdu:/.test(base.chart || ''), hideLenNow = /^(pdu|12hr|17hr):/.test(base.chart || '');
+    var pduNow = /^pdu:/.test(base.chart || ''), hideLenNow = /^(12hr|17hr):/.test(base.chart || ''); // FHA-229: PDU shows Default tour length
     openSheet(isNew ? 'New entry: promotion / transfer' : 'Edit entry',
       '<div id="histEd" data-id="' + esc(rec ? rec.id : '') + '" data-prev="' + esc(prev ? prev.id : '') + '">' +
       (prev ? '<div class="histprev" id="histPrev" data-sec="10a"><div class="hp-t">' + (isNew ? 'Your previous entry' : 'Entry before this one') + ' &middot; effective ' + esc(fmt(E.toDay(prev.effective), 'mdy')) + '</div>' + histRows(prev) + '<div class="muted" style="font-size:12.5px;margin-top:4px">' + (isNew ? 'Everything below starts as a copy. Change what\'s new (rank, command, chart or tour) and set the date it starts.' : '') + '</div></div>' : '') +
@@ -25581,17 +25775,19 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '<div class="hint">Detectives in an investigative assignment do not accrue chart time.</div></div>' +
       cmdPicker('he', base.command, { sec: '10d' }) +
       '<div class="field" data-sec="10e"><label>Chart</label>' + chartPicker('he', base.chart || '', base.subSquad || '') + '</div>' +
-      '<div id="heTourWrap" data-sec="10f"' + (pduNow ? ' hidden' : '') + '>' + tourField('heTour', E.fmtHM(base.tourLen || 480), 'Default tour length', 'heStart', hideLenNow) +
-      '<div class="field"><label for="heStart">Tour start time (optional)</label><input id="heStart" class="timeIn" inputmode="numeric" pattern="[0-9:]*" maxlength="5" autocomplete="off" placeholder="HH:MM" value="' + esc(base.tourStart || '') + '"><div class="hint">Used for every day of this entry. You can still change one day from the calendar.</div></div></div>' +
+      '<div id="heTourWrap" data-sec="10f">' + tourField('heTour', tourLenFieldVal(base), 'Default tour length', 'heStart', hideLenNow).replace('Default tour length</label>', 'Default tour length <span class="ci-optlbl" id="heTourOpt" hidden>(optional)</span></label>') +
+      '<div class="field" id="heStartField"' + (pduNow ? ' hidden' : '') + '><label for="heStart">Tour start time (optional)</label><input id="heStart" class="timeIn" inputmode="numeric" pattern="[0-9:]*" maxlength="5" autocomplete="off" placeholder="HH:MM" value="' + esc(base.tourStart || '') + '"><div class="hint">Used for every day of this entry. You can still change one day from the calendar.</div></div></div>' +
       '<div class="hdiff" id="heDiff" role="status" aria-live="polite"></div>' +
       '<button class="btn block" data-act="histBack" style="margin-top:8px">Back to Settings</button></div>' +
       '<div class="savefoot" id="heSaveFoot">' + '<button class="btn primary block" data-act="histSave" data-id="' + esc(rec ? rec.id : '') + '" id="heSave">' + (isNew ? 'Save new entry' : 'Save changes') + '</button>' + '</div>', 'Rank & assignment');
-    chartHint('he'); syncFlipChips('he'); syncPickerPressed('he'); tourPrev('heTour'); histDiffLine(); cmdChanged('he'); heInvSync();
+    chartHint('he'); syncFlipChips('he'); syncPickerPressed('he'); tourPrev('heTour'); histDiffLine(); cmdChanged('he'); heInvSync(); tourLenRuleSync('he');
   }
   function heInvSync() { var r = ((document.getElementById('heRank') || {}).value || ''), w = document.getElementById('heInvWrap'); if (w) w.hidden = !E.isDetectiveRank(r); }
+  function g2(id) { var e = document.getElementById(id); return e ? e.value.trim() : ''; }
   function readHistForm() {
     var g = function (id) { var e = document.getElementById(id); return e ? e.value.trim() : ''; }, ck = g('heChart'), tl = E.parseHM(g('heTour'));
-    if (/^pdu:/.test(ck) && !tl) tl = PDU.shifts.am.len;
+    // FHA-229: 10f is now shown for PDU, so a blank stays blank: optional (P.O./Det. 1-3) saves unset; otherwise validation asks for it.
+    if (/^pdu:/.test(ck) && !tl && g('heTour')) tl = PDU.shifts.am.len;
     return { effective: g('heEff'), rank: g('heRank'), rankOther: g('heRankOther'), command: E.cleanCommand(readCommand('he')), chart: ck, tourLen: tl || 0, tourStart: /^pdu:/.test(ck) ? '' : (E.normTime(g('heStart')) || ''), promoted: g('hePromoted'), investigative: g('heInvestigative') === '1', subSquad: subSquadRead('he') };
   }
   function histDiffLine() {
@@ -25602,6 +25798,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
   function histSave(id) {
     var f = readHistForm(), l = E.sortHist(S.profile.assignHist), errs = E.validateHistRec(f, l, id);
+    var heOptBlank = f.tourLen === 0 && !g2('heTour') && E.pduTourLenOptional(f.chart, f.rank); if (heOptBlank) delete errs.tourLen; // FHA-229
     var set = function (k, el) { var e = document.getElementById(el + '-err'); if (e) e.textContent = errs[k] || ''; var i = document.getElementById(el); if (i) i.classList.toggle('bad', !!errs[k]); };
     set('effective', 'heEff'); set('rank', 'heRank'); set('rankOther', 'heRankOther'); set('chart', 'heChart');
     if (!checkCommand('he')) return;
@@ -25808,6 +26005,14 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       t.setAttribute('aria-expanded', open ? 'true' : 'false');
       if (chev) chev.innerHTML = open ? '&#9662;' : '&#9656;';
     },
+    pduTeamPick: function (t) { // FHA-229: individual PDU team chosen (completes the chart selection)
+      var px = t.dataset.px, v = t.dataset.sub || '', inp = document.getElementById(px + 'Chart'), hid = document.getElementById(px + 'PduTeamVal'), s2 = document.getElementById(px + 'PduStep2');
+      if (!inp || !hid || !E.pduTeamOk(inp.value, v)) return;
+      hid.value = v; hid.dataset.group = inp.value;
+      if (s2) Array.prototype.forEach.call(s2.querySelectorAll('.pdusub'), function (b) { var on = b.dataset.sub === v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+      if (px === 'he') histDiffLine();
+    },
+    pduTeamBack: function (t) { pduStepShow(t.dataset.px, false); },
     subSquadPick: function (t) {
       var px = t.dataset.px, v = t.dataset.sub || '', w = document.getElementById(px + 'SubSq'), hid = document.getElementById(px + 'SubSqVal');
       if (!w || !hid) return;
@@ -25887,9 +26092,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       }
       var effK = inp.value || (k === 'pdu' ? 'pdu:' : k === '12hr' ? '12hr:' : k === '17hr' ? '17hr:' : '');
       if (px === 'onb') onbTourToggle(effK);
-      if (px === 'he') { var hw = document.getElementById('heTourWrap'), hf = document.getElementById('heTourField'); if (hw) hw.hidden = /^pdu/.test(effK); if (hf) hf.hidden = /^(pdu|12hr|17hr)/.test(effK); histDiffLine(); }
+      if (px === 'he') { histDiffLine(); } // FHA-229: 10f visibility handled by tourLenRuleSync
       if (px === 'ci') { var cw = document.getElementById('ciTourWrap'), cf = document.getElementById('ciTourField'); if (cw) cw.hidden = false; if (cf) cf.hidden = /^(12hr|17hr)/.test(effK); }
       subSquadSync(px);
+      pduPickSync(px, k);
+      tourLenRuleSync(px);
       syncHelpButtons(box);
       chartHint(px); if (px === 'onb') ui.onbChart = inp.value;
     },
@@ -26974,7 +27181,26 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     syncOpen: function () { openSheet('Calendar sync', '<div id="syncWrap" data-sec="15a">' + syncPanel() + '</div>'); },
     syncAllDay: function (t) { S.sync = Object.assign({}, S.sync || {}, { allDay: t.dataset.v === '1' }); save(true); refreshSync(); },
     syncExport: function (t) { doSyncExport(t.dataset.k); },
-    otNew: function (t) { otSheet(null, t.dataset.date); },
+    otNew: function (t) { // FHA-231: 2B "+ Log overtime" opens Page 6 Daily Entry for today with the Tour (6C) section open and the inline overtime editor expanded (not the old Page 8 sheet).
+      var iso = (t && t.dataset && t.dataset.date) || E.toISO(T), d = E.toDay(iso);
+      daySheet(d);
+      var list = document.getElementById('p6List'); if (!list) return;
+      var sec = document.getElementById('p6Sec_tour');
+      if (sec && !sec.classList.contains('open')) { var ah = sec.querySelector('.p6ah[data-act="p6Toggle"]'); if (ah) ah.click(); else sec.classList.add('open'); }
+      var blk = document.getElementById('p6OtBlock'), host = document.getElementById('otInlineDetails'), box = document.getElementById('tourBox');
+      if (!blk) return;
+      var openForm = !!(host && !host.hidden && host.dataset.open === '1' && host.querySelector('#otForm'));
+      if (!blk.hidden && openForm) { try { host.scrollIntoView({ block: 'nearest' }); } catch (x) {} return; } // day already has overtime: its inline editor is open
+      if (box && box.dataset.add !== '1' && box.dataset.rdo === '1' && !box.dataset.status) {
+        // RDO with no Day-for-day / Overtime choice yet: pick Overtime so the worked hours are saved as overtime
+        var wk = document.querySelector('#workKind [data-act="tourStatus"][data-s="work"]'); if (wk) wk.click();
+      }
+      A.p6ForceOt();
+      // keep the top of Page 6 in view (Tour 6C above the expanded overtime editor) instead of the editor scrolled to the bottom edge
+      var shT = sheetRoot.querySelector('.sheet'); if (shT) shT.scrollTop = 0;
+      requestAnimationFrame(function () { if (shT && document.getElementById('p6List')) shT.scrollTop = 0; });
+      setTimeout(function () { if (shT && document.getElementById('p6List')) shT.scrollTop = 0; }, 450);
+    },
     otEdit: function (t) {
       var e = S.overtime.filter(function (x) { return x.id === t.dataset.id; })[0]; if (!e) return;
       // Page 7 (7b): open the combined Page 6 Tour card with this overtime entry hydrated, not the old standalone overtime sheet.
@@ -27870,6 +28096,31 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     p6MoreOtToggle: function (t) {
       var box = document.getElementById('p6MoreOtBox'); if (!box) return;
       var open = box.hidden; box.hidden = !open; t.setAttribute('aria-expanded', open ? 'true' : 'false');
+    },
+    p6ForceOt: function () { // FHA-228: force-open the inline overtime editor (e.g. to record travel time at 0:00 overtime)
+      var list = document.getElementById('p6List'), blk = document.getElementById('p6OtBlock'), box = document.getElementById('tourBox');
+      if (!list || !blk) return;
+      var iso = list.dataset.iso || '';
+      var wr = (typeof readWorkedTimes === 'function') ? readWorkedTimes() : null;
+      blk.dataset.force = '1';
+      blk.hidden = false;
+      list.classList.add('p6hasot');
+      p6ForceOtDraft(iso, box, wr);
+      p6SyncSummaries();
+      var bar = document.getElementById('p6ForceOtBar'); if (bar) bar.hidden = false;
+      try { blk.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (x) {}
+    },
+    p6ForceOtHide: function () { // FHA-228: collapse a force-opened editor
+      var list = document.getElementById('p6List'), blk = document.getElementById('p6OtBlock'), host = document.getElementById('otInlineDetails');
+      if (!blk) return;
+      delete blk.dataset.force;
+      if (host) { host.innerHTML = ''; host.hidden = true; host.dataset.open = '0'; delete host.dataset.draft; }
+      blk.hidden = true;
+      if (list) list.classList.remove('p6hasot');
+      var bar = document.getElementById('p6ForceOtBar'); if (bar) bar.hidden = true;
+      if (typeof updateEnd === 'function') updateEnd(false);
+      p6SyncSummaries();
+      var btn = document.getElementById('p6ForceOtBtn'); if (btn && !btn.hidden) { try { btn.focus({ preventScroll: true }); } catch (x) {} }
     },
     p6AddOt: function () {
       var list = document.getElementById('p6List'); if (!list) return;
@@ -29178,7 +29429,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       }
     }
     if (/^st(Rank|Hire|Promo|Override)$/.test(ev.target.id)) refreshPay();
-    if (ev.target.id === 'heEff' || ev.target.id === 'heRank') { histDiffLine(); if (ev.target.id === 'heRank') heInvSync(); }
+    if (ev.target.id === 'heEff' || ev.target.id === 'heRank') { histDiffLine(); if (ev.target.id === 'heRank') { heInvSync(); tourLenRuleSync('he'); } }
     if (ev.target.id === 'otDate') { otSyncDateFrames(); otPreview(); otTravResolve(); moreDatesOnPrimaryChange(); otUseMyCmdOnDateChange(); otTypeOnDateChange(); }
     if (ev.target.id === 'otUseMyCmd') otUseMyCmdToggle(true);
     if (/^(ot|he|onb)Cmd(UAddr|Addr)$/.test(ev.target.id)) cmdChanged(ev.target.id.replace(/Cmd(UAddr|Addr)$/, ''));
@@ -29465,7 +29716,61 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     vid.setAttribute('src', src);
     try { vid.load(); } catch (e2) {}
   }
+  // FHA-232: pull-to-refresh refreshes the current page in place (no reload), so the user stays on the page / tab / subview they are on.
+  var PTR_VIEW_KEY = 'otj.ptrView';
+  var PTR_UI_KEYS = ['tab', 'calY', 'calM', 'otYear', 'payYear', 'leaveYear', 'leaveOpen', 'pdY', 'pdM', 'x15Year', 'otView', 'otScope', 'otScopeY', 'otScopeQ', 'otScopeM', 'otMonthsOpen', 'otFilter', 'otTypeFilter', 'pdFilter', 'dirQ', 'mapQ', 'dirKind', 'dirView', 'dirFuelOn', 'dirEvOn', 'dirHospOn', 'dirHospLevel1', 'dirFacilitiesOn', 'dirEvFastOnly', 'mapFocusPct', 'stMode', 'authTab'];
+  function ptrSnapView(swReload) {
+    var o = { at: Date.now(), sw: !!swReload, y: window.scrollY || document.documentElement.scrollTop || 0, ui: {} };
+    PTR_UI_KEYS.forEach(function (k) { if (ui[k] !== undefined) o.ui[k] = ui[k]; });
+    try { if (dirMap && ui.tab === 'map') { var c = dirMap.getCenter(); o.map = { lat: c.lat, lng: c.lng, z: dirMap.getZoom() }; } } catch (e) {}
+    return o;
+  }
+  function ptrSaveViewForReload() { try { sessionStorage.setItem(PTR_VIEW_KEY, JSON.stringify(ptrSnapView(true))); } catch (e) {} }
+  function ptrRestoreView() {
+    var o = null;
+    try { var raw = sessionStorage.getItem(PTR_VIEW_KEY); if (raw) sessionStorage.removeItem(PTR_VIEW_KEY); if (raw) o = JSON.parse(raw); } catch (e) { o = null; }
+    if (!o || !o.ui || !o.at || Date.now() - o.at > 120000 || Date.now() < o.at - 60000) return;
+    PTR_UI_KEYS.forEach(function (k) { if (o.ui[k] !== undefined) ui[k] = o.ui[k]; });
+    var again = function () {
+      try { if (o.map && dirMap && ui.tab === 'map') dirMap.setView([o.map.lat, o.map.lng], o.map.z, { animate: false }); } catch (e) {}
+      try { window.scrollTo(0, +o.y || 0); } catch (e) {}
+    };
+    setTimeout(again, 0); setTimeout(again, 400);
+  }
+  function ptrWithTimeout(p, ms) {
+    return new Promise(function (res) {
+      var done = false, t = setTimeout(function () { if (!done) { done = true; res('timeout'); } }, ms);
+      Promise.resolve(p).then(function () { if (!done) { done = true; clearTimeout(t); res('ok'); } }, function () { if (!done) { done = true; clearTimeout(t); res('error'); } });
+    });
+  }
+  function pullRefreshInPlace() {
+    var before = ptrSnapView(false), tab = ui.tab;
+    var jobs = [];
+    // local-only mode: re-read what is saved on this device; cloud mode: push/pull the account data
+    if (!CL.enabled) { try { S = load(); } catch (e) {} }
+    else if (cloudReady() && online()) {
+      try { jobs.push(syncNow('pull')); } catch (e) {}
+      if (tab === 'map' || tab === 'directory') { try { jobs.push(refreshDirAccess(true)); } catch (e) {} }
+    }
+    // also check for an updated app version (what the old reload did); if the new version takes over and reloads, the view is restored below
+    try {
+      if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistration && /^(https:|http:\/\/(localhost|127\.0\.0\.1))/.test(location.href)) {
+        jobs.push(navigator.serviceWorker.getRegistration().then(function (r) { return r ? r.update() : null; }).catch(function () {}));
+      }
+    } catch (e) {}
+    return Promise.all(jobs.map(function (j) { return ptrWithTimeout(j, 8000); })).then(function () {
+      try { render(); } catch (e) {}
+      try { slipReconcile(); } catch (e) {}
+      var back = function () {
+        try { if (before.map && dirMap && ui.tab === 'map') dirMap.setView([before.map.lat, before.map.lng], before.map.z, { animate: false }); } catch (e) {}
+        if (ui.tab === tab) { try { window.scrollTo(0, before.y || 0); } catch (e) {} }
+      };
+      back(); setTimeout(back, 350);
+    });
+  }
+  try { window.__otjPullRefresh = pullRefreshInPlace; window.__otjPtrSaveView = ptrSaveViewForReload; } catch (e) {}
   applyTheme(); watchTheme();
+  ptrRestoreView();
   if (CL.enabled) cloudBoot(); else { render(); slipReconcile(); }
   startBootSplash();
   setTimeout(function () { try { if (S.profile) resolveHistPcts(); } catch (e) {} }, 1500);
@@ -29474,6 +29779,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     navigator.serviceWorker.addEventListener('controllerchange', function () {
       if (swRefreshing) return;
       swRefreshing = true;
+      try { if (typeof window.__otjPtrSaveView === 'function') window.__otjPtrSaveView(); } catch (e) {} // FHA-232: come back to the same page after the update reload
       location.reload();
     });
     navigator.serviceWorker.register('sw.js').then(function (reg) { try { reg.update(); } catch (e) {} }).catch(function () {});
@@ -29486,7 +29792,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 (function () {
   if (window.__elasticBounce) return; window.__elasticBounce = true;
   var MAX = 64, K = 110, active = null;
-  // Pull down from the top of a page to refresh it (reload, which also checks for an updated version).
+  // Pull down from the top of a page to refresh it in place (re-sync + re-render; also checks for an updated version).
   var PTR_AT = 72, ptrEl = null;
   function ptrShow(pr, hide, busy) {
     if (!ptrEl) { ptrEl = document.createElement('div'); ptrEl.id = 'ptrInd'; ptrEl.setAttribute('aria-hidden', 'true'); document.body.appendChild(ptrEl); }
@@ -29496,12 +29802,20 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     ptrEl.classList.add('show'); ptrEl.classList.toggle('armed', pr >= PTR_AT || !!busy); ptrEl.classList.toggle('busy', !!busy);
     ptrEl.style.transform = 'translate(-50%,' + (busy ? 14 : y - 44) + 'px)';
   }
+  // FHA-232: refresh the current page in place (re-sync + re-render) instead of reloading, which always reopened the Calendar.
+  var ptrBusy = false;
+  function ptrDone() { ptrBusy = false; ptrShow(0, true); }
   function ptrRun() {
-    var go = function () { try { location.reload(); } catch (e) {} };
-    if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) {
-      var t = setTimeout(go, 2500);
-      navigator.serviceWorker.getRegistration().then(function (r) { return r ? r.update() : null; }).catch(function () {}).then(function () { clearTimeout(t); go(); });
-    } else go();
+    if (ptrBusy) return;
+    ptrBusy = true;
+    var fn = null;
+    try { fn = typeof window.__otjPullRefresh === 'function' ? window.__otjPullRefresh : null; } catch (e) {}
+    if (!fn) { ptrDone(); return; }
+    var cap = setTimeout(ptrDone, 10000); // never leave the indicator stuck (offline, slow network)
+    var fin = function () { clearTimeout(cap); setTimeout(ptrDone, 350); };
+    var p = null;
+    try { p = fn(); } catch (e) { p = null; }
+    Promise.resolve(p).then(fin, fin);
   }
   function rubber(d) { var a = Math.abs(d); var y = MAX * (1 - Math.exp(-a / K)); return d < 0 ? -y : y; }
   function isDoc(el) { return el === document.scrollingElement || el === document.documentElement || el === document.body; }
