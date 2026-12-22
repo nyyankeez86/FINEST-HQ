@@ -99,9 +99,18 @@ nav.tabs button[data-tab="overtime"] .tablbl{font-size:10px;font-weight:700;lett
 .ot-accrual .ot-range-now b{display:block;font-size:15px}
 .ot-accrual .ot-range-now span{font-size:11px;color:var(--muted)}
 .ot-accrual .ot-qmonths{display:block;font-size:11px;font-weight:600;color:var(--muted)}
-.ot-accrual .ot-range-tots{margin:0 0 2px}
-.ot-accrual .ot-range-tots .tot{padding:8px 6px;min-width:0}
-.ot-accrual .ot-range-tots .tot b{font-size:15px;overflow-wrap:anywhere}
+/* FHA-235: 2A condensed totals - Option 2, 3 compact inline chips (replaces the stacked Cash/Time/Total tiles and the hint line) */
+.ot-accrual .ot-range-tots.ot2a-chips{display:flex;gap:6px;margin:0}
+.ot-accrual .ot2a-chip{flex:1 1 0;min-width:0;display:flex;align-items:baseline;justify-content:center;gap:5px;height:32px;box-sizing:border-box;padding:0 6px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+.ot-accrual .ot2a-chip small{font-size:11px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:inherit;display:inline;line-height:30px;flex:0 0 auto}
+.ot-accrual .ot2a-chip b{font-size:15px;font-weight:800;color:inherit;display:inline;line-height:30px;font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1;min-width:0}
+.ot-accrual .ot2a-chip.c{background:#e6f4f1;border-color:#b7ddd6;color:#0F766E}
+.ot-accrual .ot2a-chip.t{background:#efeafc;border-color:#d3c6f5;color:#5B21B6}
+.ot-accrual .ot2a-chip.a{background:#0b1f3a;border-color:#0b1f3a;color:#fff}
+html[data-theme="dark"] .ot-accrual .ot2a-chip.c{background:#0c2f2c;border-color:#1f5a53;color:#5eead4}
+html[data-theme="dark"] .ot-accrual .ot2a-chip.t{background:#2a2150;border-color:#6D28D9;color:#c4b5fd}
+html[data-theme="dark"] .ot-accrual .ot2a-chip.a{background:#6D28D9;border-color:#6D28D9;color:#fff}
+@media (max-width:359px){.ot-accrual .ot2a-chip{padding:0 3px;gap:3px}.ot-accrual .ot2a-chip small{font-size:10px;letter-spacing:.2px}.ot-accrual .ot2a-chip b{font-size:14px}}
 .ot-accrual .travsum,.ot-accrual .ot-range-note{display:block;font-size:11px;margin:2px 2px 0;text-align:center;color:var(--muted)}
 /* r177: combined card 2h "OT by type & caps" (replaces 2h and 2i) */
 .otcombo{padding:8px 10px 6px;margin:12px 0 8px;border-radius:10px}
@@ -111,6 +120,20 @@ nav.tabs button[data-tab="overtime"] .tablbl{font-size:10px;font-weight:700;lett
 .otcombo .occhd .btn.sm{min-height:28px;min-width:44px;padding:0 10px;font-size:12px;flex:0 0 auto}
 .otcombo .occhd .otsyncnote.compact + .btn{margin-left:0}
 .otcombo .occhd > h3 + .btn{margin-left:auto}
+/* FHA-234: 2h collapsible header. The toggle button covers the whole header bar (title left, chevron right); the sync note and Edit sit above it on the right. */
+.otcombo .occhd{position:relative;min-height:36px}
+.otcombo .occtog{position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;margin:0;padding:0;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+.otcombo.closed{padding-top:6px;padding-bottom:6px}
+.otcombo.closed .occhd{margin:0}
+.otcombo.open .occhd{padding-right:26px}
+.otcombo .occhd .otsyncnote.compact,.otcombo .occhd #otCapEditBtn{position:relative;z-index:2}
+.otcombo.open .occhd .otsyncnote.compact{margin-left:auto}
+.otcombo.open .occhd > .occtog + #otCapEditBtn{margin-left:auto}
+.otcombo .occhd .occchev{flex:0 0 auto;display:inline-block;width:1em;text-align:center;color:var(--muted,#64748b);font-size:15px;line-height:1;transition:transform .16s ease}
+.otcombo.open .occhd .occchev{transform:rotate(180deg)}
+.otcombo .occtog:focus-visible{outline:2px solid #1d4ed8;outline-offset:2px;border-radius:6px}
+html[data-theme="dark"] .otcombo .occhd .occchev{color:#cbd5e1}
+html[data-theme="dark"] .otcombo .occtog:focus-visible{outline-color:#93c5fd}
 .otcombo .occscope{margin:0 0 2px;font-size:11px;color:var(--muted)}
 .ocb{padding:6px 0;border-top:1px solid var(--line)}
 .ocb:first-of-type{border-top:1px solid var(--line)}
@@ -1557,7 +1580,7 @@ html[data-theme="dark"] .sheet-bg{background:rgba(0,0,0,.72)}
 html[data-theme="dark"] .sheet .grab::before{background:#4b5568}
 html[data-theme="dark"] #toast{background:#0b1220;color:#fff}
 html[data-theme="dark"] .paycard,.balrow input,.field input,.field select,.field textarea,.timeIn,.tourIn{background:var(--input-bg);color:var(--ink);border-color:var(--line)}
-html[data-theme="dark"] .ot-accrual .ot-mcol,.ot-accrual .ot-range-note,.muted,.hint{color:var(--muted)}
+html[data-theme="dark"] .ot-accrual .ot-mcol,.muted,.hint{color:var(--muted)}
 html[data-theme="dark"] .leaflet-popup-content-wrapper,html[data-theme="dark"] .leaflet-popup-tip{background:var(--card);color:var(--ink)}
 html[data-theme="dark"] .leaflet-bar a,html[data-theme="dark"] .leaflet-control-zoom a,html[data-theme="dark"] .leaflet-control{background:var(--card);color:var(--ink);border-color:var(--line)}
 html[data-theme="dark"] .leaflet-bar a:hover{background:var(--soft)}
@@ -2537,6 +2560,48 @@ html[data-theme="dark"] .workkind .wkq{color:var(--ink,#e8eef6)}
 html[data-theme="dark"] .ot7b-pop .hd,html[data-theme="dark"] .ot7b-pop .opt small{color:var(--muted,#9aa8bc)}
 html[data-theme="dark"] .ot7b-pop .opt.def{background:#2a3648;color:var(--ink,#e8eef6)}
 html[data-theme="dark"] .ot7b-pop .opt .ck{color:var(--ink,#e8eef6)}
+
+/* FHA-236: 2B "+ Log overtime" opens Page 6 with a blank "Select date" picker up top first; the rest of Page 6 shows once a date is picked. */
+.ot2b-card{background:var(--card,#fff);border:1px solid var(--line,#cfd6e2);border-radius:14px;padding:12px;margin:0 0 12px;box-sizing:border-box;max-width:100%}
+.ot2b-lbl{display:block;font-size:13px;font-weight:800;letter-spacing:.3px;text-transform:uppercase;color:var(--navy,#0b1f3a);margin:0 0 6px}
+.ot2b-card input[type="date"].ot2b-in{display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;min-height:48px;height:48px;padding:0 12px;border:2px solid #2563eb;border-radius:12px;background:#fff;color:#0f172a;font:inherit;font-size:17px;font-weight:700;text-align:left;-webkit-appearance:none;appearance:none}
+.ot2b-card input[type="date"].ot2b-in::-webkit-date-and-time-value,.ot2b-card input[type="date"].ot2b-in::-webkit-datetime-edit{text-align:left;margin:0;padding:0;color:inherit}
+.ot2b-quick{display:flex;gap:8px;margin-top:10px}
+.ot2b-pill{flex:0 0 auto;min-height:36px;padding:0 16px;border-radius:999px;border:1px solid #94a3b8;background:#eef2f7;color:#0b1f3a;font:inherit;font-size:14px;font-weight:700;cursor:pointer;touch-action:manipulation}
+.ot2b-pill.on{background:#0b1f3a;border-color:#0b1f3a;color:#fff}
+.ot2b-hint{margin:10px 0 0;font-size:13.5px;line-height:1.35;color:#334155;font-weight:600}
+.ot2b-wait{margin:18px 4px 0;padding:18px 14px;border:1px dashed #94a3b8;border-radius:14px;text-align:center;font-size:15px;font-weight:700;color:#1e293b;background:#f8fafc}
+html[data-theme="dark"] .ot2b-card{background:#151c27;border-color:#3b4a61}
+html[data-theme="dark"] .ot2b-lbl{color:#e8eef6}
+html[data-theme="dark"] .ot2b-card input[type="date"].ot2b-in{background:#0f141c;color:#f1f5f9;border-color:#60a5fa;-webkit-text-fill-color:#f1f5f9}
+html[data-theme="dark"] .ot2b-card input[type="date"].ot2b-in::-webkit-datetime-edit,html[data-theme="dark"] .ot2b-card input[type="date"].ot2b-in::-webkit-datetime-edit-fields-wrapper,html[data-theme="dark"] .ot2b-card input[type="date"].ot2b-in::-webkit-date-and-time-value{color:#f1f5f9;-webkit-text-fill-color:#f1f5f9}
+html[data-theme="dark"] .ot2b-pill{background:#232b38;border-color:#64748b;color:#e8eef6}
+html[data-theme="dark"] .ot2b-pill.on{background:#60a5fa;border-color:#60a5fa;color:#0b1220}
+html[data-theme="dark"] .ot2b-hint{color:#cbd5e1}
+html[data-theme="dark"] .ot2b-wait{background:#151c27;border-color:#64748b;color:#e8eef6}
+.ot2b-inwrap{position:relative}
+.ot2b-ph{display:none}
+/* WebKit (iOS / Safari) draws today's date inside an empty date input; while no date is picked, hide that text and show a mm/dd/yyyy placeholder instead. */
+.ot2b-inwrap.blank input[type="date"].ot2b-in,.ot2b-inwrap.blank input[type="date"].ot2b-in::-webkit-datetime-edit,.ot2b-inwrap.blank input[type="date"].ot2b-in::-webkit-datetime-edit-fields-wrapper,.ot2b-inwrap.blank input[type="date"].ot2b-in::-webkit-date-and-time-value,.ot2b-inwrap.blank input[type="date"].ot2b-in::-webkit-datetime-edit-text,.ot2b-inwrap.blank input[type="date"].ot2b-in::-webkit-datetime-edit-month-field,.ot2b-inwrap.blank input[type="date"].ot2b-in::-webkit-datetime-edit-day-field,.ot2b-inwrap.blank input[type="date"].ot2b-in::-webkit-datetime-edit-year-field{color:transparent!important;-webkit-text-fill-color:transparent!important}
+.ot2b-inwrap.blank .ot2b-ph{display:block;position:absolute;left:14px;top:50%;transform:translateY(-50%);pointer-events:none;font-size:17px;font-weight:700;color:#0f172a}
+html[data-theme="dark"] .ot2b-inwrap.blank .ot2b-ph{color:#f1f5f9}
+
+
+/* FHA-237: stop the screen shifting left/right on sideways or diagonal finger drags (iOS Safari / WKWebView, Android Chrome).
+   Locks sideways overscroll on the page and every scroll container / sheet / drawer, and limits normal dragging to vertical panning.
+   Intentional horizontal gestures are re-enabled below (their own touch-action). No swipe-to-change-page is added. */
+html,body{overscroll-behavior-x:none}
+html{width:100%;max-width:100%;overflow-x:hidden}
+body{width:100%;max-width:100%;overflow-x:clip}
+.sheet,#drawerRoot .drawer,#drawerRoot .dscroll,.cfm,.sugpop .sugcard,.mcal,#vdirPdfStage,#vlistWrap,#vlistList,.nearest-panel.map-mode,.nearest-panel.list-mode,.nearest-panel.list-mode #nearestFuelList,.otanbody,#otSlipPages,#sugAttachStage,.frwrap,.pdimpbody,.pdfmenu,.payban-menu,.daysel-list,.pdvlist,.cmdlist,.acdrop,#vdirPdfResults,.map-cover,#nearestFuelList,.sigmodal-sheet,.supmodal-sheet,.sector-opts .sector-chips,.nearest-panel.list-mode .nearest-chiprow,.pdimptblwrap{overscroll-behavior-x:none}
+html,body,#app,#view,main,#drawerRoot .drawer,#drawerRoot .dscroll,#vlistWrap,#vlistList,.otanbody{touch-action:pan-y}
+.sheet{touch-action:pan-y pinch-zoom}
+/* FHA-237: keep intentional horizontal gestures working */
+#dirMap,.leaflet-container{touch-action:none}
+.swrow,.sheet .swrow{touch-action:pan-x pan-y}
+.sector-opts .sector-chips,.nearest-panel.list-mode .nearest-chiprow,.nearest-chiprow,.pdimptblwrap{touch-action:pan-x pan-y}
+#sugAttachStage,#vdirPdfStage,#otSlipPages{touch-action:pan-x pan-y pinch-zoom}
+.sigpad canvas,.sfimgwrap,.sfh{touch-action:none}
 
 </style>
 <style id="testBarOffset">:root{--safe-top:calc(env(safe-area-inset-top, 0px) + 4px) !important}
@@ -10994,8 +11059,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   try { E.otStamp(S, Date.now()); } catch (e) {} // r176: baseline for OT guideline sync (no timestamp change on an untouched install)
   var T = E.today(), tp = E.parts(T);
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-test-7cf8205c553b'; }
-  var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, payOpen: {}, calPeek: null, calPeekPicker: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
+  function buildTag() { return 'Build r180 · patrol-test-6b2afd420875'; }
+  var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, otCatOpen: false, payOpen: {}, calPeek: null, calPeekPicker: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
   function msgVerifiedHtml() {
@@ -11303,8 +11368,15 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }
     function cls(u) { return u ? (u.over ? ' over' : u.near ? ' near' : '') : ''; }
     var ym = mk.split('-'), monLab = (MONTHS[+ym[1] - 1] || '') + ' ' + ym[0];
-    var html = '<div class="card otcombo" data-sec="2h" id="otTypeTotals"><div class="occhd"><h3>OT by category &amp; caps</h3>' + otSyncNoteCompactHtml() +
-      '<button type="button" class="btn sm" data-act="otCapsSetup" data-month="' + esc(mk) + '" id="otCapEditBtn">Edit</button></div>';
+    // FHA-234: 2h starts collapsed (slim header + chevron) and expands on tap; ui.otCatOpen keeps the state across in-tab re-renders.
+    var catOpen = ui.otCatOpen === true;
+    var html = '<div class="card otcombo' + (catOpen ? ' open' : ' closed') + '" data-sec="2h" id="otTypeTotals" data-open="' + (catOpen ? '1' : '0') + '"><div class="occhd" data-act="otCatToggle">' +
+      '<button type="button" class="occtog" id="otCatToggle" data-act="otCatToggle" aria-expanded="' + (catOpen ? 'true' : 'false') + '" aria-controls="otCatBody"><h3>OT by category &amp; caps</h3>' +
+      '<span class="occchev" aria-hidden="true">&#9662;</span></button>' +
+      (catOpen ? otSyncNoteCompactHtml() +
+      '<button type="button" class="btn sm" data-act="otCapsSetup" data-month="' + esc(mk) + '" id="otCapEditBtn">Edit</button>' : '') + '</div>';
+    if (!catOpen) return html + '</div>';
+    html += '<div class="otcatbody" id="otCatBody">';
     if (ui.otScope !== 'month') html += '<div class="occscope" id="otCapScope">Caps and bars: ' + esc(monLab) + '</div>';
     html += '<div id="otCapUsage" data-month="' + esc(mk) + '">';
     rows.forEach(function (row) {
@@ -11325,7 +11397,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         '<button type="button" class="btn primary sm" data-act="otCapsSetup" data-month="' + esc(mk) + '" id="otCapEnterBtn">Enter guidelines</button>' +
         (prev ? '<button type="button" class="btn sm" data-act="otCapCopyLast" data-month="' + esc(mk) + '" id="otCapCopyBtn">Copy last month</button>' : '') + '</div>';
     }
-    return html + '</div></div>';
+    return html + '</div></div></div>';
   }
   function otCapMonthKey() {
     // r176: the caps have no stepper of their own; since r177 they sit on the combined 2h card and follow the period chosen in card 2a.
@@ -11621,6 +11693,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (ui.tab === 'lookup') { ui.tab = 'schedule'; }
     if (ui.tab === 'pay') { ui.tab = 'overtime'; ui.otView = 'pay'; }
     if (ui.tab === 'paidDetail' && !showPaidDetailOn()) { ui.tab = 'overtime'; }
+    if (ui.tab !== 'overtime') ui.otCatOpen = false; // FHA-234: 2h starts collapsed again when the user comes back to the Overtime tab
     var pdTabBtn = document.querySelector('nav.tabs button[data-tab="paidDetail"]');
     if (pdTabBtn) pdTabBtn.hidden = !showPaidDetailOn();
     Array.prototype.forEach.call(document.querySelectorAll('nav.tabs button'), function (b) { b.classList.toggle('on', b.dataset.tab === ui.tab); b.setAttribute('aria-current', b.dataset.tab === ui.tab ? 'page' : 'false'); });
@@ -13019,7 +13092,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
   function otAccrualHtml() {
     ensureOtScope();
-    var scope = ui.otScope, po = payOpts(), range, title, sub = '', nav, list, s, note;
+    var scope = ui.otScope, po = payOpts(), range, title, sub = '', nav, list, s;
     var scopes = [
       { id: 'period', lab: 'OT period' },
       { id: 'month', lab: 'Month' },
@@ -13054,7 +13127,6 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     } else {
       nav = '<div class="yearsel ot-range-nav"><button type="button" class="navbtn" data-act="otScopeStep" data-dir="-1" aria-label="Previous ' + scope + '">&lsaquo;</button><b>' + title + (sub ? '<span class="ot-qmonths">' + sub + '</span>' : '') + '</b><button type="button" class="navbtn" data-act="otScopeStep" data-dir="1" aria-label="Next ' + scope + '">&rsaquo;</button></div>';
     }
-    note = 'by date worked \u00b7 caps count cash OT only \u00b7 travel not counted toward OT caps \u00b7 ' + payMdNum(range.start) + '\u2013' + payMdNum(range.end);
     var monthsHtml = '', openMonths;
     if (scope === 'quarter' || scope === 'year') {
       openMonths = ui.otMonthsOpen !== false;
@@ -13068,13 +13140,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       }
     }
     return '<div class="ot-accrual" data-sec="2a">' + seg + nav +
-      '<div class="tot-row ot-range-tots">' +
-        '<div class="tot"><small>Cash</small><b>' + hrs(s.cashHours) + '</b></div>' +
-        '<div class="tot"><small>Time</small><b>' + hrs(s.timeHours) + '</b></div>' +
-        '<div class="tot"><small>Total</small><b>' + hrs(s.totalHours) + '</b></div>' +
+      '<div class="ot-range-tots ot2a-chips" role="group" aria-label="Cash, Time, and Total hours">' +
+        '<div class="ot2a-chip c"><small>Cash</small><b>' + hrs(s.cashHours) + '</b></div>' +
+        '<div class="ot2a-chip t"><small>Time</small><b>' + hrs(s.timeHours) + '</b></div>' +
+        '<div class="ot2a-chip a"><small>Total</small><b>' + hrs(s.totalHours) + '</b></div>' +
       '</div>' +
       monthsHtml +
-      '<div class="ot-range-note">' + note + '</div></div>' +
+      '</div>' +
       otTypeTotalsHtml(list);
   }
   function viewOvertime() {
@@ -17445,8 +17517,100 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (prev && prev.fn) { NAV.cur = { key: '' }; prev.node = null; sheetRoot.innerHTML = '<div></div>'; prev.fn(); syncNearestBtn(); return; }
     closeAll();
   }
-  function closeAll() { if (dayGGuard(closeAll)) return; DAYG = null; asgAskAfterSave = null; closeHelp(); abandonPasswordRecovery(); NAV.stack = []; NAV.cur = null; sheetRoot.innerHTML = ''; syncNearestBtn(); syncBodyScrollLock(); }
+  function closeAll() { if (dayGGuard(closeAll)) return; DAYG = null; asgAskAfterSave = null; closeHelp(); abandonPasswordRecovery(); NAV.stack = []; NAV.cur = null; sheetRoot.innerHTML = ''; OT2B = null; syncNearestBtn(); syncBodyScrollLock(); }
 
+  // ---------- FHA-236: 2B "+ Log overtime" -> Page 6 with a blank date picker first ----------
+  var OT2B = null; // { iso: '' until a date is picked, keys: {navKey: 1} of the Page 6 days shown in this 2B flow }
+  function ot2bCardHtml(iso, blank) {
+    var today = E.toISO(T), yest = E.toISO(T - 1);
+    return '<div class="ot2b-card" id="ot2bCard" data-sec="2b">' +
+      '<label class="ot2b-lbl" for="ot2bDate">Select date</label>' +
+      '<div class="ot2b-inwrap' + (blank ? ' blank' : '') + '"><input type="date" id="ot2bDate" class="ot2b-in" value="' + esc(blank ? '' : (iso || '')) + '" aria-label="Select date">' +
+      (blank ? '<span class="ot2b-ph" aria-hidden="true">mm/dd/yyyy</span>' : '') + '</div>' +
+      '<div class="ot2b-quick" role="group" aria-label="Quick dates">' +
+        '<button type="button" class="ot2b-pill' + (!blank && iso === today ? ' on' : '') + '" data-act="ot2bQuick" data-off="0" aria-pressed="' + (!blank && iso === today ? 'true' : 'false') + '">Today</button>' +
+        '<button type="button" class="ot2b-pill' + (!blank && iso === yest ? ' on' : '') + '" data-act="ot2bQuick" data-off="-1" aria-pressed="' + (!blank && iso === yest ? 'true' : 'false') + '">Yesterday</button>' +
+      '</div>' +
+      (blank ? '<p class="ot2b-hint" id="ot2bHint">Pick the day you worked overtime to open that day\u2019s Daily Entry.</p>' : '<p class="ot2b-hint" id="ot2bHint">Change the date to log overtime on a different day.</p>') +
+      '</div>';
+  }
+  function ot2bGate() {
+    var prevKeys = (OT2B && OT2B.keys) || {}; prevKeys['day|ot2b'] = 1; // clearing the date: earlier days of this 2B flow stay out of the back history
+    OT2B = { iso: '', keys: prevKeys };
+    DAYG = null;
+    openSheet('Log overtime', ot2bCardHtml('', true) + '<div class="ot2b-wait" id="ot2bWait">Select a date above to continue.</div>');
+    var sh = sheetRoot.querySelector('.sheet'); if (sh) sh.classList.add('p6sheet', 'ot2b-gate');
+    var head = sheetRoot.querySelector('.sheet .shead'); if (head && !head.dataset.sec) head.dataset.sec = '6';
+    ot2bTrimStack();
+  }
+  ot2bGate = navable('day', ot2bGate, function () { return 'ot2b'; });
+  // keep Back / X from stepping through the blank gate or earlier dates picked in this 2B flow
+  function ot2bTrimStack() {
+    if (!OT2B || !NAV.stack) return;
+    NAV.stack = NAV.stack.filter(function (n) { return !(n && OT2B && OT2B.keys[String(n.key || '')]); });
+    if (NAV.cur && OT2B) OT2B.keys[String(NAV.cur.key || '')] = 1;
+    // the header was drawn before the trim: drop the stray back button when nothing is left under this page
+    if (!NAV.stack.length) {
+      var bb = sheetRoot.querySelector('.sheet .shead #sheetBack'); if (bb) bb.remove();
+      var xs = sheetRoot.querySelector('.sheet.sub'); if (xs) xs.classList.remove('sub');
+      var xb = sheetRoot.querySelector('.sheet .shead .x[aria-label="Close and go back"]'); if (xb) xb.setAttribute('aria-label', 'Close');
+    }
+  }
+  // switching dates (or clearing the date) drops unsaved edits made on the previous date
+  function ot2bDropUnsaved() {
+    if (!DAYG) return;
+    try {
+      var snap = JSON.parse(DAYG.snapS);
+      Object.keys(S).forEach(function (k) { if (!(k in snap)) delete S[k]; });
+      Object.keys(snap).forEach(function (k) { S[k] = snap[k]; });
+    } catch (e) {}
+    DAYG = null;
+  }
+  // FHA-231 behavior: Tour (6C) open and the inline overtime editor expanded, top of Page 6 in view
+  function ot2bExpand231() {
+    var list = document.getElementById('p6List'); if (!list) return;
+    var sec = document.getElementById('p6Sec_tour');
+    if (sec && !sec.classList.contains('open')) { var ah = sec.querySelector('.p6ah[data-act="p6Toggle"]'); if (ah) ah.click(); else sec.classList.add('open'); }
+    var blk = document.getElementById('p6OtBlock'), host = document.getElementById('otInlineDetails'), box = document.getElementById('tourBox');
+    var shT = sheetRoot.querySelector('.sheet');
+    if (blk) {
+      var openForm = !!(host && !host.hidden && host.dataset.open === '1' && host.querySelector('#otForm'));
+      if (!(!blk.hidden && openForm)) { // otherwise the day already has overtime: its inline editor is open
+        if (box && box.dataset.add !== '1' && box.dataset.rdo === '1' && !box.dataset.status) {
+          // RDO with no Day-for-day / Overtime choice yet: show the prompt (FHA-236 keeps it visible) and pick Overtime so the worked hours are saved as overtime
+          var wk = document.querySelector('#workKind [data-act="tourStatus"][data-s="work"]'); if (wk) wk.click();
+        }
+        A.p6ForceOt();
+      }
+      var wkBox = document.getElementById('workKind'); if (wkBox && box && box.dataset.rdo === '1') wkBox.hidden = false;
+    }
+    if (shT) shT.scrollTop = 0;
+    requestAnimationFrame(function () { if (shT && document.getElementById('p6List')) shT.scrollTop = 0; });
+    setTimeout(function () { if (shT && document.getElementById('p6List')) shT.scrollTop = 0; }, 450);
+  }
+  function ot2bOpenDay(iso) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(iso || '')) return;
+    if (!OT2B) OT2B = { iso: '', keys: {} };
+    if (OT2B.iso !== iso) ot2bDropUnsaved();
+    OT2B.iso = iso;
+    daySheet(E.toDay(iso));
+    ot2bTrimStack();
+    ot2bExpand231();
+  }
+  // called at the end of every daySheet render: put the 2B date picker back on top (Page 6 re-renders itself on tour changes)
+  function ot2bDecorate(d) {
+    if (!OT2B || !OT2B.iso) return;
+    var key = NAV.cur ? String(NAV.cur.key || '') : '';
+    if (key.indexOf('day|') !== 0) return;
+    var sh = sheetRoot.querySelector('.sheet'), list = document.getElementById('p6List');
+    if (!sh || !list) return;
+    var iso = E.toISO(d); OT2B.iso = iso;
+    var old = document.getElementById('ot2bCard'); if (old) old.remove();
+    var bar = sh.querySelector('.sbar'); if (!bar) return;
+    bar.insertAdjacentHTML('afterend', ot2bCardHtml(iso, false));
+    OT2B.keys[key] = 1;
+    ot2bTrimStack(); // FHA-236: Page 6 re-renders (tour changes etc.) must not bring the back button back
+  }
   function daySheet(d, sheetOpts) {
     sheetOpts = sheetOpts || {};
     dayGuardBegin(d);
@@ -17530,6 +17694,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       if (primOt && !(hostH && hostH.dataset.open === '1' && hostH.querySelector('#otForm'))) otInlineOpen(primOt); // updateEnd() may already have opened it; don't toggle it closed
     }
     p6SyncSummaries();
+    ot2bDecorate(d); // FHA-236
   }
   // r196: always-visible "Save" in the Day sheet header, directly left of the X (the .sbar header is position:sticky, so it stays pinned while the sheet scrolls).
   function dayHeadSaveAdd(d) {
@@ -22932,6 +23097,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function otSeedNote(e) { return !!(e && (e.linkedTour || e.linkedEnd || e.linkedEntry) && OT_SEED_NOTES.indexOf(String(e.notes || '').trim()) >= 0); }
   function otNotesToSave(entry) { var v = ((document.getElementById('otNotes') || {}).value || '').trim(); return v === '' && otSeedNote(entry) ? entry.notes : v; }
 
+  document.addEventListener('change', function (ev) { // FHA-236: 2B date picker
+    var t = ev.target; if (!t || t.id !== 'ot2bDate' || !OT2B) return;
+    var v = String(t.value || '');
+    if (!v) { if (OT2B.iso) { ot2bDropUnsaved(); ot2bGate(); } return; }
+    if (v === OT2B.iso && document.getElementById('p6List')) return;
+    ot2bOpenDay(v);
+  });
   document.addEventListener('change', function (ev) {
     var t = ev.target; if (!t || !t.id || !/^(he|ci|eh)SubSqSel$/.test(t.id)) return;
     var px = t.id.slice(0, 2), hid = document.getElementById(px + 'SubSqVal'), inp = document.getElementById(px + 'Chart');
@@ -26174,8 +26346,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       render();
     },
     calPeekBack: function () { ui.calPeek = null; ui.calPeekPicker = false; render(); },
-    day: function (t) { var d = +t.dataset.d, iso = E.toISO(d); if (E.dayHasEntries(S, iso) && !E.dayOnlyPaidDetail(S, iso)) daySummary(d); else daySheet(d); }, // r180: a paid detail alone never replaces page 6
-    dayEdit: function (t) { daySheet(+t.dataset.d, { addEntry: t.dataset.add === '1', entryId: t.dataset.eid || '', collapseTour: t.dataset.collapseTour === '1' }); var f = t.dataset.focus, el = f === 'paid' ? document.getElementById('pdSec') : f === 'asg' ? document.getElementById('asgBox') : f === 'note' ? document.getElementById('lvNote') : document.getElementById('dayEntry'); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'start' }); if (f === 'paid') pdSheet(E.toISO(+t.dataset.d)); },
+    day: function (t) { OT2B = null; var d = +t.dataset.d, iso = E.toISO(d); if (E.dayHasEntries(S, iso) && !E.dayOnlyPaidDetail(S, iso)) daySummary(d); else daySheet(d); }, // r180: a paid detail alone never replaces page 6
+    dayEdit: function (t) { OT2B = null; daySheet(+t.dataset.d, { addEntry: t.dataset.add === '1', entryId: t.dataset.eid || '', collapseTour: t.dataset.collapseTour === '1' }); var f = t.dataset.focus, el = f === 'paid' ? document.getElementById('pdSec') : f === 'asg' ? document.getElementById('asgBox') : f === 'note' ? document.getElementById('lvNote') : document.getElementById('dayEntry'); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'start' }); if (f === 'paid') pdSheet(E.toISO(+t.dataset.d)); },
     lenToggle: function () {
       var b = document.getElementById('dayLenBox'), tg = document.getElementById('lenToggle'), i = document.getElementById('dayLen'); if (!b) return;
       var open = b.hidden; b.hidden = !open; tg.textContent = open ? 'Use my regular tour length' : 'Change tour length'; tg.setAttribute('aria-expanded', String(open));
@@ -26921,7 +27093,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       closePrevDrop(t);
     },
     dirBoxToggle: function () { setDirBoxOpen(!(document.getElementById('dirBox') && document.getElementById('dirBox').dataset.dirOpen === '1')); },
-    leaveGo: function () { var v = document.getElementById('lnDate').value; if (v) daySheet(E.toDay(v)); },
+    leaveGo: function () { OT2B = null; var v = document.getElementById('lnDate').value; if (v) daySheet(E.toDay(v)); },
     tourPick: function (t) { var i = document.getElementById(t.dataset.for); i.value = t.dataset.v; tourPrev(i.id); if (i.id === 'dayLen') { autoEndFromStart('dayStart', 'dayEnd', 'workedStartDate', 'workedEndDate'); pduKeep(); updateEnd(true); } },
     x15Open: function (t) { x15Sheet(t && t.dataset && t.dataset.y ? +t.dataset.y : ui.x15Year); },
     x15Year: function (t) { x15Sheet(ui.x15Year + +t.dataset.dir); },
@@ -27183,27 +27355,14 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     syncOpen: function () { openSheet('Calendar sync', '<div id="syncWrap" data-sec="15a">' + syncPanel() + '</div>'); },
     syncAllDay: function (t) { S.sync = Object.assign({}, S.sync || {}, { allDay: t.dataset.v === '1' }); save(true); refreshSync(); },
     syncExport: function (t) { doSyncExport(t.dataset.k); },
-    otNew: function (t) { // FHA-231: 2B "+ Log overtime" opens Page 6 Daily Entry for today with the Tour (6C) section open and the inline overtime editor expanded (not the old Page 8 sheet).
-      var iso = (t && t.dataset && t.dataset.date) || E.toISO(T), d = E.toDay(iso);
-      daySheet(d);
-      var list = document.getElementById('p6List'); if (!list) return;
-      var sec = document.getElementById('p6Sec_tour');
-      if (sec && !sec.classList.contains('open')) { var ah = sec.querySelector('.p6ah[data-act="p6Toggle"]'); if (ah) ah.click(); else sec.classList.add('open'); }
-      var blk = document.getElementById('p6OtBlock'), host = document.getElementById('otInlineDetails'), box = document.getElementById('tourBox');
-      if (!blk) return;
-      var openForm = !!(host && !host.hidden && host.dataset.open === '1' && host.querySelector('#otForm'));
-      if (!blk.hidden && openForm) { try { host.scrollIntoView({ block: 'nearest' }); } catch (x) {} return; } // day already has overtime: its inline editor is open
-      if (box && box.dataset.add !== '1' && box.dataset.rdo === '1' && !box.dataset.status) {
-        // RDO with no Day-for-day / Overtime choice yet: pick Overtime so the worked hours are saved as overtime
-        var wk = document.querySelector('#workKind [data-act="tourStatus"][data-s="work"]'); if (wk) wk.click();
-      }
-      A.p6ForceOt();
-      // keep the top of Page 6 in view (Tour 6C above the expanded overtime editor) instead of the editor scrolled to the bottom edge
-      var shT = sheetRoot.querySelector('.sheet'); if (shT) shT.scrollTop = 0;
-      requestAnimationFrame(function () { if (shT && document.getElementById('p6List')) shT.scrollTop = 0; });
-      setTimeout(function () { if (shT && document.getElementById('p6List')) shT.scrollTop = 0; }, 450);
+    otNew: function (t) { // FHA-231 + FHA-236: 2B "+ Log overtime" opens Page 6 with a blank "Select date" picker up top first (no date pre-selected, rest of Page 6 hidden);
+      // once a date is picked, that day opens with the Tour (6C) section open and the inline overtime editor expanded (FHA-231 behavior).
+      if (t && t.dataset && t.dataset.date) { OT2B = { iso: '', keys: {} }; ot2bOpenDay(t.dataset.date); return; }
+      ot2bGate();
     },
+    ot2bQuick: function (t) { if (!OT2B) OT2B = { iso: '', keys: {} }; ot2bOpenDay(E.toISO(T + (+t.dataset.off || 0))); },
     otEdit: function (t) {
+      OT2B = null;
       var e = S.overtime.filter(function (x) { return x.id === t.dataset.id; })[0]; if (!e) return;
       // Page 7 (7b): open the combined Page 6 Tour card with this overtime entry hydrated, not the old standalone overtime sheet.
       if (document.getElementById('daySum')) {
@@ -27850,6 +28009,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       } else if (ui.otScope === 'year') ui.otScopeY += dir;
       render();
     },
+    otCatToggle: function () { var had = document.activeElement && document.activeElement.id === 'otCatToggle'; ui.otCatOpen = !(ui.otCatOpen === true); render(); if (had) { var b = document.getElementById('otCatToggle'); if (b && b.focus) { try { b.focus({ preventScroll: true }); } catch (e) { b.focus(); } } } }, // FHA-234
     otMonthsToggle: function () { ui.otMonthsOpen = ui.otMonthsOpen === false; render(); },
     otToggle: function (t) { otToggleCollapse(t.dataset.k, t.dataset.v); render(); },
     otSelMode: function () { ui.otSel = !ui.otSel; if (!ui.otSel) ui.otSelIds = {}; render(); },
