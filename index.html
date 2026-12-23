@@ -918,6 +918,8 @@ html[data-theme="dark"] .pdupanel .pdusteptitle{color:var(--ink)}
 .pay-ot-tile b.pay-tile-long{font-size:15px;white-space:nowrap;overflow-wrap:normal}
 .pay-carry-note{margin-top:6px;font-size:12px;color:var(--muted);line-height:1.35;overflow-wrap:anywhere}
 .carrytag{color:#92400e;font-weight:700}html[data-theme="dark"] .carrytag{color:#fde68a}
+/* FHA-250 follow-up: the "carried from ..." caption on 2c overtime rows is bright red in light and dark mode */
+.item.otitem.ot2c .carrytag,html[data-theme="dark"] .item.otitem.ot2c .carrytag{color:#FF0000}
 [data-sec="3a"] .tot-row{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
 [data-sec="3a"] .tot{padding:4px 5px 5px;border-radius:8px;min-width:0}
 [data-sec="3a"] .tot small{font-size:9px;letter-spacing:.2px;line-height:1.2}
@@ -11371,7 +11373,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   try { E.otStamp(S, Date.now()); } catch (e) {} // r176: baseline for OT guideline sync (no timestamp change on an untouched install)
   var T = E.today(), tp = E.parts(T);
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-4a8c82fce862'; }
+  function buildTag() { return 'Build r180 · patrol-5b4c787d27a1'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, otCatOpen: false, payOpen: {}, calPeek: null, calPeekPicker: false, calSpan: (function () { try { return localStorage.getItem('patrolSchedule.calSpan') === 'year' ? 'year' : 'month'; } catch (e) { return 'month'; } })(), calViewMenu: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
