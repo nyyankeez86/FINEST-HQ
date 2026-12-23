@@ -2908,6 +2908,22 @@ html[data-theme="dark"] .otcm-ok{background:#0f2a1f;color:#a7f3d0;border-color:#
 html[data-theme="dark"] .otcm-err{background:#3a1620;color:#fecaca;border-color:#f87171}
 .otcm-done{margin-top:2px}
 .otcm-empty{font-size:12.5px;color:var(--muted);padding:8px 0;border-top:1px solid var(--line,#cfd6e2)}
+/* FHA-247: Hide / Unhide OT categories */
+.otcm-acts{flex-wrap:wrap;justify-content:flex-end}
+.otcm-hidebtn{min-width:62px}
+.otcm-hbadge{display:inline-block;margin-left:6px;font-size:10px;font-weight:800;line-height:1.3;border-radius:999px;padding:1px 7px;background:#e2e8f0;color:#1e293b;border:1px solid #94a3b8;vertical-align:1px;white-space:nowrap}
+html[data-theme="dark"] .otcm-hbadge{background:#334155;color:#f1f5f9;border-color:#94a3b8}
+.otcm-row.otcm-hidden .otcm-nm .n{color:#334155;font-weight:600}
+html[data-theme="dark"] .otcm-row.otcm-hidden .otcm-nm .n{color:#cbd5e1}
+.otcm-row.otcm-hidden .otcm-nm .s{color:#475569}
+html[data-theme="dark"] .otcm-row.otcm-hidden .otcm-nm .s{color:#cbd5e1}
+.otcm-acts .btn.otcm-hidebtn.unhide{border-color:#1d4ed8;color:#1e3a8a;background:#eff6ff}
+html[data-theme="dark"] .otcm-acts .btn.otcm-hidebtn.unhide{background:#172554;border-color:#60a5fa;color:#dbeafe}
+.otcathide{margin:12px 0 10px}
+.otcathide-note{font-size:12px;line-height:1.35;color:var(--muted);margin:0 0 6px}
+html[data-theme="dark"] .otcathide-note{color:#cbd5e1}
+.ochidnote{font-size:12px;line-height:1.35;color:#475569;margin:6px 2px 2px}
+html[data-theme="dark"] .ochidnote{color:#cbd5e1}
 .otcm-new .n::after{content:"New";display:inline-block;margin-left:6px;font-size:10px;font-weight:800;border-radius:999px;padding:1px 6px;background:#dbeafe;color:#1e3a8a;vertical-align:1px}
 html[data-theme="dark"] .otcm-new .n::after{background:#1e3a8a;color:#dbeafe}
 </style>
@@ -11368,7 +11384,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   try { E.otStamp(S, Date.now()); } catch (e) {} // r176: baseline for OT guideline sync (no timestamp change on an untouched install)
   var T = E.today(), tp = E.parts(T);
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-test-f3ca3d783b42'; }
+  function buildTag() { return 'Build r180 · patrol-test-4a8c82fce862'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, otCatOpen: false, payOpen: {}, calPeek: null, calPeekPicker: false, calSpan: (function () { try { return localStorage.getItem('patrolSchedule.calSpan') === 'year' ? 'year' : 'month'; } catch (e) { return 'month'; } })(), calViewMenu: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -11666,6 +11682,14 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       rows.push({ id: r.id, label: r.label, cashHours: 0, timeHours: 0, pay: 0 });
     });
     rows.sort(function (a, b) { return String(a.label).localeCompare(String(b.label), 'en', { sensitivity: 'base' }); });
+    // FHA-247: hidden categories leave the 2h list unless they have hours in this period or a cap this month (logged hours never disappear).
+    var hidOut = 0;
+    rows = rows.filter(function (r) {
+      if (!otCatIdHidden(r.id)) return true;
+      var u = capBy[r.id];
+      if ((r.cashHours || 0) + (r.timeHours || 0) > 0 || (r.count || 0) > 0 || (u && u.cap > 0)) { r.hiddenCat = true; return true; }
+      hidOut++; return false;
+    });
     for (i = 0; i < rows.length; i++) if (rows[i].pay > 0) showPay = true;
     if (tot.all.pay > 0) showPay = true;
     function amt(v) { return '<span class="ocamt">' + (showPay ? money(v) : '') + '</span>'; }
@@ -11698,8 +11722,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     html += '<div id="otCapUsage" data-month="' + esc(mk) + '">';
     rows.forEach(function (row) {
       var u = capBy[row.id];
-      html += '<div class="ocb' + cls(u) + '" data-type="' + esc(row.id) + '"><div class="ocl1"><span class="ocnm">' + esc(row.label) + otCapLabelHtml(u && u.cap, u && u.hard) + '</span>' + hrsCell(row.cashHours, row.timeHours) + amt(row.pay) + '</div>' + barRow(u) + '</div>';
+      html += '<div class="ocb' + cls(u) + (row.hiddenCat ? ' ochidden' : '') + '" data-type="' + esc(row.id) + '"><div class="ocl1"><span class="ocnm">' + esc(row.label) + (row.hiddenCat ? ' <span class="otcm-hbadge">Hidden</span>' : '') + otCapLabelHtml(u && u.cap, u && u.hard) + '</span>' + hrsCell(row.cashHours, row.timeHours) + amt(row.pay) + '</div>' + barRow(u) + '</div>';
     });
+    if (hidOut) html += '<div class="ochidnote" id="otCatHiddenNote">' + hidOut + ' hidden ' + (hidOut === 1 ? 'category' : 'categories') + ' with no hours or cap this period not shown. Tap Edit to unhide.</div>';
     var ov = usage.overall;
     html += '<div class="ocb ocall' + cls(ov) + '" data-type="all"><div class="ocl1"><span class="ocnm">All OT' + otCapLabelHtml(ov && ov.cap, ov && ov.hard) + '</span>' + hrsCell(tot.all.cashHours, tot.all.timeHours) + amt(tot.all.pay) + '</div>' + barRow(ov) + '</div>';
     var list2 = (usage.rows || []).concat(ov ? [ov] : []);
@@ -11791,6 +11816,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '<div id="otCapRecs">' + otCatRecsHtml('otCapAddRec', 'Recommended categories', 'tap to add cap', caps.byType) + '</div>' +
       '<div class="row" style="gap:8px;margin-top:6px"><input id="otCapAddNew" autocomplete="off" autocapitalize="words" maxlength="40" placeholder="Or type a new category">' +
       '<button type="button" class="btn sm" data-act="otCapAddType" id="otCapAddBtn">Add</button></div></div>' +
+      otCatHideListHtml() +
       otSyncNoteHtml() + '<button type="button" class="btn primary block" data-act="otCapSave" id="otCapSaveBtn">Save guidelines</button></form>';
     openSheet(title, body);
   }
@@ -13526,6 +13552,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     (S.overtime || []).forEach(function (e) { var id = otCatFilterKey(e); if (id === '__uncat__' || seen[id]) return; seen[id] = 1; rows.push({ id: id, label: otCatFilterLabel(id, S.overtime) }); });
     rows.sort(function (a, b) { return String(a.label).localeCompare(String(b.label), 'en', { sensitivity: 'base' }); });
     rows.push({ id: '__uncat__', label: 'Uncategorized' });
+    // FHA-247: hidden categories are left out unless entries in the current period use them (or they are checked right now).
+    var pl = OT_FIL_PERIOD;
+    rows = rows.filter(function (o) {
+      if (!otCatIdHidden(o.id)) return true;
+      if (ui.otFilCats && ui.otFilCats[o.id]) return true;
+      return !!pl && pl.some(function (e) { return otCatFilterKey(e) === o.id; });
+    });
     return rows;
   }
   function otFilSelCats() { var c = otFilCats(); return otFilCatOptions().filter(function (o) { return !!c[o.id]; }).map(function (o) { return o.id; }); }
@@ -13536,7 +13569,19 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return '<button type="button" class="ot245-opt' + (on ? ' on' : '') + '" role="checkbox" aria-checked="' + (on ? 'true' : 'false') + '" data-act="otFilToggle" data-grp="' + grp + '" data-v="' + esc(id) + '">' +
       '<span class="ot245-box" aria-hidden="true">&#10003;</span><span class="ot245-ol">' + esc(label) + '</span>' + (cnt != null ? '<span class="ot245-oc">' + cnt + '</span>' : '') + '</button>';
   }
+  var OT_FIL_PERIOD = null;
+  // FHA-247: entries in the 2a period (OT period / Month / Quarter / Year) chosen on the Overtime page.
+  function otScopePeriodList() {
+    ensureOtScope();
+    var scope = ui.otScope, range, po = payOpts();
+    if (scope === 'period') { var pp = E.overtimePeriodFor(T, po).overtime; range = { start: pp.start, end: pp.end }; }
+    else if (scope === 'month') range = { start: E.fromYMD(ui.otScopeY, ui.otScopeM, 1), end: E.fromYMD(ui.otScopeM === 12 ? ui.otScopeY + 1 : ui.otScopeY, ui.otScopeM === 12 ? 1 : ui.otScopeM + 1, 1) - 1 };
+    else if (scope === 'year') range = { start: E.fromYMD(ui.otScopeY, 1, 1), end: E.fromYMD(ui.otScopeY, 12, 31) };
+    else range = E.quarterRange(ui.otScopeY, ui.otScopeQ) || E.quarterRange(tp.y, E.calendarQuarter(tp.m));
+    return otInRange(range.start, range.end);
+  }
   function ot245FilterHtml(list, selBtn) {
+    try { OT_FIL_PERIOD = otScopePeriodList(); } catch (e) { OT_FIL_PERIOD = list || []; }
     var open = ui.otFilOpen === true, n = otFilCount(), s = otFilStatus();
     var base = (list || []).filter(otMainCatMatch);
     var unpaid = base.filter(function (e) { return !otIsPaid(e); }).length;
@@ -13707,6 +13752,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var html = '<form id="otBulkTypeForm" data-sec="47a" onsubmit="return false"><p class="muted" id="otBulkTypeIntro" style="margin:0 0 10px;font-size:13px">Change the OT category on ' + n + ' selected ' + (n === 1 ? 'entry' : 'entries') + '. Pick a saved category, tap a recommendation, or type a new one.</p>';
     html += '<div class="pdvpick" id="otBulkTypeList" style="position:relative;display:block">';
     cats.forEach(function (c) {
+      if (otCatIsHidden(c)) return; // FHA-247
       html += '<button type="button" class="pdvopt otcodeopt otbulkcatopt" data-act="otBulkTypePick" data-cat="' + esc(c) + '"><b>' + esc(c) + '</b><span class="muted">Saved category</span></button>';
     });
     html += '<button type="button" class="pdvopt otcodeopt otbulkcatopt" data-act="otBulkTypePick" data-uncat="1"><b>Uncategorized</b><span class="muted">Clear category</span></button>';
@@ -23928,6 +23974,30 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   // ---- r185: Short Slip (PD 138-064) + slip inputs: OT Category (8n), Incident Time (8o), Profile signature (9q) ----
   var OT_CAT_RECOMMENDATIONS = ['Investigative', 'Detail', 'Arrest', 'Operational/Investigative'];
   function otCats() { var l = (S.settings && Array.isArray(S.settings.otCategories)) ? S.settings.otCategories : []; return l.filter(function (x) { return typeof x === 'string' && x.trim(); }); }
+  // ---- FHA-247: Hide / Unhide OT categories. Hidden names live in S.settings.otHiddenCategories (saved + synced with the other settings).
+  // Hiding never changes saved overtime entries; it only keeps the category out of the 8n picker, 2f filter and 2h list (unless used there). ----
+  function otHK(c) { return E.otCategoryKey(c) || String(c || '').toLowerCase(); }
+  function otHiddenNames() { var l = (S.settings && Array.isArray(S.settings.otHiddenCategories)) ? S.settings.otHiddenCategories : []; return l.filter(function (x) { return typeof x === 'string' && x.trim(); }); }
+  function otHiddenKeys() { var m = {}; otHiddenNames().forEach(function (c) { m[otHK(c)] = 1; }); return m; }
+  function otCatIsHidden(c) { if (!c) return false; var k = otHK(c); return k !== otHK('Uncategorized') && !!otHiddenKeys()[k]; }
+  function otCatIdHidden(id) { if (!id || id === '__uncat__') return false; var hk = otHiddenKeys(), hit = false; otCats().forEach(function (c) { var k = otHK(c); if (hk[k] && E.otCategoryKey(c) === id) hit = true; }); return hit; }
+  function otCatSetHidden(name, hide) {
+    var c = otCats().filter(function (x) { return otHK(x) === otHK(name); })[0]; if (!c) return false;
+    if (otHK(c) === otHK('Uncategorized')) return false;
+    S.settings = S.settings || {};
+    var l = otHiddenNames().filter(function (x) { return otHK(x) !== otHK(c); });
+    if (hide) l.push(c);
+    S.settings.otHiddenCategories = l; save(); return true;
+  }
+  function otHiddenRename(oldName, newName) {
+    var ok = otHK(oldName), l = otHiddenNames(), ch = false;
+    l = l.map(function (x) { if (otHK(x) === ok) { ch = true; return newName; } return x; });
+    if (ch) { S.settings.otHiddenCategories = l; }
+  }
+  function otHiddenDrop(name) {
+    var k = otHK(name), l = otHiddenNames(), n = l.filter(function (x) { return otHK(x) !== k; });
+    if (n.length !== l.length) S.settings.otHiddenCategories = n;
+  }
   function otCatRecommendations(excludeIds) {
     var skip = {};
     otCats().forEach(function (c) { var k = E.otCategoryKey(c); if (k) skip[k] = 1; });
@@ -23943,10 +24013,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
   // r194b: recommended categories live inside the #otCategory dropdown (Recommended group) instead of a box under it.
   function otCatOptions(cur) {
+    var curK = cur ? otHK(cur) : '';
     var l = otCats().slice(); if (cur && l.indexOf(cur) < 0) l.push(cur);
+    // FHA-247: hidden categories are left out, except the one this entry already uses (shown with a "(hidden)" note).
+    l = l.filter(function (c) { return !otCatIsHidden(c) || (curK && otHK(c) === curK); });
     var recs = otCatRecommendations(null);
     var html = '<option value="">Uncategorized</option>';
-    var savedHtml = l.map(function (c) { return '<option value="' + esc(c) + '"' + (c === cur ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('');
+    var savedHtml = l.map(function (c) { return '<option value="' + esc(c) + '"' + (c === cur ? ' selected' : '') + '>' + esc(c) + (otCatIsHidden(c) ? ' (hidden)' : '') + '</option>'; }).join('');
     if (savedHtml) html += recs.length ? ('<optgroup label="Saved">' + savedHtml + '</optgroup>') : savedHtml;
     if (recs.length) html += '<optgroup label="Recommended">' + recs.map(function (c) { return '<option value="' + esc(c) + '" data-rec="1"' + (c === cur ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '</optgroup>';
     return html;
@@ -23985,6 +24058,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     try {
       var ss = snap.settings = snap.settings || {};
       if (S.settings && Array.isArray(S.settings.otCategories)) ss.otCategories = S.settings.otCategories.slice();
+      if (S.settings && Array.isArray(S.settings.otHiddenCategories)) ss.otHiddenCategories = S.settings.otHiddenCategories.slice();
+      else delete ss.otHiddenCategories;
       var caps = ss.otCaps;
       if (caps && typeof caps === 'object') Object.keys(caps).forEach(function (m) {
         var bt = caps[m] && caps[m].byType; if (!bt) return;
@@ -24020,7 +24095,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function otcmBodyHtml() {
     var st = OTCM || {}, list = otcmList(), h = '';
     if (st.msg) h += '<div class="' + (st.msg.k === 'err' ? 'otcm-err' : 'otcm-ok') + '" id="otcmMsg" role="' + (st.msg.k === 'err' ? 'alert' : 'status') + '">' + (st.msg.k === 'err' ? '' : '&#10003; ') + esc(st.msg.text) + '</div>';
-    h += '<div class="otcm-card card otcombo" id="otcmCard" data-sec="27c"><div class="otcm-hd"><h4>Your OT categories</h4><span class="cnt" id="otcmCount">' + list.length + ' saved</span></div>' +
+    h += '<div class="otcm-card card otcombo" id="otcmCard" data-sec="27c"><div class="otcm-hd"><h4>Your OT categories</h4><span class="cnt" id="otcmCount">' + list.length + ' saved' + (function () { var hn = list.filter(function (c) { return otCatIsHidden(c); }).length; return hn ? ' &middot; ' + hn + ' hidden' : ''; })() + '</span></div>' +
       '<div class="otcm-add" data-sec="27a"><input id="otcmAddIn" maxlength="40" autocomplete="off" autocapitalize="words" enterkeyhint="done" placeholder="New category, e.g. Arrest processing" aria-label="New OT category"><button type="button" class="btn sm primary" data-act="otcmAdd" id="otcmAddBtn">+ Add</button></div>';
     if (!list.length) h += '<div class="otcm-empty">No saved OT categories yet. Type one above or tap a recommendation below.</div>';
     list.forEach(function (c) {
@@ -24032,8 +24107,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           '<p class="otcm-editnote">Renaming also updates the ' + otcmEntries(n) + (caps ? ' and any cap' : '') + ' that use' + ((n === 1 && !caps) ? 's' : '') + ' &ldquo;' + esc(c) + '&rdquo;.</p></div>';
         return;
       }
-      h += '<div class="otcm-row' + (st.newKey && st.newKey === k ? ' otcm-new' : '') + '" data-key="' + esc(k) + '"><div class="otcm-nm"><span class="n">' + esc(c) + '</span><span class="s">' + (n ? 'Used on ' + otcmEntries(n) : 'Not used yet') + '</span></div>' +
-        '<div class="otcm-acts"><button type="button" class="btn sm" data-act="otcmRename" data-key="' + esc(k) + '" aria-label="Rename ' + esc(c) + '">Rename</button><button type="button" class="btn sm danger" data-act="otcmDelete" data-key="' + esc(k) + '" aria-label="Delete ' + esc(c) + '">Delete</button></div></div>';
+      var hid = otCatIsHidden(c);
+      h += '<div class="otcm-row' + (st.newKey && st.newKey === k ? ' otcm-new' : '') + (hid ? ' otcm-hidden' : '') + '" data-key="' + esc(k) + '"' + (hid ? ' data-hidden="1"' : '') + '><div class="otcm-nm"><span class="n">' + esc(c) + (hid ? ' <span class="otcm-hbadge">Hidden</span>' : '') + '</span><span class="s">' + (n ? 'Used on ' + otcmEntries(n) : 'Not used yet') + (hid ? ' &middot; hidden from pickers' : '') + '</span></div>' +
+        '<div class="otcm-acts"><button type="button" class="btn sm otcm-hidebtn' + (hid ? ' unhide' : '') + '" data-act="otcmHide" data-key="' + esc(k) + '" aria-pressed="' + (hid ? 'true' : 'false') + '" aria-label="' + (hid ? 'Unhide ' : 'Hide ') + esc(c) + '">' + (hid ? 'Unhide' : 'Hide') + '</button><button type="button" class="btn sm" data-act="otcmRename" data-key="' + esc(k) + '" aria-label="Rename ' + esc(c) + '">Rename</button><button type="button" class="btn sm danger" data-act="otcmDelete" data-key="' + esc(k) + '" aria-label="Delete ' + esc(c) + '">Delete</button></div></div>';
     });
     h += '<div class="otcm-def" id="otcmUncat"><div><span class="n">Uncategorized</span><span class="s">Default when no category is picked</span></div><span class="otcm-lock">Always on</span></div></div>';
     var recs = otCatRecsHtml('otcmRec', 'Recommended', 'tap to add', null);
@@ -24063,6 +24139,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (!root) return;
     var sel = root.querySelector('#otCategory'); if (!sel) return;
     var want = OTCM.sel || '';
+    if (want && otCatIsHidden(want)) {
+      var uf = sel.closest('#otForm') || root.querySelector('#otForm'), uid = uf && uf.dataset ? uf.dataset.id : '';
+      var ue = uid ? (S.overtime || []).filter(function (o) { return o && String(o.id) === String(uid); })[0] : null;
+      if (!(ue && typeof ue.otCategory === 'string' && otcmKey(ue.otCategory) === otcmKey(want))) want = '';
+    }
+    OTCM.sel = want || '';
     if (want) {
       var hit = otcmFind(want);
       if (hit) want = hit;
@@ -24080,6 +24162,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (!v) { OTCM.msg = { k: 'err', text: 'Type a category name' }; otcmRender('otcmAddIn'); return; }
     if (otcmKey(v) === otcmKey('Uncategorized') || v.toLowerCase() === 'uncategorized') { OTCM.msg = { k: 'err', text: '\u201cUncategorized\u201d is always on and can\u2019t be added as a category.' }; otcmRender('otcmAddIn'); return; }
     var hit = otcmFind(v);
+    if (hit && otCatIsHidden(hit)) {
+      otCatSetHidden(hit, false);
+      OTCM.msg = { k: 'ok', text: '\u201c' + hit + '\u201d was hidden, so it is unhidden now.' }; OTCM.newKey = otcmKey(hit); OTCM.edit = '';
+      otcmSyncUnderlying(); otcmRender();
+      var hi = document.getElementById('otcmAddIn'); if (hi) hi.value = '';
+      return;
+    }
     if (hit) { OTCM.msg = { k: 'err', text: '\u201c' + hit + '\u201d is already in your OT categories.' }; OTCM.newKey = ''; otcmRender(); return; }
     S.settings = S.settings || {}; var l = otCats(); l.push(v); S.settings.otCategories = l; save();
     OTCM.msg = { k: 'ok', text: 'Added \u201c' + v + '\u201d to your OT categories.' }; OTCM.newKey = otcmKey(v); OTCM.edit = '';
@@ -24099,6 +24188,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (v === old) { OTCM.edit = ''; OTCM.msg = null; otcmRender(); return; }
     S.settings = S.settings || {};
     S.settings.otCategories = otCats().map(function (c) { return otcmKey(c) === oldK ? v : c; });
+    otHiddenRename(old, v);
     var now = new Date().toISOString();
     (S.overtime || []).forEach(function (e) { if (e && typeof e.otCategory === 'string' && otcmKey(e.otCategory) === oldK) { e.otCategory = v; e.updated = now; otcmLog.touch[e.id] = e.updated; } });
     otcmLog.ren.push([oldK, v, nk]);
@@ -24126,6 +24216,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       onOk: function () {
         S.settings = S.settings || {};
         S.settings.otCategories = otCats().filter(function (x) { return otcmKey(x) !== k; });
+        otHiddenDrop(c);
         var now = new Date().toISOString();
         (S.overtime || []).forEach(function (e) { if (e && typeof e.otCategory === 'string' && otcmKey(e.otCategory) === k) { delete e.otCategory; e.updated = now; otcmLog.touch[e.id] = e.updated; } });
     otcmLog.del.push(k);
@@ -24140,6 +24231,40 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         otcmRender();
       }
     });
+  }
+  // FHA-247: Hide / Unhide from page 27
+  function otcmToggleHide(k) {
+    if (!OTCM) return;
+    var c = otCats().filter(function (x) { return otcmKey(x) === k; })[0]; if (!c) return;
+    var hide = !otCatIsHidden(c);
+    otCatSetHidden(c, hide);
+    OTCM.edit = '';
+    OTCM.msg = { k: 'ok', text: hide ? 'Hid \u201c' + c + '\u201d. Saved entries keep it; it is left out of the 8n picker and filters unless used there.' : 'Unhid \u201c' + c + '\u201d. It shows in the 8n picker and filters again.' };
+    otcmSyncUnderlying(); render();
+    otcmRender();
+    var b = document.querySelector('#otcmCard .otcm-row[data-key="' + String(k).replace(/"/g, '') + '"] .otcm-hidebtn');
+    if (b) { try { b.focus({ preventScroll: true }); } catch (e) {} }
+  }
+  // FHA-247: Hide / Unhide from the 2h Edit view (OT guidelines, 2k). Only the visibility list is redrawn so unsaved cap edits stay.
+  function otCapToggleHide(k) {
+    var c = otCats().filter(function (x) { return otcmKey(x) === k; })[0]; if (!c) return;
+    otCatSetHidden(c, !otCatIsHidden(c));
+    var box = document.getElementById('otCatHideList'); if (box) box.outerHTML = otCatHideListHtml();
+    try { render(); } catch (e) {}
+    var b = document.querySelector('#otCatHideList .otcm-hidebtn[data-key="' + String(k).replace(/"/g, '') + '"]');
+    if (b) { try { b.focus({ preventScroll: true }); } catch (e) {} }
+  }
+  function otCatHideListHtml() {
+    var list = otcmList(), h = '<div class="otcm-card otcathide" id="otCatHideList" data-sec="2k"><div class="otcm-hd"><h4>Show or hide categories</h4><span class="cnt">' + list.length + ' saved</span></div>' +
+      '<p class="otcathide-note">Hidden categories stay on saved entries and their hours still count. They are left out of the 8n picker, the 2f filter and the 2h list unless used in the current period.</p>';
+    if (!list.length) h += '<div class="otcm-empty">No saved OT categories yet.</div>';
+    list.forEach(function (c) {
+      var k = otcmKey(c), hid = otCatIsHidden(c);
+      h += '<div class="otcm-row' + (hid ? ' otcm-hidden' : '') + '" data-key="' + esc(k) + '"' + (hid ? ' data-hidden="1"' : '') + '><div class="otcm-nm"><span class="n">' + esc(c) + (hid ? ' <span class="otcm-hbadge">Hidden</span>' : '') + '</span></div>' +
+        '<div class="otcm-acts"><button type="button" class="btn sm otcm-hidebtn' + (hid ? ' unhide' : '') + '" data-act="otCapHide" data-key="' + esc(k) + '" aria-pressed="' + (hid ? 'true' : 'false') + '" aria-label="' + (hid ? 'Unhide ' : 'Hide ') + esc(c) + '">' + (hid ? 'Unhide' : 'Hide') + '</button></div></div>';
+    });
+    h += '<div class="otcm-def"><div><span class="n">Uncategorized</span><span class="s">Default when no category is picked</span></div><span class="otcm-lock">Always on</span></div></div>';
+    return h;
   }
   document.addEventListener('keydown', function (ev) {
     if (ev.key !== 'Enter' || !ev.target || !OTCM) return;
@@ -28720,6 +28845,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     otcmRenameSave: function () { otcmRenameSave(); },
     otcmRenameCancel: function () { OTCM.edit = ''; otcmRender(); },
     otcmDelete: function (t) { otcmDelete(t.dataset.key); },
+    otcmHide: function (t) { otcmToggleHide(t.dataset.key); },
+    otCapHide: function (t) { otCapToggleHide(t.dataset.key); },
     otcmDone: function () { navBack(); },
     otCatNew: function (t) { var w = document.getElementById('otCatNew'); if (!w) return; w.hidden = !w.hidden; t.setAttribute('aria-expanded', w.hidden ? 'false' : 'true'); if (!w.hidden) { var i = document.getElementById('otCatNewIn'); if (i) i.focus(); } },
     otCatAdd: function () {
