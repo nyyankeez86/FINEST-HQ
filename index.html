@@ -2614,6 +2614,55 @@ html,body,#app,#view,main,#drawerRoot .drawer,#drawerRoot .dscroll,#vlistWrap,#v
 html[data-theme="dark"] #otSlipViewer #otSlipDl,html[data-theme="dark"] #otSlipViewer #otSlipClose{background:#fff !important;color:#0b1f3a !important;border-color:#fff !important}
 .sigpad canvas,.sfimgwrap,.sfh{touch-action:none}
 
+/* FHA-241: Option B Month/Year switcher + compact 3x4 Year view on the Calendar (1d) */
+.monthnav{position:relative}
+.monthnav .title.titlebtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:0 0 auto;border:1.5px solid var(--line);border-radius:12px;padding:5px 12px 5px 14px;background:var(--card);color:var(--ink);cursor:pointer;line-height:1.2;font-family:inherit;font-size:19px;font-weight:800;min-height:40px;-webkit-appearance:none;appearance:none}
+.monthnav .title.titlebtn .tcar{font-size:14px;color:var(--muted);margin-top:2px}
+.monthnav .title.titlebtn.open{border-color:var(--navy)}
+.monthnav .title.titlebtn:focus-visible{outline:2px solid #0000FF;outline-offset:2px}
+html[data-theme="dark"] .monthnav .title.titlebtn{background:var(--card);color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] .monthnav .title.titlebtn.open{border-color:var(--accent)}
+.card[data-sec="1d"]{position:relative}
+.mvmenu{position:absolute;z-index:30;left:50%;transform:translateX(-50%);top:60px;width:262px;max-width:calc(100% - 24px);background:var(--card);border:1.5px solid var(--line);border-radius:14px;box-shadow:0 12px 30px rgba(2,6,23,.32);overflow:hidden}
+html[data-theme="dark"] .mvmenu{background:var(--card);box-shadow:0 12px 30px rgba(0,0,0,.7);border-color:#3a4a60}
+.mvmi{display:flex;align-items:center;gap:8px;width:100%;padding:13px 14px;font-family:inherit;font-size:15.5px;font-weight:700;color:var(--ink);background:var(--card);border:0;border-bottom:1px solid var(--line);border-radius:0;text-align:left;cursor:pointer;min-height:44px}
+.mvmi:last-child{border-bottom:0}
+.mvmi.on{background:#eef2f8}
+html[data-theme="dark"] .mvmi{background:var(--card);color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] .mvmi.on{background:#243044}
+.mvmi:focus-visible{outline:2px solid #0000FF;outline-offset:-2px}
+.mvchk{width:18px;font-weight:900;color:var(--ink)}
+.mvsub{margin-left:auto;font-size:12.5px;font-weight:600;color:var(--muted);white-space:nowrap}
+.cyear{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:var(--rg,6px) 8px;box-sizing:border-box}
+.cyear .cym{display:flex;flex-direction:column;min-width:0;min-height:0;margin:0;padding:0;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;border-radius:6px;-webkit-appearance:none;appearance:none}
+html[data-theme="dark"] .cyear .cym{background:transparent;border:0;color:inherit}
+.cyear .cym:focus-visible{outline:2px solid #0000FF;outline-offset:2px}
+.cymt{font-size:12.5px;font-weight:800;color:var(--navy);margin:0 0 2px 1px;line-height:1.2}
+html[data-theme="dark"] .cymt{color:#e8eef6}
+.cymt.cur{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:2px}
+.cyg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px}
+.cydow{font-size:8px;font-weight:800;color:var(--muted);text-align:center;line-height:11px;height:11px}
+.cyd{position:relative;height:var(--ch,10.23px);border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:var(--fs,9.5px);font-weight:700;line-height:1;font-variant-numeric:tabular-nums;background:#f7f9fc;color:var(--ink)}
+html[data-theme="dark"] .cyd{background:var(--card);color:var(--ink)}
+.cyd.blank{visibility:hidden}
+.cyd span{position:relative;z-index:1}
+.cyd.stripe::before{content:"";position:absolute;left:0;right:0;top:0;height:2.5px;background:var(--stripe);border-radius:3px 3px 0 0}
+.cyd.pay{font-weight:900;background:#047857!important;color:#fff!important;border-radius:3px;box-shadow:inset 0 0 0 1.25px #fff!important}
+.cyd.pay span{color:#fff!important}
+.cyd.pay::before{display:none}
+.cyd.today{outline:2px solid var(--navy);outline-offset:-2px}
+html[data-theme="dark"] .cyd.today{outline-color:#60a5fa}
+.cyd.pay.today{outline-offset:1.5px}
+.cykey{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:4px 10px;margin:0;font-size:11.5px;font-weight:700;color:var(--ink);line-height:16px;min-width:0}
+.cykey .k{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.cykey i{display:inline-block;width:14px;height:14px;border-radius:3px;box-sizing:border-box}
+.cykey i.kp{background:#047857;box-shadow:inset 0 0 0 1.25px #fff}
+.cykey i.kt{border:2px solid var(--navy);background:transparent}
+html[data-theme="dark"] .cykey i.kt{border-color:#60a5fa}
+.calfoot.cyfoot{justify-content:space-between;align-items:center;flex-wrap:nowrap}
+.card[data-sec="1d"] .cal.calprobe,.card[data-sec="1d"] .otlegend.otprobe{position:absolute!important;visibility:hidden!important;pointer-events:none!important;left:var(--card-pad-x,14px);right:var(--card-pad-x,14px);top:0}
+.card[data-sec="1d"] .otlegend.otprobe{margin-top:8px}
+
 </style></head>
 <body>
 <div id="safeTop" aria-hidden="true"></div>
@@ -11060,8 +11109,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   try { E.otStamp(S, Date.now()); } catch (e) {} // r176: baseline for OT guideline sync (no timestamp change on an untouched install)
   var T = E.today(), tp = E.parts(T);
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-7ec2237b85b5'; }
-  var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, otCatOpen: false, payOpen: {}, calPeek: null, calPeekPicker: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
+  function buildTag() { return 'Build r180 · patrol-cebd052f090f'; }
+  var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, otCatOpen: false, payOpen: {}, calPeek: null, calPeekPicker: false, calSpan: (function () { try { return localStorage.getItem('patrolSchedule.calSpan') === 'year' ? 'year' : 'month'; } catch (e) { return 'month'; } })(), calViewMenu: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
   function msgVerifiedHtml() {
@@ -11748,7 +11797,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (ui.tab === 'directory') setupDirectorySearchShrink(); else clearSearchShrink();
     syncBannerSuggest();
     bindHelpTips(document);
+    if (ui.tab === 'schedule') yearViewFit();
   }
+  window.addEventListener('resize', function () { if (document.getElementById('cyear')) yearViewFit(); });
 
   var PF = [['firstName', 'First', 'First name', 'given-name', 'text'], ['middleInitial', 'MI', 'M.I.', 'additional-name', 'mi'], ['lastName', 'Last', 'Last name', 'family-name', 'text'],
     ['taxNumber', 'Tax', 'Tax number', 'off', 'numericTax'], ['refNumber', 'Ref', 'Reference number', 'off', 'numeric7'], ['shieldNumber', 'Shield', 'Shield number', 'off', 'numeric']];
@@ -12414,6 +12465,78 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function glanceWhen(n) {
     return n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : 'in ' + n + ' days';
   }
+
+  // ---- FHA-241: compact 3x4 Calendar Year view + Option B Month/Year switcher (title button + dropdown) ----
+  function calSpanYear() { return ui.calSpan === 'year'; }
+  function calSetSpan(v) { ui.calSpan = v === 'year' ? 'year' : 'month'; try { localStorage.setItem('patrolSchedule.calSpan', ui.calSpan); } catch (e) {} }
+  function calViewMenuHtml(y, m) {
+    if (!ui.calViewMenu) return '';
+    var yr = calSpanYear();
+    function item(v, label, sub) {
+      var on = (v === 'year') === yr;
+      return '<button type="button" class="mvmi' + (on ? ' on' : '') + '" role="menuitemradio" aria-checked="' + (on ? 'true' : 'false') + '" data-act="calSpanPick" data-v="' + v + '"><span class="mvchk" aria-hidden="true">' + (on ? '&#10003;' : '') + '</span>' + label + '<span class="mvsub">' + esc(sub) + '</span></button>';
+    }
+    return '<div class="mvmenu" id="calViewMenu" role="menu" aria-label="Calendar view">' + item('month', 'Month view', MONTHS[m - 1] + ' ' + y) + item('year', 'Year view', 'All of ' + y) + '</div>';
+  }
+  function calViewMenuClose(focusTitle) {
+    if (!ui.calViewMenu) return;
+    ui.calViewMenu = false;
+    var mn = document.getElementById('calViewMenu'); if (mn) mn.remove();
+    var tb = document.querySelector('.card[data-sec="1d"] [data-act="calViewMenu"]');
+    if (tb) { tb.classList.remove('open'); tb.setAttribute('aria-expanded', 'false'); if (focusTitle && tb.focus) try { tb.focus({ preventScroll: true }); } catch (e) {} }
+  }
+  // Base chart colour of one day, same rules as the Month view cells, without personal entries (no D/D, dropped, leave, OT or markers).
+  function yearDayLook(d, cx) {
+    var mine = cx.peekAll ? false : E.isRDO(d, cx.calSq.id, cx.u), tr = E.dayTour(d, cx.calSq.id, cx.calOpts), cs = cx.peeking ? cx.calSq : mySquad(d);
+    var pc = tr.pdu ? PDU.colors[tr.pduColor] : null, bg = '', fg = '', stripe = '';
+    if (cx.all && cx.pdView) { var dc = pduColorInfo(d); bg = dc.color; fg = dc.ink; }
+    else if (cx.all && cx.t17View) { var wk = E.tour17WorkSquad(d); bg = wk.color; fg = wk.ink; }
+    else if (cx.all) { var off = cx.t12View ? E.tour12OffSquad(d) : E.squadsOff(d, cx.u)[0]; bg = off.color; fg = off.ink; }
+    else if (mine) { bg = pc ? pc.color : cs.color; fg = pc ? pc.ink : cs.ink; }
+    else if (cs.type === 'flip') { var flC = E.parseChart(E.chartAt(d, cx.calSq.id)), fw = E.flipTourIsDays(d, flC) ? C.flip.daysWork : C.flip.x12Work; bg = fw.color; fg = fw.ink; }
+    else if (pc && (tr.shift === 'pm' || tr.shift === 'am')) { var sx = PDU.shifts[tr.shift]; bg = sx.color; fg = sx.ink; stripe = pc.color; }
+    return { bg: bg, fg: fg, stripe: stripe };
+  }
+  function yearViewHtml(y, cx) {
+    var h = '<div class="cyear" id="cyear" role="group" aria-label="' + y + ' year view">';
+    var showToday = !cx.peeking && !cx.picker;
+    for (var mm = 1; mm <= 12; mm++) {
+      var f = E.fromYMD(y, mm, 1), l = E.fromYMD(mm === 12 ? y + 1 : y, mm === 12 ? 1 : mm + 1, 1) - 1;
+      var cur = y === tp.y && mm === tp.m;
+      h += '<button type="button" class="cym" data-act="calYearMonth" data-m="' + mm + '" aria-label="Open ' + MONTHS[mm - 1] + ' ' + y + ' in Month view"><span class="cymt' + (cur ? ' cur' : '') + '">' + MONTHS[mm - 1] + '</span><span class="cyg" aria-hidden="true">';
+      h += '<span class="cydow">S</span><span class="cydow">M</span><span class="cydow">T</span><span class="cydow">W</span><span class="cydow">T</span><span class="cydow">F</span><span class="cydow">S</span>';
+      for (var b = 0; b < E.parts(f).dow; b++) h += '<span class="cyd blank"></span>';
+      for (var d = f; d <= l; d++) {
+        var lk = yearDayLook(d, cx), cls = 'cyd', st = '';
+        if (lk.bg) st += 'background:' + lk.bg + ';';
+        if (lk.fg) st += 'color:' + lk.fg + ';';
+        if (lk.stripe) { cls += ' stripe'; st += '--stripe:' + lk.stripe + ';'; }
+        if (E.isPayday(d, cx.po)) cls += ' pay';
+        if (showToday && d === T) cls += ' today';
+        h += '<span class="' + cls + '"' + (st ? ' style="' + st + '"' : '') + '><span>' + E.parts(d).d + '</span></span>';
+      }
+      h += '</span></button>';
+    }
+    return h + '</div>';
+  }
+  function yearKeyHtml(showToday) {
+    return '<div class="cykey" id="cyKey" aria-label="Year view key"><span class="k"><i class="kp" aria-hidden="true"></i>Payday</span>' + (showToday ? '<span class="k"><i class="kt" aria-hidden="true"></i>Today</span>' : '') + '</div>';
+  }
+  // Size the year grid to the space the Month grid + OT key take for the same month, so the card keeps its Month view height.
+  function yearViewFit() {
+    var yr = document.getElementById('cyear'); if (!yr) return;
+    var card = yr.closest('.card'), cal = card && card.querySelector('.cal');
+    if (!cal) return;
+    var otl = card.querySelector('#otCalLegend'); // measure the hidden Month grid probe in place (same content width as Month view)
+    var calH = cal.getBoundingClientRect().height, otlH = otl ? otl.getBoundingClientRect().height : 0;
+    var H = calH + (otl ? 8 + otlH : 0);
+    if (!(H > 100)) return;
+    var rg = 6, rowH = (H - 3 * rg) / 4, ch = (rowH - 17 - 11) / 6;
+    yr.style.height = H.toFixed(2) + 'px';
+    yr.style.setProperty('--rg', rg + 'px');
+    yr.style.setProperty('--ch', ch.toFixed(2) + 'px');
+    yr.style.setProperty('--fs', Math.max(7.5, Math.min(9.5, ch - 0.7)).toFixed(2) + 'px');
+  }
   function viewSchedule() {
     var sq = mySquad(), u = U(), po = payOpts();
     // At a Glance: Next RDO is the next block that is not the one already in progress.
@@ -12512,18 +12635,21 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         '<span class="dn">' + E.parts(d).d + '</span>' + (tag ? '<span class="tag">' + tag + '</span>' : '') +
         '<span class="marks">' + marks + '</span></button>';
     }
-    html += '<div class="card" data-sec="1d"><div class="monthnav"><button class="navbtn" data-act="calPrev" aria-label="Previous month">&lsaquo;</button>' +
-      '<div class="title">' + MONTHS[m - 1] + ' ' + y + '</div><button class="navbtn" data-act="calNext" aria-label="Next month">&rsaquo;</button></div>' +
+    var yrView = calSpanYear();
+    html += '<div class="card" data-sec="1d"><div class="monthnav"><button class="navbtn" data-act="calPrev" aria-label="' + (yrView ? 'Previous year' : 'Previous month') + '">&lsaquo;</button>' +
+      '<button type="button" class="title titlebtn' + (ui.calViewMenu ? ' open' : '') + '" data-act="calViewMenu" aria-haspopup="menu" aria-expanded="' + (ui.calViewMenu ? 'true' : 'false') + '" aria-label="' + (yrView ? y + ', Year view' : MONTHS[m - 1] + ' ' + y + ', Month view') + '. Change calendar view">' + (yrView ? String(y) : MONTHS[m - 1] + ' ' + y) + ' <span class="tcar" aria-hidden="true">&#9662;</span></button><button class="navbtn" data-act="calNext" aria-label="' + (yrView ? 'Next year' : 'Next month') + '">&rsaquo;</button></div>' +
+      calViewMenuHtml(y, m) +
       '<div class="seg" style="margin-bottom:10px"><button data-act="calView" data-v="mine" class="' + (peeking || ui.calPeekPicker ? '' : 'on') + '">My schedule</button><button data-act="calView" data-v="other" class="' + (peeking || ui.calPeekPicker ? 'on' : '') + '">Other Calendars</button></div>' +
       (ui.calPeekPicker ? otherCalPickerHtml() : '') +
       (peeking ? peekBannerHtml(peek) : '') +
       (peeking ? rdoKeyHtml(peek, u) : '') +
-      '<div class="cal">' + cells + '</div>' +
-      '<div class="otlegend" id="otCalLegend" aria-label="Overtime color key">' +
+      (yrView ? yearViewHtml(y, { u: u, po: po, peeking: peeking, peekAll: peekAll, all: all, pdView: pdView, t12View: t12View, t17View: t17View, calSq: calSq, calOpts: calOpts, picker: !!ui.calPeekPicker }) +
+      '<div class="cal calprobe" aria-hidden="true">' + cells + '</div>' : '<div class="cal">' + cells + '</div>') +
+      '<div class="otlegend' + (yrView ? ' otprobe' : '') + '" id="otCalLegend" aria-label="Overtime color key"' + (yrView ? ' aria-hidden="true"' : '') + '>' +
       '<span><i class="m-ot m-ot-cash">OT</i> Cash</span>' +
       '<span><i class="m-ot m-ot-time">OT</i> Time</span>' +
       '<span><i class="m-ot m-ot-split">OT</i> Split</span></div>' +
-      '<div class="calfoot"><span class="cfbtns">' + ((y !== tp.y || m !== tp.m) ? '<button class="btn sm" data-act="calToday">Today</button>' : '') +
+      '<div class="calfoot' + (yrView ? ' cyfoot' : '') + '">' + (yrView ? yearKeyHtml(!peeking && !ui.calPeekPicker) : '') + '<span class="cfbtns">' + ((y !== tp.y || m !== tp.m) ? '<button class="btn sm" data-act="calToday">Today</button>' : '') +
       '<button class="btn sm legbtn' + (S.settings.legendOpen ? ' on' : '') + '" data-act="legendToggle" aria-expanded="' + (S.settings.legendOpen ? 'true' : 'false') + '" aria-controls="calLegend">Legend <span class="chev" aria-hidden="true">&#9662;</span></button></span></div>' +
       pdfCalendarsHtml(y, m) +
       '<div class="legend" id="calLegend"' + (S.settings.legendOpen ? '' : ' hidden') + '>' +
@@ -26395,9 +26521,15 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       var px = t.dataset.px; document.getElementById(px + 'Cmd').dataset.id = ''; document.getElementById(px + 'CmdSel').innerHTML = ''; document.getElementById(px + 'CmdOther').hidden = true;
       var q = document.getElementById(px + 'CmdQ'); q.hidden = false; q.focus(); cmdChanged(px); if (px === 'ot') otUseMyCmdSyncFromPicker();
     },
-    calPrev: function () { var n = E.shiftMonth(ui.calY, ui.calM, -1); ui.calY = n.year; ui.calM = n.month; render(); },
-    calNext: function () { var n = E.shiftMonth(ui.calY, ui.calM, 1); ui.calY = n.year; ui.calM = n.month; render(); },
-    calToday: function () { ui.calY = tp.y; ui.calM = tp.m; render(); },
+    calPrev: function () { ui.calViewMenu = false; if (calSpanYear()) { ui.calY = ui.calY - 1; render(); return; } var n = E.shiftMonth(ui.calY, ui.calM, -1); ui.calY = n.year; ui.calM = n.month; render(); },
+    calNext: function () { ui.calViewMenu = false; if (calSpanYear()) { ui.calY = ui.calY + 1; render(); return; } var n = E.shiftMonth(ui.calY, ui.calM, 1); ui.calY = n.year; ui.calM = n.month; render(); },
+    calViewMenu: function () {
+      ui.calViewMenu = !ui.calViewMenu; render();
+      if (ui.calViewMenu) { var it = document.querySelector('#calViewMenu .mvmi.on') || document.querySelector('#calViewMenu .mvmi'); if (it && it.focus) try { it.focus({ preventScroll: true }); } catch (e) {} }
+    },
+    calSpanPick: function (t) { calSetSpan(t.getAttribute('data-v')); ui.calViewMenu = false; render(); var tb = document.querySelector('.card[data-sec="1d"] [data-act="calViewMenu"]'); if (tb && tb.focus) try { tb.focus({ preventScroll: true }); } catch (e) {} },
+    calYearMonth: function (t) { var mm = +t.getAttribute('data-m'); if (mm >= 1 && mm <= 12) ui.calM = mm; calSetSpan('month'); ui.calViewMenu = false; render(); },
+    calToday: function () { ui.calViewMenu = false; ui.calY = tp.y; ui.calM = tp.m; render(); },
     calView: function (t) {
       var v = t.dataset.v;
       if (v === 'mine') { ui.calPeek = null; ui.calPeekPicker = false; render(); return; }
@@ -29076,6 +29208,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (tag) finishSugPick(tag, el);
   }, true);
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && ui.pdfOpen) pdfClose(true); });
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && ui.calViewMenu) { ev.preventDefault(); calViewMenuClose(true); } });
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && document.getElementById('sugAttachWrap')) { ev.preventDefault(); closeSugAttach(); } });
   document.addEventListener('keydown', function (ev) { // r163: Enter/Space opens a user-inbox row (now a div role=button so it can hold links)
     if (ev.key !== 'Enter' && ev.key !== ' ') return;
@@ -29087,6 +29220,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (ev.isTrusted && SG.suppressUntil && sgNow() < SG.suppressUntil && ev.target.closest && ev.target.closest('#sheetRoot .sheet .sbar')) { SG.suppressUntil = 0; ev.preventDefault(); ev.stopPropagation(); return; } // r178: click after a header drag
     if (SW.suppressClick) { var same = SW.suppressRow && ev.target.closest && ev.target.closest('.swrow') === SW.suppressRow; SW.suppressClick = false; SW.suppressRow = null; if (same) { ev.preventDefault(); ev.stopPropagation(); return; } }
     if (ui.pdfOpen && !(ev.target.closest && ev.target.closest('#pdfWrap'))) pdfClose();
+    if (ui.calViewMenu && !(ev.target.closest && (ev.target.closest('#calViewMenu') || ev.target.closest('[data-act="calViewMenu"]')))) calViewMenuClose(false);
     var box = document.getElementById('lvOpts');
     if (box && box.classList.contains('open') && !box.contains(ev.target)) closeDaySel();
     if (!(ev.target.closest && ev.target.closest('[data-act="navMore"], .nav-menu'))) closeNavMenus();
