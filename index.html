@@ -2663,6 +2663,67 @@ html[data-theme="dark"] .cykey i.kt{border-color:#60a5fa}
 .card[data-sec="1d"] .cal.calprobe,.card[data-sec="1d"] .otlegend.otprobe{position:absolute!important;visibility:hidden!important;pointer-events:none!important;left:var(--card-pad-x,14px);right:var(--card-pad-x,14px);top:0}
 .card[data-sec="1d"] .otlegend.otprobe{margin-top:8px}
 
+/* FHA-243: Full screen calendar mode. Entry button on the PDF calendars row, full-viewport overlay with a persistent top bar, free 2D zoom/roam year view, focused month. */
+#pdfWrap.fspdf{display:flex;align-items:center;gap:8px;position:relative}
+.fsbtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;height:44px;padding:0 14px;border-radius:10px;border:1.5px solid var(--navy);background:var(--navy);color:#fff;font-size:13px;font-weight:800;font-family:inherit;white-space:nowrap;margin-left:auto;cursor:pointer;-webkit-appearance:none;appearance:none}
+.fsbtn svg{width:15px;height:15px;stroke:#fff;flex:none}
+.fsbtn:focus-visible{outline:2px solid #0000FF;outline-offset:2px}
+html[data-theme="dark"] .fsbtn{background:#2563eb!important;border-color:#2563eb!important;color:#fff!important}
+html[data-theme="dark"] .fsbtn svg{stroke:#fff}
+.fsov{position:fixed;inset:0;z-index:45;background:var(--card);display:flex;flex-direction:column;overflow:hidden;color:var(--ink);padding-top:var(--safe-top, env(safe-area-inset-top, 0px));padding-left:env(safe-area-inset-left, 0px);padding-right:env(safe-area-inset-right, 0px);box-sizing:border-box;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html[data-theme="dark"] .fsov{background:#0f141c}
+.fsbar{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--navy);color:#fff;border-bottom:1px solid rgba(255,255,255,.12);min-height:60px;box-sizing:border-box;position:relative;z-index:3}
+html[data-theme="dark"] .fsbar{background:#142033;border-bottom-color:#2c394c}
+.fsbar button{cursor:pointer;-webkit-appearance:none;appearance:none}
+.fsback{display:inline-flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:0;min-height:44px;padding:4px 12px 4px 10px;border-radius:12px;border:1.5px solid rgba(255,255,255,.55);background:rgba(255,255,255,.12);color:#fff;font-family:inherit;flex:0 0 auto}
+.fsback .bl{display:inline-flex;align-items:center;gap:3px;font-size:16px;font-weight:800;line-height:1.15;color:#fff}
+.fsback .bl i{font-style:normal;font-size:22px;line-height:1;margin-top:-2px}
+.fsback .bs{font-size:10.5px;font-weight:700;color:#dbe6f5;line-height:1.2;padding-left:12px;white-space:nowrap}
+html[data-theme="dark"] .fsback{background:rgba(255,255,255,.10)!important;border-color:rgba(255,255,255,.55)!important;color:#fff!important}
+.fstitle{flex:1 1 auto;text-align:center;min-width:0;line-height:1.15}
+.fstitle .t1{font-size:16.5px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fstitle .t2{font-size:12px;font-weight:700;color:#c9d6e8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.fszoom{flex:0 0 auto;display:inline-flex;align-items:center;border-radius:12px;border:1.5px solid rgba(255,255,255,.55);background:rgba(255,255,255,.12);overflow:hidden;height:44px;box-sizing:border-box}
+html[data-theme="dark"] .fszoom{background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.55)}
+.fszoom button{width:38px;height:42px;border:0;background:transparent;color:#fff;font-size:22px;font-weight:800;font-family:inherit;line-height:1;padding:0}
+.fszoom button:disabled{opacity:.4}
+.fszoom .pct{min-width:46px;height:42px;border:0;background:transparent;text-align:center;font-size:13.5px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums;font-family:inherit;padding:0 2px}
+.fszoom .rst{width:auto;padding:0 11px;font-size:13.5px;border-left:1.5px solid rgba(255,255,255,.4)}
+html[data-theme="dark"] .fszoom button,html[data-theme="dark"] .fszoom .pct{background:transparent!important;color:#fff!important;border-color:rgba(255,255,255,.4)!important}
+.fsnav{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px}
+.fsnav button{width:44px;height:44px;border-radius:12px;border:1.5px solid rgba(255,255,255,.55);background:rgba(255,255,255,.12);color:#fff;font-size:24px;font-weight:800;font-family:inherit;line-height:1;padding:0}
+html[data-theme="dark"] .fsnav button{background:rgba(255,255,255,.10)!important;border-color:rgba(255,255,255,.55)!important;color:#fff!important}
+.fsctx{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px 6px;background:var(--card);flex-wrap:wrap;row-gap:6px;max-width:100%;box-sizing:border-box;position:relative;z-index:2}
+html[data-theme="dark"] .fsctx{background:#0f141c}
+.fsctx .who{font-size:13px;font-weight:800;color:var(--ink);white-space:nowrap}
+.fsctx .rdoCaps{margin:0!important;display:flex;gap:6px;flex-wrap:wrap!important;justify-content:flex-end;min-width:0;max-width:100%;row-gap:4px}
+.fsctx .rdoCap{font-size:11.5px!important;padding:3px 8px!important;white-space:nowrap}
+.fsstage{flex:1 1 auto;position:relative;overflow:hidden;background:var(--card);touch-action:none;min-height:0}
+html[data-theme="dark"] .fsstage{background:#0f141c}
+.fscanvas{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+.fsyear{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:var(--rg,16px) 6px;box-sizing:border-box;width:100%;height:100%;padding:10px 6px 8px}
+.fsyear .cym{min-width:0;overflow:visible}
+.fsyear .cymt{font-size:var(--tfs,18px);margin:0 0 4px 2px}
+.fsyear .cydow{font-size:var(--dfs,11px);height:var(--dh,16px);line-height:var(--dh,16px)}
+.fsyear .cyg{gap:1px;grid-template-columns:repeat(7,minmax(0,1fr));min-width:0}
+.fsyear .cyd,.fsyear .cydow{min-width:0}
+.fsyear .cyd{border-radius:5px;font-weight:800}
+.fsyear .cyd,.fsyear .cyd span{letter-spacing:-.035em}
+.fsyear .cyd.pay{border-radius:5px;box-shadow:inset 0 0 0 2px #fff!important}
+.fsyear .cyd.stripe::before{height:4px;border-radius:5px 5px 0 0}
+.fsyear .cyd.today{outline-width:2.5px}
+.fsmonth{width:100%;height:100%;display:flex;flex-direction:column;padding:4px 10px 6px;box-sizing:border-box;min-height:0}
+.fsmonth .cal{flex:1 1 auto;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:auto;grid-auto-rows:minmax(0,1fr);align-content:stretch;gap:5px;min-height:0}
+.fsmonth .cal .dow{align-self:end;font-size:13.5px;padding-bottom:2px}
+.fsmonth .cal .cell{height:auto!important;min-height:0;border-radius:12px}
+.fsmonth .cal .cell .dn{font-size:21px;font-weight:800}
+.fsmonth .cal .cell .tag{font-size:12.5px;font-weight:800}
+.fsmonth .cal .cell .tag .tm{font-size:11px}
+.fsfoot{flex:0 0 auto;padding:8px 14px calc(12px + env(safe-area-inset-bottom, 0px));border-top:1px solid var(--line);background:var(--card);display:flex;flex-direction:column;gap:5px;align-items:center;position:relative;z-index:3;box-sizing:border-box}
+html[data-theme="dark"] .fsfoot{background:#0f141c}
+.fsfoot .fshint{font-size:13px;font-weight:700;color:var(--ink);display:flex;align-items:center;gap:6px;text-align:center}
+.fsfoot .fshint svg{width:15px;height:15px;flex:none}
+.fsfoot .cykey{margin:0;font-size:12.5px;justify-content:center}
 </style></head>
 <body>
 <div id="safeTop" aria-hidden="true"></div>
@@ -11109,7 +11170,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   try { E.otStamp(S, Date.now()); } catch (e) {} // r176: baseline for OT guideline sync (no timestamp change on an untouched install)
   var T = E.today(), tp = E.parts(T);
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-cebd052f090f'; }
+  function buildTag() { return 'Build r180 · patrol-da20332b4640'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, otCatOpen: false, payOpen: {}, calPeek: null, calPeekPicker: false, calSpan: (function () { try { return localStorage.getItem('patrolSchedule.calSpan') === 'year' ? 'year' : 'month'; } catch (e) { return 'month'; } })(), calViewMenu: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -12537,41 +12598,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     yr.style.setProperty('--ch', ch.toFixed(2) + 'px');
     yr.style.setProperty('--fs', Math.max(7.5, Math.min(9.5, ch - 0.7)).toFixed(2) + 'px');
   }
-  function viewSchedule() {
+  // FHA-243: the Month grid cells for y/m in the calendar mode currently shown (My schedule or an Other Calendars view).
+  // Used by the Calendar card and by the Full screen focused month.
+  function calMonthGrid(y, m) {
     var sq = mySquad(), u = U(), po = payOpts();
-    // At a Glance: Next RDO is the next block that is not the one already in progress.
-    var nd = E.nextOff(T, sq.id, tourOpts()), nextRdo = null;
-    if (nd && nd.day === T) nextRdo = E.nextOff(nd.blockEnd + 1, sq.id, tourOpts());
-    else nextRdo = nd;
-    var rdoGlance = nextRdo ? (fmt(nextRdo.day) + ' (' + glanceWhen(nextRdo.day - T) + ')') : '—';
-    var np = E.nextPayday(T, po);
-    var payGlance = (np || np === 0) ? (fmt(np) + ' (' + glanceWhen(np - T) + ')') : '—';
-    var tt = E.dayTour(T, sq.id, tourOpts());
-    var todayIso = E.toISO(T), loggedToday = dayHasLoggedStatus(todayIso), hasTodayRec = E.dayHasEntries(S, todayIso);
-    var showChartWork = loggedToday || !hasTodayRec;
-    var todayStatus = !tt.working ? (tt.dropped ? 'Not working' : 'RDO' + (tt.ddOff ? ' · D/D' : ''))
-      : (tt.onLeave ? 'On leave' : showChartWork ? ('Working' + (tt.extra ? ' · OT' : tt.ddWork ? ' · D/D' : '')) : '');
-    var remDay = T, remParts = reminderParts(T, sq), remPrefix = '';
-    if (!todayStatus && remParts.length) todayStatus = remParts[0];
-    if (!todayStatus) todayStatus = 'Saved';
-    if (!remParts.length) {
-      var rd, nxtParts;
-      for (rd = 1; rd <= 7; rd++) { nxtParts = reminderParts(T + rd, sq); if (nxtParts.length) { remDay = T + rd; remParts = nxtParts; remPrefix = reminderWhen(remDay, T); break; } }
-    }
-    var todaySmallParts = [];
-    if (tt.regular && !tt.onLeave && !tt.rdo && showChartWork) todaySmallParts.push('<div class="tourline">' + tourText(tt) + '</div>');
-    remParts.forEach(function (p, i) { todaySmallParts.push('<div class="remline">' + esc((i === 0 ? remPrefix : remPrefix) + p) + '</div>'); });
-    var todaySmall = todaySmallParts.join('');
-    var todayLine = '<div class="home-strip" id="homeStrip">' +
-      '<div class="hstat hstat-today' + (ui.todayOpen ? ' open' : '') + '" data-sec="1a" data-act="todayToggle" role="button" tabindex="0" aria-expanded="' + (ui.todayOpen ? 'true' : 'false') + '"><div class="hstat-hd"><div class="big">Today: ' + todayStatus + '</div><span class="chev" aria-hidden="true">' + (ui.todayOpen ? '▾' : '▸') + '</span></div>' + (todaySmall ? '<div class="small">' + todaySmall + '</div>' : '') + (ui.todayOpen ? dayExpandHtml(T) : '') + '</div>' +
-      '<div class="hstat hstat-glance' + (ui.glanceOpen ? ' open' : '') + '" data-sec="1b" data-act="glanceToggle" role="button" tabindex="0" aria-expanded="' + (ui.glanceOpen ? 'true' : 'false') + '"><div class="hstat-hd"><div class="lbl">At a Glance</div><span class="chev" aria-hidden="true">' + (ui.glanceOpen ? '▾' : '▸') + '</span></div>' +
-        '<div class="glin" id="glanceRdo">Next RDO: ' + rdoGlance + '</div>' +
-        '<div class="glin" id="glancePayday">Next Payday: ' + payGlance + '</div>' + (ui.glanceOpen ? glanceDetailHtml() : '') + '</div></div>';
-    if (Object.keys(E.validateProfile(S.profile)).length) todayLine = '<div class="ddpair" data-sec="1h" style="border-color:#b45309;background:#fffbeb;margin:0 0 10px"><b>Finish your profile</b><div style="font-size:13.5px">Rank, first and last name, tax number and reference number are required.</div><button class="btn sm" data-act="settings" style="margin-top:6px">Open settings</button></div>' + todayLine;
-    var html = suggestBar('Calendar') + todayLine;
-
-    // calendar
-    var y = ui.calY, m = ui.calM, first = E.fromYMD(y, m, 1), last = E.fromYMD(m === 12 ? y + 1 : y, m === 12 ? 1 : m + 1, 1) - 1;
+    var first = E.fromYMD(y, m, 1), last = E.fromYMD(m === 12 ? y + 1 : y, m === 12 ? 1 : m + 1, 1) - 1;
     var ob = otByDate();
     var peek = ui.calPeek || null, peeking = !!peek, peekAll = peeking && peek.kind === 'all', peekAllKind = peekAll ? (peek.chart || 'patrol') : '';
     var calKey = (peeking && peek.kind === 'chart') ? peek.key : null;
@@ -12635,6 +12666,253 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         '<span class="dn">' + E.parts(d).d + '</span>' + (tag ? '<span class="tag">' + tag + '</span>' : '') +
         '<span class="marks">' + marks + '</span></button>';
     }
+    return { cells: cells, chgList: chgList, tcMonth: tcMonth, tcYear: tcYear, peek: peek, peeking: peeking, peekAll: peekAll, peekAllKind: peekAllKind, calSq: calSq, all: all, pdView: pdView, t12View: t12View, t17View: t17View, calOpts: calOpts, u: u, po: po };
+  }
+  // ---- FHA-243: Full screen calendar mode ----
+  var FS = null;
+  var FS_MIN = 1, FS_MAX = 3, FS_STEP = 0.25;
+  var FS_EXPAND = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></svg>';
+  var FS_PINCH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3L3 8"/><path d="M3 3v5h5"/><path d="M16 21l5-5"/><path d="M21 21v-5h-5"/></svg>';
+  function fsBtnHtml() {
+    return '<button type="button" class="fsbtn" id="fsBtn" data-act="fsOpen" aria-label="Full screen calendar">' + FS_EXPAND + '<span>Full screen</span></button>';
+  }
+  function fsCalName() {
+    var peek = ui.calPeek || null;
+    if (!peek) return 'My schedule';
+    if (peek.kind === 'all') { var c = peek.chart || 'patrol'; return c === '12hr' ? '12-Hour Overview' : c === '17hr' ? '17-Hour Overview' : c === 'pdu' ? 'PDU Overview' : 'Patrol Overview'; }
+    var ci = E.chartInfo(peek.key, U());
+    return ci ? String(ci.name).replace(/ \u00b7 /g, ' ') : String(peek.key || '');
+  }
+  function fsMine() { return !ui.calPeek; }
+  function fsShowToday() { return !ui.calPeek && !ui.calPeekPicker; }
+  function fsBarHtml() {
+    var month = FS.level === 'month', name = fsCalName();
+    var sub = month && FS.from === 'year' ? '<span class="bs">' + FS.y + ' Year view</span>' : '';
+    var back = '<button type="button" class="fsback" data-act="fsBack" aria-label="Back"><span class="bl"><i aria-hidden="true">&#8249;</i> Back</span>' + sub + '</button>';
+    var t1 = month ? MONTHS[FS.m - 1] + ' ' + FS.y : name;
+    var t2 = month ? name : FS.y + ' \u00b7 Year view';
+    var title = '<div class="fstitle"><div class="t1">' + esc(t1) + '</div><div class="t2">' + esc(t2) + '</div></div>';
+    var right;
+    if (month) right = '<div class="fsnav"><button type="button" data-act="fsPrev" aria-label="Previous month">&#8249;</button><button type="button" data-act="fsNext" aria-label="Next month">&#8250;</button></div>';
+    else if (FS.zoom > 1.001) right = '<div class="fszoom reset"><button type="button" class="pct" data-act="fsReset" aria-label="Zoom ' + Math.round(FS.zoom * 100) + ' percent. Reset to 100 percent">' + Math.round(FS.zoom * 100) + '%</button><button type="button" class="rst" data-act="fsReset">Reset</button></div>';
+    else right = '<div class="fszoom"><button type="button" data-act="fsZoomOut" aria-label="Zoom out" disabled>&minus;</button><button type="button" class="pct" data-act="fsReset" aria-label="Zoom 100 percent">100%</button><button type="button" data-act="fsZoomIn" aria-label="Zoom in">+</button></div>';
+    return back + title + right;
+  }
+  function fsCtxHtml() {
+    if (fsMine()) return '';
+    var peek = ui.calPeek;
+    return '<div class="fsctx"><span class="who">Viewing: ' + esc(fsCalName()) + '</span>' + (peek ? rdoKeyHtml(peek, U()) : '') + '</div>';
+  }
+  function fsFootHtml() {
+    var hint;
+    if (FS.level === 'month') hint = FS.from === 'year' ? '<span>&#8249; Back returns to the ' + FS.y + ' Year view</span>' : '<span>&#8249; Back returns to the Calendar' + (FS.zoom > 1.001 ? ' \u00b7 Pinch to zoom' : '') + '</span>';
+    else if (FS.zoom > 1.001) hint = FS_PINCH + '<span>Drag to roam \u00b7 Tap Reset for 100%</span>';
+    else hint = FS_PINCH + '<span>Pinch or drag to roam \u00b7 Tap any month to focus</span>';
+    return '<div class="fshint">' + hint + '</div>' + yearKeyHtml(fsShowToday());
+  }
+  function fsContentHtml() {
+    if (FS.level === 'month') return '<div class="fsmonth"><div class="cal">' + calMonthGrid(FS.y, FS.m).cells + '</div></div>';
+    var cx = calMonthGrid(FS.y, FS.m);
+    var h = yearViewHtml(FS.y, { u: cx.u, po: cx.po, peeking: cx.peeking, peekAll: cx.peekAll, all: cx.all, pdView: cx.pdView, t12View: cx.t12View, t17View: cx.t17View, calSq: cx.calSq, calOpts: cx.calOpts, picker: !!ui.calPeekPicker });
+    return h.replace('class="cyear" id="cyear"', 'class="cyear fsyear" id="fsyear"').replace(/data-act="calYearMonth"/g, 'data-act="fsYearMonth"').replace(/ in Month view"/g, ' full screen"');
+  }
+  function fsRender() {
+    if (!FS) return;
+    var ov = FS.ov;
+    ov.querySelector('.fsbar').innerHTML = fsBarHtml();
+    var ctx = fsCtxHtml(), old = ov.querySelector('.fsctx');
+    if (old) old.remove();
+    if (ctx) ov.querySelector('.fsbar').insertAdjacentHTML('afterend', ctx);
+    ov.querySelector('.fscanvas').innerHTML = fsContentHtml();
+    ov.querySelector('.fsfoot').innerHTML = fsFootHtml();
+    FS.zoom = 1; FS.tx = 0; FS.ty = 0;
+    fsLayout();
+  }
+  function fsLayout() {
+    if (!FS) return;
+    var stage = FS.ov.querySelector('.fsstage'), cv = FS.ov.querySelector('.fscanvas');
+    var W = stage.clientWidth, H = stage.clientHeight;
+    cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    var yr = cv.querySelector('#fsyear');
+    if (yr && H > 80) {
+      var cs = getComputedStyle(yr), padT = parseFloat(cs.paddingTop) || 0, padB = parseFloat(cs.paddingBottom) || 0;
+      var rg = Math.max(10, Math.round(H * 0.024));
+      var rowH = (H - padT - padB - 3 * rg) / 4;
+      var tfs = Math.max(14, Math.min(20, Math.round(rowH * 0.15)));
+      var dh = Math.max(12, Math.round(rowH * 0.12));
+      var ch = (rowH - (tfs * 1.2 + 4) - dh) / 6;
+      yr.style.setProperty('--rg', rg + 'px');
+      yr.style.setProperty('--tfs', tfs + 'px');
+      yr.style.setProperty('--dfs', Math.max(9, Math.round(dh * 0.7)) + 'px');
+      yr.style.setProperty('--dh', dh + 'px');
+      yr.style.setProperty('--ch', Math.max(6, ch).toFixed(2) + 'px');
+      yr.style.setProperty('--fs', Math.max(9, Math.min(15, ch * 0.62)).toFixed(2) + 'px');
+    }
+    fsApply();
+  }
+  function fsClamp() {
+    var stage = FS.ov.querySelector('.fsstage'), W = stage.clientWidth, H = stage.clientHeight, z = FS.zoom;
+    FS.tx = Math.min(0, Math.max(W * (1 - z), FS.tx));
+    FS.ty = Math.min(0, Math.max(H * (1 - z), FS.ty));
+  }
+  function fsApply() {
+    if (!FS) return;
+    fsClamp();
+    FS.ov.querySelector('.fscanvas').style.transform = 'translate(' + FS.tx.toFixed(2) + 'px,' + FS.ty.toFixed(2) + 'px) scale(' + FS.zoom.toFixed(4) + ')';
+  }
+  function fsChrome() { // refresh bar + footer for the zoom state without rebuilding content
+    if (!FS) return;
+    FS.ov.querySelector('.fsbar').innerHTML = fsBarHtml();
+    FS.ov.querySelector('.fsfoot').innerHTML = fsFootHtml();
+  }
+  function fsSetZoom(nz, fx, fy) {
+    if (!FS) return;
+    var stage = FS.ov.querySelector('.fsstage');
+    if (fx == null) { fx = stage.clientWidth / 2; fy = stage.clientHeight / 2; }
+    nz = Math.max(FS_MIN, Math.min(FS_MAX, nz));
+    var was = FS.zoom > 1.001;
+    var cx = (fx - FS.tx) / FS.zoom, cy = (fy - FS.ty) / FS.zoom;
+    FS.zoom = nz;
+    FS.tx = fx - cx * nz; FS.ty = fy - cy * nz;
+    if (nz <= 1.001) { FS.zoom = 1; FS.tx = 0; FS.ty = 0; }
+    fsApply();
+    if (was !== (FS.zoom > 1.001)) fsChrome();
+    else if (FS.level === 'year') { var p = FS.ov.querySelector('.fszoom .pct'); if (p && FS.zoom > 1.001) p.textContent = Math.round(FS.zoom * 100) + '%'; }
+  }
+  function fsReset() { if (!FS) return; FS.zoom = 1; FS.tx = 0; FS.ty = 0; fsApply(); fsChrome(); }
+  function fsOpen() {
+    if (FS) return;
+    ui.calViewMenu = false; ui.pdfOpen = false;
+    var ov = document.createElement('div');
+    ov.className = 'fsov'; ov.id = 'fsCalOv'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Full screen calendar');
+    ov.innerHTML = '<div class="fsbar"></div><div class="fsstage"><div class="fscanvas"></div></div><div class="fsfoot"></div>';
+    var from = calSpanYear() ? 'year' : 'month';
+    FS = { ov: ov, from: from, level: from, y: ui.calY, m: ui.calM, zoom: 1, tx: 0, ty: 0, ptrs: {}, moved: false, suppressClick: false, pinch: null, locked: false };
+    document.body.appendChild(ov);
+    try { lockBodyScroll(); FS.locked = true; } catch (e) {}
+    fsBind(ov);
+    fsRender();
+    var b = ov.querySelector('.fsback'); if (b && b.focus) try { b.focus({ preventScroll: true }); } catch (e) {}
+  }
+  function fsClose() {
+    if (!FS) return;
+    var ov = FS.ov, locked = FS.locked;
+    FS = null;
+    ov.remove();
+    if (locked) { try { unlockBodyScroll(); } catch (e) {} }
+    render();
+    var b = document.getElementById('fsBtn'); if (b && b.focus) try { b.focus({ preventScroll: true }); } catch (e) {}
+  }
+  function fsBack() {
+    if (!FS) return;
+    if (FS.level === 'month' && FS.from === 'year') { FS.level = 'year'; fsRender(); return; }
+    if (FS.level === 'month') { ui.calY = FS.y; ui.calM = FS.m; }
+    fsClose();
+  }
+  function fsStep(dm) {
+    if (!FS) return;
+    var m = FS.m + dm, y = FS.y;
+    if (m < 1) { m = 12; y--; } else if (m > 12) { m = 1; y++; }
+    FS.m = m; FS.y = y;
+    if (FS.from === 'month') { ui.calY = y; ui.calM = m; }
+    fsRender();
+  }
+  function fsBind(ov) {
+    var stage = ov.querySelector('.fsstage');
+    var pts = function () { return Object.keys(FS.ptrs).map(function (k) { return FS.ptrs[k]; }); };
+    stage.addEventListener('pointerdown', function (ev) {
+      if (!FS) return;
+      // Capture only once a drag/pinch starts (see pointermove): capturing on pointerdown retargets the
+      // mouse 'click' to the stage, so a mouse click on a mini-month never reached its data-act handler.
+      FS.ptrs[ev.pointerId] = { x: ev.clientX, y: ev.clientY, x0: ev.clientX, y0: ev.clientY };
+      var p = pts();
+      if (p.length === 1) { FS.moved = false; FS.suppressClick = false; FS.pinch = null; }
+      if (p.length === 2) { FS.moved = true; FS.pinch = { d: Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y), z: FS.zoom }; }
+    });
+    stage.addEventListener('pointermove', function (ev) {
+      if (!FS || !FS.ptrs[ev.pointerId]) return;
+      if (!FS.ptrs[ev.pointerId].cap) { FS.ptrs[ev.pointerId].cap = true; try { stage.setPointerCapture(ev.pointerId); } catch (e) {} }
+      var s = FS.ptrs[ev.pointerId], dx = ev.clientX - s.x, dy = ev.clientY - s.y;
+      s.x = ev.clientX; s.y = ev.clientY;
+      var p = pts(), r = stage.getBoundingClientRect();
+      if (p.length >= 2 && FS.pinch) {
+        var d = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y);
+        if (FS.pinch.d > 0) {
+          var fx = (p[0].x + p[1].x) / 2 - r.left, fy = (p[0].y + p[1].y) / 2 - r.top;
+          fsSetZoom(FS.pinch.z * d / FS.pinch.d, fx, fy);
+        }
+        ev.preventDefault();
+        return;
+      }
+      if (p.length === 1) {
+        if (!FS.moved && Math.hypot(s.x - s.x0, s.y - s.y0) > 8) FS.moved = true;
+        if (FS.moved && FS.zoom > 1.001) { FS.tx += dx; FS.ty += dy; fsApply(); }
+        if (FS.moved) ev.preventDefault();
+      }
+    });
+    var up = function (ev) {
+      if (!FS || !FS.ptrs[ev.pointerId]) return;
+      delete FS.ptrs[ev.pointerId];
+      var p = pts();
+      if (p.length < 2) FS.pinch = null;
+      if (FS.moved) FS.suppressClick = true;
+      if (FS.level === 'year') fsChrome2();
+    };
+    stage.addEventListener('pointerup', up);
+    stage.addEventListener('pointercancel', up);
+    stage.addEventListener('wheel', function (ev) {
+      if (!FS) return;
+      if (ev.ctrlKey || ev.metaKey) { var r = stage.getBoundingClientRect(); fsSetZoom(FS.zoom * (ev.deltaY < 0 ? 1.1 : 1 / 1.1), ev.clientX - r.left, ev.clientY - r.top); ev.preventDefault(); }
+      else if (FS.zoom > 1.001) { FS.tx -= ev.deltaX; FS.ty -= ev.deltaY; fsApply(); ev.preventDefault(); }
+    }, { passive: false });
+    ov.addEventListener('click', function (ev) {
+      if (FS && FS.suppressClick && stage.contains(ev.target)) { ev.preventDefault(); ev.stopPropagation(); FS.suppressClick = false; }
+    }, true);
+    // iOS Safari pinch gestures on the page
+    ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (n) { ov.addEventListener(n, function (ev) { ev.preventDefault(); }); });
+  }
+  function fsChrome2() { // after a pinch ends, make sure the % label matches
+    if (!FS || FS.level !== 'year') return;
+    var p = FS.ov.querySelector('.fszoom .pct'); if (p) { var want = Math.round(FS.zoom * 100) + '%'; if (p.textContent !== want) fsChrome(); }
+  }
+  window.addEventListener('resize', function () { if (FS) fsLayout(); });
+  function viewSchedule() {
+    var sq = mySquad(), u = U(), po = payOpts();
+    // At a Glance: Next RDO is the next block that is not the one already in progress.
+    var nd = E.nextOff(T, sq.id, tourOpts()), nextRdo = null;
+    if (nd && nd.day === T) nextRdo = E.nextOff(nd.blockEnd + 1, sq.id, tourOpts());
+    else nextRdo = nd;
+    var rdoGlance = nextRdo ? (fmt(nextRdo.day) + ' (' + glanceWhen(nextRdo.day - T) + ')') : '—';
+    var np = E.nextPayday(T, po);
+    var payGlance = (np || np === 0) ? (fmt(np) + ' (' + glanceWhen(np - T) + ')') : '—';
+    var tt = E.dayTour(T, sq.id, tourOpts());
+    var todayIso = E.toISO(T), loggedToday = dayHasLoggedStatus(todayIso), hasTodayRec = E.dayHasEntries(S, todayIso);
+    var showChartWork = loggedToday || !hasTodayRec;
+    var todayStatus = !tt.working ? (tt.dropped ? 'Not working' : 'RDO' + (tt.ddOff ? ' · D/D' : ''))
+      : (tt.onLeave ? 'On leave' : showChartWork ? ('Working' + (tt.extra ? ' · OT' : tt.ddWork ? ' · D/D' : '')) : '');
+    var remDay = T, remParts = reminderParts(T, sq), remPrefix = '';
+    if (!todayStatus && remParts.length) todayStatus = remParts[0];
+    if (!todayStatus) todayStatus = 'Saved';
+    if (!remParts.length) {
+      var rd, nxtParts;
+      for (rd = 1; rd <= 7; rd++) { nxtParts = reminderParts(T + rd, sq); if (nxtParts.length) { remDay = T + rd; remParts = nxtParts; remPrefix = reminderWhen(remDay, T); break; } }
+    }
+    var todaySmallParts = [];
+    if (tt.regular && !tt.onLeave && !tt.rdo && showChartWork) todaySmallParts.push('<div class="tourline">' + tourText(tt) + '</div>');
+    remParts.forEach(function (p, i) { todaySmallParts.push('<div class="remline">' + esc((i === 0 ? remPrefix : remPrefix) + p) + '</div>'); });
+    var todaySmall = todaySmallParts.join('');
+    var todayLine = '<div class="home-strip" id="homeStrip">' +
+      '<div class="hstat hstat-today' + (ui.todayOpen ? ' open' : '') + '" data-sec="1a" data-act="todayToggle" role="button" tabindex="0" aria-expanded="' + (ui.todayOpen ? 'true' : 'false') + '"><div class="hstat-hd"><div class="big">Today: ' + todayStatus + '</div><span class="chev" aria-hidden="true">' + (ui.todayOpen ? '▾' : '▸') + '</span></div>' + (todaySmall ? '<div class="small">' + todaySmall + '</div>' : '') + (ui.todayOpen ? dayExpandHtml(T) : '') + '</div>' +
+      '<div class="hstat hstat-glance' + (ui.glanceOpen ? ' open' : '') + '" data-sec="1b" data-act="glanceToggle" role="button" tabindex="0" aria-expanded="' + (ui.glanceOpen ? 'true' : 'false') + '"><div class="hstat-hd"><div class="lbl">At a Glance</div><span class="chev" aria-hidden="true">' + (ui.glanceOpen ? '▾' : '▸') + '</span></div>' +
+        '<div class="glin" id="glanceRdo">Next RDO: ' + rdoGlance + '</div>' +
+        '<div class="glin" id="glancePayday">Next Payday: ' + payGlance + '</div>' + (ui.glanceOpen ? glanceDetailHtml() : '') + '</div></div>';
+    if (Object.keys(E.validateProfile(S.profile)).length) todayLine = '<div class="ddpair" data-sec="1h" style="border-color:#b45309;background:#fffbeb;margin:0 0 10px"><b>Finish your profile</b><div style="font-size:13.5px">Rank, first and last name, tax number and reference number are required.</div><button class="btn sm" data-act="settings" style="margin-top:6px">Open settings</button></div>' + todayLine;
+    var html = suggestBar('Calendar') + todayLine;
+
+    // calendar
+    var y = ui.calY, m = ui.calM;
+    var G1 = calMonthGrid(y, m), cells = G1.cells, chgList = G1.chgList, tcMonth = G1.tcMonth, tcYear = G1.tcYear;
+    var peek = G1.peek, peeking = G1.peeking, peekAll = G1.peekAll, peekAllKind = G1.peekAllKind, calSq = G1.calSq, all = G1.all, pdView = G1.pdView, t12View = G1.t12View, t17View = G1.t17View, calOpts = G1.calOpts, u = G1.u, po = G1.po;
     var yrView = calSpanYear();
     html += '<div class="card" data-sec="1d"><div class="monthnav"><button class="navbtn" data-act="calPrev" aria-label="' + (yrView ? 'Previous year' : 'Previous month') + '">&lsaquo;</button>' +
       '<button type="button" class="title titlebtn' + (ui.calViewMenu ? ' open' : '') + '" data-act="calViewMenu" aria-haspopup="menu" aria-expanded="' + (ui.calViewMenu ? 'true' : 'false') + '" aria-label="' + (yrView ? y + ', Year view' : MONTHS[m - 1] + ' ' + y + ', Month view') + '. Change calendar view">' + (yrView ? String(y) : MONTHS[m - 1] + ' ' + y) + ' <span class="tcar" aria-hidden="true">&#9662;</span></button><button class="navbtn" data-act="calNext" aria-label="' + (yrView ? 'Next year' : 'Next month') + '">&rsaquo;</button></div>' +
@@ -12785,7 +13063,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       var sub = it.kind === 'mine' ? (mySquad().name || '') : '';
       items += '<button type="button" class="pdfitem" role="menuitem" data-act="pdfCal" data-id="' + esc(it.id) + '"><span class="pdfname">' + esc(it.label) + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span><span class="pdfgo" aria-hidden="true">PDF</span></button>';
     });
-    return '<div class="pdfwrap" id="pdfWrap"><button type="button" class="btn sm pdfbtn' + (ui.pdfOpen ? ' on' : '') + '" id="pdfBtn" data-act="pdfToggle" aria-haspopup="menu" aria-expanded="' + (ui.pdfOpen ? 'true' : 'false') + '" aria-controls="pdfMenu">PDF calendars <span class="chev" aria-hidden="true">&#9662;</span></button>' +
+    return '<div class="pdfwrap fspdf" id="pdfWrap"><button type="button" class="btn sm pdfbtn' + (ui.pdfOpen ? ' on' : '') + '" id="pdfBtn" data-act="pdfToggle" aria-haspopup="menu" aria-expanded="' + (ui.pdfOpen ? 'true' : 'false') + '" aria-controls="pdfMenu">PDF calendars <span class="chev" aria-hidden="true">&#9662;</span></button>' + fsBtnHtml() +
       '<div class="pdfmenu" id="pdfMenu" role="menu" aria-label="PDF calendars"' + (ui.pdfOpen ? '' : ' hidden') + '>' +
       '<div class="pdfscope" role="group" aria-label="PDF range"><button type="button" data-act="pdfScope" data-v="month" aria-pressed="' + (sc === 'month' ? 'true' : 'false') + '" class="' + (sc === 'month' ? 'on' : '') + '">' + MONTHS[m - 1] + ' ' + y + '</button>' +
       '<button type="button" data-act="pdfScope" data-v="year" aria-pressed="' + (sc === 'year' ? 'true' : 'false') + '" class="' + (sc === 'year' ? 'on' : '') + '">Full year ' + y + '</button></div>' +
@@ -17420,6 +17698,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (typeof drawerIsOpen === 'function' && drawerIsOpen()) n++; // r182d
     if (document.querySelector('.cfmwrap')) n++;
     if (document.querySelector('.sugpop:not([hidden])')) n++;
+    if (document.getElementById('fsCalOv')) n++; // FHA-243: full screen calendar
     var mc = document.getElementById('miniCalWrap');
     if (mc && !mc.hidden) n++;
     return n;
@@ -26528,6 +26807,14 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       if (ui.calViewMenu) { var it = document.querySelector('#calViewMenu .mvmi.on') || document.querySelector('#calViewMenu .mvmi'); if (it && it.focus) try { it.focus({ preventScroll: true }); } catch (e) {} }
     },
     calSpanPick: function (t) { calSetSpan(t.getAttribute('data-v')); ui.calViewMenu = false; render(); var tb = document.querySelector('.card[data-sec="1d"] [data-act="calViewMenu"]'); if (tb && tb.focus) try { tb.focus({ preventScroll: true }); } catch (e) {} },
+    fsOpen: function () { fsOpen(); },
+    fsBack: function () { fsBack(); },
+    fsReset: function () { fsReset(); },
+    fsZoomIn: function () { if (FS) fsSetZoom(Math.min(FS_MAX, Math.round((FS.zoom + FS_STEP) * 100) / 100)); },
+    fsZoomOut: function () { if (FS) fsSetZoom(Math.max(FS_MIN, Math.round((FS.zoom - FS_STEP) * 100) / 100)); },
+    fsPrev: function () { fsStep(-1); },
+    fsNext: function () { fsStep(1); },
+    fsYearMonth: function (t) { if (!FS) return; var mm = +t.getAttribute('data-m'); if (mm >= 1 && mm <= 12) { FS.m = mm; FS.level = 'month'; fsRender(); } },
     calYearMonth: function (t) { var mm = +t.getAttribute('data-m'); if (mm >= 1 && mm <= 12) ui.calM = mm; calSetSpan('month'); ui.calViewMenu = false; render(); },
     calToday: function () { ui.calViewMenu = false; ui.calY = tp.y; ui.calM = tp.m; render(); },
     calView: function (t) {
@@ -29208,6 +29495,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (tag) finishSugPick(tag, el);
   }, true);
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && ui.pdfOpen) pdfClose(true); });
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && FS && !document.querySelector('#sheetRoot .sheet')) { ev.preventDefault(); fsBack(); } }); // FHA-243
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && ui.calViewMenu) { ev.preventDefault(); calViewMenuClose(true); } });
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && document.getElementById('sugAttachWrap')) { ev.preventDefault(); closeSugAttach(); } });
   document.addEventListener('keydown', function (ev) { // r163: Enter/Space opens a user-inbox row (now a div role=button so it can hold links)
