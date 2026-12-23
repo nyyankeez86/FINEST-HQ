@@ -1585,6 +1585,11 @@ html[data-theme="dark"] .leaflet-bar a,html[data-theme="dark"] .leaflet-control-
 html[data-theme="dark"] .leaflet-bar a:hover{background:var(--soft)}
 html[data-theme="dark"] .nearest-panel,.nearest-item,.dir-map-card,.map-toolbar .btn,.dir-map-opts{background:var(--card);color:var(--ink);border-color:var(--line)}
 html[data-theme="dark"] .nearest-item .mi,.nearest-change,a.dir-tel{color:var(--accent)}
+/* FHA-246: tags on new overlay headers. The Menu header, signature header and OT slip viewer bar put their title at the left, so their tag sits top-right; analysis dialog headers center their title, so their tag sits top-left. Same tag look as the rest of the app. */
+body.beta .dhead[data-sec]::after,body.beta .otSlipBar[data-sec]::after,body.beta .sigmodal-head[data-sec]::after{top:2px;right:60px;left:auto}
+body.beta p[data-sec="5q"]{padding-right:26px}
+body.beta .otcm-add[data-sec="27a"]::after{top:-10px;right:auto;left:calc(100% - 118px)}
+body.beta .otanmh[data-sec]::after{top:2px;left:4px;right:auto;font-size:10.5px}
 html[data-theme="dark"] body.beta [data-sec]::after{color:#e9d5ff;-webkit-text-fill-color:#e9d5ff;background:rgba(30,20,50,.92);border-color:#6d28d9}
 html[data-theme="dark"] .authtabs{background:var(--soft)}
 html[data-theme="dark"] .authtabs button.on{background:var(--card);color:var(--ink)}
@@ -11268,7 +11273,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   try { E.otStamp(S, Date.now()); } catch (e) {} // r176: baseline for OT guideline sync (no timestamp change on an untouched install)
   var T = E.today(), tp = E.parts(T);
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-ede2c04ac8f1'; }
+  function buildTag() { return 'Build r180 · patrol-5c018b598a40'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, otCatOpen: false, payOpen: {}, calPeek: null, calPeekPicker: false, calSpan: (function () { try { return localStorage.getItem('patrolSchedule.calSpan') === 'year' ? 'year' : 'month'; } catch (e) { return 'month'; } })(), calViewMenu: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -11587,7 +11592,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '</div></div>';
     var otDuo = function (body) {
       return '<div class="ot245-duo" id="otDuo">' +
-        '<div class="ot245-duorow">' + hd + '<button type="button" class="btn block otanbtn" data-act="otAnOpen" id="otAnBtn">\ud83d\udcca Overtime Analysis</button></div>' +
+        '<div class="ot245-duorow">' + hd + '<button type="button" class="btn block otanbtn" data-act="otAnOpen" id="otAnBtn" data-sec="2l">\ud83d\udcca Overtime Analysis</button></div>' +
         body + '</div>';
     };
     if (!catOpen) return otDuo('');
@@ -11704,7 +11709,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         '<button type="button" class="btn sm danger" data-act="otCodeDelete" data-id="' + esc(c.id) + '">Delete</button></div></div>';
     });
     html += '<button type="button" class="btn sm block" data-act="closeSheet" style="margin-top:10px">Close</button></div>';
-    openSheet('Saved OT types', html);
+    openSheet('Saved OT types', html.replace('<div id="otCodeManage">', '<div id="otCodeManage" data-sec="46a">'));
   }
   function otCapNoteHtml(check) {
     if (!check || (!check.blocks.length && !check.soft.length)) return '';
@@ -12384,7 +12389,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var list = E.sortCharts(S.profile.charts), isFirst = entry && list[0].id === entry.id;
     var key = entry ? entry.chart : '', eff = entry ? entry.effective : E.toISO(T);
     openSheet(entry ? 'Edit chart' : 'Change chart',
-      '<div class="field"><label>New chart</label>' + chartPicker('ce', key) + '</div>' +
+      '<div class="field" data-sec="18a"><label>New chart</label>' + chartPicker('ce', key) + '</div>' +
       (isFirst ? '<div class="muted" style="font-size:13px;margin-bottom:12px">This is your first chart; it applies to all dates before your first change.</div>'
         : '<div class="field"><label for="ceEff">Effective date</label><input type="date" id="ceEff" value="' + esc(eff) + '"><div class="hint">The new chart applies from this date on. Earlier dates keep the previous chart.</div><div class="err" id="ceEff-err"></div></div>') +
       '<button class="btn primary block" data-act="chartSave" data-id="' + esc(entry ? entry.id : '') + '">' + (entry ? 'Save' : 'Add change') + '</button>' +
@@ -12457,7 +12462,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 
     // r167: the header and tabs are hidden here, so a signed-in user needs a Sign out of their own (never automatic).
     var onbOut = (CL.enabled && CS.uid) ? '<div class="onb-acct" id="onbAcct" style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px"><span class="muted" style="font-size:13px;min-width:0;overflow:hidden;text-overflow:ellipsis">Signed in as <b>' + esc(CS.username || 'your account') + '</b></span><button type="button" class="btn sm" id="onbSignOut" data-act="authSignOut">Sign out</button></div>' : '';
-    return '<div class="onb">' + onbOut + '<div class="hero"><h2>Welcome</h2><div>Set up your profile to see your days off, paydays and overtime. You can change these any time in Settings.</div></div>' +
+    return '<div class="onb" data-sec="36">' + onbOut + '<div class="hero"><h2>Welcome</h2><div>Set up your profile to see your days off, paydays and overtime. You can change these any time in Settings.</div></div>' +
       '<form class="card" id="onbForm" onsubmit="return false">' +
       '<h3>Your profile</h3>' + (function () { var sd = signupSeed(); return profileFields('onb', { rank: '', firstName: sd.firstName, lastName: sd.lastName }) + cmdPicker('onb', sd.command); })() +
       '<div class="field"><label>Your chart</label>' + chartPicker('onb', ui.onbChart || '') + '</div>' +
@@ -12891,7 +12896,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     ui.calViewMenu = false; ui.pdfOpen = false;
     var ov = document.createElement('div');
     ov.className = 'fsov'; ov.id = 'fsCalOv'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Full screen calendar');
-    ov.innerHTML = '<div class="fsbar"></div><div class="fsstage"><div class="fscanvas"></div></div><div class="fsfoot"></div>';
+    ov.innerHTML = '<div class="fsbar" data-sec="31a"></div><div class="fsstage" data-sec="31b"><div class="fscanvas"></div></div><div class="fsfoot" data-sec="31c"></div>';
     var from = calSpanYear() ? 'year' : 'month';
     FS = { ov: ov, from: from, level: from, y: ui.calY, m: ui.calM, zoom: 1, tx: 0, ty: 0, ptrs: {}, moved: false, suppressClick: false, pinch: null, locked: false };
     document.body.appendChild(ov);
@@ -13527,7 +13532,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var n = otSelCount(payOtEntries());
     if (!n) return toast('Select at least one entry.');
     var cats = otCats();
-    var html = '<form id="otBulkTypeForm" onsubmit="return false"><p class="muted" id="otBulkTypeIntro" style="margin:0 0 10px;font-size:13px">Change the OT category on ' + n + ' selected ' + (n === 1 ? 'entry' : 'entries') + '. Pick a saved category, tap a recommendation, or type a new one.</p>';
+    var html = '<form id="otBulkTypeForm" data-sec="47a" onsubmit="return false"><p class="muted" id="otBulkTypeIntro" style="margin:0 0 10px;font-size:13px">Change the OT category on ' + n + ' selected ' + (n === 1 ? 'entry' : 'entries') + '. Pick a saved category, tap a recommendation, or type a new one.</p>';
     html += '<div class="pdvpick" id="otBulkTypeList" style="position:relative;display:block">';
     cats.forEach(function (c) {
       html += '<button type="button" class="pdvopt otcodeopt otbulkcatopt" data-act="otBulkTypePick" data-cat="' + esc(c) + '"><b>' + esc(c) + '</b><span class="muted">Saved category</span></button>';
@@ -13786,8 +13791,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return html;
   }
   function viewPaidDetail() {
-    return suggestBar('Paid Detail') + '<button type="button" class="btn primary block" data-act="pdNew" id="pdNewBtn" style="margin:0 0 8px">+ Paid detail</button>' +
-      '<div class="pdtoolrow" style="display:flex;gap:8px;margin:0 0 10px"><button type="button" class="btn" data-act="pdImportPick" id="pdImportBtn" style="flex:1;min-height:44px;margin:0">Import from Excel</button><button type="button" class="btn" data-act="pdVendorEdit" id="pdVendorEditBtn" style="flex:1;min-height:44px;margin:0">Edit vendor names</button></div><input type="file" id="pdImportFile" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" hidden>' + viewPaidDetailLog();
+    return suggestBar('Paid Detail') + '<button type="button" class="btn primary block" data-act="pdNew" id="pdNewBtn" data-sec="3d" style="margin:0 0 8px">+ Paid detail</button>' +
+      '<div class="pdtoolrow" data-sec="3e" style="display:flex;gap:8px;margin:0 0 10px"><button type="button" class="btn" data-act="pdImportPick" id="pdImportBtn" style="flex:1;min-height:44px;margin:0">Import from Excel</button><button type="button" class="btn" data-act="pdVendorEdit" id="pdVendorEditBtn" style="flex:1;min-height:44px;margin:0">Edit vendor names</button></div><input type="file" id="pdImportFile" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" hidden>' + viewPaidDetailLog();
   }
 
   // r180q: Overtime Analysis popup (under 2B) + Pay Detail Analysis (under 2D). Self-contained SVG/CSS charts, no library.
@@ -13980,7 +13985,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var st = otanState(); st.open = false; st.bar = -1; st.filter = null; st.all = false;
     var old = document.getElementById('otAnDlg'); if (old) old.remove();
     var w = document.createElement('div'); w.id = 'otAnDlg'; w.className = 'cfmwrap otanwrap'; w.setAttribute('data-act', 'otAnBg');
-    w.innerHTML = '<div class="otanmodal" role="dialog" aria-modal="true" aria-labelledby="otAnT"><div class="otanmh" id="otAnHd"><b id="otAnT">\ud83d\udcca Overtime Analysis</b><button type="button" class="otanx" data-act="otAnClose" id="otAnX" aria-label="Close">\u2715</button></div><div class="otanbody" id="otAnBody">' + otanBody() + '</div></div>';
+    w.innerHTML = '<div class="otanmodal" role="dialog" aria-modal="true" aria-labelledby="otAnT"><div class="otanmh" id="otAnHd" data-sec="29"><b id="otAnT">\ud83d\udcca Overtime Analysis</b><button type="button" class="otanx" data-act="otAnClose" id="otAnX" aria-label="Close">\u2715</button></div><div class="otanbody" id="otAnBody" data-sec="29a">' + otanBody() + '</div></div>';
     document.body.appendChild(w);
     syncBodyScrollLock();
     // r180r: swipe-down-to-close only when the drag STARTS on the navy header and the body is at the top, so it never eats normal scrolling.
@@ -14168,7 +14173,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var pst = pdanState(); pst.open = false; pst.filter = null; pst.all = false;
     var old = document.getElementById('pdAnDlg'); if (old) old.remove();
     var w = document.createElement('div'); w.id = 'pdAnDlg'; w.className = 'cfmwrap otanwrap'; w.setAttribute('data-act', 'pdAnBg');
-    w.innerHTML = '<div class="otanmodal" role="dialog" aria-modal="true" aria-labelledby="pdAnT"><div class="otanmh" id="pdAnHd"><b id="pdAnT">\ud83d\udcca Paid Detail Analysis</b><button type="button" class="otanx" data-act="pdAnClose" id="pdAnX" aria-label="Close">\u2715</button></div><div class="otanbody" id="pdAnBody">' + pdAnBody() + '</div></div>';
+    w.innerHTML = '<div class="otanmodal" role="dialog" aria-modal="true" aria-labelledby="pdAnT"><div class="otanmh" id="pdAnHd" data-sec="30"><b id="pdAnT">\ud83d\udcca Paid Detail Analysis</b><button type="button" class="otanx" data-act="pdAnClose" id="pdAnX" aria-label="Close">\u2715</button></div><div class="otanbody" id="pdAnBody" data-sec="30a">' + pdAnBody() + '</div></div>';
     document.body.appendChild(w);
     syncBodyScrollLock();
     anSwipe(w, 'pdAnBody', 'pdAnHd', pdAnClose);
@@ -14198,7 +14203,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '<div class="c2grid">' + pdTotBlock('pdTot', 'Total', t.count, t.minutes, t.amount) +
       pdTotBlock('pdPaid', 'Paid', t.paidCount, t.paidMinutes, t.paidAmount) +
       pdTotBlock('pdUnpaid', 'Unpaid', t.unpaidCount, t.unpaidMinutes, t.unpaidAmount) + '</div></div>';
-    html += '<button type="button" class="btn block otanbtn" data-act="pdAnOpen" id="pdAnBtn">\ud83d\udcca Paid Detail Analysis</button>';
+    html += '<button type="button" class="btn block otanbtn" data-act="pdAnOpen" id="pdAnBtn" data-sec="3f">\ud83d\udcca Paid Detail Analysis</button>';
     var pn = pdSelCount();
     var pfil = ui.pdFilter || 'all';
     var unpaidN = items.filter(function (it) { return !pdIsPaid(it.pd); }).length;
@@ -14559,7 +14564,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       return '<div class="dir-empty" data-sec="5h">' + msg + '</div>';
     }
     var n = items.length, more = n === 200 ? ' (first 200)' : '';
-    return '<div class="muted" style="font-size:12.5px;margin:4px 0 8px">' + n + ' result' + (n === 1 ? '' : 's') + more + '</div>' + items.map(dirCardHtml).join('');
+    return '<div class="muted" data-sec="5h" style="font-size:12.5px;margin:4px 0 8px">' + n + ' result' + (n === 1 ? '' : 's') + more + '</div>' + items.map(dirCardHtml).join('');
   }
   function refreshDirList() {
     var el = document.getElementById('dirList');
@@ -17758,7 +17763,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '<input id="dirQ" class="dirq" type="search" value="' + esc(q) + '" placeholder="Name, number, category, or phone" aria-label="Search the directory" autocomplete="off">' +
       chips + '</div>' +
       '<div class="dir-actions" style="margin:0 0 8px" data-sec="5i"><button type="button" class="btn primary sm" data-act="dirAddCustom">Add custom contact</button></div>' +
-      '<p class="muted" style="font-size:12.5px;margin:0 0 8px">Public numbers come from official NYPD pages. Numbers you add stay on your account only and are not shared.</p>' +
+      '<p class="muted" data-sec="5q" style="font-size:12.5px;margin:0 0 8px">Public numbers come from official NYPD pages. Numbers you add stay on your account only and are not shared.</p>' +
       '<div id="vdirHost">' + vdirGateHtml() + '</div>' +
       '<div id="dirList">' + dirResultsHtml() + '</div>';
   }
@@ -17840,7 +17845,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   // Only a top-level sheet closes to the main screen.
   var NAV = { stack: [], cur: null, pending: null, fromMenu: false, menuLaunch: false }; // FHA-186: fromMenu = the top-level page was opened from the side menu
   // Beta section numbers: pages 1-5 are the bottom tabs (1 Schedule, 2 Overtime, 3 Pay, 4 Map, 5 Directory); sheets have fixed numbers here (see SECTION-NUMBERS.md). Never computed from order. Lookup (former page 5, 5a–5e) is vacated from the tab bar; those letters are not reused. Directory uses 5f–5i.
-  var SHEET_PAGES = { day: '6', sum: '7', ot: '8', settings: '9', hist: '10', suggest: '11', inbox: '12', admin: '13', adminRec: '13', leaveNew: '14', sync: '15', x15: '16', x15ed: '17', chart: '18', pd: '19', pdTax: '20', messages: '21', payOt: '22', dirAccess: '23' };
+  var SHEET_PAGES = { day: '6', sum: '7', ot: '8', settings: '9', hist: '10', suggest: '11', inbox: '12', admin: '13', adminRec: '13', leaveNew: '14', sync: '15', x15: '16', x15ed: '17', chart: '18', pd: '19', pdTax: '20', messages: '21', payOt: '22', dirAccess: '23', otcm: '27', otBack: '28', recoveryEmail: '37', pwForgot: '38', pwSet: '39', pwChange: '40' };
   var TAB_PAGES = { schedule: '1', overtime: '2', paidDetail: '3', pay: '2', leave: '4', map: '4', directory: '5' };
   function navable(name, f, keyFn) {
     return function () {
@@ -18049,6 +18054,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       ? (NAV.stack.length ? '<button type="button" class="sback p6back-sm" data-act="sheetBack" id="sheetBack" aria-label="Back">&lsaquo;</button>' : '')
       : '<button type="button" class="sback" data-act="sheetBack" id="sheetBack" aria-label="Back">&lsaquo; Back</button>';
     sheetRoot.innerHTML = '<div class="sheet-bg" data-act="sheetBg"><div class="sheet' + (back ? ' sub' : '') + (isP6 ? ' p6sheet' : '') + '" role="dialog" aria-modal="true" aria-label="' + esc(title) + '"><div class="sbar"><button type="button" class="grab" data-act="closeSheet" aria-label="Close"></button><div class="shead"' + (pg ? ' data-sec="' + pg + '"' : '') + '>' + back + '<h3>' + esc(title) + '</h3><div class="shead-acts">' + sug + '<button class="x" data-act="closeSheet" aria-label="' + (back ? 'Close and go back' : 'Close') + '">&times;</button></div></div></div>' + body + '</div></div>';
+    if (!pg) { // FHA-246: beta page tags for sheets that are not in SHEET_PAGES
+      var t246 = String(title || ''), hp246 = { 'Saved OT types': '46', 'Change OT category': '47', 'Appearance': '9', 'Cloud sync': '9', 'Map': '4', 'Fuel site': '4', 'Directory': '5', '4h': '5' }[{ 'Fleet EV charger': 'Map', 'Hospital': 'Map' }[section] || section] || { 'Saved OT types': '46', 'Change OT category': '47', 'Appearance': '9', 'Cloud sync': '9' }[t246] || '';
+      if (hp246) { var hh246 = sheetRoot.querySelector('.sheet .shead'); if (hh246 && !hh246.dataset.sec) hh246.dataset.sec = hp246; }
+    }
     bindHelpTips(sheetRoot);
     syncNearestBtn();
     syncBodyScrollLock();
@@ -18106,7 +18115,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function dayGPrompt(proceed) {
     var old = document.getElementById('dayDiscardAsk'); if (old) old.remove();
     var w = document.createElement('div'); w.id = 'dayDiscardAsk'; w.className = 'daydiscard-bg'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-labelledby', 'dayDiscardMsg');
-    w.innerHTML = '<div class="daydiscard"><p id="dayDiscardMsg">Closing this will discard any unsaved entries made on this page.</p>' +
+    w.innerHTML = '<div class="daydiscard" data-sec="45"><p id="dayDiscardMsg">Closing this will discard any unsaved entries made on this page.</p>' +
       '<button type="button" class="btn primary block" id="dayDiscardKeep">Keep editing</button>' +
       '<button type="button" class="btn block daydiscard-del" id="dayDiscardGo">Discard &amp; close</button></div>';
     document.body.appendChild(w);
@@ -18461,7 +18470,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function miniCalEnsure() {
     var el = document.getElementById('miniCal'); if (el) { miniCalEnsureExtras(); return el; }
     el = document.createElement('div'); el.id = 'miniCalWrap'; el.className = 'mcalwrap'; el.hidden = true;
-    el.innerHTML = '<div class="mcalback" data-act="mcalClose"></div><div class="mcal" id="miniCal" role="dialog" aria-label="Choose a date">' +
+    el.innerHTML = '<div class="mcalback" data-act="mcalClose"></div><div class="mcal" id="miniCal" role="dialog" aria-label="Choose a date" data-sec="42">' +
       '<div class="mcalhd"><button type="button" class="mcalnav" data-act="mcalPrev" aria-label="Previous month">&lsaquo;</button>' +
       '<b id="mcalTitle"></b><button type="button" class="mcalnav" data-act="mcalNext" aria-label="Next month">&rsaquo;</button></div>' +
       '<div class="mcaldow"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div>' +
@@ -18755,7 +18764,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     pdVen = { sel: null, text: '' };
     var old = document.getElementById('pdVenDlg'); if (old) old.remove();
     var w = document.createElement('div'); w.id = 'pdVenDlg'; w.className = 'cfmwrap';
-    w.innerHTML = '<div class="cfm pdimpdlg" role="dialog" aria-modal="true" aria-labelledby="pdVenT"><div class="pdvenhd"><h3 id="pdVenT">Edit vendor names</h3><button type="button" class="pdvenx" data-act="pdVendorClose" aria-label="Close">&times;</button></div>' +
+    w.innerHTML = '<div class="cfm pdimpdlg" role="dialog" aria-modal="true" aria-labelledby="pdVenT" data-sec="43"><div class="pdvenhd"><h3 id="pdVenT">Edit vendor names</h3><button type="button" class="pdvenx" data-act="pdVendorClose" aria-label="Close">&times;</button></div>' +
       '<div class="muted" style="font-size:12px;margin:-2px 0 6px">Tap a vendor to rename it on every paid detail that uses it.</div>' +
       '<div class="cfmbody pdimpbody" id="pdVenBody">' + pdVenHtml() + '</div>' +
       '<div class="cfmbtns"><button type="button" class="btn" data-act="pdVendorClose" id="pdVenCancel">Cancel</button><button type="button" class="btn primary" data-act="pdVendorApply" id="pdVenApply" disabled>Apply</button></div></div>';
@@ -18933,7 +18942,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (dups.length) body += '<details class="pdimplist" id="pdImpDupList"><summary>Duplicates (' + dups.length + ')</summary>' + dups.map(function (x) { return '<div>Row ' + x.row + ': ' + esc(x.pd.pdsNo ? 'PDS ' + x.pd.pdsNo + ' · ' : '') + esc(E.fmtMDY(x.pd.date)) + ' · ' + esc(x.dup) + '</div>'; }).join('') + '</details>';
     if (pdImp.bad.length) body += '<div class="pdimplist" id="pdImpBadList"><b>Rows that could not be read (' + pdImp.bad.length + ')</b>' + pdImp.bad.map(function (b) { return '<div>Row ' + b.row + ': ' + esc(b.why) + (b.text ? ' (' + esc(b.text) + ')' : '') + '</div>'; }).join('') + '</div>';
     var w = document.createElement('div'); w.id = 'pdImpDlg'; w.className = 'cfmwrap';
-    w.innerHTML = '<div class="cfm pdimpdlg" role="dialog" aria-modal="true" aria-labelledby="pdImpT"><h3 id="pdImpT">Import paid details</h3><div class="muted" style="font-size:12px;margin:-4px 0 6px">' + esc(pdImp.name) + '</div>' +
+    w.innerHTML = '<div class="cfm pdimpdlg" role="dialog" aria-modal="true" aria-labelledby="pdImpT" data-sec="44"><h3 id="pdImpT">Import paid details</h3><div class="muted" style="font-size:12px;margin:-4px 0 6px">' + esc(pdImp.name) + '</div>' +
       '<div class="cfmbody pdimpbody">' + body + '</div><div class="muted" style="font-size:12px;margin-top:6px">Imported details start unpaid. The amount uses your rank’s flat rate.</div>' +
       '<div class="cfmbtns"><button type="button" class="btn" id="pdImpCancel" data-act="pdImportCancel">Cancel</button><button type="button" class="btn primary" id="pdImpGo" data-act="pdImportGo"' + (save.length ? '' : ' disabled') + '>Import' + (save.length ? ' ' + save.length : '') + '</button></div></div>';
     document.body.appendChild(w);
@@ -19722,7 +19731,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var rec = ui.recoveryEmail || {};
     var has = !!(rec.email || rec.pending_email);
     openSheet(has ? 'Change recovery email' : 'Add recovery email',
-      '<div id="recoveryEmailSheet"><p class="muted">This is only used if you forget your password. You still sign in with your username. We\u2019ll send a confirmation link to the address you enter.</p>' +
+      '<div id="recoveryEmailSheet" data-sec="37a"><p class="muted">This is only used if you forget your password. You still sign in with your username. We\u2019ll send a confirmation link to the address you enter.</p>' +
       '<form id="recoveryEmailForm" onsubmit="return false" autocomplete="on">' +
       '<div class="field"><label for="recEmailCur">Current password</label><input id="recEmailCur" type="password" autocomplete="current-password"><div class="err" id="recEmailCur-err"></div></div>' +
       '<div class="field"><label for="recEmail">Recovery email</label><input id="recEmail" type="email" autocomplete="email" maxlength="200" autocapitalize="none" autocorrect="off" spellcheck="false" value="' + esc(rec.pending_email || rec.email || '') + '"><div class="err" id="recEmail-err"></div></div>' +
@@ -19808,7 +19817,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function forgotSheet() {
     var sent = !!ui.pwForgotSent;
     openSheet('Reset password',
-      '<div id="pwForgotSheet"><p class="muted">Enter the username or email for your account. If an account exists, we\u2019ll send a reset link. If you never confirmed a recovery email, ask the admin to reset your password.</p>' +
+      '<div id="pwForgotSheet" data-sec="38a"><p class="muted">Enter the username or email for your account. If an account exists, we\u2019ll send a reset link. If you never confirmed a recovery email, ask the admin to reset your password.</p>' +
       '<form id="pwForgotForm" onsubmit="return false" autocomplete="on">' +
       '<div class="field"' + (sent ? ' hidden' : '') + '><label for="pwForgotId">Username or email</label><input id="pwForgotId" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" value="' + esc(ui.lastUser || '') + '"' + (sent ? ' disabled' : '') + '><div class="err" id="pwForgotId-err"></div></div>' +
       (sent ? '<div class="pwsent" id="pwForgotSent" role="status">If an account exists, we sent a reset link. If you never confirmed a recovery email, ask the admin to reset your password.</div>' : '') +
@@ -19817,7 +19826,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
   function setNewPasswordSheet() {
     openSheet('Set new password',
-      '<div id="pwSetSheet"><p class="muted">Choose a new password for your account.</p>' +
+      '<div id="pwSetSheet" data-sec="39a"><p class="muted">Choose a new password for your account.</p>' +
       '<form id="pwSetForm" onsubmit="return false" autocomplete="on">' +
       '<div class="field"><label for="pwSetNew">New password</label><input id="pwSetNew" type="password" autocomplete="new-password" maxlength="72" placeholder="At least 8 characters"><div class="err" id="pwSetNew-err"></div></div>' +
       '<div class="field"><label for="pwSetNew2">Confirm new password</label><input id="pwSetNew2" type="password" autocomplete="new-password" maxlength="72"><div class="err" id="pwSetNew2-err"></div></div>' +
@@ -19825,7 +19834,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
   function changePasswordSheet() {
     openSheet('Change password',
-      '<div id="pwChangeSheet"><p class="muted">Enter your current password, then choose a new one.</p>' +
+      '<div id="pwChangeSheet" data-sec="40a"><p class="muted">Enter your current password, then choose a new one.</p>' +
       '<form id="pwChangeForm" onsubmit="return false" autocomplete="on">' +
       '<div class="field"><label for="pwCur">Current password</label><input id="pwCur" type="password" autocomplete="current-password"><div class="err" id="pwCur-err"></div></div>' +
       '<div class="field"><label for="pwNew">New password</label><input id="pwNew" type="password" autocomplete="new-password" maxlength="72" placeholder="At least 8 characters"><div class="err" id="pwNew-err"></div></div>' +
@@ -20046,7 +20055,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
   function signInSectionNote() { return ''; }
   function viewSignIn() {
-    return '<div class="card authcard" id="authSignIn"><div class="authlogo"><img src="icons/icon-192.png" alt="On The Job"></div><h2>On The Job <span class="betatag">beta</span></h2><p class="muted">Invite-only. Sign in with the username and password you requested.</p>' + authTabs('signin') + offlineNote() +
+    return '<div class="card authcard" id="authSignIn" data-sec="33"><div class="authlogo"><img src="icons/icon-192.png" alt="On The Job"></div><h2>On The Job <span class="betatag">beta</span></h2><p class="muted">Invite-only. Sign in with the username and password you requested.</p>' + authTabs('signin') + offlineNote() +
       bioButtonHtml() + '<form id="siForm" data-act-submit="authSignIn" autocomplete="on" onsubmit="return false">' +
       '<div class="field"><label for="siUser">Username</label><input id="siUser" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" value="' + esc(ui.lastUser || '') + '"><div class="err" id="siUser-err"></div></div>' +
       '<div class="field"><label for="siPass">Password</label><input id="siPass" name="password" type="password" autocomplete="current-password"><div class="err" id="siPass-err"></div></div>' +
@@ -20057,7 +20066,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '<div class="authfoot">No account yet? <button type="button" class="linkbtn" data-act="authTab" data-t="request">Request beta access</button></div></div>';
   }
   function viewRequest() {
-    return '<div class="card authcard" id="authRequest"><div class="authlogo"><img src="icons/icon-192.png" alt="On The Job"></div><h2>Request beta access</h2><p class="muted">Pick a username and password. The admin approves each request; you can sign in once you\'re approved.</p>' + authTabs('request') + offlineNote() +
+    return '<div class="card authcard" id="authRequest" data-sec="34"><div class="authlogo"><img src="icons/icon-192.png" alt="On The Job"></div><h2>Request beta access</h2><p class="muted">Pick a username and password. The admin approves each request; you can sign in once you\'re approved.</p>' + authTabs('request') + offlineNote() +
       '<form id="rqForm" onsubmit="return false" autocomplete="on">' +
       '<div class="field"><label for="rqUser">Username <span class="req">*</span></label><input id="rqUser" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="24" placeholder="e.g. jsmith"><div class="hint">3&ndash;24 letters, numbers, dot, dash or underscore. Not your email. Names like admin are reserved.</div><div class="err" id="rqUser-err"></div></div>' +
       '<div class="field"><label for="rqPass">Password <span class="req">*</span></label><input id="rqPass" type="password" autocomplete="new-password" maxlength="72" placeholder="At least 8 characters"><div class="err" id="rqPass-err"></div></div>' +
@@ -20070,12 +20079,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '<div class="authfoot">Already approved? <button type="button" class="linkbtn" data-act="authTab" data-t="signin">Sign in</button></div></div>';
   }
   function viewPending() {
-    return '<div class="card authcard" id="authPending"><div class="authlogo">&#9203;</div><h2>Waiting for approval</h2><p>Thanks' + (CS.fullName ? ', ' + esc(CS.fullName) : '') + '. Your request for <b>' + esc(CS.username || '') + '</b> was received. The admin will review it; this screen opens the app as soon as you\'re approved.</p>' +
+    return '<div class="card authcard" id="authPending" data-sec="35"><div class="authlogo">&#9203;</div><h2>Waiting for approval</h2><p>Thanks' + (CS.fullName ? ', ' + esc(CS.fullName) : '') + '. Your request for <b>' + esc(CS.username || '') + '</b> was received. The admin will review it; this screen opens the app as soon as you\'re approved.</p>' +
       '<button type="button" class="btn primary block" data-act="authCheck" id="pendCheck">Check again</button><button type="button" class="btn block" data-act="authSignOut" style="margin-top:8px">Sign out</button>' +
       (CS.checked ? '<div class="hint" style="margin-top:8px">Last checked ' + esc(fmtStamp(CS.checked)) + '</div>' : '') + '</div>';
   }
   function viewDenied() {
-    return '<div class="card authcard" id="authDenied"><div class="authlogo">&#128683;</div><h2>' + (CS.status === 'revoked' ? 'Access revoked' : 'Request not approved') + '</h2><p>The account <b>' + esc(CS.username || '') + '</b> can\'t use the beta right now. Contact the admin if you think this is a mistake.</p>' +
+    return '<div class="card authcard" id="authDenied" data-sec="35"><div class="authlogo">&#128683;</div><h2>' + (CS.status === 'revoked' ? 'Access revoked' : 'Request not approved') + '</h2><p>The account <b>' + esc(CS.username || '') + '</b> can\'t use the beta right now. Contact the admin if you think this is a mistake.</p>' +
       '<button type="button" class="btn block" data-act="authCheck">Check again</button><button type="button" class="btn block" data-act="authSignOut" style="margin-top:8px">Sign out</button></div>';
   }
   function fieldErr(id, msg) { var e = document.getElementById(id + '-err'), i = document.getElementById(id); if (e) e.textContent = msg || ''; if (i) i.classList.toggle('bad', !!msg); return !!msg; }
@@ -23839,8 +23848,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function otcmBodyHtml() {
     var st = OTCM || {}, list = otcmList(), h = '';
     if (st.msg) h += '<div class="' + (st.msg.k === 'err' ? 'otcm-err' : 'otcm-ok') + '" id="otcmMsg" role="' + (st.msg.k === 'err' ? 'alert' : 'status') + '">' + (st.msg.k === 'err' ? '' : '&#10003; ') + esc(st.msg.text) + '</div>';
-    h += '<div class="otcm-card card otcombo" id="otcmCard"><div class="otcm-hd"><h4>Your OT categories</h4><span class="cnt" id="otcmCount">' + list.length + ' saved</span></div>' +
-      '<div class="otcm-add"><input id="otcmAddIn" maxlength="40" autocomplete="off" autocapitalize="words" enterkeyhint="done" placeholder="New category, e.g. Arrest processing" aria-label="New OT category"><button type="button" class="btn sm primary" data-act="otcmAdd" id="otcmAddBtn">+ Add</button></div>';
+    h += '<div class="otcm-card card otcombo" id="otcmCard" data-sec="27c"><div class="otcm-hd"><h4>Your OT categories</h4><span class="cnt" id="otcmCount">' + list.length + ' saved</span></div>' +
+      '<div class="otcm-add" data-sec="27a"><input id="otcmAddIn" maxlength="40" autocomplete="off" autocapitalize="words" enterkeyhint="done" placeholder="New category, e.g. Arrest processing" aria-label="New OT category"><button type="button" class="btn sm primary" data-act="otcmAdd" id="otcmAddBtn">+ Add</button></div>';
     if (!list.length) h += '<div class="otcm-empty">No saved OT categories yet. Type one above or tap a recommendation below.</div>';
     list.forEach(function (c) {
       var k = otcmKey(c), n = otcmCount(c);
@@ -23856,9 +23865,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     });
     h += '<div class="otcm-def" id="otcmUncat"><div><span class="n">Uncategorized</span><span class="s">Default when no category is picked</span></div><span class="otcm-lock">Always on</span></div></div>';
     var recs = otCatRecsHtml('otcmRec', 'Recommended', 'tap to add', null);
-    if (recs) h += recs.replace('class="otrec-wrap"', 'class="otrec-wrap otcm-recs"');
+    if (recs) h += recs.replace('class="otrec-wrap"', 'class="otrec-wrap otcm-recs" data-sec="27b"');
     h += '<p class="otcm-note">Changes apply everywhere OT categories are used: the 8n picker, 2h OT by category &amp; caps, and filters.</p>' +
-      '<button type="button" class="btn primary block otcm-done" data-act="otcmDone" id="otcmDone">Done</button>';
+      '<div class="otcm-donebar" data-sec="27d"><button type="button" class="btn primary block otcm-done" data-act="otcmDone" id="otcmDone">Done</button></div>';
     return h;
   }
   function otcmRender(focusId) {
@@ -24188,7 +24197,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   // FHA-221 bug 2: Settings choice for how "Time scheduled to work" starts on new overtime (Default tour / Time actually started).
   function otSchedPrefSettingsHtml() {
     var m = otSchedStartModePref();
-    return '<h3 style="margin-top:20px" id="stOtSchedPrefH">Scheduled to work default</h3><div class="muted" style="font-size:13px;margin-bottom:8px">How <b>Time scheduled to work</b> is filled in for new overtime and OT slips. You can still switch it on any one entry with <b>Default tour start</b> / <b>Actual start</b>.</div>' +
+    return '<h3 style="margin-top:20px" id="stOtSchedPrefH" data-sec="9t">Scheduled to work default</h3><div class="muted" style="font-size:13px;margin-bottom:8px">How <b>Time scheduled to work</b> is filled in for new overtime and OT slips. You can still switch it on any one entry with <b>Default tour start</b> / <b>Actual start</b>.</div>' +
       '<div class="seg" id="stOtSchedPref" role="radiogroup" aria-labelledby="stOtSchedPrefH">' +
       '<button type="button" data-act="otSchedPref" data-v="default" class="' + (m === 'default' ? 'on' : '') + '" role="radio" aria-checked="' + (m === 'default') + '">Default tour</button>' +
       '<button type="button" data-act="otSchedPref" data-v="actual" class="' + (m === 'actual' ? 'on' : '') + '" role="radio" aria-checked="' + (m === 'actual') + '">Time actually started</button></div>';
@@ -24345,11 +24354,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var data = e[BK_KEY[type]] || null;
     openSheet('Edit Back of Slip', '<div class="bk" id="bkEditor" data-type="' + type + '" data-id="' + esc(id) + '">' +
       (notice ? '<div class="bknotice" id="bkNotice" role="status">' + esc(notice) + '</div>' : '') +
-      '<div class="bktop"><span class="bkslip">' + esc(OT_SLIP_LABELS[type]) + '</span><button type="button" class="btn copy" data-act="otBkCopy" id="bkCopyBtn">Copy last slip</button></div>' +
+      '<div class="bktop" data-sec="28a"><span class="bkslip">' + esc(OT_SLIP_LABELS[type]) + '</span><button type="button" class="btn copy" data-act="otBkCopy" id="bkCopyBtn">Copy last slip</button></div>' +
       '<div class="hint keep-hint bkcopyhint" id="bkCopyHint" hidden>No prior slip with this type</div>' +
       '<div class="note">Nothing is filled in for you. Every field starts blank until you type or pick it.</div>' +
-      '<div id="bkBody"></div>' +
-      '<div class="bkacts"><button type="button" class="btn" data-act="navBack" id="bkCancel">Cancel</button><button type="button" class="btn primary" data-act="bkDone" id="bkDone">Done</button></div></div>');
+      '<div id="bkBody" data-sec="28b"></div>' +
+      '<div class="bkacts" data-sec="28c"><button type="button" class="btn" data-act="navBack" id="bkCancel">Cancel</button><button type="button" class="btn primary" data-act="bkDone" id="bkDone">Done</button></div></div>');
     bkRender(type, data);
   }, function (id, type) { return id + ':' + type; });
   // ---------- r193: 7b quick Generate slip split pill (Day Entry summary) ----------
@@ -24510,10 +24519,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var o = document.createElement('div'); o.id = 'otSlipViewer'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', name);
     o.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#3b4250;display:flex;flex-direction:column;height:100%;height:100dvh;overflow:hidden';
     var url = URL.createObjectURL(blob);
-    o.innerHTML = '<div class="otSlipBar" style="flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:8px 10px;padding-top:calc(8px + env(safe-area-inset-top,0px));background:#1f2533;color:#fff"><b style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(name) + '</b>' +
+    o.innerHTML = '<div class="otSlipBar" data-sec="32a" style="flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:8px 10px;padding-top:calc(8px + env(safe-area-inset-top,0px));background:#1f2533;color:#fff"><b style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(name) + '</b>' +
       '<button type="button" class="btn primary" data-act="otSlipViewShare" id="otSlipShare" style="min-height:44px">Share</button><button type="button" class="btn" data-act="otSlipViewDl" id="otSlipDl" style="min-height:44px;color:#0b1f3a;background:#fff">Download</button><button type="button" class="btn" data-act="otSlipViewClose" id="otSlipClose" style="min-height:44px;color:#0b1f3a;background:#fff">Close</button></div>' +
-      '<div class="otzoombar" id="otSlipZoomBar" role="toolbar" aria-label="Zoom"><button type="button" id="otSlipZoomOut" aria-label="Zoom out">&minus;</button><span class="otzoomlvl" id="otSlipZoomLvl" aria-live="polite">100%</span><button type="button" id="otSlipZoomIn" aria-label="Zoom in">+</button><button type="button" class="otzoomreset" id="otSlipZoomReset">Reset</button><span style="font-size:12.5px;opacity:.8">Pinch to zoom</span></div>' +
-      '<div id="otSlipPages" style="flex:1 1 auto;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-x pan-y pinch-zoom;padding:12px 10px calc(24px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:flex-start;gap:12px">' +
+      '<div class="otzoombar" data-sec="32b" id="otSlipZoomBar" role="toolbar" aria-label="Zoom"><button type="button" id="otSlipZoomOut" aria-label="Zoom out">&minus;</button><span class="otzoomlvl" id="otSlipZoomLvl" aria-live="polite">100%</span><button type="button" id="otSlipZoomIn" aria-label="Zoom in">+</button><button type="button" class="otzoomreset" id="otSlipZoomReset">Reset</button><span style="font-size:12.5px;opacity:.8">Pinch to zoom</span></div>' +
+      '<div id="otSlipPages" data-sec="32c" style="flex:1 1 auto;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-x pan-y pinch-zoom;padding:12px 10px calc(24px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:flex-start;gap:12px">' +
       (imgs && imgs.length ? otSlipImgsHtml(imgs) : preparing ? '<div class="otSlipPrep" style="color:#fff;text-align:center;padding:40px 10px;font-size:16px">Preparing ' + esc(name) + '&hellip;</div>' : '<iframe class="pdf" data-url="' + url + '" src="' + url + '" title="' + esc(name) + '" style="width:100%;height:100%;border:0;background:#fff"></iframe>') + '</div>' +
       '<div class="hint" id="otSlipViewStat" role="status" style="flex:0 0 auto;color:#fff;text-align:center;padding:0 10px"></div>';
     if (imgs && imgs.length || preparing) { o.dataset.keepUrl = '1'; setTimeout(function () { URL.revokeObjectURL(url); }, 0); }
@@ -24677,10 +24686,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var m = document.createElement('div'); m.id = 'sigModal'; m.className = 'sigmodal-bg';
     m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-label', 'OT slip signature');
     m.innerHTML = '<div class="sigmodal-sheet"><div class="sigmodal-grab" aria-hidden="true"></div>' +
-      '<div class="sigmodal-head"><h3>OT slip signature</h3><button type="button" class="x" data-act="sigCancel" aria-label="Close">&times;</button></div>' +
+      '<div class="sigmodal-head" data-sec="41"><h3>OT slip signature</h3><button type="button" class="x" data-act="sigCancel" aria-label="Close">&times;</button></div>' +
       '<div class="muted" style="font-size:13.5px;margin-bottom:10px">Sign on the screen with your finger, a stylus or a mouse. Nothing changes on your profile until you tap Save.</div>' +
-      '<div class="sigpad"><canvas id="sigPad" width="600" height="200" aria-label="Signature pad"></canvas><div class="sigline" aria-hidden="true"></div></div>' +
-      '<div class="sigmodal-acts"><button type="button" class="btn" data-act="sigUndo" id="sigUndo">Undo</button><button type="button" class="btn" data-act="sigClear" id="sigClear">Clear</button><button type="button" class="btn" data-act="sigCancel" id="sigCancel">Cancel</button></div>' +
+      '<div class="sigpad" data-sec="41a"><canvas id="sigPad" width="600" height="200" aria-label="Signature pad"></canvas><div class="sigline" aria-hidden="true"></div></div>' +
+      '<div class="sigmodal-acts" data-sec="41b"><button type="button" class="btn" data-act="sigUndo" id="sigUndo">Undo</button><button type="button" class="btn" data-act="sigClear" id="sigClear">Clear</button><button type="button" class="btn" data-act="sigCancel" id="sigCancel">Cancel</button></div>' +
       '<button type="button" class="btn primary block" data-act="sigSave" id="sigSave" style="min-height:44px;margin-top:10px">Save</button></div>';
     m.addEventListener('click', function (ev) { if (ev.target === m) sigCloseModal(); });
     document.body.appendChild(m);
@@ -26169,33 +26178,33 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var ini = nm.split(/\s+/).filter(Boolean).slice(0, 2).map(function (w) { return w.charAt(0).toUpperCase(); }).join('') || '?';
     var sub = [E.rankLabel(p), p.command ? abbrCmd(p.command) : ''].filter(Boolean).join(' \u00b7 ');
     var h = '<div class="dwdim" data-act="menuClose"></div><aside class="drawer" role="dialog" aria-modal="true" aria-label="Menu">' +
-      '<div class="dhead"><div class="mt"><b>Menu</b><span class="vtop" id="drVersion">' + APP_VERSION_TXT + '</span></div><button type="button" class="dx" data-act="menuClose" id="drClose" aria-label="Close menu">&times;</button></div>' +
+      '<div class="dhead" data-sec="26"><div class="mt"><b>Menu</b><span class="vtop" id="drVersion">' + APP_VERSION_TXT + '</span></div><button type="button" class="dx" data-act="menuClose" id="drClose" aria-label="Close menu">&times;</button></div>' +
       '<div class="dscroll" id="drScroll">';
     h += drSec('profile', 'Profile', true) +
-      '<div class="drgrp"><button type="button" class="drow drprof" data-act="menuProfile" id="drProfile"><span class="drav" aria-hidden="true">' + esc(ini) + '</span><span class="drt"><span class="drnm drline" id="drPedLine">' + esc(pedLine(p)) + '</span>' + (pedCmdLine(p) ? '<span class="drsub drline" id="drPedCmd">' + esc(abbrCmd(pedCmdLine(p))) + '</span>' : '') + '</span><span class="drchev" aria-hidden="true">&rsaquo;</span></button></div>';
+      '<div class="drgrp" data-sec="26a"><button type="button" class="drow drprof" data-act="menuProfile" id="drProfile"><span class="drav" aria-hidden="true">' + esc(ini) + '</span><span class="drt"><span class="drnm drline" id="drPedLine">' + esc(pedLine(p)) + '</span>' + (pedCmdLine(p) ? '<span class="drsub drline" id="drPedCmd">' + esc(abbrCmd(pedCmdLine(p))) + '</span>' : '') + '</span><span class="drchev" aria-hidden="true">&rsaquo;</span></button></div>';
     var ci = (function () { try { var r = recAt(T); return r && r.chart ? E.chartInfo(r.chart, U()) : null; } catch (e) { return null; } })();
-    h += drSec('chart', 'Chart Information') + '<div class="drgrp" id="drChart">' +
+    h += drSec('chart', 'Chart Information') + '<div class="drgrp" id="drChart" data-sec="26b">' +
       drRow('menuChart', 'drChartInfo', 'Chart, tour &amp; leave balances', { small: esc(ci && ci.name ? ci.name : 'Squad, steady RDOs, PDU, tour') }) + '</div>';
     if (CL.enabled) {
-      h += drSec('account', 'Account') + '<div class="drgrp" id="drAccount">' +
+      h += drSec('account', 'Account') + '<div class="drgrp" id="drAccount" data-sec="26c">' +
         drRow('syncNowBtn', 'drSync', 'Sync now', { small: esc(syncLine()), smallId: 'drSyncLine' }) +
         (canChangePassword() ? drRow('pwChangeOpen', 'drPw', 'Change password') + drRow('recoveryEmailOpen', 'drRec', 'Recovery email', { small: 'Used to reset your password' }) : '') +
         drRow('menuVerified', 'drVerified', 'Verified access', { badge: (isDirectoryAdmin() ? '<span class="vdir-badge" id="dirAccessBadge"' + (CL.dirPendingCount ? '' : ' hidden') + '>' + (CL.dirPendingCount ? CL.dirPendingCount : '') + '</span>' : '') }) +
         (CS.role === 'admin' ? drRow('adminOpen', 'drAdmin', 'Admin: Beta users', { badge: '<span class="drbadge">Admin</span>' }) : '') +
         '' + /* local: 'Keep me signed in' hidden from the menu; still on the sign-in page */
         drRow('authSignOut', 'drSignOut', 'Sign out', { red: true }) + '</div>';
-      h += drSec('privacy', 'Privacy &amp; security') + '<div class="drgrp" id="drPrivacy">' +
+      h += drSec('privacy', 'Privacy &amp; security') + '<div class="drgrp" id="drPrivacy" data-sec="26d">' +
         drRow('menuSyncInfo', 'drSyncInfo', 'Cloud sync', { small: 'Backs up your schedule &amp; chores' }) +
         (CS.uid ? drRow('deleteMyData', 'drDelete', 'Delete my account &amp; cloud data', { red: true }) : '') + '</div>';
     }
     var pdOn = showPaidDetailOn();
-    h += drSec('settings', 'Settings') + '<div class="drgrp" id="drSettings">' +
+    h += drSec('settings', 'Settings') + '<div class="drgrp" id="drSettings" data-sec="26e">' +
       '<button type="button" class="drow pdtoggle" id="drPaidDetailToggle" data-act="togglePaidDetail" role="switch" aria-checked="' + (pdOn ? 'true' : 'false') + '">' +
         '<div class="pdtoggle-top"><span class="drt">Show Paid Detail page</span><span class="pdsw" aria-hidden="true"></span></div>' +
         '<small class="pdtoggle-sub">Hide or show the Paid Detail tab; your saved data stays intact</small>' +
       '</button>' +
       drRow('menuAppearance', 'drAppearance', 'Appearance') + drRow('menuMore', 'drMore', 'Calendar, backup, Maps key &amp; more') + '</div>';
-    h += drSec('about', 'About &amp; help') + '<div class="drgrp" id="drAbout">' +
+    h += drSec('about', 'About &amp; help') + '<div class="drgrp" id="drAbout" data-sec="26f">' +
       '<a class="drow about" id="drPolicy" href="' + PRIVACY_POLICY_URL + '" target="_blank" rel="noopener"><span class="drt">Privacy policy</span><span class="drchev" aria-hidden="true">&rsaquo;</span></a>' +
       drRow('suggestOpen', 'drFeedback', 'Send feedback', { cls: 'about', attrs: ' data-section="Menu"' }) + '</div>';
     return h + '</div></aside>';
@@ -26319,7 +26328,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '<div class="pedfld"><label for="stRetire">' + pedNo(12) + 'Scheduled retirement date</label><input id="stRetire" type="date" class="dateIn" value="' + esc(p.retirementDate || '') + '"></div><div class="err" id="stRetire-err"></div>' +
       '</div>';
     var supNameDisp = String(curPed.supervisorRankName || '').trim();
-    var supHtml = '<h3 id="supHead" style="margin-top:16px">Supervisor &amp; authorizing executive</h3>' +
+    var supHtml = '<h3 id="supHead" data-sec="9s" style="margin-top:16px">Supervisor &amp; authorizing executive</h3>' +
       '<div class="sup-sum-card" id="supSumCard"><div class="sup-sum-txt"><div class="sup-sum-lbl">Supervisor</div><div class="sup-sum-val' + (supNameDisp ? '' : ' none') + '" id="supSumName">' + esc(supNameDisp || 'Not set') + '</div></div>' +
       '<button type="button" class="btn sm" data-act="supViewToggle" id="supEditBtn" aria-expanded="false" aria-controls="supViewWrap">View</button></div>' +
       '<div class="profedit-wrap profview-wrap" id="supViewWrap" hidden><div class="profedit-head"><span>Supervisor details</span><button type="button" class="btn sm" data-act="supViewEdit" id="supViewEditBtn">Edit</button></div><div class="pedfull" id="supViewFields">' + supViewFieldsHtml(curPed) + '</div></div>' +
@@ -26798,7 +26807,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     y = y || ui.x15Year; ui.x15Year = y; var ov = S.extra15 || {}, me = S.profile && E.parseChart(E.chartAt(T, myWho())), myTeam = me && me.type === 'pdu' ? me.team : '';
     var tot = PDU.teams.map(function (t) { var n = 0; for (var d = E.fromYMD(y, 1, 1), e = E.fromYMD(y, 12, 31); d <= e; d++) if (E.pduShift(d, t.id) !== 'rdo' && E.extra15On(d, t.id, ov)) n++; return n; });
     var nOv = Object.keys(ov).filter(function (k) { return k.indexOf(y + '-') === 0; }).length;
-    var h = '<div class="yearsel"><button class="navbtn" data-act="x15Year" data-dir="-1" aria-label="Previous year">&lsaquo;</button><b>' + y + '</b><button class="navbtn" data-act="x15Year" data-dir="1" aria-label="Next year">&rsaquo;</button></div>' +
+    var h = '<div class="yearsel" data-sec="16a"><button class="navbtn" data-act="x15Year" data-dir="-1" aria-label="Previous year">&lsaquo;</button><b>' + y + '</b><button class="navbtn" data-act="x15Year" data-dir="1" aria-label="Next year">&rsaquo;</button></div>' +
       '<div class="muted" style="font-size:12.5px;margin-bottom:8px">On these dates each team\'s regularly scheduled PM and AM tours get +15 minutes (PM 9:15, AM 8:15). Extra tours on RDOs (overtime) don\'t. Ranges come from the 84-day rule (52 days with +15, then 32 without; A&amp;F from 12/31/2024, B&amp;C +28 days, D&amp;E +56 days), which matches the 2025 and 2026 charts. Tap Edit to change a month if your chart differs.</div>' +
       '<div class="tot-row" style="margin-bottom:6px">' + PDU.teams.map(function (t, i) { return '<div class="tot"><small>' + esc(t.cba) + (t.id === myTeam ? ' (you)' : '') + '</small><b>' + tot[i] + '</b><em>+15 tours &middot; ' + E.fmtHM(tot[i] * 15) + '</em></div>'; }).join('') + '</div>' +
       (nOv ? '<div class="muted" style="font-size:12.5px;margin-bottom:6px"><b>' + nOv + '</b> edited range' + (nOv > 1 ? 's' : '') + ' in ' + y + '.</div>' : '');
@@ -26814,7 +26823,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function x15Editor(y, m, team) {
     var ov = S.extra15 || {}, r = E.extra15Range(y, m, team, ov), t = E.pduTeam(team), a = E.toISO(E.fromYMD(y, m, 1)), b = E.toISO(E.fromYMD(m === 12 ? y + 1 : y, m === 12 ? 1 : m + 1, 1) - 1);
     openSheet(t.cba + ' · ' + MONTHS[m - 1] + ' ' + y,
-      '<div class="muted" style="font-size:13px;margin-bottom:10px">Rule: <b>' + x15Text(r.rule) + '</b>' + (r.source === 'override' ? ' &middot; currently edited: <b>' + x15Text(r) + '</b>' : '') + '</div>' +
+      '<div class="muted" data-sec="17a" style="font-size:13px;margin-bottom:10px">Rule: <b>' + x15Text(r.rule) + '</b>' + (r.source === 'override' ? ' &middot; currently edited: <b>' + x15Text(r) + '</b>' : '') + '</div>' +
       '<label class="tog" style="margin-bottom:10px"><input type="checkbox" id="x15Na"' + (r.na ? ' checked' : '') + '><span>N/A (no extra 15 minutes this month)</span></label>' +
       '<div class="row" id="x15Dates"' + (r.na ? ' hidden' : '') + '><div class="field"><label for="x15From">From</label><input type="date" id="x15From" min="' + a + '" max="' + b + '" value="' + esc(r.na ? (r.rule.from || a) : r.from) + '"></div>' +
       '<div class="field"><label for="x15To">Through</label><input type="date" id="x15To" min="' + a + '" max="' + b + '" value="' + esc(r.na ? (r.rule.to || b) : r.to) + '"></div></div><div class="err" id="x15-err"></div>' +
