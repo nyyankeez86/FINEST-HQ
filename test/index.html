@@ -2431,6 +2431,14 @@ html[data-theme="dark"] .p6sg .hm,html[data-theme="dark"] .p6cg .hd,html[data-th
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <style id="r211-local-css">
 /* r211 local UI cleanup */
+.profemail{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:10px 14px;border:1px solid var(--border,#dce2ec);border-radius:14px;background:var(--card-bg,#fff);margin:-2px 0 10px;font-size:14px;line-height:1.35}
+.profemail .k{flex:0 0 auto;font-weight:700;color:var(--ink,#0f172a)}
+.profemail .v{min-width:0;text-align:right;overflow-wrap:break-word}
+.profemail .profemail-a{display:block;font-weight:700;color:var(--ink,#0f172a)}
+.profemail .profemail-s{display:block;font-size:12.5px;font-weight:600;color:var(--ink,#0f172a);margin-top:1px}
+.profemail .profemail-none{color:var(--ink,#0f172a);font-style:italic}
+html[data-theme="dark"] .profemail{background:var(--card,#1e293b);border-color:var(--border,#334155)}
+html[data-theme="dark"] .profemail .k,html[data-theme="dark"] .profemail .profemail-a,html[data-theme="dark"] .profemail .profemail-s,html[data-theme="dark"] .profemail .profemail-none{color:#f1f5f9}
 .profsum-card,.sup-sum-card{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid var(--border,#dce2ec);border-radius:14px;background:var(--card-bg,#fff);margin-bottom:10px}
 .profsum-txt,.sup-sum-txt{min-width:0;flex:1}
 .profsum-l1{font-weight:800;font-size:16px;color:var(--ink,#0f172a);line-height:1.3;overflow-wrap:anywhere}
@@ -11061,7 +11069,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   try { E.otStamp(S, Date.now()); } catch (e) {} // r176: baseline for OT guideline sync (no timestamp change on an untouched install)
   var T = E.today(), tp = E.parts(T);
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-test-6b2afd420875'; }
+  function buildTag() { return 'Build r180 · patrol-test-6640c19da010'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, otCatOpen: false, payOpen: {}, calPeek: null, calPeekPicker: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -12175,13 +12183,74 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     chartHint('ce'); syncFlipChips('ce'); syncPickerPressed('ce');
   }
 
+  // ---------- FHA-240: carry Request beta access fields (name, command) into the account profile ----------
+  // Signup stores full_name + command on public.profiles (trigger handle_new_user) and, for new signups, first_name / last_name
+  // in the auth user's metadata. Nothing here writes to profiles; it only fills blanks in this device's copy of the profile.
+  var SIGNUP_META = {}; // uid -> { first, last, command } from the signed-in auth user's metadata (in memory only)
+  function rememberSignupMeta(u) {
+    try {
+      if (!u || !u.id) return;
+      var m = u.user_metadata || {};
+      SIGNUP_META[u.id] = { first: String(m.first_name || '').trim(), last: String(m.last_name || '').trim(), command: String(m.command || '').trim() };
+    } catch (e) {}
+  }
+  function loadSignupMeta() { // never rejects
+    try { return Promise.resolve(cloudClient().auth.getSession()).then(function (r) { var u = r && r.data && r.data.session && r.data.session.user; rememberSignupMeta(u); }, function () {}); } catch (e) { return Promise.resolve(); }
+  }
+  function signupSeed() {
+    var m = (CS && CS.uid && SIGNUP_META[CS.uid]) || {};
+    var full = String((CS && CS.fullName) || '').replace(/\s+/g, ' ').trim();
+    var first = '', last = '';
+    if (m.first || m.last) { first = m.first || ''; last = m.last || ''; }
+    else if (full) { var i = full.indexOf(' '); if (i < 0) first = full; else { first = full.slice(0, i); last = full.slice(i + 1).trim(); } }
+    var cmdName = String((CS && CS.command) || m.command || '').trim();
+    var cmd = cmdName && typeof pedCmdObj === 'function' ? pedCmdObj(cmdName) : null;
+    if (cmd && typeof E.cleanCommand === 'function') cmd = E.cleanCommand(cmd) || cmd;
+    return { firstName: first, lastName: last, name: [first, last].filter(Boolean).join(' ') || full, command: cmd || null };
+  }
+  function signupSeedKey() { return 'patrolSchedule.signupSeed.' + ((CS && CS.uid) || ''); }
+  function signupSeedDone() { try { return localStorage.getItem(signupSeedKey()) === '1'; } catch (e) { return false; } }
+  function markSignupSeeded() { try { if (CS && CS.uid) localStorage.setItem(signupSeedKey(), '1'); } catch (e) {} }
+  function applySignupSeed() {
+    try {
+      if (!CL.enabled || !CS || !CS.uid || CS.status !== 'approved') return false;
+      if (!S.profile || signupSeedDone()) return false; // once per account: a field the user cleared later stays cleared
+      var seed = signupSeed(), p = S.profile, changed = false;
+      var blank = function (v) { return !String(v == null ? '' : v).trim(); };
+      if (blank(p.firstName) && blank(p.lastName) && blank(p.name) && (seed.firstName || seed.lastName)) {
+        p.firstName = seed.firstName; p.lastName = seed.lastName; p.name = E.formatFullName(p) || seed.name; changed = true;
+      }
+      var hist = Array.isArray(p.assignHist) ? p.assignHist : [];
+      var cur = hist.length ? E.histAt(hist, E.toISO(T)) : null;
+      var hasCmd = function (c) { return !!(c && (c.id || c.name)); };
+      if (seed.command && !hasCmd(p.command) && !(cur && hasCmd(cur.command))) {
+        p.command = JSON.parse(JSON.stringify(seed.command));
+        if (cur) cur.command = JSON.parse(JSON.stringify(seed.command));
+        if (hist.length) syncProfileHist();
+        changed = true;
+      }
+      markSignupSeeded();
+      if (changed) save();
+      return changed;
+    } catch (e) { return false; }
+  }
+  function profileEmailRowHtml() {
+    if (!CL.enabled || !CS || !CS.uid || typeof recoveryUiOn !== 'function' || !recoveryUiOn()) return '';
+    var rec = ui.recoveryEmail || {}, addr = '', st = '';
+    if (rec.email && rec.confirmed_at) { addr = rec.email; st = 'Confirmed'; }
+    else if (rec.pending_email) { addr = rec.pending_email; st = 'Pending confirmation'; }
+    else if (rec.email) { addr = rec.email; st = ''; }
+    return '<div class="profemail" id="stProfileEmail" data-sec="9b-email"><span class="k">Email</span><span class="v">' +
+      (addr ? '<span class="profemail-a">' + esc(addr).replace('@', '@<wbr>') + '</span>' + (st ? '<span class="profemail-s' + (st === 'Confirmed' ? ' ok' : ' pend') + '">' + st + '</span>' : '') : '<span class="profemail-none">Not set</span>') +
+      '</span></div>';
+  }
   function viewOnboarding() {
 
     // r167: the header and tabs are hidden here, so a signed-in user needs a Sign out of their own (never automatic).
     var onbOut = (CL.enabled && CS.uid) ? '<div class="onb-acct" id="onbAcct" style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px"><span class="muted" style="font-size:13px;min-width:0;overflow:hidden;text-overflow:ellipsis">Signed in as <b>' + esc(CS.username || 'your account') + '</b></span><button type="button" class="btn sm" id="onbSignOut" data-act="authSignOut">Sign out</button></div>' : '';
     return '<div class="onb">' + onbOut + '<div class="hero"><h2>Welcome</h2><div>Set up your profile to see your days off, paydays and overtime. You can change these any time in Settings.</div></div>' +
       '<form class="card" id="onbForm" onsubmit="return false">' +
-      '<h3>Your profile</h3>' + profileFields('onb', { rank: '' }) + cmdPicker('onb', null) +
+      '<h3>Your profile</h3>' + (function () { var sd = signupSeed(); return profileFields('onb', { rank: '', firstName: sd.firstName, lastName: sd.lastName }) + cmdPicker('onb', sd.command); })() +
       '<div class="field"><label>Your chart</label>' + chartPicker('onb', ui.onbChart || '') + '</div>' +
       '<div id="onbPduInfo" class="pduinfo"' + (/^pdu:/.test(ui.onbChart || '') ? '' : ' hidden') + '><b>PDU tours are set by your chart</b><div>' + shiftText('pm') + '</div><div>' + shiftText('am') + '</div><div class="muted" style="font-size:12.5px;margin-top:4px">A PM day moved to a morning tour (court, detailed out, training) still counts 9:00. You can change any single day from the calendar.</div></div>' +
       '<div class="field"><label for="onbEff">Effective date</label><input id="onbEff" type="date" class="dateIn" value=""><div class="hint">The date this rank, command and chart started. Leave blank to use your hire date. Add promotions and transfers later in Settings.</div><div class="err" id="onbEff-err"></div></div>' +
@@ -19070,6 +19139,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       ui.recoveryEmail = row || null;
       var el = document.getElementById('recoveryEmailRow');
       if (el) el.outerHTML = recoveryEmailRow();
+      var pe = document.getElementById('stProfileEmail');
+      if (pe) pe.outerHTML = profileEmailRowHtml() || ''; // FHA-240
       return ui.recoveryEmail;
     }).catch(function () { ui.recoveryEmail = ui.recoveryEmail || null; return ui.recoveryEmail; });
   }
@@ -19518,10 +19589,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       var p = a[0];
       setProfile(p, uid);
       captureAuthEmail();
+      return loadSignupMeta().then(function () { // FHA-240
       loadRecoveryEmail();
       if (CS.status === 'approved' && mustResetOn()) { render(); return; } // r183a: admin reset this password; nothing else until a new one is set
       if (CS.status === 'approved') { if (!adoptDevice(uid)) return signOutLocal(); render(); inboxListen(); refreshDirAccess(true); if (/(?:\?|&)inbox=1(?:&|$)/.test(location.search || '') || ui.pushOpenInbox) { ui.pushOpenInbox = false; setTimeout(function () { openInbox(); }, 200); } nativePushResume(); if (SM.migrating) toast('Uploading the schedule saved on this device to your account\u2026'); return syncNow('signin'); }
       render();
+      });
     });
   }
   function signOutLocal() { CS = {}; saveCS(); render(); }
@@ -19657,7 +19730,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     CL.syncing = pullPage(0).then(function () { if (SM.migrating) { SM = Object.assign(E.restampDirty(SM, Date.now()), { owner: SM.owner, cursor: SM.cursor, slipQ: SM.slipQ || {}, lastSync: SM.lastSync }); delete SM.migrating; saveSM(); } })
       .then(push).then(slipSync).then(syncPrivateProfile).then(shotSync).then(function () {
         SM.lastSync = new Date().toISOString(); saveSM(); CL.status = 'ok'; CL.error = '';
-        if (CL.pulled || CL.privPulled) { var missing = S.profile && !S.profile.taxNumber; CL.privPulled = false; render(); if (missing && reason !== 'edit') ui.privPrompt = true; }
+        var seeded = applySignupSeed(); // FHA-240
+        if (CL.pulled || CL.privPulled || seeded) { var missing = S.profile && !S.profile.taxNumber; CL.privPulled = false; render(); if (missing && reason !== 'edit') ui.privPrompt = true; }
       }).catch(function (e) {
         CL.status = 'error'; CL.error = errText(e);
         if (/not approved|42501|jwt|permission|401|403/i.test(CL.error) && online()) return afterAuth(CS.uid).catch(function () {});
@@ -25525,7 +25599,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '<div hidden><input id="stSup" value="' + esc(curPed.supervisorRankName || '') + '"><input id="stSupCmd" value="' + esc(curPed.supervisorCommand || '') + '"><input id="stExec" value="' + esc(curPed.authorizingExecutive || '') + '"></div>';
     openSheet(mode === 'more' ? 'Settings' : 'Profile',
       '<div class="stpart" data-part="profile"' + stHid('profile') + '>' +
-      '<h3 data-sec="9b" style="margin-top:6px">Profile</h3>' + profSummaryHtml + profEdit24bHtml +
+      '<h3 data-sec="9b" style="margin-top:6px">Profile</h3>' + profSummaryHtml + profileEmailRowHtml() + profEdit24bHtml +
       pedOtSlipHtml() + sigPadHtml() + supHtml +
       '<div id="histSec9c" hidden><h3 id="histHead" data-sec="9c">Rank &amp; assignment</h3><div id="histWrap">' + histPanel() + '</div></div>' +
       '<h3 id="payHead" data-sec="9d" style="margin-top:18px">Pay</h3><div class="paycard" id="payCard">' + payCardHtml(profNow()) + '</div>' +
@@ -26313,7 +26387,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       if (!tl) { tourPrev('onbTour'); document.getElementById('onbTour').focus(); return toast(E.tourLenError(document.getElementById('onbTour').value).msg || 'Enter your tour length, e.g. 8:15'); }
       if (!(r >= 0)) return toast('Hourly rate must be a number, or leave it blank');
       var effIn = document.getElementById('onbEff') ? document.getElementById('onbEff').value : '', eff = E.isISODate(effIn) ? effIn : (pf.hireDate || E.toISO(T));
-      S.profile = { charts: [{ id: uid(), effective: '', chart: ck }], rank: pf.rank, rankOther: pf.rank === 'other' ? pf.rankOther : '', firstName: pf.firstName, middleInitial: pf.middleInitial, lastName: pf.lastName, name: E.formatFullName(pf), taxNumber: pf.taxNumber, refNumber: pf.refNumber, shieldNumber: pf.shieldNumber, hireDate: pf.hireDate, promotionDate: pf.promotionDate, retirementDate: pf.retirementDate, squad: ck, rate: r, rateOverride: r > 0, tourLen: tl, tourStart: /^pdu:/.test(ck) ? '' : (E.normTime(document.getElementById('onbStart').value) || ''), command: E.cleanCommand(readCommand('onb')) }; S.profile.assignHist = [E.cleanHistRec({ id: uid(), effective: eff, rank: S.profile.rank, rankOther: S.profile.rankOther, command: S.profile.command, chart: ck, subSquad: subSquadRead('onb'), tourLen: S.profile.tourLen, tourStart: S.profile.tourStart })]; syncProfileHist(); save(); render(); toast(S.profile.command ? 'You\'re all set' : 'You\'re all set. Tip: add your command in Settings for drive times from your command.');
+      S.profile = { charts: [{ id: uid(), effective: '', chart: ck }], rank: pf.rank, rankOther: pf.rank === 'other' ? pf.rankOther : '', firstName: pf.firstName, middleInitial: pf.middleInitial, lastName: pf.lastName, name: E.formatFullName(pf), taxNumber: pf.taxNumber, refNumber: pf.refNumber, shieldNumber: pf.shieldNumber, hireDate: pf.hireDate, promotionDate: pf.promotionDate, retirementDate: pf.retirementDate, squad: ck, rate: r, rateOverride: r > 0, tourLen: tl, tourStart: /^pdu:/.test(ck) ? '' : (E.normTime(document.getElementById('onbStart').value) || ''), command: E.cleanCommand(readCommand('onb')) }; S.profile.assignHist = [E.cleanHistRec({ id: uid(), effective: eff, rank: S.profile.rank, rankOther: S.profile.rankOther, command: S.profile.command, chart: ck, subSquad: subSquadRead('onb'), tourLen: S.profile.tourLen, tourStart: S.profile.tourStart })]; syncProfileHist(); markSignupSeeded(); save(); render(); toast(S.profile.command ? 'You\'re all set' : 'You\'re all set. Tip: add your command in Settings for drive times from your command.');
     },
     cmdPick: function (t) {
       var px = t.dataset.px, id = t.dataset.id, box = document.getElementById(px + 'Cmd'), c = id === 'other' ? { id: 'other' } : E.commandById(id); box.dataset.id = id;
@@ -26774,7 +26848,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       var bad = fieldErr('rqUser', E.usernameError(u)) | fieldErr('rqPass', E.passwordError(p)) | fieldErr('rqPass2', p2 === p ? '' : 'Passwords don\'t match') | fieldErr('rqFirst', fn ? '' : 'Enter your first name') | fieldErr('rqLast', ln2 ? '' : 'Enter your last name') | (document.getElementById('rqEmail') ? fieldErr('rqEmail', recoveryEmailError(em, true)) : 0) | !checkCommand('req'); // r180u: name + recovery email required
       if (bad) return; if (!online()) return toast('No connection. Try again when you\'re online.');
       var un = E.normUsername(u); busy('rqBtn', true, 'Sending\u2026');
-      Promise.resolve(cloudClient().auth.signUp({ email: E.usernameEmail(un, CL.cfg.USERNAME_EMAIL_DOMAIN), password: p, options: { data: { username: un, full_name: nm, command: cmd ? (E.cleanCommand(cmd) || {}).name || '' : '' } } })).then(q).then(function (d) {
+      Promise.resolve(cloudClient().auth.signUp({ email: E.usernameEmail(un, CL.cfg.USERNAME_EMAIL_DOMAIN), password: p, options: { data: { username: un, full_name: nm, first_name: fn, last_name: ln2, command: cmd ? (E.cleanCommand(cmd) || {}).name || '' : '' } } }) /* FHA-240: first/last kept apart */).then(q).then(function (d) {
         if (!d || !d.session) return Promise.resolve(cloudClient().auth.signInWithPassword({ email: E.usernameEmail(un, CL.cfg.USERNAME_EMAIL_DOMAIN), password: p })).then(q);
         return d;
       }).then(function (d) { CS = { username: un, fullName: nm }; ui.authTab = 'signin'; ui.lastUser = un; return afterAuth(d.user.id); })
