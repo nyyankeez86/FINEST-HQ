@@ -11386,7 +11386,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   try { E.otStamp(S, Date.now()); } catch (e) {} // r176: baseline for OT guideline sync (no timestamp change on an untouched install)
   var T = E.today(), tp = E.parts(T);
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-test-5b4c787d27a1'; }
+  function buildTag() { return 'Build r180 · patrol-test-bc82f11e0bd2'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, otCatOpen: false, payOpen: {}, calPeek: null, calPeekPicker: false, calSpan: (function () { try { return localStorage.getItem('patrolSchedule.calSpan') === 'year' ? 'year' : 'month'; } catch (e) { return 'month'; } })(), calViewMenu: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -11942,7 +11942,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function otCapGuardAndStamp(entry) {
     var t = rememberOtTypeFromForm();
     entry.type = t.id;
-    if (t.id && t.label) entry.typeLabel = t.label; else delete entry.typeLabel; // r193: the OT Reason exactly as typed
+    if (t.id && t.label) entry.typeLabel = t.label;
+    else if (!t.id && !entry.type && entry.typeLabel && String(((document.getElementById('otTypeInput') || {}).value || '')).trim() === String(entry.typeLabel).trim()) { /* FHA-251: keep a label-only reason (e.g. DB OT) */ }
+    else delete entry.typeLabel; // r193: the OT Reason exactly as typed
     var catEl = document.getElementById('otCategory');
     if (catEl) { if (catEl.value) entry.otCategory = otCatRemember(catEl.value) || catEl.value; else delete entry.otCategory; }
     var execEl = document.getElementById('otExecApproved');
@@ -18353,7 +18355,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function navBack() {
     if (dayGGuard(navBack)) return;
     closeHelp();
-    var prev = NAV.stack.pop();
+    var prev = NAV.stack.pop(); OT_P6_RET = null;
     if (!prev) { closeAll(); return; }
     NAV.cur = prev; sheetRoot.innerHTML = '';
     if (prev.node) { sheetRoot.appendChild(prev.node); var sh = prev.node.querySelector('.sheet'); if (sh) sh.scrollTop = prev.scroll || 0; prev.node = null; }
@@ -18375,9 +18377,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (prev && prev.fn) { NAV.cur = { key: '' }; prev.node = null; sheetRoot.innerHTML = '<div></div>'; prev.fn(); syncNearestBtn(); return; }
     closeAll();
   }
-  function closeAll() { if (dayGGuard(closeAll)) return; DAYG = null; asgAskAfterSave = null; closeHelp(); abandonPasswordRecovery(); NAV.stack = []; NAV.cur = null; sheetRoot.innerHTML = ''; OT2B = null; syncNearestBtn(); syncBodyScrollLock(); }
+  function closeAll() { if (dayGGuard(closeAll)) return; OT_P6_RET = null; DAYG = null; asgAskAfterSave = null; closeHelp(); abandonPasswordRecovery(); NAV.stack = []; NAV.cur = null; sheetRoot.innerHTML = ''; OT2B = null; syncNearestBtn(); syncBodyScrollLock(); }
 
   // ---------- FHA-236: 2B "+ Log overtime" -> Page 6 with a blank date picker first ----------
+  var OT_P6_RET = null; // FHA-251: set while Page 6 is open for an overtime entry tapped in 2c or the Pay Period OT entries sheet
   var OT2B = null; // { iso: '' until a date is picked, keys: {navKey: 1} of the Page 6 days shown in this 2B flow }
   function ot2bCardHtml(iso, blank) {
     var today = E.toISO(T), yest = E.toISO(T - 1);
@@ -19266,6 +19269,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       else if (E.vacationRangeIsos(vs0 || iso, iso).length > 60) { toast('Pick a range of 60 days or less'); return; }
     }
     setDateCap(id, iso, 'user');
+    if (id === 'otSaDate') { var odS = document.getElementById('otDate'); if (odS) odS.value = iso; ['otWorkedStartDate', 'otWorkedEndDate'].forEach(function (k) { var bS = document.getElementById(k); if (bS && bS.dataset.user !== '1') setDateCap(k, iso, 'auto'); }); } // FHA-251
     if (id === 'workedStartDate') autoEndFromStart('dayStart', 'dayEnd', 'workedStartDate', 'workedEndDate');
     if (id === 'schedStartDate') {
       var nd2 = E.suggestEndDate(iso, E.normTime(((document.getElementById('schedStart') || {}).value || '').trim()) || '', dateIso('schedEndDate'), E.normTime(((document.getElementById('schedEnd') || {}).value || '').trim()) || '');
@@ -23129,7 +23133,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var keepOt = daySummaryIsOpen();
     var otIso = e.date || '';
     S.overtime = (S.overtime || []).filter(function (o) { return String(o.id) !== String(id); });
-    if (le && S.tours[lk]) { var tt = copy(S.tours[lk]); delete tt.end; delete tt.short; if (!tt.status && !tt.len && !tt.start) delete S.tours[lk]; else S.tours[lk] = tt; }
+    if (le && S.tours[lk]) { var tt = Object.assign({}, S.tours[lk]); /* FHA-251: copy() lives in the engine scope only */ delete tt.end; delete tt.short; if (!tt.status && !tt.len && !tt.start) delete S.tours[lk]; else S.tours[lk] = tt; }
     else if (lk && S.tours[lk] && S.tours[lk].status === 'work') delete S.tours[lk];
     save(); if (closeForm) closeSheet(); render(); toast('Entry deleted');
     reopenDaySummaryIf(keepOt, otIso);
@@ -23548,7 +23552,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       if (!(wr && wr.start && wr.end)) return null;
       var x = { date: iso, mode: 'times', workStart: wr.start, workEnd: wr.end, workStartDate: wr.startDate || iso, workEndDate: wr.endDate || wr.startDate || iso };
       var meta = null; try { meta = (snap && snap.meta) || otDayMeta(); } catch (y) {}
-      var rdo = !!(meta && meta.hideForRdo) || f.dataset.lkind === 'tour';
+      var rdo = !!(meta && meta.hideForRdo) || f.dataset.lkind === 'tour' || otStandaloneInline();
       if (!rdo && document.getElementById('otSchedStart')) {
         var sc = otReadSched(false);
         if (sc && sc.start && sc.end) { x.schedStart = sc.start; x.schedEnd = sc.end; x.schedStartDate = sc.startDate || iso; x.schedEndDate = sc.endDate || x.schedStartDate; }
@@ -23749,7 +23753,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       if (schedBox) schedBox.hidden = true;
       otMin = E.parseHM(((document.getElementById('otHours') || {}).value || '')) || 0;
       kind = otMin > 0 ? 'ot' : 'on';
-    } else if (meta.hideForRdo) {
+    } else if (meta.hideForRdo || otStandaloneInline()) { // FHA-251: a standalone entry's own worked window is its overtime
       if (schedBox) schedBox.hidden = true;
       otMin = wm || 0;
       kind = otMin > 0 ? 'ot' : 'on';
@@ -25050,6 +25054,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         '<button type="button" class="p6mini' + (schedMode === 'actual' ? ' on' : '') + '" data-act="otSchedStartMode" data-v="actual" aria-pressed="' + (schedMode === 'actual' ? 'true' : 'false') + '">Actual start</button>' +
         '</div>' +
         '<div class="err" id="otSchedErr" role="alert"></div></div></div>';
+      if (e.id && !lk) { // FHA-251: a standalone overtime entry can be moved to another date from Page 6
+        h += '<div class="p6band p6sadate" id="p6SaDateBand" data-sec="8c"><div class="p6sl">Overtime Date</div><div class="p6sadate-row">' + dateCap('otSaDate', e.date || E.toISO(T)) + '</div></div>';
+      }
       h += '<div class="p6band" id="otCompWrap" data-sec="8e"><div class="p6sl">Compensation Option</div>' +
         '<div class="p6cg" id="p6CompGrid">' +
         '<div class="hd"></div><div class="hd bl"><span class="k">Time From</span></div><div class="hd bl"><span class="k">Time To</span></div><div class="hd bl ctr"><span class="k">Hrs.</span></div><div class="hd bl ctr"><span class="k">Min.</span></div><div class="hd bl"></div>' +
@@ -25466,13 +25473,37 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       elS.textContent = parts.length ? parts.join(' · ') : 'None';
     }
   }
+  // FHA-251: the inline Page 6 overtime editor takes "Time actually worked" from the day's 6C tour fields, which are
+  // empty for a standalone overtime entry. Give a saved standalone entry its own worked-time block (8d) / hours box inside
+  // the inline form, filled from the entry, so every field shows. These fields never write into the day's tour.
+  function otStandaloneInlineHydrate(e) {
+    var f = document.getElementById('otForm'); if (!f || f.dataset.sa !== '1') return;
+    var win = otResolveWindows(e);
+    var hasTimes = !!(e.workStart || e.start), times = e.mode !== 'hours' || hasTimes;
+    var anchor = document.getElementById('otSlipTimes');
+    if (times && !document.getElementById('otStart')) {
+      var html = otTimeBlockHtml('worked', 'Time actually worked', '8d', win.work.startDate, win.work.endDate, win.work.start, win.work.end);
+      if (anchor) anchor.insertAdjacentHTML('beforebegin', html); else f.insertAdjacentHTML('afterbegin', html);
+    }
+    var hw = document.getElementById('otHoursWrap'), oh = document.getElementById('otHours');
+    if (!e.type && e.typeLabel) { var tiL = document.getElementById('otTypeInput'); if (tiL && !tiL.value) tiL.value = e.typeLabel; } // e.g. DB OT stored as a label only
+    if (!times && hw && oh) {
+      hw.hidden = false;
+      if (!hw.querySelector('label')) hw.insertAdjacentHTML('afterbegin', '<label for="otHours">Hours (H:MM)</label>');
+      oh.value = e.hours ? E.fmtHM(Math.round(parseFloat(e.hours) * 60)) : '';
+      oh.setAttribute('inputmode', 'decimal'); oh.setAttribute('placeholder', 'e.g. 4:30'); oh.classList.add('durIn');
+    }
+  }
+  function otStandaloneInline() { var f = document.getElementById('otForm'); return !!(f && f.dataset.inline === '1' && f.dataset.sa === '1'); }
   function otInlineOpen(entry) {
     var host = document.getElementById('otInlineDetails');
     if (!host) { otSheet(entry); return; }
     if (host.dataset.open === '1' && host.querySelector('#otForm')) { otInlineCollapse(); return; }
     var e = entry || {}, lkEnd = !e.linkedTour && !!e.linkedEnd, lkEntry = !!e.linkedEntry, lk = !!e.linkedTour || lkEnd || lkEntry;
     var lkRef = e.linkedTour || e.linkedEnd || e.linkedEntry || '';
-    host.innerHTML = '<div id="otForm" data-inline="1" data-id="' + esc(e.id) + '" data-linked="' + esc(lkRef) + '" data-lkind="' + (lkEnd ? 'end' : lkEntry ? 'entry' : lk ? 'tour' : '') + '" data-sameday="' + (e.countSameDay ? '1' : '') + '">' + otFieldsHtml(e, { inline: true, skipWorked: true }) + '</div>';
+    var saOt = !!(e.id && !lk); // FHA-251: a saved standalone overtime entry (not tied to a tour) opened inline
+    host.innerHTML = '<div id="otForm" data-inline="1"' + (saOt ? ' data-sa="1"' : '') + ' data-id="' + esc(e.id) + '" data-linked="' + esc(lkRef) + '" data-lkind="' + (lkEnd ? 'end' : lkEntry ? 'entry' : lk ? 'tour' : '') + '" data-sameday="' + (e.countSameDay ? '1' : '') + '">' + otFieldsHtml(e, { inline: true, skipWorked: true }) + '</div>';
+    if (saOt) otStandaloneInlineHydrate(e);
     otInlineSetOpen(true);
     otPreview();
     if (typeof otTravResolve === 'function') otTravResolve();
@@ -25522,6 +25553,20 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       // r209: travel cleared back to 0 while worked overtime is still 0 -> remove the travel-time-only entry (no phantom 0:00 entry)
       S.overtime = S.overtime.filter(function (o) { return o !== still; });
       return true;
+    }
+    if (f.dataset.sa === '1' && !still.linkedTour && !still.linkedEnd && !still.linkedEntry) {
+      // FHA-251: a standalone entry edited inline keeps its own id; write its date / times / hours back in place.
+      var hmS = ((document.getElementById('otMode') || {}).dataset.mode === 'hours');
+      var ndS = ((document.getElementById('otDate') || {}).value || '');
+      if (E.isISODate(ndS) && ndS !== still.date) { still.date = ndS; if (still.countsFor) still.countsFor = ndS; }
+      if (hmS) {
+        var hvS = E.parseHM(((document.getElementById('otHours') || {}).value || ''));
+        if (hvS) { still.mode = 'hours'; still.hours = Math.round(hvS / 60 * 10000) / 10000; }
+      } else if (x.workStart && x.workEnd) {
+        if (x.start && x.end) { still.mode = 'times'; still.start = x.start; still.end = x.end; if (x.startDate) still.startDate = x.startDate; if (x.endDate) still.endDate = x.endDate; }
+        else { still.start = x.workStart; still.end = x.workEnd; if (x.workStartDate) still.startDate = x.workStartDate; if (x.workEndDate) still.endDate = x.workEndDate; }
+        if (x.hours) still.hours = +x.hours;
+      }
     }
     still.notes = otNotesToSave(still);
     still.comp = x.comp;
@@ -25655,7 +25700,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var otMin = E.parseHM(((document.getElementById('otTotal') || {}).value || '')) || E.parseHM(((document.getElementById('otHours') || {}).value || '')) || 0;
     var start = '', end = '', startDate = '', endDate = '', vs = null, meta = (typeof otDayMeta === 'function') ? otDayMeta() : {};
     if (!hoursMode && wr.start && wr.end) {
-      if (meta.hideForRdo) {
+      if (meta.hideForRdo || otStandaloneInline()) {
         start = wr.start; end = wr.end; startDate = wr.startDate; endDate = wr.endDate;
         otMin = (wr.start && wr.end) ? (E.tourSpanMinutes(wr.startDate, wr.start, wr.endDate || wr.startDate, wr.end) || 0) : 0;
       }
@@ -27747,7 +27792,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       else if (ca) { var prevA = S.assignments[iso]; if (!prevA || prevA.type !== ca.type || prevA.detail !== ca.detail || prevA.notes !== ca.notes || (prevA.address || '') !== (ca.address || '') || (prevA.place || '') !== (ca.place || '') || (prevA.boro || '') !== (ca.boro || '') || (prevA.start || '') !== (ca.start || '') || (prevA.end || '') !== (ca.end || '') || (prevA.marker || '') !== (ca.marker || '') || (prevA.markerColor || '') !== (ca.markerColor || '')) { ca.updated = new Date().toISOString(); S.assignments[iso] = ca; if (!msg) msg = (hadAsg ? 'Assignment updated: ' : 'Assignment saved: ') + E.assignmentLabel(ca); } }
       else if (hadAsg) { delete S.assignments[iso]; if (!msg) msg = 'Assignment removed'; }
       if (typeof otInlineActive === 'function' && otInlineActive()) { if (otCommitInlineDetails(iso) === false) return; }
-      save(); DAYG = null; closeSheet(); render(); var dm = msg || (type ? lvType(type).label + ' saved' : note ? 'Note saved' : 'Day saved'); var negWarn = leaveNegAlert(negBefore); if (negWarn) dm += ' \u00b7 ' + negWarn; var openOt = ui.openRdoOt; ui.openRdoOt = ''; if (openOt) { toast(dm, negWarn ? 7000 : 0); daySheet(E.toDay(openOt)); } else { if (E.dayHasEntries(S, iso)) daySummary(+t.dataset.d, dm); toast(dm, negWarn ? 7000 : 0); }
+      save(); DAYG = null; var retP6 = OT_P6_RET; OT_P6_RET = null; if (retP6 && NAV.stack.length) navBack(); else closeSheet(); render(); var dm = msg || (type ? lvType(type).label + ' saved' : note ? 'Note saved' : 'Day saved'); var negWarn = leaveNegAlert(negBefore); if (negWarn) dm += ' \u00b7 ' + negWarn; var openOt = ui.openRdoOt; ui.openRdoOt = ''; if (retP6) { render(); toast(dm, negWarn ? 7000 : 0); } else if (openOt) { toast(dm, negWarn ? 7000 : 0); daySheet(E.toDay(openOt)); } else { if (E.dayHasEntries(S, iso)) daySummary(+t.dataset.d, dm); toast(dm, negWarn ? 7000 : 0); } // FHA-251: opened from 2c / Pay Period -> back to that list
     },
     leaveNew: function (t) {
       var asg = t && t.dataset && t.dataset.kind === 'asg';
@@ -28491,20 +28536,35 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     },
     ot2bQuick: function (t) { if (!OT2B) OT2B = { iso: '', keys: {} }; ot2bOpenDay(E.toISO(T + (+t.dataset.off || 0))); },
     otEdit: function (t) {
-      OT2B = null;
+      OT2B = null; OT_P6_RET = null; // FHA-251
       var e = S.overtime.filter(function (x) { return x.id === t.dataset.id; })[0]; if (!e) return;
       // Page 7 (7b): open the combined Page 6 Tour card with this overtime entry hydrated, not the old standalone overtime sheet.
-      if (document.getElementById('daySum')) {
-        var isoE = e.linkedEnd || e.linkedTour || e.linkedDate || e.countsFor || e.date, dE = E.toDay(isoE);
-        daySheet(dE, { entryId: e.id, collapseTour: true }); // same landing as 7A: Tour collapsed
+      // FHA-251: every existing overtime entry (2c Overtime log, Pay Period OT entries sheet, Page 7 7b) opens Page 6 with that entry loaded, not the old Page 8 sheet.
+      {
+        var fromSum = !!document.getElementById('daySum');
+        var isoE = E.otAnchorISO ? E.otAnchorISO(e) : e.date;
+        if (!E.isISODate(isoE)) isoE = [e.linkedEnd, e.linkedTour, e.linkedDate, e.countsFor, e.date].filter(function (v) { return E.isISODate(v); })[0] || '';
+        if (!E.isISODate(isoE)) { otSheet(e); return; }
+        var dE = E.toDay(isoE);
+        if (!fromSum) OT_P6_RET = { id: e.id };
+        daySheet(dE, { entryId: e.id, collapseTour: fromSum }); // Page 7: same landing as 7A (Tour collapsed); 2c / Pay Period: Tour open so the overtime editor shows
         var hostE = document.getElementById('otInlineDetails');
         if (hostE && !(hostE.dataset.open === '1' && hostE.querySelector('#otForm') && hostE.querySelector('#otForm').dataset.id === e.id)) {
           if (hostE.querySelector('#otForm')) { hostE.dataset.open = '0'; }
           otInlineOpen(e);
         }
+        if (!fromSum) {
+          // make sure the Tour card (which holds the inline overtime editor) is open
+          var accT = document.getElementById('p6Sec_tour');
+          if (accT && !accT.classList.contains('open')) { var hdT = accT.querySelector('.p6ah'); if (hdT) hdT.click(); }
+          var blkT = document.getElementById('p6OtBlock'); if (blkT) blkT.hidden = false;
+          var hostT = document.getElementById('otInlineDetails');
+          if (hostT && hostT.querySelector('#otForm') && hostT.querySelector('#otForm').dataset.id !== e.id) { hostT.dataset.open = '0'; otInlineOpen(e); }
+          if (hostT && !hostT.querySelector('#otForm')) otInlineOpen(e);
+          var fT = document.getElementById('otForm'); if (fT && fT.scrollIntoView) { try { fT.scrollIntoView({ block: 'nearest' }); } catch (eS) {} }
+        }
         return;
       }
-      otSheet(e);
     },
     otComp: function (t) { if (t.disabled) return; var seg = document.getElementById('otComp'); seg.dataset.comp = t.dataset.c; otPreview(); if (t.dataset.c === 'split') { var ci = document.getElementById('otCashH'); if (ci && !ci.value) ci.focus(); } },
     otTrav: function (t) { var w = document.getElementById('otTravWrap'); w.dataset.on = t.dataset.v; otPreview(); if (t.dataset.v === '1') { var b = document.getElementById('otTravBox'); if (b && b.scrollIntoView) b.scrollIntoView({ block: 'nearest' }); } },

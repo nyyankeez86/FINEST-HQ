@@ -243,3 +243,9 @@ Existing identifiers are unchanged. Tags use the same `data-sec` attribute and t
 | | 46a | Saved OT types list |
 | **47 Change OT category** | 47 | Sheet header tag |
 | | 47a | Category choices for the selected entries |
+
+## Added Dec 23 2026: overtime entries open in Page 6 (FHA-251)
+| Page | Section | What it is |
+|---|---|---|
+| **6 Daily Entry** | 8d | Time actually worked, now also shown inside the Page 6 inline overtime editor when a saved standalone overtime entry (not tied to a tour) is opened from the 2c Overtime log, the Pay Period OT entries sheet, or Page 7 7b. It is filled from the entry's own start/end times and dates and never writes into the day's tour. Hours-only standalone entries show their Hours (H:MM) box instead. |
+| | 8c | Overtime Date band, shown inside the Page 6 inline overtime editor only for a saved standalone overtime entry, so the entry can be moved to another date. Tour-linked entries keep the day's date. (8c is also the Overtime location tag on the Page 8 overtime sheet.) |
