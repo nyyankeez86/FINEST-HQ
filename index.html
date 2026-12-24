@@ -3210,6 +3210,15 @@ html[data-theme="dark"] .period.holidaypay,html[data-theme="dark"] .period.curre
 html[data-theme="dark"] .hp-badge{background:#10b981;color:#052e16}
 html[data-theme="dark"] .period.holidaypay .hp-note{color:#a7f3d0}
 html[data-theme="dark"] .period.holidaypay .pay-sum .chev{color:#a7f3d0}
+
+/* FHA-273: blank 8b OT Reason hint + OT Notes privacy note */
+#otTypeField #otTypeInput::placeholder{color:#52607a;opacity:1;-webkit-text-fill-color:#52607a;font-size:14.5px}
+html[data-theme="dark"] #otTypeField #otTypeInput::placeholder{color:#b6c2d4;opacity:1;-webkit-text-fill-color:#b6c2d4}
+@media (max-width:375px){#otTypeField #otTypeInput::placeholder{font-size:13.5px}}
+#otTypeField #otTypeInput::-webkit-calendar-picker-indicator{display:none !important;opacity:0;width:0;margin:0}
+#otTypeField #otTypeInput::-webkit-list-button{display:none !important}
+label[for="otNotes"] .otNotesHint{text-transform:none;font-weight:400;letter-spacing:0;font-size:10.5px;color:#475569;margin-left:3px;white-space:nowrap}
+html[data-theme="dark"] label[for="otNotes"] .otNotesHint{color:#a9b6c9}
 </style></head>
 <body>
 <div id="safeTop" aria-hidden="true"></div>
@@ -11856,7 +11865,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   var T = E.today(), tp = E.parts(T);
   // (FHA-271 annual vacation accrual runs after startup, once VAC_ACCRUAL_FIRST_YEAR is initialized; see vacAccrualAutoRefresh below)
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-2d2b3e81d99d'; }
+  function buildTag() { return 'Build r180 · patrol-fbdff930831c'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, otCatOpen: false, payOpen: {}, calPeek: null, calPeekPicker: false, calSpan: (function () { try { return localStorage.getItem('patrolSchedule.calSpan') === 'year' ? 'year' : 'month'; } catch (e) { return 'month'; } })(), calViewMenu: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -12000,7 +12009,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function otTypeOnDateChange() {
     var f = document.getElementById('otForm'), fld = document.getElementById('otTypeField');
     if (!f || !fld || f.dataset.id || fld.dataset.touched === '1') return;
-    var cr = otTypeCarryFor(otTravDay());
+    var cr = null; // FHA-273: changing the date on a new entry no longer fills in a carried-over OT Reason
     var old = document.getElementById('otTypeCarryNote'); if (old) old.remove();
     if (!cr) return;
     otApplyType(otType(cr.id), true);
@@ -12118,7 +12127,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var dataHtml = used.length ? ('<datalist id="otRecentCodes">' + used.map(function (t) { return '<option value="' + esc(t.label) + '">'; }).join('') + '</datalist>') : '';
     return '<div class="field" data-sec="8b" id="otTypeField"><div class="pdvendhd"><label for="otTypeInput">OT Reason</label>' +
       (types.length ? '<button type="button" class="btn sm" data-act="otCodes" id="otCodesBtn">Saved codes</button>' : '') + '</div>' +
-      '<input id="otTypeInput" value="' + esc(cur.label || '') + '" autocomplete="off" autocapitalize="words" placeholder="Type any reason or pick a saved code"' + (used.length ? ' list="otRecentCodes"' : '') + ' aria-describedby="otTypeErr">' +
+      '<input id="otTypeInput" value="' + esc(cur.label || '') + '" autocomplete="off" autocapitalize="words" placeholder="Begin typing or select from the dropdown"' + (used.length ? ' list="otRecentCodes"' : '') + ' aria-describedby="otTypeErr">' +
       '<input type="hidden" id="otType" value="' + esc(cur.id || '') + '">' +
       dataHtml + chipHtml + otTypeCarryNoteHtml() +
       '<div class="hint" id="otReasonHint">Type anything (case, detail, incident) or pick a saved code. Monthly caps use OT Category.</div>' +
@@ -25902,7 +25911,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       var trH0 = tr0 && tr0.minutes ? String(Math.floor(tr0.minutes / 60)) : '';
       var trM0 = tr0 && tr0.minutes ? String(tr0.minutes % 60).padStart(2, '0') : '';
       var curT = otReasonOf(e); ui.otTypeCarry = null;
-      if (!e.type && !e.id) { var cr = otTypeCarryFor(e.date || E.toISO(T)); if (cr) { curT = otType(cr.id); if (!cr.own) ui.otTypeCarry = cr; } }
+      /* FHA-273: new overtime entries start with 8b OT Reason blank (no carry-over from earlier entries) */
       var types = E.otTypes(otCodesStored()), used = otUsedCodes(e.id);
       var dataHtml = used.length ? ('<datalist id="otRecentCodes">' + used.map(function (t) { return '<option value="' + esc(t.label) + '">'; }).join('') + '</datalist>') : '';
       var h = '<input type="date" class="dateIn otDateHidden" id="otDate" value="' + esc(e.date) + '" tabindex="-1" aria-hidden="true">' +
@@ -25960,7 +25969,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       h += '<div class="p6band p6incband" id="p6IncBand">' + otIncidentFieldHtml(e) + '</div>';
       h += '<div class="p6g2 p6g1">' +
         '<div class="field" data-sec="8b" id="otTypeField"><div class="p6reasonhd"><label for="otTypeInput">OT Reason</label></div>' +
-        '<div class="p6reasonwrap"><input id="otTypeInput" value="' + esc(curT.label || '') + '" autocomplete="off" autocapitalize="words" placeholder="e.g. Arrest"' + (used.length ? ' list="otRecentCodes"' : '') + '>' +
+        '<div class="p6reasonwrap"><input id="otTypeInput" value="' + esc(curT.label || '') + '" autocomplete="off" autocapitalize="words" placeholder="Begin typing or select from the dropdown"' + (used.length ? ' list="otRecentCodes"' : '') + '>' +
         '<button type="button" class="p6reasoncaret" data-act="otCodes" id="otCodesBtn" aria-label="Saved OT codes" aria-expanded="false" aria-controls="otTypePicker"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>' +
         '<input type="hidden" id="otType" value="' + esc(curT.id || '') + '">' + dataHtml +
         '<div class="err" id="otTypeErr" role="alert"></div></div>' +
@@ -25969,7 +25978,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         '';
       h += '<div class="p6band p6authband" id="p6AuthBand">' + otAuthFieldHtml(e) + '</div>';
       h += '<div class="p6band p6backwrap" id="p6BackWrap">' + otBackCardHtml(e, true) + '</div>';
-      h += '<div class="p6band p6notesband" id="p6NotesBand">' + '<div class="field" data-sec="8h"><label for="otNotes">OT Notes</label><textarea id="otNotes" placeholder="Case #, location, approving supervisor..." autocomplete="off">' + esc((e && e.id && !otSeedNote(e)) ? (e.notes || '') : '') + '</textarea></div>' + '</div>';
+      h += '<div class="p6band p6notesband" id="p6NotesBand">' + '<div class="field" data-sec="8h"><label for="otNotes">OT Notes <span class="otNotesHint">(visible only to you — not printed on slip)</span></label><textarea id="otNotes" placeholder="Case #, location, approving supervisor..." autocomplete="off">' + esc((e && e.id && !otSeedNote(e)) ? (e.notes || '') : '') + '</textarea></div>' + '</div>';
       h += '<div class="p6btnrow">' +
         '<button type="button" class="p6mini" id="p6MoreOtBtn" data-act="p6MoreOtToggle" aria-expanded="false" aria-controls="p6MoreOtBox">More OT details <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>' +
         '<span class="p6sp"></span>' +
@@ -26007,11 +26016,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     html += otCompField(e) + travelField(e);
     html += otLocPicker(e);
     var curT = otReasonOf(e); ui.otTypeCarry = null;
-    if (!e.type && !e.id) { var cr = otTypeCarryFor(e.date || E.toISO(T)); if (cr) { curT = otType(cr.id); if (!cr.own) ui.otTypeCarry = cr; } } // r176: new entry starts on this month's / the last month's OT Type
+    /* FHA-273: new overtime entries start with 8b OT Reason blank (no carry-over from earlier entries) */
     html += otTypeFieldHtml(curT, e.id);
     html += otCategoryFieldHtml(e) + otIncidentFieldHtml(e);
     html += otAuthFieldHtml(e); // r204: 8q Authorizing supervisor, directly above Notes (8h)
-    html += '<div class="field" data-sec="8h"><label for="otNotes">Notes</label><textarea id="otNotes" placeholder="Case #, location, approving supervisor..." autocomplete="off">' + esc((e && e.id && !otSeedNote(e)) ? (e.notes || '') : '') + '</textarea></div>';
+    html += '<div class="field" data-sec="8h"><label for="otNotes">Notes <span class="otNotesHint">(visible only to you — not printed on slip)</span></label><textarea id="otNotes" placeholder="Case #, location, approving supervisor..." autocomplete="off">' + esc((e && e.id && !otSeedNote(e)) ? (e.notes || '') : '') + '</textarea></div>';
     html += otBackCardHtml(e, !!e.id) + otMarkPaidHtml(e, !!e.id);
     html += '<div id="otCapSplitSug" class="otcapnote warn" hidden role="status"><div id="otCapSplitMsg"></div><div class="row otcapsplitacts" id="otCapSplitActs"><button type="button" class="btn primary sm" data-act="otCapApplySplit" id="otCapApplySplit">Apply split</button><button type="button" class="btn sm" data-act="otCapKeepAsIs" id="otCapKeepAsIs">Keep as is</button></div></div>';
     html += '<div id="otCapNote" class="otcapnote" hidden role="status"></div>';
