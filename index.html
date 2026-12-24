@@ -1053,7 +1053,7 @@ body.sugpick #app{padding-top:56px}
 .cmdlist{display:flex;flex-direction:column;gap:4px;min-width:0;overflow-x:hidden;margin-top:6px;max-height:320px;overflow:auto}
 .cmdopt{flex:0 0 auto;display:flex;flex-direction:column;align-items:stretch;text-align:left;min-height:44px;padding:8px 12px;width:100%;box-sizing:border-box;min-width:0;max-width:100%;overflow:hidden;border-radius:10px;border:1px solid var(--line,#cbd5e1);background:var(--card,#fff);font:inherit;color:inherit;cursor:pointer}
 .cmdopt b,.cmdopt span,.cmdtx b,.cmdtx span{display:block;min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:break-word;white-space:normal}.cmdopt b{font-size:14px;line-height:1.25}.cmdopt span{font-size:12px;line-height:1.3;opacity:.75;margin-top:2px}.cmdtx{flex:1 1 auto;min-width:0}.cmdcard .btn{flex:0 0 auto}.cmdtx b{font-size:14.5px;line-height:1.25}.cmdopt.other{border-style:dashed}
-.field{position:relative}.acdrop{position:absolute;left:0;right:0;z-index:60;margin-top:2px;background:#fff;color:#0f172a;border:1px solid #cbd5e1;border-radius:10px;box-shadow:0 10px 24px rgba(15,23,42,.18);max-height:300px;overflow:auto;-webkit-overflow-scrolling:touch}.acdrop[hidden]{display:none}.acopt{padding:10px 12px;min-height:44px;border-bottom:1px solid #eef2f7;cursor:pointer;touch-action:manipulation}.acopt b{display:block;font-size:14px;font-weight:600}.acopt span{display:block;font-size:12px;color:#64748b;margin-top:2px}.acopt.on,.acopt:hover{background:#e0f2fe}.acnote{padding:8px 12px;font-size:12px;color:#64748b}.cmdua{margin-top:8px}.cmdua .btn{margin-top:6px}.cmdcard{min-width:0;max-width:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:12px;background:#ecfeff;border:1px solid #a5f3fc}.cmdcard span{display:block;font-size:12.5px;opacity:.8}
+.field{position:relative}.acdrop{position:absolute;left:0;right:0;z-index:60;margin-top:2px;background:#fff;color:#0f172a;border:1px solid #cbd5e1;border-radius:10px;box-shadow:0 10px 24px rgba(15,23,42,.18);max-height:300px;overflow:auto;-webkit-overflow-scrolling:touch}.acdrop[hidden]{display:none}.acopt{padding:10px 12px;min-height:44px;border-bottom:1px solid #eef2f7;cursor:pointer;touch-action:manipulation}.acopt b{display:block;font-size:14px;font-weight:600}.acopt span{display:block;font-size:12px;color:var(--muted);margin-top:2px}/* FHA-275: muted token keeps suggestion sub-labels >= 4.5:1 in light, hover and dark */.acopt.on,.acopt:hover{background:#e0f2fe}.acnote{padding:8px 12px;font-size:12px;color:var(--muted)}.cmdua{margin-top:8px}.cmdua .btn{margin-top:6px}.cmdcard{min-width:0;max-width:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:12px;background:#ecfeff;border:1px solid #a5f3fc}.cmdcard span{display:block;font-size:12.5px;opacity:.8}
 .sebox{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:10px 10px 4px;margin-bottom:10px}
 .roIn{background:#f1f5f9!important;color:#0f172a;font-weight:800}
 .dateIn,input[type="date"]{display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;-webkit-appearance:none;appearance:none;text-align:center}
@@ -2535,6 +2535,21 @@ html[data-theme="dark"] .vacbank-seg button{color:var(--ink)}
 html[data-theme="dark"] .vacbank-seg button.on{background:#2563eb;color:#fff}
 html[data-theme="dark"] .vacbank-amt input{background:var(--card);color:var(--ink);border-color:var(--line)}
 .lbdayrow .lbdaysrem{flex-basis:100%;width:100%}
+
+/* FHA-274: 9w Balances from paystub + empty-state paystub note (9e / 1i) */
+.lbps{margin:8px 0 10px;padding:10px 12px;border:1px solid var(--line,#d8dee9);border-radius:12px}
+.lbps-l{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+.lbps-sel,.lbps-date{display:block;width:100%;min-height:44px;font-size:16px;padding:8px 10px;border-radius:10px;box-sizing:border-box}
+.lbps-date{margin-top:8px}
+.lbps-note{font-size:12.5px;line-height:1.35;margin-top:6px;color:var(--muted)}
+.lbps-hint{font-size:12.5px;line-height:1.35;margin-top:6px;font-weight:600}
+.lbps-cap{font-size:13.5px;font-weight:700;line-height:1.35}
+.lbps-1i{margin:2px 0 8px}
+.lbps-empty{font-size:13.5px;line-height:1.4;font-weight:600;margin:6px 0 8px;padding:9px 11px;border-radius:10px;border:1px solid #b45309;background:#fff7ed;color:#7c2d12}
+html[data-theme="dark"] .lbps-empty,body.dark .lbps-empty{background:#3b2412;border-color:#f59e0b;color:#fde7c7}
+.ci-bal-view:not(.ci-bal-editing) .lbps-ed{display:none!important}
+.ci-bal-view.ci-bal-editing .lbps-ro{display:none!important}
+.ci-bal-view:not(.ci-bal-editing) .lbps:not(:has(.lbps-ro)){display:none}
 </style>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <style id="r211-local-css">
@@ -2860,6 +2875,14 @@ html[data-theme="dark"] .ot2b-wait{background:#151c27;border-color:#64748b;color
 .ot2b-inwrap.blank input[type="date"].ot2b-in,.ot2b-inwrap.blank input[type="date"].ot2b-in::-webkit-datetime-edit,.ot2b-inwrap.blank input[type="date"].ot2b-in::-webkit-datetime-edit-fields-wrapper,.ot2b-inwrap.blank input[type="date"].ot2b-in::-webkit-date-and-time-value,.ot2b-inwrap.blank input[type="date"].ot2b-in::-webkit-datetime-edit-text,.ot2b-inwrap.blank input[type="date"].ot2b-in::-webkit-datetime-edit-month-field,.ot2b-inwrap.blank input[type="date"].ot2b-in::-webkit-datetime-edit-day-field,.ot2b-inwrap.blank input[type="date"].ot2b-in::-webkit-datetime-edit-year-field{color:transparent!important;-webkit-text-fill-color:transparent!important}
 .ot2b-inwrap.blank .ot2b-ph{display:block;position:absolute;left:14px;top:50%;transform:translateY(-50%);pointer-events:none;font-size:17px;font-weight:700;color:#0f172a}
 html[data-theme="dark"] .ot2b-inwrap.blank .ot2b-ph{color:#f1f5f9}
+/* FHA-276: 2B Select date button (opens miniCal) */
+.ot2b-card button.ot2b-calbtn{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-width:0;max-width:100%;box-sizing:border-box;min-height:48px;height:48px;margin:0;padding:0 12px;border:2px solid #2563eb;border-radius:12px;background:#fff;color:#0f172a;font:inherit;font-size:17px;font-weight:700;text-align:left;cursor:pointer;touch-action:manipulation;-webkit-appearance:none;appearance:none}
+.ot2b-card button.ot2b-calbtn.blank .ot2b-calval{color:#475569;font-weight:600}
+.ot2b-card button.ot2b-calbtn .ot2b-calic{flex:0 0 auto;width:22px;height:22px;color:#1d4ed8}
+.ot2b-card button.ot2b-calbtn:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
+html[data-theme="dark"] .ot2b-card button.ot2b-calbtn{background:#0f141c;color:#f1f5f9;border-color:#60a5fa}
+html[data-theme="dark"] .ot2b-card button.ot2b-calbtn.blank .ot2b-calval{color:#cbd5e1}
+html[data-theme="dark"] .ot2b-card button.ot2b-calbtn .ot2b-calic{color:#93c5fd}
 
 
 /* FHA-237: stop the screen shifting left/right on sideways or diagonal finger drags (iOS Safari / WKWebView, Android Chrome).
@@ -6595,17 +6618,25 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return rec.vacBank === 'days' || rec.vacBank === 'hm' ? rec.vacBank : '';
   }
   function vacDaysOf(rec) { var n = parseFloat(rec && rec.vacDays); return n > 0 ? Math.round(n * 100) / 100 : 0; } // FHA-271: no days entered = nothing deducted
+  // FHA-274: paystub date the entered leave balances came from (settings.leaveBalances.asOf, ISO date). '' when not set or invalid.
+  function leaveAsOf(state) {
+    var b = state && state.settings && state.settings.leaveBalances, a = b && typeof b === 'object' ? b.asOf : '';
+    return isISODate(a) ? a : '';
+  }
+  // FHA-274: with a paystub date set, only leave dated strictly AFTER it is deducted (earlier / same-day leave is already in the paystub balance).
+  function leaveAfterAsOf(iso, asOf) { return !asOf || String(iso) > asOf; }
   function vacationDaysUsed(state) {
-    var st = state || {}, used = 0;
-    Object.keys(st.leave || {}).forEach(function (iso) { var rec = st.leave[iso]; if (vacBankOf(rec) === 'days') used += vacDaysOf(rec); });
+    var st = state || {}, used = 0, asOf = leaveAsOf(st);
+    Object.keys(st.leave || {}).forEach(function (iso) { if (!leaveAfterAsOf(iso, asOf)) return; var rec = st.leave[iso]; if (vacBankOf(rec) === 'days') used += vacDaysOf(rec); });
     return Math.round(used * 100) / 100;
   }
   // FHA-271: Leave balances use ONLY what the user entered. No chart-time accrual, no OT-to-comp additions,
   // and no default-tour (e.g. 8:15) deduction for a leave entry that has no hours entered by the user.
   function leaveBalances(state) {
-    var st = state || {}, b = (st.settings && st.settings.leaveBalances) || {}, used = {}, out = {}, dayMin = bankDayMinutes(st), noHours = {};
-    Object.keys(st.tours || {}).forEach(function (iso) { var s = st.tours[iso] && st.tours[iso].short; if (s && s.type && s.minutes > 0) used[s.type] = (used[s.type] || 0) + s.minutes; });
+    var st = state || {}, b = (st.settings && st.settings.leaveBalances) || {}, used = {}, out = {}, dayMin = bankDayMinutes(st), noHours = {}, asOf = leaveAsOf(st);
+    Object.keys(st.tours || {}).forEach(function (iso) { if (!leaveAfterAsOf(iso, asOf)) return; var s = st.tours[iso] && st.tours[iso].short; if (s && s.type && s.minutes > 0) used[s.type] = (used[s.type] || 0) + s.minutes; });
     Object.keys(st.leave || {}).forEach(function (iso) {
+      if (!leaveAfterAsOf(iso, asOf)) return; // FHA-274
       var rec = st.leave[iso], bank, mins;
       if (!rec || !rec.type) return;
       bank = LEAVE_BANK_OF[rec.type]; if (!bank) return;
@@ -6692,8 +6723,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 
   // FHA-271: Chart Days used = one day per Chart day marked on the calendar (a day the user explicitly logged).
   function chartDaysUsed(state) {
-    var st = state || {}, used = 0;
-    Object.keys(st.leave || {}).forEach(function (iso) { var rec = st.leave[iso]; if (rec && rec.type === 'chart') used++; });
+    var st = state || {}, used = 0, asOf = leaveAsOf(st);
+    Object.keys(st.leave || {}).forEach(function (iso) { if (!leaveAfterAsOf(iso, asOf)) return; var rec = st.leave[iso]; if (rec && rec.type === 'chart') used++; });
     return used;
   }
   // r148 (t505u): bank display + negative detection shared by 1i, Settings 9e and the day-save alert.
@@ -8813,7 +8844,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   // Address -> { pct (0 = outside NYC / none), lon, lat, via } using only public, keyless data. o: { fetch, features (cached boundaries, optional) }.
   // Resolves null when the address can't be found or a service is down (nothing is stored then; the user can still pick an amount).
   function precinctForAddress(addr, o) {
-    o = o || {}; var P = o.Promise || Promise, text = String(addr || '').trim(), D = CONFIG.precinctData;
+    o = o || {}; var P = o.Promise || Promise, text = normalizeManhattan6thAve(String(addr || '').trim(), o.boroHint), D = CONFIG.precinctData; // FHA-275
     if (!text || !o.fetch) return P.resolve(null);
     var get = function (url) { return o.fetch(url, { headers: { Accept: 'application/json' } }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); };
     var zip = (text.match(/\b(\d{5})(?:-\d{4})?\s*$/) || [])[1];
@@ -9453,7 +9484,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function commandShort(c) { var k = c && commandById(c.id); return (k && k.abbr) || (c && c.name) || ''; }
   function commandNeedsAddress(id) { var k = commandById(id); return !!(k && !k.address); }
   function commandError(c) { return c && c.id === 'other' && !String(c.name || '').trim() ? 'Enter the command name' : ''; }
-  function routeUrl(from, to) { return 'https://www.google.com/maps/dir/?api=1&origin=' + encodeURIComponent(String(from || '').trim()) + '&destination=' + encodeURIComponent(String(to || '').trim()) + '&travelmode=driving'; }
+  function routeUrl(from, to) { return 'https://www.google.com/maps/dir/?api=1&origin=' + encodeURIComponent(normalizeManhattan6thAve(String(from || '').trim())) + '&destination=' + encodeURIComponent(normalizeManhattan6thAve(String(to || '').trim())) + '&travelmode=driving'; }
   // Quick pick: fills ONLY the training location name and the address from CONFIG.trainingSites[i]; the training text (detail) is never touched
   function applySite(a, i) { var st = CONFIG.trainingSites[i], r = copy(a || {}); if (!st) return r; r.type = 'training'; r.place = st.name; r.address = st.address; return r; }
   function siteByName(name) { var k = String(name || '').trim().toLowerCase(); if (!k) return -1; for (var i = 0; i < CONFIG.trainingSites.length; i++) if (CONFIG.trainingSites[i].name.toLowerCase() === k) return i; return -1; }
@@ -9607,6 +9638,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     });
     var base = out.join(' ') + (tail ? ' ' + tail : '');
     if (!/[A-Z0-9]/.test(base)) return [];
+    if (/^(?:AVE|AVENUE) OF THE AMERICAS$/.test(base)) return ['AVE OF THE AMERICAS']; // FHA-275
     if (dir) return [dir + ' ' + base];
     return [base, 'W ' + base, 'E ' + base];
   }
@@ -9673,7 +9705,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   // Resolves [{ lat, lon, value, label, boro, source:'geosearch', nyc:true, intersection:true }] nearest the focus point first, [] when the text is not an
   // intersection or the streets don't meet; never rejects except on abort. o: { fetch, signal }
   function intersectionLookup(text, o) {
-    o = o || {}; var P = o.Promise || Promise, p = ixParse(text);
+    o = o || {}; var P = o.Promise || Promise, p = ixParse(normalizeManhattan6thAve(text, o.boroHint)); // FHA-275
     if (!p || !o.fetch) return P.resolve([]);
     var get = function (labels) {
       return o.fetch(ixSoql(labels, p.boro), { signal: o.signal, headers: { Accept: 'application/json' } }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
@@ -9702,6 +9734,33 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     groups.forEach(function (g) { (g || []).forEach(function (s) { if (!s || !s.value || out.length >= max) return; var k = normAddr(s.value); if (seen[k]) return; seen[k] = 1; out.push(s); }); });
     return out;
   }
+  // FHA-275: in Manhattan, 6th Avenue is also Avenue of the Americas. Lookup-only alias: the typed text in the field is never changed;
+  // the rewritten text is only sent to autocomplete, geocoding, intersection, precinct-lookup and navigation-link builders.
+  // Another borough named in the text (or given as boroHint) always wins, so Brooklyn / Bronx / Queens / Staten Island 6th Ave stay as typed.
+  var MN6_RE = /\b(?:6th|sixth)\s+(?:ave\b\.?|avenue\b)/gi;
+  var MN6_OTHER_BORO = /\b(?:brooklyn|bklyn|bk|queens|qn|qns|bronx|bx|staten\s+island|staten|s\.i\.)\b/i;
+  var MN6_OTHER_HOOD = /\b(?:park\s+slope|bay\s+ridge|williamsburg|bushwick|flatbush|bensonhurst|coney\s+island|sunset\s+park|borough\s+park|crown\s+heights|bedford[- ]stuyvesant|bed[- ]stuy|greenpoint|cobble\s+hill|carroll\s+gardens|red\s+hook|dyker\s+heights|brighton\s+beach|sheepshead\s+bay|canarsie|east\s+new\s+york|brownsville|dumbo|astoria|flushing|jamaica|long\s+island\s+city|lic|forest\s+hills|jackson\s+heights|elmhurst|bayside|ridgewood|woodside|sunnyside|far\s+rockaway|rockaway|howard\s+beach|rego\s+park|kew\s+gardens|whitestone|college\s+point|corona|maspeth|middle\s+village|richmond\s+hill|ozone\s+park|woodhaven|st\.\s+albans|cambria\s+heights|laurelton|rosedale|morris\s+park|riverdale|fordham|pelham|wakefield|throgs\s+neck|kingsbridge|mott\s+haven|hunts\s+point|soundview|castle\s+hill|parkchester|co-?op\s+city|st\.\s+george|tottenville|great\s+kills|new\s+dorp|port\s+richmond|stapleton)\b/i;
+  var MN6_OTHER_ZIP = /\b(?:103\d\d|104\d\d|11[0-6]\d\d)\b/;
+  var MN6_EXPLICIT = /\b(?:manhattan|mn)\b|\bnew\s+york\s*,?\s*(?:ny|n\.y\.|new\s+york)\b|\bnew\s+york\s+county\b|\b(?:ny|n\.y\.)\s+10[0-2]\d\d\b|\b10[0-2]\d\d\b/i;
+  var MN6_STREET = /(?:^|[\s&,\/@])(?:w|e|west|east)\.?\s+\d{1,3}(?:st|nd|rd|th)?\b|\b(?:bleecker|houston|canal|bowery|broadway|church|hudson|varick|laf(?:ay)?ette|mott|mulberry|prince|spring|bond|great\s+jones|waverly|christopher|bethune|bank|perry|jane|horatio|gansevoort|little\s+west\s+12th|greene|mercer|sullivan|thompson|macdougal|carmine|minetta|st\.?\s+marks|delancey|grand|hester|broome|kenmare|dominick|vandam|charlton|king|clarkson|leroy|morton|barrow|commerce|grove|charles|west\s+broadway|greenwich|washington|cortlandt|liberty|fulton|vesey|barclay|murray|warren|chambers|reeade|duane|thomas|worth|leonard|franklin|white|walker|lispenard|howard|watt|desbrosses|watts|dominick|vandam)\b/i;
+  function mn6Numbered(s) {
+    // "42nd St" / "14 Street" / "59th" numbered street between 14 and 59 with no other borough named reads as Manhattan.
+    var re = /\b(\d{1,2})(?:st|nd|rd|th)\b(?:\s+(?:st|street)\b)?/gi, m;
+    while ((m = re.exec(s))) { var n = +m[1]; if (n >= 14 && n <= 59) return true; }
+    return false;
+  }
+  function normalizeManhattan6thAve(q, boroHint) {
+    var text = String(q == null ? '' : q);
+    if (!MN6_RE.test(text)) { MN6_RE.lastIndex = 0; return text; }
+    MN6_RE.lastIndex = 0;
+    var hint = String(boroHint == null ? '' : boroHint).trim(), all = text + (hint ? ', ' + hint : '');
+    if (MN6_OTHER_BORO.test(all) || MN6_OTHER_HOOD.test(all) || MN6_OTHER_ZIP.test(all)) return text;
+    var hintMn = /^(?:manhattan|mn|new\s+york)$/i.test(hint);
+    var mn = hintMn || MN6_EXPLICIT.test(all) || MN6_STREET.test(text) || mn6Numbered(text) || !hint || /^(?:nyc|new\s+york\s+city)$/i.test(hint);
+    // No borough named at all: NYC default (the app is an NYC app) treats 6th Avenue as Manhattan's Avenue of the Americas.
+    if (!mn) return text;
+    return text.replace(MN6_RE, 'Avenue of the Americas');
+  }
   function geoUrl(kind, q) {
     var G = CONFIG.geo, e = encodeURIComponent(String(q).trim());
     return kind === 'geosearch' ? G.geosearch + '?text=' + e + '&focus.point.lat=' + G.focus.lat + '&focus.point.lon=' + G.focus.lon
@@ -9717,21 +9776,23 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (o.online === false || !o.fetch) { res.offline = o.online === false; return P.resolve(done()); }
     var aborted = function (e) { return e && (e.name === 'AbortError' || o.signal && o.signal.aborted); };
     var get = function (url) { return o.fetch(url, { signal: o.signal, headers: { Accept: 'application/json' } }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); };
-    var inter = isIntersectionQuery(text);
-    var photonQ = inter ? normalizeIntersectionQuery(text) : text;
-    return get(geoUrl('geosearch', text)).then(function (j) {
+    // FHA-275: Manhattan 6th Ave -> Avenue of the Americas for remote lookups only (saved/local matches keep the typed text).
+    var look = normalizeManhattan6thAve(text, o.boroHint);
+    var inter = isIntersectionQuery(look);
+    var photonQ = inter ? normalizeIntersectionQuery(look) : look;
+    return get(geoUrl('geosearch', look)).then(function (j) {
       res.nyc = ((j && j.features) || []).map(fmtGeoSearch).filter(Boolean);
     }, function (e) { if (aborted(e)) throw e; res.errors.push('geosearch'); })
       .then(function () {
         // r180j: intersections are placed from the NYC Street Centerline (GeoSearch and Photon can't), nearest the focus first.
         if (!inter) return;
-        return intersectionLookup(text, { fetch: o.fetch, signal: o.signal, Promise: P }).then(function (hits) { if (hits.length) { res.nyc = hits.concat(res.nyc); res.ixFound = true; } });
+        return intersectionLookup(look, { fetch: o.fetch, signal: o.signal, Promise: P }).then(function (hits) { if (hits.length) { res.nyc = hits.concat(res.nyc); res.ixFound = true; } });
       })
       .then(function () {
         // Enough non-intersection NYC hits: skip Photon to stay within its fair-use request. Intersections are an
         // exception: NYC GeoSearch does not return them, so we ask Photon (OSM) and keep its NYC results.
         var needPhoton = inter ? !res.ixFound : (res.nyc.length < G.nycEnough && !o.google);
-        var gJob = (!o.google || (res.nyc.length >= G.nycEnough && !inter)) ? P.resolve() : o.google(text).then(function (ps) {
+        var gJob = (!o.google || (res.nyc.length >= G.nycEnough && !inter)) ? P.resolve() : o.google(look).then(function (ps) {
           var g = (ps || []).map(fmtGoogle).filter(Boolean);
           res.nyc = res.nyc.concat(g.filter(function (x) { return x.nyc; }));
           res.other = res.other.concat(g.filter(function (x) { return !x.nyc; }));
@@ -9765,7 +9826,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }
     lat = lat != null && isFinite(+lat) ? +lat : null;
     lon = lon != null && isFinite(+lon) ? +lon : null;
-    return { address: String(addr || '').trim(), lat: lat, lon: lon };
+    return { address: normalizeManhattan6thAve(String(addr || '').trim()), lat: lat, lon: lon }; // FHA-275: nav links use Avenue of the Americas in Manhattan
   }
   // r180v: Highway Unit 1 Google Maps links open Zee's pin (NYPD Highway Patrol Unit 1, Bronx, NY 10462; his short link
   // https://maps.app.goo.gl/U6CdYdz7UoB5hLxM7 resolves to this place). Only the Google link changes; addresses shown stay as they are.
@@ -11701,7 +11762,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     flipKey: flipKey, validFlip: validFlip, isPayWeek: isPayWeek, flipTourIsDays: flipTourIsDays, flipStart: flipStart,
     nextDayOff: nextDayOff, chartDayBlock: chartDayBlock, nextWorkday: nextWorkday, countRDOs: countRDOs, isTourChange: isTourChange, countTourChanges: countTourChanges, isPayday: isPayday, federalHolidayName: federalHolidayName, isScheduledPayday: isScheduledPayday, otRuleDay: otRuleDay, otSameDay: otSameDay, otRuleApplies: otRuleApplies, otAnchorISO: otAnchorISO, otOnDay: otOnDay, tourCountsISO: tourCountsISO, repairLinkedOT: repairLinkedOT, nextPayday: nextPayday,
     periodsForPayday: periodsForPayday, regularPaydayFor: regularPaydayFor, overtimePaydayFor: overtimePaydayFor, regularPeriodFor: regularPeriodFor, overtimePeriodFor: overtimePeriodFor, payPeriodsInYear: payPeriodsInYear, otExpectedPayday: otExpectedPayday, hoursBetween: hoursBetween, entryHours: entryHours,
-    intersectionLookup: intersectionLookup, ixParse: ixParse, ixStreetLabels: ixStreetLabels, ixMeet: ixMeet, otPay: otPay, regularDaysWorked: regularDaysWorked, parseHM: parseHM, fmtHM: fmtHM, formatTourInput: formatTourInput, tourLenError: tourLenError, tourEnd: tourEnd, formatTimeInput: formatTimeInput, normTime: normTime, countsNextDay: countsNextDay, otDay: otDay, attrDay: attrDay, tourEndInfo: tourEndInfo, fmtMDY: fmtMDY, defaultTourWindow: defaultTourWindow, tourSpanMinutes: tourSpanMinutes, suggestEndDate: suggestEndDate, workedVsScheduled: workedVsScheduled, cleanTourEntry: cleanTourEntry, tourEntries: tourEntries, isAssignmentEntry: isAssignmentEntry, cleanAssignmentEntry: cleanAssignmentEntry, assignmentEntries: assignmentEntries, mergeTourEntries: mergeTourEntries, writeAssignmentEntries: writeAssignmentEntries, assignmentTimeText: assignmentTimeText, assignmentReportText: assignmentReportText, assignmentReminderText: assignmentReminderText, paidDetailBrief: paidDetailBrief, dayAssignments: dayAssignments, assignmentEventWindow: assignmentEventWindow, dayTour: dayTour, tourDisplay: tourDisplay, schedTour: schedTour, assignmentType: assignmentType, cleanAssignment: cleanAssignment, validateAssignment: validateAssignment, assignmentLabel: assignmentLabel, assignmentSuggestions: assignmentSuggestions, applySite: applySite, CLOUD_PRIVATE: CLOUD_PRIVATE, normUsername: normUsername, usernameIsReserved: usernameIsReserved, usernameError: usernameError, passwordError: passwordError, usernameEmail: usernameEmail, stableStr: stableStr, hashStr: hashStr, stripPrivate: stripPrivate, planPrivateProfile: planPrivateProfile, planPrivateAll: planPrivateAll, privPayload: privPayload, privSig: privSig, PRIV_FIELDS: PRIV_FIELDS, syncRecords: syncRecords, applyRecord: applyRecord, syncPlan: syncPlan, markPushed: markPushed, mergeRemote: mergeRemote, seedMeta: seedMeta, restampDirty: restampDirty, hasLocalData: hasLocalData, recId: recId, SLIP: SLIP, detectPaper: detectPaper, homography: homography, applyH: applyH, warpPerspective: warpPerspective, warpSize: warpSize, paperAspect: paperAspect, enhanceScan: enhanceScan, slipPdf: slipPdf, slipPdfJpeg: slipPdfJpeg, jpegSize: jpegSize, bytesToB64: bytesToB64, b64ToBytes: b64ToBytes, slipKind: slipKind, cleanSlipMeta: cleanSlipMeta, fmtBytes: fmtBytes, fullCorners: fullCorners, orderCorners: orderCorners, convexHull: convexHull, sameAddr: sameAddr, normAddr: normAddr, selectedCourts: selectedCourts, siteByName: siteByName, migrateAssignments: migrateAssignments, trainingLocations: trainingLocations, courtList: courtList, applyCourt: applyCourt, previousCourts: previousCourts, assignmentLocation: assignmentLocation, assignmentNavAddress: assignmentNavAddress, upcomingItems: upcomingItems, commandById: commandById, isPduCommand: isPduCommand, isFtuCommand: isFtuCommand, searchCommands: searchCommands, midtownAliasId: midtownAliasId, phoneDigits: phoneDigits, fmtPhone: fmtPhone, telHref: telHref, cleanDirMine: cleanDirMine, cleanDirPhone: cleanDirPhone, cleanDirCustom: cleanDirCustom, emptyDirMine: emptyDirMine, dirKindMatch: dirKindMatch, searchDirectory: searchDirectory, dirUnitCanon: dirUnitCanon, dirUnitCompact: dirUnitCompact, dirUnitAbbrevTable: dirUnitAbbrevTable, dirUnitInitialism: dirUnitInitialism, dirUnitExpandAbbrev: dirUnitExpandAbbrev, dirUnitAliases: dirUnitAliases, dirUnitExtraAliases: dirUnitExtraAliases, dirUnitSearchRecord: dirUnitSearchRecord, isDirPersonLine: isDirPersonLine, extractDirUnitLabel: extractDirUnitLabel, groupDirTextLines: groupDirTextLines, buildVerifiedDirectoryIndex: buildVerifiedDirectoryIndex, searchVerifiedDirectory: searchVerifiedDirectory, cleanCommand: cleanCommand, commandNeedsAddress: commandNeedsAddress, commandShort: commandShort, geoSuggest: geoSuggest, fmtGeoSearch: fmtGeoSearch, fmtPhoton: fmtPhoton, fmtGoogle: fmtGoogle, localAddrMatches: localAddrMatches, mergeSuggestions: mergeSuggestions, geoUrl: geoUrl, titleCase: titleCase, commandError: commandError, routeUrl: routeUrl, routeUrls: routeUrls, navPoint: navPoint, computeEta2: computeEta2, siteForAddress: siteForAddress, addressSuggestions: addressSuggestions, navUrls: navUrls, buildBackup: buildBackup, computeEta: computeEta, fmtClock: fmtClock, fmtDur: fmtDur, ETA_MSG: ETA_MSG, upcomingAssignments: upcomingAssignments, extra15Rule: extra15Rule, extra15On: extra15On, extra15Key: extra15Key, extra15Range: extra15Range, extra15RuleRange: extra15RuleRange, validateExtra15: validateExtra15, pduKey: pduKey, pduTeam: pduTeam, pduColor: pduColor, pduShift: pduShift, pduTeamsOn: pduTeamsOn, pduCycleDay: pduCycleDay, periodHours: periodHours, leaveLineLabel: leaveLineLabel, regularPeriodExcusals: regularPeriodExcusals, formatRegularPeriodExcusalLine: formatRegularPeriodExcusalLine, calendarQuarter: calendarQuarter, quarterRange: quarterRange, shiftQuarter: shiftQuarter, otHoursSplitFromResult: otHoursSplitFromResult, otHoursSplit: otHoursSplit, setDayForDay: setDayForDay, clearDayForDay: clearDayForDay, syncExtraOT: syncExtraOT, rdoOtSpan: rdoOtSpan, dayEntryOption: dayEntryOption, dayEntryOptions: dayEntryOptions, defaultDayEntry: defaultDayEntry, dayEntryOf: dayEntryOf, hasPaidDetail: hasPaidDetail, isISODate: isISODate, serviceLength: serviceLength, serviceInfo: serviceInfo, longevityBracket: longevityBracket, payRow: payRow, payPlacement: payPlacement, payNextChange: payNextChange, payInfo: payInfo, payStepLabel: payStepLabel, tourIsNight: tourIsNight, getTourNightMinutes: getTourNightMinutes, tourQualifiesForNightOt: tourQualifiesForNightOt, otEntryPay: otEntryPay, otPayList: otPayList, otCompOptions: otCompOptions, parsePaidDetail: parsePaidDetail, stripBoroSuffix: stripBoroSuffix, splitPaidAddress: splitPaidAddress, joinPaidAddress: joinPaidAddress, mergePaidVendors: mergePaidVendors, rememberPaidVendor: rememberPaidVendor, paidVendorKey: paidVendorKey, textMatchKey: textMatchKey, titleCaseName: titleCaseName, canonicalLabel: canonicalLabel, previousDetailNames: previousDetailNames, previousDetailLocations: previousDetailLocations, vendorNameList: vendorNameList, unifyDuplicateLabels: unifyDuplicateLabels, parseIntersection: parseIntersection, isIntersectionQuery: isIntersectionQuery, normalizeIntersectionQuery: normalizeIntersectionQuery, parsePaidAmount: parsePaidAmount, paidDetailAmount: paidDetailAmount, paidDetailTaxDate: paidDetailTaxDate, daysBetweenISO: daysBetweenISO, paidDetailTiming: paidDetailTiming, paidDetailTimingCaptions: paidDetailTimingCaptions, paidVendorNames: paidVendorNames, cleanVendorGroups: cleanVendorGroups, vendorReportName: vendorReportName, addVendorToGroup: addVendorToGroup, removeVendorFromGroup: removeVendorFromGroup, renameVendorGroup: renameVendorGroup, ungroupVendor: ungroupVendor, suggestVendorGroups: suggestVendorGroups, paidDetailTaxReport: paidDetailTaxReport, buildPaidDetailXlsx: buildPaidDetailXlsx, buildPaidDetailCsv: buildPaidDetailCsv, parseXlsx: parseXlsx, paidDetailRate: paidDetailRate, paidDetailMinutes: paidDetailMinutes, paidDetailPay: paidDetailPay, paidDetailTotals: paidDetailTotals, paidDetailWindow: paidDetailWindow, paidDetailConflict: paidDetailConflict, paidDetailNotes: paidDetailNotes, paidDetailDay: paidDetailDay, paidDetailDuration: paidDetailDuration, roundPaidMin: roundPaidMin, cleanPaidDetail: cleanPaidDetail, pdBoroName: pdBoroName, addMonthsISO: addMonthsISO, addYearsISO: addYearsISO, retirementDateOf: retirementDateOf, retirementRemain: retirementRemain, retirementCountdown: retirementCountdown, endCompare: endCompare, parseTourCross: parseTourCross, inferTourOT: inferTourOT, syncEndOT: syncEndOT, syncWorkedOT: syncWorkedOT, syncEntryOT: syncEntryOT, parseBalanceLastTwo: parseBalanceLastTwo, fmtBalanceLastTwo: fmtBalanceLastTwo, leaveBalances: leaveBalances, vacBankOf: vacBankOf, vacDaysOf: vacDaysOf, vacationDaysUsed: vacationDaysUsed, annualVacationGrant: annualVacationGrant, chartDaysUsed: chartDaysUsed, fmtBankMin: fmtBankMin, fmtBankFull: fmtBankFull, leaveBankNegatives: leaveBankNegatives, parseBalanceHM: parseBalanceHM, bankDayMinutes: bankDayMinutes, fmtDayEquiv: fmtDayEquiv, fmtChart: fmtChart, chartTimeFromTour: chartTimeFromTour, isDetectiveRank: isDetectiveRank, isSergeantRank: isSergeantRank, isLieutenantRank: isLieutenantRank, isPoliceOfficerRank: isPoliceOfficerRank, chartKind: chartKind, rankStartDate: rankStartDate, yearsInRankAtLeast: yearsInRankAtLeast, chartTimeEligibility: chartTimeEligibility, chartTimeForDay: chartTimeForDay, chartTimeRange: chartTimeRange, shortLeaveEntries: shortLeaveEntries, dayHasEntries: dayHasEntries, isFullDayExcusal: isFullDayExcusal, leaveRangeIsos: leaveRangeIsos, leaveRangeConflicts: leaveRangeConflicts, applyLeaveRange: applyLeaveRange, vacationRangeIsos: vacationRangeIsos, vacationRangeConflicts: vacationRangeConflicts, applyVacationRange: applyVacationRange, deleteDay: deleteDay, dayOnlyPaidDetail: dayOnlyPaidDetail, assignmentMark: assignmentMark, cleanMarker: cleanMarker, cleanMarkerColor: cleanMarkerColor, markerInk: markerInk,
+    normalizeManhattan6thAve: normalizeManhattan6thAve, intersectionLookup: intersectionLookup, ixParse: ixParse, ixStreetLabels: ixStreetLabels, ixMeet: ixMeet, otPay: otPay, regularDaysWorked: regularDaysWorked, parseHM: parseHM, fmtHM: fmtHM, formatTourInput: formatTourInput, tourLenError: tourLenError, tourEnd: tourEnd, formatTimeInput: formatTimeInput, normTime: normTime, countsNextDay: countsNextDay, otDay: otDay, attrDay: attrDay, tourEndInfo: tourEndInfo, fmtMDY: fmtMDY, defaultTourWindow: defaultTourWindow, tourSpanMinutes: tourSpanMinutes, suggestEndDate: suggestEndDate, workedVsScheduled: workedVsScheduled, cleanTourEntry: cleanTourEntry, tourEntries: tourEntries, isAssignmentEntry: isAssignmentEntry, cleanAssignmentEntry: cleanAssignmentEntry, assignmentEntries: assignmentEntries, mergeTourEntries: mergeTourEntries, writeAssignmentEntries: writeAssignmentEntries, assignmentTimeText: assignmentTimeText, assignmentReportText: assignmentReportText, assignmentReminderText: assignmentReminderText, paidDetailBrief: paidDetailBrief, dayAssignments: dayAssignments, assignmentEventWindow: assignmentEventWindow, dayTour: dayTour, tourDisplay: tourDisplay, schedTour: schedTour, assignmentType: assignmentType, cleanAssignment: cleanAssignment, validateAssignment: validateAssignment, assignmentLabel: assignmentLabel, assignmentSuggestions: assignmentSuggestions, applySite: applySite, CLOUD_PRIVATE: CLOUD_PRIVATE, normUsername: normUsername, usernameIsReserved: usernameIsReserved, usernameError: usernameError, passwordError: passwordError, usernameEmail: usernameEmail, stableStr: stableStr, hashStr: hashStr, stripPrivate: stripPrivate, planPrivateProfile: planPrivateProfile, planPrivateAll: planPrivateAll, privPayload: privPayload, privSig: privSig, PRIV_FIELDS: PRIV_FIELDS, syncRecords: syncRecords, applyRecord: applyRecord, syncPlan: syncPlan, markPushed: markPushed, mergeRemote: mergeRemote, seedMeta: seedMeta, restampDirty: restampDirty, hasLocalData: hasLocalData, recId: recId, SLIP: SLIP, detectPaper: detectPaper, homography: homography, applyH: applyH, warpPerspective: warpPerspective, warpSize: warpSize, paperAspect: paperAspect, enhanceScan: enhanceScan, slipPdf: slipPdf, slipPdfJpeg: slipPdfJpeg, jpegSize: jpegSize, bytesToB64: bytesToB64, b64ToBytes: b64ToBytes, slipKind: slipKind, cleanSlipMeta: cleanSlipMeta, fmtBytes: fmtBytes, fullCorners: fullCorners, orderCorners: orderCorners, convexHull: convexHull, sameAddr: sameAddr, normAddr: normAddr, selectedCourts: selectedCourts, siteByName: siteByName, migrateAssignments: migrateAssignments, trainingLocations: trainingLocations, courtList: courtList, applyCourt: applyCourt, previousCourts: previousCourts, assignmentLocation: assignmentLocation, assignmentNavAddress: assignmentNavAddress, upcomingItems: upcomingItems, commandById: commandById, isPduCommand: isPduCommand, isFtuCommand: isFtuCommand, searchCommands: searchCommands, midtownAliasId: midtownAliasId, phoneDigits: phoneDigits, fmtPhone: fmtPhone, telHref: telHref, cleanDirMine: cleanDirMine, cleanDirPhone: cleanDirPhone, cleanDirCustom: cleanDirCustom, emptyDirMine: emptyDirMine, dirKindMatch: dirKindMatch, searchDirectory: searchDirectory, dirUnitCanon: dirUnitCanon, dirUnitCompact: dirUnitCompact, dirUnitAbbrevTable: dirUnitAbbrevTable, dirUnitInitialism: dirUnitInitialism, dirUnitExpandAbbrev: dirUnitExpandAbbrev, dirUnitAliases: dirUnitAliases, dirUnitExtraAliases: dirUnitExtraAliases, dirUnitSearchRecord: dirUnitSearchRecord, isDirPersonLine: isDirPersonLine, extractDirUnitLabel: extractDirUnitLabel, groupDirTextLines: groupDirTextLines, buildVerifiedDirectoryIndex: buildVerifiedDirectoryIndex, searchVerifiedDirectory: searchVerifiedDirectory, cleanCommand: cleanCommand, commandNeedsAddress: commandNeedsAddress, commandShort: commandShort, geoSuggest: geoSuggest, fmtGeoSearch: fmtGeoSearch, fmtPhoton: fmtPhoton, fmtGoogle: fmtGoogle, localAddrMatches: localAddrMatches, mergeSuggestions: mergeSuggestions, geoUrl: geoUrl, titleCase: titleCase, commandError: commandError, routeUrl: routeUrl, routeUrls: routeUrls, navPoint: navPoint, computeEta2: computeEta2, siteForAddress: siteForAddress, addressSuggestions: addressSuggestions, navUrls: navUrls, buildBackup: buildBackup, computeEta: computeEta, fmtClock: fmtClock, fmtDur: fmtDur, ETA_MSG: ETA_MSG, upcomingAssignments: upcomingAssignments, extra15Rule: extra15Rule, extra15On: extra15On, extra15Key: extra15Key, extra15Range: extra15Range, extra15RuleRange: extra15RuleRange, validateExtra15: validateExtra15, pduKey: pduKey, pduTeam: pduTeam, pduColor: pduColor, pduShift: pduShift, pduTeamsOn: pduTeamsOn, pduCycleDay: pduCycleDay, periodHours: periodHours, leaveLineLabel: leaveLineLabel, regularPeriodExcusals: regularPeriodExcusals, formatRegularPeriodExcusalLine: formatRegularPeriodExcusalLine, calendarQuarter: calendarQuarter, quarterRange: quarterRange, shiftQuarter: shiftQuarter, otHoursSplitFromResult: otHoursSplitFromResult, otHoursSplit: otHoursSplit, setDayForDay: setDayForDay, clearDayForDay: clearDayForDay, syncExtraOT: syncExtraOT, rdoOtSpan: rdoOtSpan, dayEntryOption: dayEntryOption, dayEntryOptions: dayEntryOptions, defaultDayEntry: defaultDayEntry, dayEntryOf: dayEntryOf, hasPaidDetail: hasPaidDetail, isISODate: isISODate, serviceLength: serviceLength, serviceInfo: serviceInfo, longevityBracket: longevityBracket, payRow: payRow, payPlacement: payPlacement, payNextChange: payNextChange, payInfo: payInfo, payStepLabel: payStepLabel, tourIsNight: tourIsNight, getTourNightMinutes: getTourNightMinutes, tourQualifiesForNightOt: tourQualifiesForNightOt, otEntryPay: otEntryPay, otPayList: otPayList, otCompOptions: otCompOptions, parsePaidDetail: parsePaidDetail, stripBoroSuffix: stripBoroSuffix, splitPaidAddress: splitPaidAddress, joinPaidAddress: joinPaidAddress, mergePaidVendors: mergePaidVendors, rememberPaidVendor: rememberPaidVendor, paidVendorKey: paidVendorKey, textMatchKey: textMatchKey, titleCaseName: titleCaseName, canonicalLabel: canonicalLabel, previousDetailNames: previousDetailNames, previousDetailLocations: previousDetailLocations, vendorNameList: vendorNameList, unifyDuplicateLabels: unifyDuplicateLabels, parseIntersection: parseIntersection, isIntersectionQuery: isIntersectionQuery, normalizeIntersectionQuery: normalizeIntersectionQuery, parsePaidAmount: parsePaidAmount, paidDetailAmount: paidDetailAmount, paidDetailTaxDate: paidDetailTaxDate, daysBetweenISO: daysBetweenISO, paidDetailTiming: paidDetailTiming, paidDetailTimingCaptions: paidDetailTimingCaptions, paidVendorNames: paidVendorNames, cleanVendorGroups: cleanVendorGroups, vendorReportName: vendorReportName, addVendorToGroup: addVendorToGroup, removeVendorFromGroup: removeVendorFromGroup, renameVendorGroup: renameVendorGroup, ungroupVendor: ungroupVendor, suggestVendorGroups: suggestVendorGroups, paidDetailTaxReport: paidDetailTaxReport, buildPaidDetailXlsx: buildPaidDetailXlsx, buildPaidDetailCsv: buildPaidDetailCsv, parseXlsx: parseXlsx, paidDetailRate: paidDetailRate, paidDetailMinutes: paidDetailMinutes, paidDetailPay: paidDetailPay, paidDetailTotals: paidDetailTotals, paidDetailWindow: paidDetailWindow, paidDetailConflict: paidDetailConflict, paidDetailNotes: paidDetailNotes, paidDetailDay: paidDetailDay, paidDetailDuration: paidDetailDuration, roundPaidMin: roundPaidMin, cleanPaidDetail: cleanPaidDetail, pdBoroName: pdBoroName, addMonthsISO: addMonthsISO, addYearsISO: addYearsISO, retirementDateOf: retirementDateOf, retirementRemain: retirementRemain, retirementCountdown: retirementCountdown, endCompare: endCompare, parseTourCross: parseTourCross, inferTourOT: inferTourOT, syncEndOT: syncEndOT, syncWorkedOT: syncWorkedOT, syncEntryOT: syncEntryOT, parseBalanceLastTwo: parseBalanceLastTwo, fmtBalanceLastTwo: fmtBalanceLastTwo, leaveBalances: leaveBalances, leaveAsOf: leaveAsOf, vacBankOf: vacBankOf, vacDaysOf: vacDaysOf, vacationDaysUsed: vacationDaysUsed, annualVacationGrant: annualVacationGrant, chartDaysUsed: chartDaysUsed, fmtBankMin: fmtBankMin, fmtBankFull: fmtBankFull, leaveBankNegatives: leaveBankNegatives, parseBalanceHM: parseBalanceHM, bankDayMinutes: bankDayMinutes, fmtDayEquiv: fmtDayEquiv, fmtChart: fmtChart, chartTimeFromTour: chartTimeFromTour, isDetectiveRank: isDetectiveRank, isSergeantRank: isSergeantRank, isLieutenantRank: isLieutenantRank, isPoliceOfficerRank: isPoliceOfficerRank, chartKind: chartKind, rankStartDate: rankStartDate, yearsInRankAtLeast: yearsInRankAtLeast, chartTimeEligibility: chartTimeEligibility, chartTimeForDay: chartTimeForDay, chartTimeRange: chartTimeRange, shortLeaveEntries: shortLeaveEntries, dayHasEntries: dayHasEntries, isFullDayExcusal: isFullDayExcusal, leaveRangeIsos: leaveRangeIsos, leaveRangeConflicts: leaveRangeConflicts, applyLeaveRange: applyLeaveRange, vacationRangeIsos: vacationRangeIsos, vacationRangeConflicts: vacationRangeConflicts, applyVacationRange: applyVacationRange, deleteDay: deleteDay, dayOnlyPaidDetail: dayOnlyPaidDetail, assignmentMark: assignmentMark, cleanMarker: cleanMarker, cleanMarkerColor: cleanMarkerColor, markerInk: markerInk,
     steadyKey: steadyKey, parseChart: parseChart, validChartKey: validChartKey, chartInfo: chartInfo, sortCharts: sortCharts, chartAt: chartAt, chartChanges: chartChanges, nextOff: nextOff, nextOn: nextOn, reviewOverrides: reviewOverrides, DOW3: DOW3,
     stripAddrLabels: stripAddrLabels, paidAddressSuggestions: paidAddressSuggestions,
     rankAbbr: rankAbbr, rankLabel: rankLabel, displayName: displayName, formatFullName: formatFullName, normMiddleInitial: normMiddleInitial, migrateProfile: migrateProfile, validateProfile: validateProfile,
@@ -11865,7 +11926,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   var T = E.today(), tp = E.parts(T);
   // (FHA-271 annual vacation accrual runs after startup, once VAC_ACCRUAL_FIRST_YEAR is initialized; see vacAccrualAutoRefresh below)
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-fbdff930831c'; }
+  function buildTag() { return 'Build r180 · patrol-7b3556f36484'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, otCatOpen: false, payOpen: {}, calPeek: null, calPeekPicker: false, calSpan: (function () { try { return localStorage.getItem('patrolSchedule.calSpan') === 'year' ? 'year' : 'month'; } catch (e) { return 'month'; } })(), calViewMenu: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -12640,7 +12701,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   // (chartDays / vacationDays as day numbers, otherLeave as [{ id, title, unit: 'days' | 'hm', days | minutes }]),
   // so they follow the same private storage, backup and private-profile sync as the H:MM bank balances.
   var LB_DAY_FIELDS = [['chartDays', 'Chart Days'], ['vacationDays', 'Vacation Days']];
-  var LB_EXTRA_KEYS = ['chartDays', 'vacationDays', 'otherLeave'];
+  var LB_EXTRA_KEYS = ['chartDays', 'vacationDays', 'otherLeave', 'asOf']; // FHA-274: asOf = paystub date (9w)
   function lbStore() { var b = S.settings && S.settings.leaveBalances; return b && typeof b === 'object' ? b : {}; }
   function lbParseDays(v) {
     var s = String(v == null ? '' : v).trim().replace(/,/g, '.');
@@ -12663,6 +12724,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     prev = prev && typeof prev === 'object' ? prev : {}; next = next || {};
     if (Array.isArray(prev.otherLeave) && next.otherLeave == null) next.otherLeave = prev.otherLeave;
     if (prev.vacAccruedYears != null && next.vacAccruedYears == null) next.vacAccruedYears = prev.vacAccruedYears; // FHA-271: keep the annual accrual record
+    if (E.isISODate(prev.asOf) && next.asOf == null && !document.getElementById('lbPaystubSel')) next.asOf = prev.asOf; // FHA-274: keep the paystub date
+    if (document.getElementById('lbPaystubSel')) { var av = lbPaystubRead(); if (av) next.asOf = av; else delete next.asOf; }
     // Day fields are kept only when their inputs are not on screen (a cleared input means "remove").
     LB_DAY_FIELDS.forEach(function (f) { if (!document.getElementById('lb-' + f[0]) && prev[f[0]] != null && next[f[0]] == null) next[f[0]] = prev[f[0]]; });
     return next;
@@ -12793,10 +12856,82 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       (rec ? '' : '<button type="button" class="lbacc-add" data-act="lbAccrualAdd" data-year="' + y + '" id="lbAccrualAddBtn">Add ' + y + ' accrual</button>') + '</div></div>';
   }
 
+
+  // FHA-274: 9w "Balances from paystub" inside 9e, and the empty-state paystub note in 9e and 1i.
+  var LB_EMPTY_NOTE = 'Enter your current leave balances from your most recent paystub to start tracking.';
+  function lbAnySet() {
+    var b = lbStore();
+    if (C.shortLeaveTypes.some(function (k) { return b[k] != null && b[k] !== ''; })) return true;
+    if (LB_DAY_FIELDS.some(function (f) { return b[f[0]] != null && b[f[0]] !== '' && isFinite(+b[f[0]]); })) return true;
+    return lbOtherList().length > 0;
+  }
+  function lbAsOf() { var a = lbStore().asOf; return E.isISODate(a) ? a : ''; }
+  function lbMdy(iso) { return fmt(E.toDay(iso), 'mdy'); }
+  function lbPaystubCaption() { var a = lbAsOf(); return a ? 'Balances from ' + lbMdy(a) + ' paystub' : ''; }
+  // Recent actual paydays (holiday-shifted when needed) on or before today, newest first.
+  function lbRecentPaydays(n) {
+    var out = [], d = E.toDay(E.toISO(E.today())), guard = 0;
+    while (!E.isPayday(d) && guard++ < 20) d--;
+    for (var i = 0; i < n; i++) { out.push(d); d -= 14; while (!E.isPayday(d) && guard++ < 60) d--; }
+    return out.map(E.toISO);
+  }
+  function lbPaystubRead() {
+    var sel = document.getElementById('lbPaystubSel'); if (!sel) return '';
+    if (sel.value === '__other') { var di = document.getElementById('lbPaystubDate'); return di && E.isISODate(di.value) ? di.value : ''; }
+    return E.isISODate(sel.value) ? sel.value : '';
+  }
+  function lbEmptyNoteHtml(where) {
+    if (lbAnySet()) return '';
+    return '<div class="lbps-empty" id="lbEmptyNote' + (where === '1i' ? '1i' : '') + '" data-sec="' + (where === '1i' ? '1i' : '9e') + '" role="note">' + esc(LB_EMPTY_NOTE) + '</div>';
+  }
+  function lbPaystubHtml() {
+    var a = lbAsOf(), pays = lbRecentPaydays(8), isPay = a && pays.indexOf(a) >= 0, other = !!a && !isPay, any = lbAnySet();
+    var opts = '<option value=""' + (!a ? ' selected' : '') + '>Choose the paystub date</option>' +
+      pays.map(function (p) { return '<option value="' + p + '"' + (p === a ? ' selected' : '') + '>Payday ' + esc(fmt(E.toDay(p))) + ', ' + p.slice(0, 4) + '</option>'; }).join('') +
+      '<option value="__other"' + (other ? ' selected' : '') + '>Other date\u2026</option>';
+    var ro = a ? '<div class="lbps-cap lbps-ro" id="lbPaystubCap">' + esc(lbPaystubCaption()) + '</div>'
+      : (any ? '<div class="lbps-hint lbps-ro" id="lbPaystubHint">No paystub date picked yet. Leave you logged before your paystub may be deducted twice.</div>' : '');
+    var hintEd = !a && any ? '<div class="lbps-hint lbps-ed" id="lbPaystubHintEd">Pick the paystub these balances came from, so leave logged before it is not deducted twice.</div>' : '';
+    return '<div class="lbps" id="lbPaystub" data-sec="9w" data-asof="' + esc(a) + '">' +
+      '<div class="lbps-ed"><label class="lbps-l" for="lbPaystubSel">Balances from paystub</label>' +
+      '<select id="lbPaystubSel" class="lbps-sel" aria-describedby="lbPaystubNote">' + opts + '</select>' +
+      '<input type="date" id="lbPaystubDate" class="dateIn lbps-date" aria-label="Paystub date" value="' + esc(other ? a : '') + '"' + (other ? '' : ' hidden') + '>' +
+      '<div class="lbps-note" id="lbPaystubNote">Only leave logged after this paystub date is deducted. Leave on or before it is already counted in the paystub balance.</div>' + hintEd + '</div>' + ro + '</div>';
+  }
+  // Save the 9w choice right away and refresh every Remaining line in place (typed-but-unsaved balances are kept).
+  function lbPaystubApply(iso) {
+    S.settings = S.settings || {};
+    var st = Object.assign({}, lbStore());
+    if (E.isISODate(iso)) st.asOf = iso; else delete st.asOf;
+    S.settings.leaveBalances = st; save();
+    var box = document.getElementById('lbPaystub'); if (box) box.dataset.asof = E.isISODate(iso) ? iso : '';
+    lbRefreshRemainingLive();
+    var cap = document.getElementById('lbPaystubCap');
+    if (cap) cap.textContent = lbPaystubCaption();
+  }
+  function lbRefreshRemainingLive() {
+    var b = E.leaveBalances(S), dm = b.comp && b.comp.dayMinutes || E.bankDayMinutes(S);
+    C.shortLeaveTypes.forEach(function (k) {
+      var row = document.querySelector('.balrow[data-bank="' + k + '"]'); if (!row) return;
+      var x = b[k], el = document.getElementById('lb-' + k);
+      row.dataset.used = x.used; row.dataset.nohours = x.noHours || 0;
+      var xx = x;
+      if (el && !el.hidden && el.offsetParent !== null) { var v = el.value.trim(), mn = v ? E.parseBalanceLastTwo(v) : null; xx = { set: mn !== null, start: mn || 0, used: x.used, earned: 0, noHours: x.noHours || 0, left: (mn || 0) - x.used }; }
+      var rem = document.getElementById('lbrem-' + k), inf = row.querySelector('.balinfo');
+      if (rem) rem.innerHTML = balRemHtml(k, xx, dm);
+      if (inf) inf.innerHTML = bankLine(k, xx, dm);
+    });
+    [['chartDays', lbChartDaysRemHtml], ['vacationDays', lbVacDaysRemHtml]].forEach(function (f) {
+      var rem = document.getElementById('lbrem-' + f[0]); if (!rem) return;
+      var el = document.getElementById('lb-' + f[0]), bs = lbStore(), n = bs[f[0]] != null && bs[f[0]] !== '' && isFinite(+bs[f[0]]) ? +bs[f[0]] : null;
+      if (el && el.offsetParent !== null) { var v = el.value.trim(), p = v ? lbParseDays(v) : null; n = p != null && p !== undefined ? p : null; }
+      rem.innerHTML = f[1](n);
+    });
+  }
   function balancesHtml(opts) {
     opts = opts || {};
     var b = E.leaveBalances(S), list = E.shortLeaveEntries(S), dayMin = b.comp && b.comp.dayMinutes || E.bankDayMinutes(S);
-    var body = '<div class="muted" style="font-size:13px;margin-bottom:6px">Starting balances in hours and minutes (H:MM). Remaining = the starting balance you entered minus the leave you entered. Only hours and days you enter are deducted; a leave day with no hours entered deducts nothing. These balances stay on this device and are not synced.</div><div class="balgrid">' +
+    var body = '<div class="muted" style="font-size:13px;margin-bottom:6px">Starting balances in hours and minutes (H:MM). Remaining = the starting balance you entered minus the leave you entered. Only hours and days you enter are deducted; a leave day with no hours entered deducts nothing. These balances stay on this device and are not synced.</div>' + lbEmptyNoteHtml('9e') + lbPaystubHtml() + '<div class="balgrid">' +
       C.shortLeaveTypes.map(function (k) { var x = b[k]; return '<div class="balrow" data-bank="' + k + '" data-used="' + x.used + '" data-earned="' + x.earned + '" data-nohours="' + (x.noHours || 0) + '" data-day="' + dayMin + '"><label for="lb-' + k + '">' + esc(C.shortLeaveLabels[k]) + '</label><span class="balro">' + (x.set ? esc(E.fmtHM(x.start)) : 'Not set') + '</span><input id="lb-' + k + '" class="lbHmIn" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="H:MM" value="' + (x.set ? E.fmtHM(x.start) : '') + '" aria-describedby="lbrem-' + k + '"><div class="balinfo">' + bankLine(k, x, dayMin) + '</div><div id="lbrem-' + k + '" class="balremw" aria-live="polite">' + balRemHtml(k, x, dayMin) + '</div></div>'; }).join('') + '</div>' +
       lbDaysHtml() + lbAccrualHtml() + lbOtherHtml() +
       (list.length ? '<details class="baldet"><summary>Early tour ends (' + list.length + ')</summary><div class="list">' + list.map(function (e) { return '<button type="button" class="item" data-act="day" data-d="' + E.toDay(e.iso) + '"><div class="main"><div class="t1">' + esc(fmt(E.toDay(e.iso), 'md')) + ' &middot; ' + E.fmtHM(e.minutes) + '</div><div class="t2">' + esc(C.shortLeaveLabels[e.type]) + (e.end ? ' &middot; ended ' + esc(e.end) : '') + '</div></div></button>'; }).join('') + '</div></details>' : '');
@@ -13956,6 +14091,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var otherParts = types.map(function (l) { var n = counts[l.id] || 0; return n ? (l.label.replace(/ (Leave|Day)$/, '') + ' ' + n) : ''; }).filter(Boolean), otherSum = otherParts.length ? 'Marked in ' + y + ': ' + otherParts.join(' \u00b7 ') : '';
     var alertHtml = negKeys.length ? '<div class="bal-alert" role="alert" data-state="neg"><span aria-hidden="true">\u26a0</span><span>' + negKeys.map(function (k) { return esc(C.shortLeaveLabels[k]) + ' is negative: <b>' + esc(E.fmtBankFull(k, negs[k], dayMin)) + '</b>'; }).join('; ') + '. You have used more than your starting balance. Check it in Settings.</span></div>' : '';
     var noneHtml = !anySet ? '<div class="bal-note" data-state="none"><span>No leave balances entered. Add your starting vacation, chart and comp time in Menu &rarr; Chart Information and the numbers here will count down as you mark leave.</span><button type="button" class="btn sm" data-act="leaveBalSettings">Open Chart Information</button></div>' : '';
+    if (!lbAnySet()) noneHtml = '<div class="bal-note lbps-empty1i" data-state="none"><span id="lbEmptyNote1i">' + esc(LB_EMPTY_NOTE) + '</span><button type="button" class="btn sm" data-act="leaveBalSettings">Open Chart Information</button></div>'; // FHA-274
+    var psCap1i = lbAsOf() ? '<div class="lbps-cap lbps-1i" id="lbPaystubCap1i" data-sec="1i">' + esc(lbPaystubCaption()) + '</div>' : '';
     var dayBankHtml = '<div class="bal-grid leavehome-days" id="leaveDayBankGrid">' + [['chartDays', 'Chart Days', E.chartDaysUsed(S)], ['vacationDays', 'Vacation Days', E.vacationDaysUsed(S)]].map(function (f) {
       // FHA-271: day banks show the starting balance the user entered minus days the user logged; "Not set" when no starting balance.
       var bs = lbStore(), set = bs[f[0]] != null && bs[f[0]] !== '' && isFinite(+bs[f[0]]), used = f[2];
@@ -13967,7 +14104,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }).join('') + '</div>';
     var balHtml = '<div class="bal-grid" id="leaveBankGrid">' + BANK_ORDER.map(function (k) { return bankCardHtml(k, bal[k], dayMin); }).join('') + '</div>' + dayBankHtml +
       '<div class="muted" style="font-size:12px;margin-top:6px;line-height:1.35">Left = the starting balance you entered minus the leave you entered, including days marked ahead. Only hours you entered are deducted. Unmark a day and the time comes back.</div>';
-    var body = alertHtml + noneHtml + balHtml +
+    var body = alertHtml + noneHtml + psCap1i + balHtml +
       '<div class="yearsel"><button class="navbtn" data-act="leaveYear" data-dir="-1" aria-label="Previous year">&lsaquo;</button><b>' + y + '</b><button class="navbtn" data-act="leaveYear" data-dir="1" aria-label="Next year">&rsaquo;</button></div>' +
       '<div class="bal-h">Other leave marked in ' + y + '</div>' +
       '<div class="lv-grid">' + types.map(function (l) { var n = counts[l.id] || 0; return '<div class="lv-card" style="background:' + l.color + '"><b>' + n + '</b>' + l.label + '</div>'; }).join('') + '</div>' +
@@ -13984,7 +14121,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     body += '</details>';
     return '<div class="card leavehome' + (open ? ' open' : '') + '" id="leaveBalCard" data-sec="1i">' +
       '<div class="leavehd" data-act="leaveBalTo9e" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Leave Balances. Opens Chart Information, Leave balances"><h3>Leave Balances</h3><span class="chev" aria-hidden="true">\u203a</span></div>' + /* FHA-265: opens Page 25 at 9e */
-      (open ? body : (anySet ? '<div class="leavehome-sum" id="leaveBalSum">' + sumHtml + '</div>' : '') + alertHtml + noneHtml + (otherSum ? '<div class="leavehome-sum" id="leaveOtherSum">' + esc(otherSum) + '</div>' : '')) + '</div>';
+      (open ? body : (anySet ? '<div class="leavehome-sum" id="leaveBalSum">' + sumHtml + '</div>' : '') + alertHtml + noneHtml + psCap1i + (otherSum ? '<div class="leavehome-sum" id="leaveOtherSum">' + esc(otherSum) + '</div>' : '')) + '</div>';
   }
   // ---- 1d: "PDF calendars" dropdown (r151). Plain schedule grids only; see the engine's pdfCalendar* functions.
   function pdfScope() { return ui.pdfScope === 'year' ? 'year' : 'month'; }
@@ -17334,13 +17471,14 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
   function geocodeMapQuery(text) {
     // r180j: "44th Street and 7th Avenue" -> the point where the two streets meet (GeoSearch has no intersections)
+    text = E.normalizeManhattan6thAve(text); // FHA-275
     return E.intersectionLookup(text, { fetch: function (u, o) { return fetch(u, o); } }).then(function (hits) {
       if (hits && hits.length) return { lat: hits[0].lat, lon: hits[0].lon, label: hits[0].value };
       return geocodeNycAddress(text);
     });
   }
   function geocodeNycAddress(text) {
-    var url = 'https://geosearch.planninglabs.nyc/v2/search?size=1&text=' + encodeURIComponent(text);
+    var url = 'https://geosearch.planninglabs.nyc/v2/search?size=1&text=' + encodeURIComponent(E.normalizeManhattan6thAve(text)); // FHA-275
     return fetch(url).then(function (r) { return r.json(); }).then(function (j) {
       var f = j && j.features && j.features[0], coords = f && f.geometry && f.geometry.coordinates;
       if (!coords) return null;
@@ -19106,8 +19244,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var today = E.toISO(T), yest = E.toISO(T - 1);
     return '<div class="ot2b-card" id="ot2bCard" data-sec="2b">' +
       '<label class="ot2b-lbl" for="ot2bDate">Select date</label>' +
-      '<div class="ot2b-inwrap' + (blank ? ' blank' : '') + '"><input type="date" id="ot2bDate" class="ot2b-in" value="' + esc(blank ? '' : (iso || '')) + '" aria-label="Select date">' +
-      (blank ? '<span class="ot2b-ph" aria-hidden="true">mm/dd/yyyy</span>' : '') + '</div>' +
+      /* FHA-276: a button that opens the app's own miniCal (no native <input type="date">, which on iOS fills today + fires change while its popover opens and collapsed it) */
+      '<div class="ot2b-inwrap' + (blank ? ' blank' : '') + '"><button type="button" id="ot2bDate" class="ot2b-in ot2b-calbtn' + (blank ? ' blank' : '') + '" data-act="miniCal" data-iso="' + esc(blank ? '' : (iso || '')) + '" aria-haspopup="dialog" aria-label="' + (blank ? 'Select date' : 'Date ' + esc(E.fmtMDY(iso || '')) + ', tap to change') + '">' +
+      '<span class="ot2b-calval">' + (blank ? 'Select date' : esc(E.fmtMDY(iso || ''))) + '</span>' +
+      '<svg class="ot2b-calic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>' +
+      '</button></div>' +
       '<div class="ot2b-quick" role="group" aria-label="Quick dates">' +
         '<button type="button" class="ot2b-pill' + (!blank && iso === today ? ' on' : '') + '" data-act="ot2bQuick" data-off="0" aria-pressed="' + (!blank && iso === today ? 'true' : 'false') + '">Today</button>' +
         '<button type="button" class="ot2b-pill' + (!blank && iso === yest ? ' on' : '') + '" data-act="ot2bQuick" data-off="-1" aria-pressed="' + (!blank && iso === yest ? 'true' : 'false') + '">Yesterday</button>' +
@@ -20006,6 +20147,14 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
   function miniCalSet(iso) {
     var id = MC.forId, btn = id && document.getElementById(id);
+    if (id === 'ot2bDate') { // FHA-276: 2B "+ Log overtime" date picked in miniCal -> open / switch to that day
+      miniCalClose();
+      if (!E.isISODate(iso)) { if (OT2B && OT2B.iso) { ot2bDropUnsaved(); ot2bGate(); } return; }
+      if (!OT2B) OT2B = { iso: '', keys: {} };
+      if (iso === OT2B.iso && document.getElementById('p6List')) return;
+      ot2bOpenDay(iso);
+      return;
+    }
     if (btn && btn.classList.contains('datecap')) {
       if (!E.isISODate(iso)) return;
       dateCapApply(id, iso);
@@ -24843,13 +24992,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function otSeedNote(e) { return !!(e && (e.linkedTour || e.linkedEnd || e.linkedEntry) && OT_SEED_NOTES.indexOf(String(e.notes || '').trim()) >= 0); }
   function otNotesToSave(entry) { var v = ((document.getElementById('otNotes') || {}).value || '').trim(); return v === '' && otSeedNote(entry) ? entry.notes : v; }
 
-  document.addEventListener('change', function (ev) { // FHA-236: 2B date picker
-    var t = ev.target; if (!t || t.id !== 'ot2bDate' || !OT2B) return;
-    var v = String(t.value || '');
-    if (!v) { if (OT2B.iso) { ot2bDropUnsaved(); ot2bGate(); } return; }
-    if (v === OT2B.iso && document.getElementById('p6List')) return;
-    ot2bOpenDay(v);
-  });
+  // FHA-276: the 2B date picker is a miniCal button (see miniCalSet); the old native <input type="date"> change listener is gone.
   document.addEventListener('change', function (ev) {
     var t = ev.target; if (!t || !t.id || !/^(he|ci|eh)SubSqSel$/.test(t.id)) return;
     var px = t.id.slice(0, 2), hid = document.getElementById(px + 'SubSqVal'), inp = document.getElementById(px + 'Chart');
@@ -31496,6 +31639,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (AC.ctrl) { try { AC.ctrl.abort(); } catch (e) { } }
     AC.ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
     var o = { fetch: window.fetch && window.fetch.bind(window), signal: AC.ctrl && AC.ctrl.signal, online: online, local: local };
+    if (inp.id === 'pdAddr') { var pd2 = document.getElementById('pdAddr2'); if (pd2 && pd2.value.trim()) o.boroHint = pd2.value.trim(); } // FHA-275
     if (mapsKey() && online) o.google = googlePredict;
     // saved matches right away; remote ones replace the list when they arrive
     var quick = E.geoSuggest(q, { local: local, online: false });
@@ -31619,6 +31763,16 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var rem = document.getElementById('lbrem-vacationDays'); if (!rem) return;
     var v = ev.target.value.trim(), n = v ? lbParseDays(v) : null;
     rem.innerHTML = lbVacDaysRemHtml(n != null && n !== undefined ? n : null);
+  });
+  // FHA-274: 9w paystub selector / custom date.
+  document.addEventListener('change', function (ev) {
+    var t = ev.target; if (!t) return;
+    if (t.id === 'lbPaystubSel') {
+      var di = document.getElementById('lbPaystubDate');
+      if (t.value === '__other') { if (di) { di.hidden = false; if (!di.value) { try { di.focus({ preventScroll: true }); } catch (e) {} return; } } lbPaystubApply(di ? di.value : ''); return; }
+      if (di) di.hidden = true;
+      lbPaystubApply(t.value);
+    } else if (t.id === 'lbPaystubDate') lbPaystubApply(t.value);
   });
   // r148: Settings 9e updates the Remaining line live as the starting balance is typed.
   document.addEventListener('input', function (ev) {
