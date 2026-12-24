@@ -11705,7 +11705,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   try { E.otStamp(S, Date.now()); } catch (e) {} // r176: baseline for OT guideline sync (no timestamp change on an untouched install)
   var T = E.today(), tp = E.parts(T);
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-test-c110dbfacb56'; }
+  function buildTag() { return 'Build r180 · patrol-test-e1ac6938688d'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, otCatOpen: false, payOpen: {}, calPeek: null, calPeekPicker: false, calSpan: (function () { try { return localStorage.getItem('patrolSchedule.calSpan') === 'year' ? 'year' : 'month'; } catch (e) { return 'month'; } })(), calViewMenu: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -20840,7 +20840,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       return loadSignupMeta().then(function () { // FHA-240
       loadRecoveryEmail();
       if (CS.status === 'approved' && mustResetOn()) { render(); return; } // r183a: admin reset this password; nothing else until a new one is set
-      if (CS.status === 'approved') { if (!adoptDevice(uid)) return signOutLocal(); render(); inboxListen(); refreshDirAccess(true); refreshBetaPending(true); if (/(?:\?|&)inbox=1(?:&|$)/.test(location.search || '') || ui.pushOpenInbox) { ui.pushOpenInbox = false; setTimeout(function () { openInbox(); }, 200); } nativePushResume(); if (SM.migrating) toast('Uploading the schedule saved on this device to your account\u2026'); return syncNow('signin'); }
+      if (CS.status === 'approved') { if (!adoptDevice(uid)) return signOutLocal(); render(); inboxListen(); refreshDirAccess(true); refreshBetaPending(true); if (ui.pushOpenInbox) { ui.pushOpenInbox = false; if (!notifRouteState().pending) notifRouteState().pending = 'inbox'; } flushNotifRoute(); /* FHA-267 */ nativePushResume(); if (SM.migrating) toast('Uploading the schedule saved on this device to your account\u2026'); return syncNow('signin'); }
       render();
       });
     });
@@ -20849,7 +20849,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   // On start: show the cached state right away (works offline), then check the session and approval in the background.
   function cloudBoot() {
     nativePushBoot();
-    render(); if (cloudReady()) { slipReconcile(); inboxListen(); refreshDirAccess(true); refreshBetaPending(true); if (/(?:\?|&)inbox=1(?:&|$)/.test(location.search || '')) setTimeout(function () { openInbox(); }, 200); }
+    render(); if (cloudReady()) { slipReconcile(); inboxListen(); refreshDirAccess(true); refreshBetaPending(true); flushNotifRoute(); /* FHA-267 */ }
     var c = cloudClient();
     if (c.auth && c.auth.onAuthStateChange) {
       c.auth.onAuthStateChange(function (ev) {
@@ -21441,7 +21441,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var el = document.getElementById('sugPop'); if (!el) return;
     el.hidden = false;
     el.innerHTML = '<div class="sugcard"><h3>New suggestion</h3><p><b>' + sugSectionHeadHtml(rec.section) + '</b> · ' + esc(rec.username || '') + '</p><p>' + linkifyMessageText((rec.message || '').slice(0, 280)) + '</p>' +
-      '<div class="row"><button type="button" class="btn primary sm" data-act="inboxOpen">Open inbox</button><button type="button" class="btn sm" data-act="sugPopDismiss">Dismiss</button></div></div>';
+      '<div class="row"><button type="button" class="btn primary sm" data-act="sugPopOpen">Open suggestion</button><button type="button" class="btn sm" data-act="sugPopDismiss">Dismiss</button></div></div>';
     syncBodyScrollLock();
   }
   function hideSugPop() { var el = document.getElementById('sugPop'); if (el) { el.hidden = true; el.innerHTML = ''; } syncBodyScrollLock(); }
@@ -21941,15 +21941,17 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       P.addListener('registrationError', function (e) { var w = nativeRegWait; nativeRegWait = null; if (w) w.rej(new Error((e && e.error) || 'Couldn\'t register for notifications')); });
       P.addListener('pushNotificationActionPerformed', function (a) {
         var d = (a && a.notification && a.notification.data) || {};
-        nativePushRoute(typeof d.url === 'string' ? d.url : '');
+        nativePushRoute(typeof d.url === 'string' ? d.url : '', a && a.notification);
       });
     } catch (e) {}
   }
-  function nativePushRoute(url) {
-    // Only in-app routes are honored; the payload never navigates the web view anywhere else.
-    if (/(?:\?|&)inbox=1(?:&|$)/.test(url || '') || !url) {
-      if (cloudReady()) setTimeout(function () { openInbox(); }, 150); else ui.pushOpenInbox = true;
-    }
+  function nativePushRoute(url, n) {
+    // FHA-267: route the tap to the screen the notification is about (beta request -> Beta users, verified access
+    // request -> Verified Access, suggestion -> Suggestions, message -> Messages). Only in-app routes are honored;
+    // the payload never navigates the web view anywhere else.
+    n = n || {};
+    var d = (n.data && typeof n.data === 'object') ? n.data : {};
+    requestNotifRoute({ target: d.target, url: typeof url === 'string' ? url : '', title: n.title || d.title || '', body: n.body || d.body || '', tag: n.tag || d.tag || '' });
   }
   function nativeRegister() {
     var P = nativePushPlugin();
@@ -22017,7 +22019,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function nativePushBoot() {
     if (!nativeIosPush()) return;
     nativePushListeners(); // early, so a tap that cold-launched the app still routes
-    if (ui.pushOpenInbox && cloudReady()) { ui.pushOpenInbox = false; setTimeout(function () { openInbox(); }, 200); }
+    if (ui.pushOpenInbox) { ui.pushOpenInbox = false; if (!notifRouteState().pending) notifRouteState().pending = 'inbox'; }
+    flushNotifRoute(); // FHA-267
   }
 
   // ---------- FHA-256: pending beta-request alerts (owner admin + approve-only admins) and approve-only admin role ----------
@@ -30360,6 +30363,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     sugPickClear: function () { sugPickClear(); },
 
     inboxOpen: function () { openInbox(); },
+    sugPopOpen: function () { hideSugPop(); if (CS.role === 'admin') inboxSheet(); else openInbox(); }, // FHA-267
     sugPopDismiss: function () { hideSugPop(); },
     sugMark: function (t) { sugMark(t.dataset.id); },
     sugOpen: function (t) { markThreadRead(t.dataset.id); },
@@ -31855,6 +31859,78 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   if (CL.enabled) cloudBoot(); else { render(); slipReconcile(); }
   startBootSplash();
   setTimeout(function () { try { if (S.profile) resolveHistPcts(); } catch (e) {} }, 1500);
+  // ---- FHA-267: notification taps open the screen the notification is about, not always the inbox ----
+  // Targets: admin_beta -> Admin: Beta users, suggestions -> Suggestions (admin), dir_access -> Verified Access,
+  // inbox -> Messages / Inbox. Sources: ?open=<target> on launch (service worker), SW postMessage while open,
+  // native pushNotificationActionPerformed, and the legacy ?inbox=1 links.
+  // (state lives on window: cloudBoot() runs earlier in startup, before a local var here would be initialized)
+  function notifRouteState() { if (!window.__otjNotifRoute) window.__otjNotifRoute = { pending: null, tries: 0, timer: null, captured: false }; return window.__otjNotifRoute; }
+  function notifTargetOf(info) {
+    info = info || {};
+    var d = (info.data && typeof info.data === 'object') ? info.data : {};
+    var url = String(info.url || d.url || '');
+    var raw = String(info.target || d.target || '').toLowerCase();
+    if (!raw) { var m = /[?&#]open=([a-z_]+)/i.exec(url); if (m) raw = m[1].toLowerCase(); }
+    if (/^(admin_beta|beta|beta_request|beta_signup|beta_access)$/.test(raw)) return 'admin_beta';
+    if (/^(suggestions?|feedback)$/.test(raw)) return 'suggestions';
+    if (/^(dir_access|directory|directory_access|verified|verified_access)$/.test(raw)) return 'dir_access';
+    if (/^(inbox|messages?)$/.test(raw)) return 'inbox';
+    // Fallback for notifications delivered before the sender added a target: read the title / body / tag.
+    var txt = [info.title, info.body, info.tag, d.title, d.body, d.tag].map(function (x) { return typeof x === 'string' ? x : ''; }).join(' ');
+    if (/beta/i.test(txt) && /(request|access|sign)/i.test(txt)) return 'admin_beta';
+    if (/verified access|directory access/i.test(txt)) return 'dir_access';
+    if (/suggestion/i.test(txt)) return 'suggestions';
+    return 'inbox';
+  }
+  function notifRouteAllowed(t) {
+    if (t === 'admin_beta') return canSeeBetaAdmin();
+    if (t === 'dir_access') return isDirectoryAdmin();
+    if (t === 'suggestions') return CS.role === 'admin';
+    return true;
+  }
+  function openNotifTarget(t) {
+    try { closeDrawer(); } catch (e) {}
+    if (t === 'admin_beta') { if (canSeeBetaAdmin()) adminSheet(); return; }
+    if (t === 'dir_access') { if (isDirectoryAdmin()) dirAccessAdminSheet(); return; }
+    openInbox();
+  }
+  function requestNotifRoute(info) {
+    notifRouteState().pending = notifTargetOf(info);
+    notifRouteState().tries = 0;
+    flushNotifRoute();
+  }
+  function flushNotifRoute() {
+    captureNotifLaunch();
+    var t = notifRouteState().pending;
+    if (!t) return;
+    clearTimeout(notifRouteState().timer);
+    if (!cloudReady()) {
+      // Session / approval may still be restoring (cold launch). Wait up to ~20 s, then give up quietly.
+      if (notifRouteState().tries++ < 80) notifRouteState().timer = setTimeout(flushNotifRoute, 250);
+      else notifRouteState().pending = null;
+      return;
+    }
+    notifRouteState().pending = null;
+    if (!notifRouteAllowed(t)) return; // admin-only screens are never opened for regular users
+    setTimeout(function () { openNotifTarget(t); }, 200);
+  }
+  function captureNotifLaunch() {
+    if (notifRouteState().captured) return;
+    notifRouteState().captured = true;
+    try {
+      var sp = new URLSearchParams(location.search || '');
+      var hp = new URLSearchParams(String(location.hash || '').replace(/^#/, ''));
+      var open = sp.get('open') || hp.get('open') || '';
+      var legacy = sp.get('inbox') === '1';
+      if (!open && !legacy) return;
+      notifRouteState().pending = open ? notifTargetOf({ target: open }) : 'inbox';
+      sp.delete('open'); sp.delete('inbox');
+      var qs = sp.toString();
+      history.replaceState(history.state, '', location.pathname + (qs ? '?' + qs : '') + (location.hash || ''));
+    } catch (e) {}
+  }
+  captureNotifLaunch();
+
   if ('serviceWorker' in navigator && document.querySelector('link[rel="manifest"]') && /^(https:|http:\/\/(localhost|127\.0\.0\.1))/.test(location.href)) {
     var swRefreshing = false;
     navigator.serviceWorker.addEventListener('controllerchange', function () {
@@ -31864,7 +31940,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       location.reload();
     });
     navigator.serviceWorker.register('sw.js').then(function (reg) { try { reg.update(); } catch (e) {} }).catch(function () {});
-    navigator.serviceWorker.addEventListener('message', function (ev) { if (ev.data && ev.data.type === 'open-inbox' && cloudReady()) openInbox(); });
+    navigator.serviceWorker.addEventListener('message', function (ev) { var d = ev.data; if (!d) return; if (d.type === 'OPEN_NOTIF' || d.type === 'open-inbox') requestNotifRoute(d); }); // FHA-267
   }
   // ---- FHA-255: Vacation Picks & IVD (Menu 26g, Page 48) ----
   var VP_MAX_W = 6, VP_MAX_I = 2, VP = null;

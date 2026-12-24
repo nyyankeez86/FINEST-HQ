@@ -1,5 +1,5 @@
 // Offline cache for the home-screen app. The version changes with every build, so updates replace the old copy.
-const CACHE = 'patrol-c110dbfacb56';
+const CACHE = 'patrol-e1ac6938688d';
 const FILES = ["./","./index.html","./config.js","./manifest.webmanifest","./icons/favicon-16.png","./icons/favicon-32.png","./icons/apple-touch-icon.png","./icons/icon-192.png","./icons/icon-512.png","./icons/icon-maskable-512.png","./icons/shield-128.png","./icons/shield-verified.svg","./icons/finest-hq-in-shield.png","./vendor/leaflet/leaflet.js","./vendor/leaflet/leaflet.css","./vendor/data/command-sites.json","./vendor/data/mta-stations.json","./vendor/data/nyc-fleet-ev.json","./vendor/data/nyc-hospitals.json","./vendor/data/nycha-developments.json","./vendor/data/nypd-sectors.json","./vendor/sheetjs/xlsx.full.min.js","./vendor/icons/shield.png","./startup.mp4","./startup.webp"];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
@@ -45,14 +45,39 @@ self.addEventListener('push', e => {
   let data = {};
   try { data = e.data ? e.data.json() : {}; } catch (err) { data = { body: e.data && e.data.text && e.data.text() }; }
   const title = data.title || 'New suggestion';
-  const opts = { body: data.body || 'A tester sent a suggestion.', data: { url: data.url || './?inbox=1' }, icon: './icons/icon-192.png', badge: './icons/icon-192.png' };
+  // FHA-267: keep the notification's target (and title/body/tag for the fallback) so a tap can open the right screen.
+  const opts = { body: data.body || 'A tester sent a suggestion.', data: { url: data.url || './?inbox=1', target: data.target || '', title: title, body: data.body || '', tag: data.tag || '' }, icon: './icons/icon-192.png', badge: './icons/icon-192.png' };
+  if (data.tag) opts.tag = data.tag;
   e.waitUntil(self.registration.showNotification(title, opts));
 });
+// FHA-267: work out which screen a tapped notification belongs to.
+function notifTarget(info) {
+  info = info || {};
+  const url = String(info.url || '');
+  let raw = String(info.target || '').toLowerCase();
+  if (!raw) { const m = /[?&#]open=([a-z_]+)/i.exec(url); if (m) raw = m[1].toLowerCase(); }
+  if (/^(admin_beta|beta|beta_request|beta_signup|beta_access)$/.test(raw)) return 'admin_beta';
+  if (/^(suggestions?|feedback)$/.test(raw)) return 'suggestions';
+  if (/^(dir_access|directory|directory_access|verified|verified_access)$/.test(raw)) return 'dir_access';
+  if (/^(inbox|messages?)$/.test(raw)) return 'inbox';
+  const txt = [info.title, info.body, info.tag].map(x => typeof x === 'string' ? x : '').join(' ');
+  if (/beta/i.test(txt) && /(request|access|sign)/i.test(txt)) return 'admin_beta';
+  if (/verified access|directory access/i.test(txt)) return 'dir_access';
+  if (/suggestion/i.test(txt)) return 'suggestions';
+  return 'inbox';
+}
 self.addEventListener('notificationclick', e => {
   e.notification.close();
-  const url = (e.notification.data && e.notification.data.url) || './?inbox=1';
+  const nd = e.notification.data || {};
+  const info = { target: nd.target || '', url: nd.url || './?inbox=1', title: e.notification.title || nd.title || '', body: e.notification.body || nd.body || '', tag: e.notification.tag || nd.tag || '' };
+  const target = notifTarget(info);
+  // Cold launch: open the app with ?open=<target> (inbox=1 kept so an older cached app still opens something).
+  const url = './?open=' + target + (target === 'inbox' ? '&inbox=1' : '');
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
-    for (let i = 0; i < list.length; i++) { const c = list[i]; if (c && c.focus) { c.postMessage({ type: 'open-inbox' }); return c.focus(); } }
+    for (let i = 0; i < list.length; i++) {
+      const c = list[i];
+      if (c && c.focus) { c.postMessage({ type: 'OPEN_NOTIF', target: target, url: info.url, title: info.title, body: info.body, tag: info.tag }); return c.focus(); }
+    }
     if (self.clients.openWindow) return self.clients.openWindow(url);
   }));
 });
