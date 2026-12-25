@@ -2551,6 +2551,59 @@ html[data-theme="dark"] .lbps-empty,body.dark .lbps-empty{background:#3b2412;bor
 .ci-bal-view:not(.ci-bal-editing) .lbps-ed{display:none!important}
 .ci-bal-view.ci-bal-editing .lbps-ro{display:none!important}
 .ci-bal-view:not(.ci-bal-editing) .lbps:not(:has(.lbps-ro)){display:none}
+
+/* FHA-279: Page 50 Overtime Cap Alert pop-up with recommended Cash / Time split */
+.capwrap{position:fixed;inset:0;z-index:400;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.capdlg{position:relative;background:#fff;color:#0f172a;border-radius:18px;width:100%;max-width:358px;max-height:calc(100dvh - 32px);overflow:visible;box-shadow:0 20px 50px rgba(0,0,0,.38);border-top:5px solid #b45309}
+.capdlg .caphd{display:flex;align-items:center;gap:10px;padding:16px 16px 4px}
+.capdlg .capico{flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:#fef3c7;border:1.5px solid #f59e0b;display:flex;align-items:center;justify-content:center;color:#92400e}
+.capdlg h3.caph3{margin:0;font-size:19px;font-weight:800;color:#92400e;line-height:1.2}
+.capdlg .capsum{margin:8px 16px 12px;font-size:14.5px;line-height:1.45;color:#1e293b}
+.capdlg .capsum b{color:#9a3412;font-weight:800}
+.capdlg .capsplit{position:relative;margin:0 16px 14px;border:1.5px solid #e2e8f0;border-radius:14px;background:#f8fafc;padding:10px 12px 6px}
+.capdlg .capsplit .caplbl{font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#475569;margin:2px 0 6px}
+.capdlg .caprow{display:grid;grid-template-columns:62px 52px 1fr;align-items:center;gap:8px;padding:8px 0;border-top:1px solid #e2e8f0}
+.capdlg .caprow .kind{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:15px}
+.capdlg .caprow .kind .dot{width:10px;height:10px;border-radius:50%}
+.capdlg .caprow.cash .kind{color:#047857}.capdlg .caprow.cash .kind .dot{background:#047857}
+.capdlg .caprow.time .kind{color:#5b21b6}.capdlg .caprow.time .kind .dot{background:#5b21b6}
+.capdlg .caprow .amt{font-size:19px;font-weight:800;color:#0f172a;font-variant-numeric:tabular-nums}
+.capdlg .caprow .det{font-size:13px;line-height:1.35;color:#334155;text-align:right}
+.capdlg .caprow .det .rng{display:block;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums;white-space:nowrap}
+.capdlg .caprow .det .sub{display:block}
+.capdlg .capacts{display:flex;flex-direction:column;gap:9px;padding:0 16px 14px;position:relative}
+.capdlg .capacts .btn{width:100%;min-height:48px;font-size:15.5px;border-radius:12px;white-space:normal;line-height:1.25;padding:8px 12px}
+.capdlg .capacts .btn.primary{background:#0b1f3a;border-color:#0b1f3a;color:#fff}
+.capdlg .capacts .btn.secondary{background:#fff;border:1.5px solid #94a3b8;color:#0f172a}
+.capdlg .capacts .capcancel{align-self:center;background:none;border:0;color:#334155;font:inherit;font-size:15px;font-weight:700;text-decoration:underline;padding:8px 18px;min-height:40px;cursor:pointer}
+body.beta .capdlg[data-sec]::after{top:-11px;left:14px;right:auto;font-size:10.5px}
+body.beta .capdlg .capsum[data-sec]::after{top:1px;right:0}
+body.beta .capdlg .capsplit[data-sec]::after{top:-8px;right:6px}
+body.beta .capdlg .capacts[data-sec]::after{bottom:2px;right:6px;top:auto}
+.capdlg .capsum{padding-right:30px}
+#capApplied{margin:8px 0 2px;display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;background:#ecfdf5;border:1.5px solid #6ee7b7;color:#065f46;font-size:13px;font-weight:700;line-height:1.3}
+#capApplied .ck{font-weight:900}
+#capApplied[hidden]{display:none}
+html[data-theme="dark"] .capwrap{background:rgba(0,0,0,.72)}
+html[data-theme="dark"] .capdlg{background:#111a2b;color:#e5e7eb;border-top-color:#f59e0b}
+html[data-theme="dark"] .capdlg .capico{background:#3b2a0a;border-color:#f59e0b;color:#fcd34d}
+html[data-theme="dark"] .capdlg h3.caph3{color:#fcd34d}
+html[data-theme="dark"] .capdlg .capsum{color:#e2e8f0}
+html[data-theme="dark"] .capdlg .capsum b{color:#fdba74}
+html[data-theme="dark"] .capdlg .capsplit{background:#0b1322;border-color:#334155}
+html[data-theme="dark"] .capdlg .capsplit .caplbl{color:#cbd5e1}
+html[data-theme="dark"] .capdlg .caprow{border-top-color:#334155}
+html[data-theme="dark"] .capdlg .caprow.cash .kind{color:#34d399}
+html[data-theme="dark"] .capdlg .caprow.cash .kind .dot{background:#34d399}
+html[data-theme="dark"] .capdlg .caprow.time .kind{color:#c4b5fd}
+html[data-theme="dark"] .capdlg .caprow.time .kind .dot{background:#c4b5fd}
+html[data-theme="dark"] .capdlg .caprow .amt{color:#f8fafc}
+html[data-theme="dark"] .capdlg .caprow .det{color:#cbd5e1}
+html[data-theme="dark"] .capdlg .caprow .det .rng{color:#f1f5f9}
+html[data-theme="dark"] .capdlg .capacts .btn.primary{background:#2563eb;border-color:#2563eb;color:#fff}
+html[data-theme="dark"] .capdlg .capacts .btn.secondary{background:#1e293b;border-color:#64748b;color:#f1f5f9}
+html[data-theme="dark"] .capdlg .capacts .capcancel{color:#e2e8f0}
+html[data-theme="dark"] #capApplied{background:#052e22;border-color:#059669;color:#6ee7b7}
 </style>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <style id="r211-local-css">
@@ -11946,7 +11999,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   var T = E.today(), tp = E.parts(T);
   // (FHA-271 annual vacation accrual runs after startup, once VAC_ACCRUAL_FIRST_YEAR is initialized; see vacAccrualAutoRefresh below)
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-d3be6e64476d'; }
+  function buildTag() { return 'Build r180 · patrol-46094fda0189'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, otCatOpen: false, payOpen: {}, calPeek: null, calPeekPicker: false, calSpan: (function () { try { return localStorage.getItem('patrolSchedule.calSpan') === 'year' ? 'year' : 'month'; } catch (e) { return 'month'; } })(), calViewMenu: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -12499,6 +12552,148 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     save(); closeSheet(); render();
     toast('Logged: ' + E.fmtHM(Math.round((cashH || 0) * 60)) + ' cash + ' + E.fmtHM(Math.round((timeH || 0) * 60)) + ' time');
   }
+
+  // FHA-279: Page 50 Overtime Cap Alert. Replaces the blocking hard-cap toast with a pop-up that
+  // recommends a Cash / Time split (or switching to Time) and fills section 8e automatically.
+  var otCapAlertInfo = null;
+  function otCapAlertHM(min) { return E.fmtHM(Math.max(0, Math.round(min || 0))); }
+  function otCapAlertClock(t) { return t ? p6Clock(t) : ''; }
+  function otCapAlertBuild(entry, mk, caps) {
+    var mode = OT_COMP_OK(entry);
+    if (mode === 'time') return null;
+    var totalMin = Math.round((E.entryHours(entry) || 0) * 60);
+    if (!(totalMin > 0)) return null;
+    var cashMin = Math.round((E.otHoursForCaps(entry) || 0) * 60);
+    if (!(cashMin > 0)) return null;
+    var usage = E.otCapUsage(mk, S.overtime, caps, otCapCodes(), entry.id);
+    var typeId = E.otCapKeyOf(entry), cands = [];
+    (usage.rows || []).forEach(function (row) { if (row.id === typeId && row.cap != null) cands.push({ id: row.id, label: row.label, used: row.used, cap: row.cap, hard: !!row.hard, overall: false }); });
+    if (usage.overall && usage.overall.cap != null) cands.push({ id: 'overall', label: usage.overall.label, used: usage.overall.used, cap: usage.overall.cap, hard: !!usage.overall.hard, overall: true });
+    var exceeded = cands.filter(function (c) { return Math.round(c.used * 60) + cashMin > Math.round(c.cap * 60); });
+    if (!exceeded.length) return null;
+    var tight = null;
+    exceeded.forEach(function (c) {
+      var room = Math.max(0, Math.round(c.cap * 60) - Math.round(c.used * 60));
+      c.roomMin = room;
+      if (!tight || room < tight.roomMin || (room === tight.roomMin && c.hard && !tight.hard)) tight = c;
+    });
+    var roomMin = tight.roomMin;
+    if (roomMin >= cashMin) return null;
+    var recCash = roomMin, recTime = totalMin - roomMin;
+    var win = null; try { win = otOtWindow(); } catch (x) { win = null; }
+    if (!win && entry.start && entry.end && entry.mode !== 'hours') win = { start: entry.start, end: entry.end, startDate: entry.startDate || entry.date, endDate: entry.endDate || entry.startDate || entry.date };
+    var cashR = null, timeR = null;
+    if (win && win.start && win.end) {
+      if (recCash > 0) {
+        var pa = win.segs ? p6SegPiece(win.segs, 0, recCash) : [win.start, otShift(win.startDate || '', win.start, recCash).time];
+        if (pa) cashR = [otCapAlertClock(pa[0]), otCapAlertClock(pa[1])];
+      }
+      var pb = win.segs ? p6SegPiece(win.segs, recCash, recTime) : [otShift(win.startDate || '', win.start, recCash).time, win.end];
+      if (pb) timeR = [otCapAlertClock(pb[0]), otCapAlertClock(pb[1])];
+      if (recCash === 0) timeR = [otCapAlertClock(win.start), otCapAlertClock(win.end)];
+    }
+    var mon = MONTHS[+String(mk).split('-')[1] - 1] || '';
+    var capName = tight.overall ? 'cash cap' : (String(tight.label || 'category') + ' cash cap');
+    return {
+      mk: mk, mode: mode, totalMin: totalMin, cashMin: cashMin, roomMin: roomMin, recCash: recCash, recTime: recTime,
+      usedMin: Math.round(tight.used * 60), capMin: Math.round(tight.cap * 60), hard: tight.hard,
+      projMin: Math.round(tight.used * 60) + cashMin, monthName: mon, capName: capName,
+      cashR: cashR, timeR: timeR, compMin: Math.round(recTime * 1.5), allTime: roomMin === 0
+    };
+  }
+  function OT_COMP_OK(entry) { var m = entry && entry.comp; return (m === 'time' || m === 'split') ? m : 'cash'; }
+  function otCapAlertClose() { var w = document.getElementById('capWrap'); if (w) w.remove(); document.removeEventListener('keydown', otCapAlertKey, true); if (typeof syncBodyScrollLock === 'function') syncBodyScrollLock(); }
+  function otCapAlertKey(e) { if (e.key === 'Escape') { e.stopPropagation(); otCapAlertClose(); } }
+  function otCapAlertShow(info) {
+    otCapAlertClose();
+    otCapAlertInfo = info;
+    var rng = function (r) { return r ? '<span class="rng">' + esc(r[0]) + ' X ' + esc(r[1]) + '</span>' : ''; };
+    var kindWord = info.mode === 'split' ? 'split' : 'cash';
+    var sum = 'This ' + otCapAlertHM(info.cashMin) + ' ' + kindWord + ' entry puts you at <b>' + otCapAlertHM(info.projMin) + '</b> of your <b>' + otCapAlertHM(info.capMin) + '</b> ' + esc(info.monthName) + ' ' + esc(info.capName) + ' (<b>' + otCapAlertHM(info.projMin - info.capMin) + ' over</b>). ' +
+      (info.allTime ? 'Your cash cap is already reached, so you can switch this slip to Time to stay under your cap.' : 'You can split this slip between Cash and Time to stay under your cap.');
+    if (!info.hard) sum += ' This cap is a warning, so you can also save it as is.';
+    var rows = '';
+    if (!info.allTime) rows += '<div class="caprow cash"><span class="kind"><span class="dot"></span>Cash</span><span class="amt">' + otCapAlertHM(info.recCash) + '</span><span class="det">' + rng(info.cashR) + '<span class="sub">uses remaining cap room</span></span></div>';
+    else rows += '<div class="caprow cash"><span class="kind"><span class="dot"></span>Cash</span><span class="amt">0:00</span><span class="det"><span class="sub">no cash room left</span></span></div>';
+    rows += '<div class="caprow time"><span class="kind"><span class="dot"></span>Time</span><span class="amt">' + otCapAlertHM(info.recTime) + '</span><span class="det">' + rng(info.timeR) + '<span class="sub">banks +' + otCapAlertHM(info.compMin) + ' comp time</span></span></div>';
+    var primary = info.allTime ? 'Switch to Time (' + otCapAlertHM(info.recTime) + ' Time)' : 'Apply recommended split (' + otCapAlertHM(info.recCash) + ' Cash / ' + otCapAlertHM(info.recTime) + ' Time)';
+    var anyway = info.mode === 'split' ? 'Save anyway' : 'Save as all Cash anyway';
+    var w = document.createElement('div'); w.id = 'capWrap'; w.className = 'capwrap';
+    w.innerHTML = '<div class="capdlg" data-sec="50" role="alertdialog" aria-modal="true" aria-labelledby="capT">' +
+      '<div class="caphd"><span class="capico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"></path><path d="M12 10v4"></path><path d="M12 17.5v.01"></path></svg></span><h3 class="caph3" id="capT">Overtime Cap Alert</h3></div>' +
+      '<p class="capsum" data-sec="50a">' + sum + '</p>' +
+      '<div class="capsplit" data-sec="50b"><div class="caplbl">' + (info.allTime ? 'Recommended' : 'Recommended split') + '</div>' + rows + '</div>' +
+      '<div class="capacts" data-sec="50c">' +
+      '<button type="button" class="btn primary" id="capApply">' + esc(primary) + '</button>' +
+      '<button type="button" class="btn secondary" id="capAnyway">' + esc(anyway) + '</button>' +
+      '<button type="button" class="capcancel" id="capCancel">Cancel</button>' +
+      '</div></div>';
+    document.body.appendChild(w);
+    document.addEventListener('keydown', otCapAlertKey, true);
+    w.addEventListener('click', function (ev) {
+      var t = ev.target;
+      if (t === w || (t.closest && t.closest('#capCancel'))) { otCapAlertClose(); return; }
+      if (t.closest && t.closest('#capApply')) { otCapAlertClose(); otCapAlertApply(info); return; }
+      if (t.closest && t.closest('#capAnyway')) { otCapAlertClose(); otCapAlertSaveAnyway(); return; }
+    });
+    if (typeof syncBodyScrollLock === 'function') syncBodyScrollLock();
+    var pb2 = document.getElementById('capApply'); if (pb2) try { pb2.focus({ preventScroll: true }); } catch (x) {}
+  }
+  function otCapAlertSet(id, v) { var el = document.getElementById(id); if (el) el.value = v == null ? '' : v; }
+  function otCapAlertApply(info) {
+    var form = document.getElementById('otForm'), seg = document.getElementById('otComp');
+    if (!form || !seg) return;
+    var setHM = function (hId, mId, min) { otCapAlertSet(hId, String(Math.floor(min / 60))); otCapAlertSet(mId, String(min % 60).padStart(2, '0')); };
+    ['otCashFrom', 'otCashTo', 'otTimeFrom', 'otTimeTo'].forEach(function (id) { var el = document.getElementById(id); if (el) { el.value = ''; delete el.dataset.manual; } });
+    if (info.allTime) {
+      seg.dataset.comp = 'time';
+      otCapAlertSet('otCashH', ''); otCapAlertSet('otTimeDur', '');
+      form.dataset.splitSrc = '';
+    } else {
+      seg.dataset.comp = 'split';
+      otCapAlertSet('otCashH', E.fmtHM(info.recCash));
+      otCapAlertSet('otTimeDur', E.fmtHM(info.recTime));
+      form.dataset.splitSrc = 'cash-h';
+    }
+    ui.otCapKeepAsIs = true; ui.otCapSavePending = false;
+    otPreview();
+    if (typeof otCompSync === 'function') otCompSync();
+    if (!info.allTime) {
+      if (info.cashR) { otCapAlertSet('otCashFrom', info.cashR[0]); otCapAlertSet('otCashTo', info.cashR[1]); }
+      if (info.timeR) { otCapAlertSet('otTimeFrom', info.timeR[0]); otCapAlertSet('otTimeTo', info.timeR[1]); }
+      ['otCashFrom', 'otCashTo', 'otTimeFrom', 'otTimeTo'].forEach(function (id) { var el = document.getElementById(id); if (el && el.value) el.dataset.manual = '1'; });
+      setHM('p6CashHrs', 'p6CashMin', info.recCash);
+      setHM('p6TimeHrs', 'p6TimeMin', info.recTime);
+      if (typeof p6SyncCompGrid === 'function' && document.getElementById('p6CompGrid')) p6SyncCompGrid(info.totalMin);
+      if (info.cashR) { otCapAlertSet('otCashFrom', info.cashR[0]); otCapAlertSet('otCashTo', info.cashR[1]); }
+      if (info.timeR) { otCapAlertSet('otTimeFrom', info.timeR[0]); otCapAlertSet('otTimeTo', info.timeR[1]); }
+      setHM('p6CashHrs', 'p6CashMin', info.recCash);
+      setHM('p6TimeHrs', 'p6TimeMin', info.recTime);
+    }
+    var band = document.getElementById('otCompWrap');
+    var pill = document.getElementById('capApplied');
+    if (!pill) { pill = document.createElement('div'); pill.id = 'capApplied'; pill.setAttribute('role', 'status'); }
+    pill.innerHTML = '<span class="ck">\u2713</span> ' + (info.allTime ? 'Switched to Time' : 'Split applied') + ' \u2014 stays within your ' + otCapAlertHM(info.capMin) + ' cap';
+    if (band && band.parentNode) {
+      if (band.nextSibling !== pill) band.parentNode.insertBefore(pill, band.nextSibling);
+    }
+    if (typeof otCapFormUpdate === 'function') otCapFormUpdate();
+    var target = band || pill;
+    setTimeout(function () { try { target.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (x) { try { target.scrollIntoView(); } catch (y) {} } }, 30);
+  }
+  function otCapAlertSaveAnyway() {
+    var ex = document.getElementById('otExecApproved'); if (ex) ex.checked = true;
+    ui.otCapAlertBypass = true; ui.otCapKeepAsIs = true;
+    var f = document.getElementById('otForm');
+    try {
+      if (f && f.dataset.inline === '1') {
+        var b = document.querySelector('button[data-act="lvSave"]');
+        if (b) b.click();
+      } else if (f && A.otSave) {
+        A.otSave();
+      }
+    } finally { setTimeout(function () { ui.otCapAlertBypass = false; }, 0); }
+  }
   function otCapGuardAndStamp(entry) {
     var t = rememberOtTypeFromForm();
     entry.type = t.id;
@@ -12515,12 +12710,25 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     else { delete entry.execApproved; delete entry.execApprovedAt; }
     if (!E.otCapMonthHasCaps(caps)) return null;
     var check = E.otCapCheck(mk, S.overtime, entry, caps, otCapCodes());
-    if (check.blocked) {
+    // FHA-279: over-cap saves open the Page 50 Overtime Cap Alert instead of a blocking toast.
+    var softOver = (check.soft || []).some(function (it) { return it.over; });
+    if ((check.blocked || (softOver && !approved)) && !ui.otCapAlertBypass) {
+      var alertInfo = null;
+      try { alertInfo = otCapAlertBuild(entry, mk, caps); } catch (x) { alertInfo = null; }
+      if (alertInfo) {
+        otCapFormUpdate();
+        var wrapA = document.getElementById('otExecWrap'); if (wrapA) wrapA.hidden = false;
+        otCapAlertShow(alertInfo);
+        return check;
+      }
+    }
+    if (check.blocked && !ui.otCapAlertBypass) {
       otCapFormUpdate();
       var wrap = document.getElementById('otExecWrap'); if (wrap) wrap.hidden = false;
       toast('This entry is over a hard OT cap. Tick \u201cApproved by executive\u201d to save.');
       return check;
     }
+    if (ui.otCapAlertBypass && check.blocks.length) { entry.execApproved = true; entry.execApprovedAt = new Date().toISOString(); }
     if (!check.blocks.length) { delete entry.execApproved; delete entry.execApprovedAt; }
     return null;
   }
@@ -30340,15 +30548,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       otNormSplitInput(document.getElementById('otTimeDur'));
       var sp = otSplitCheck(h); if (sp) { var ce = document.getElementById('otCashH'); if (ce) ce.focus(); return toast(sp); }
       var tv = otTravCheck(); if (tv === false) return; var oc = otCmdRead(); if (oc === false) return;
-      if (!ui.otCapApplyingSplit && !ui.otCapKeepAsIs) {
-        var splitSug = otCapSplitDraft();
-        if (splitSug && splitSug.timeHours > 0) {
-          ui.otCapSavePending = true;
-          otCapFormUpdate();
-          toast('You\'re close to a cap. Apply the split, or keep as is.');
-          return;
-        }
-      }
+      // FHA-279: being close to a cap no longer blocks saving; going over a cap opens the Page 50 Overtime Cap Alert.
       var extras = (f.dataset.linked ? [] : moreDatesGet(f).filter(function (d) { return d !== date; }));
       var notes = moreDatesConflictList('ot', extras, x);
       if (f.dataset.linked) {
