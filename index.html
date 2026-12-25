@@ -3351,6 +3351,76 @@ html[data-theme="dark"] #otTypeField #otTypeInput::placeholder{color:#b6c2d4;opa
 #otTypeField #otTypeInput::-webkit-list-button{display:none !important}
 label[for="otNotes"] .otNotesHint{text-transform:none;font-weight:400;letter-spacing:0;font-size:10.5px;color:#475569;margin-left:3px;white-space:nowrap}
 html[data-theme="dark"] label[for="otNotes"] .otNotesHint{color:#a9b6c9}
+</style>
+
+<style id="fha285-286-css">
+/* FHA-285: 8p Edit Back of Slip in metallic gold when the Default OT Slip is the DB Slip */
+.otbackcard.gold8p,html[data-theme="dark"] .otbackcard.gold8p,
+#p6List #p6BackWrap .otbackcard.gold8p,html[data-theme="dark"] #p6List #p6BackWrap .otbackcard.gold8p{
+  background:linear-gradient(180deg,#f7d774 0%,#eab93b 100%);
+  color:#1c1402;
+  border:1.5px solid #b8860b;
+  font-weight:700;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55), inset 0 -1px 0 rgba(120,80,0,.18), 0 1px 2px rgba(120,80,0,.22);
+}
+html[data-theme="dark"] .otbackcard.gold8p,html[data-theme="dark"] #p6List #p6BackWrap .otbackcard.gold8p{border-color:#d99f1c;box-shadow:inset 0 1px 0 rgba(255,255,255,.45), inset 0 -1px 0 rgba(120,80,0,.22), 0 0 0 1px rgba(217,159,28,.25)}
+.otbackcard.gold8p .otbackchev,html[data-theme="dark"] .otbackcard.gold8p .otbackchev,
+#p6List #p6BackWrap .otbackcard.gold8p .otbackchev,html[data-theme="dark"] #p6List #p6BackWrap .otbackcard.gold8p .otbackchev{color:#1c1402}
+.otbackcard.gold8p:active{filter:brightness(.96)}
+
+/* FHA-286: 2c partial right-to-left swipe reveals Copy / OT Slip / Delete */
+.swrow.sw-ot2c .swacts{position:absolute;top:0;right:0;bottom:0;width:195px;display:flex;z-index:0;visibility:hidden}
+.swrow.sw-ot2c.swiping .swacts,.swrow.sw-ot2c.sw-open .swacts,.swrow.sw-ot2c.sw-del .swacts{visibility:visible}
+.swrow.sw-ot2c .item{position:relative;z-index:1}
+/* Partial-open state matches the approved mockup: the item narrows from the right (no left slide), so the date and left side stay readable while Copy / OT Slip / Delete occupy the right 195px. */
+.swrow.sw-ot2c.sw-open .item{transform:none;width:calc(100% - 195px);overflow:hidden;flex-direction:column;align-items:stretch;box-shadow:6px 0 10px -6px rgba(15,23,42,.35)}
+.swrow.sw-ot2c.sw-open .item .right{position:static !important;align-items:flex-start !important;flex-direction:row !important;gap:5px;margin-top:1px}
+.swrow.sw-ot2c.sw-open .item .right .ot2c-pay{margin-top:0 !important}
+.swrow.sw-ot2c.sw-open .item .ot2c-l1,.swrow.sw-ot2c.sw-open .item .ot2c-l2,.swrow.sw-ot2c.sw-open .item .ot2c-l3{padding-right:0 !important}
+.swrow.sw-ot2c.sw-open .item .ot2c-l3{display:none !important}
+.swrow.sw-ot2c.sw-open .item .ot2c-more{display:none !important}
+.swrow.sw-ot2c .item .otcatchip.sw2c-hide,.swrow.sw-ot2c .item .chip.sw2c-hide,.swrow.sw-ot2c .item .otbadge.sw2c-hide{display:none !important}
+/* 375px open-row pill fix: category chips keep their natural width while the tiles are open, so a chip that does not fit is hidden whole instead of shrinking to a clipped "Inv..." */
+.swrow.sw-ot2c.sw-open .item .ot2c-l1 .otcatchip{flex:0 0 auto !important;min-width:auto !important;max-width:none !important}
+.swrow.sw-ot2c.swiping .item{transition:none}
+.swrow.sw-ot2c .swact{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#fff;font-size:12px;font-weight:700;line-height:1;letter-spacing:.01em;border:0;border-radius:0;padding:0;margin:0;cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent}
+.swrow.sw-ot2c .swact svg{display:block;color:#fff;stroke:#fff}
+.swrow.sw-ot2c .swact span{color:#fff}
+.swrow.sw-ot2c .swact.copy,.swrow.sw-ot2c .swact.copy:hover{background:#1d4ed8}
+.swrow.sw-ot2c .swact.slip,.swrow.sw-ot2c .swact.slip:hover{background:#0f766e}
+.swrow.sw-ot2c .swact.del,.swrow.sw-ot2c .swact.del:hover{background:#b91c1c}
+.swrow.sw-ot2c .swact:active{filter:brightness(.9)}
+.swrow.sw-ot2c .swact:focus-visible{outline:2px solid #fff;outline-offset:-3px}
+
+/* FHA-286: Page 52 Copy entry to new date */
+.cfm.otcopy{position:relative;overflow:visible;overflow-y:auto}
+.cfm.otcopy h3{display:flex;align-items:center;gap:9px}
+.cfm.otcopy .otcopyico{flex:0 0 auto;width:30px;height:30px;border-radius:50%;background:#dbeafe;color:#1d4ed8;display:inline-flex;align-items:center;justify-content:center}
+.otcopysum{position:relative;margin:2px 0 10px;padding:9px 12px;border:1.5px solid #e2e8f0;border-radius:12px;background:#f8fafc}
+.otcopysum .k{display:block;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#475569;margin-bottom:3px}
+.otcopysum .v{display:block;font-size:15px;font-weight:800;color:#0f172a;line-height:1.3}
+.otcopysum .s{display:block;font-size:13px;color:#334155;margin-top:2px}
+.otcopydate{position:relative;margin:0 0 10px}
+.otcopycal{position:relative;border:1.5px solid #e2e8f0;border-radius:14px;padding:6px 6px 4px;background:#fff}
+.otcopycal .mcalhd{display:flex;align-items:center;justify-content:space-between}
+.otcopycal .mcalgrid,.otcopycal .mcaldow{display:grid;grid-template-columns:repeat(7,1fr)}
+.otcopycal .mcalday{min-height:36px !important;font-size:15px}
+.otcopycal .mcalday.src{box-shadow:inset 0 0 0 1.5px #94a3b8}
+.otcopycal .mcallegend{display:flex;gap:14px;justify-content:center;font-size:11.5px;color:#475569;padding:4px 0 2px;font-weight:600}
+.otcopycal .mcallegend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.otcopycal .mcallegend .lg-src{box-shadow:inset 0 0 0 1.5px #94a3b8}
+.otcopycal .mcallegend .lg-on{background:#0b1f3a}
+html[data-theme="dark"] .cfm.otcopy .otcopyico{background:#1e3a8a;color:#bfdbfe}
+html[data-theme="dark"] .otcopysum{background:#0b1322;border-color:#334155}
+html[data-theme="dark"] .otcopysum .k{color:#cbd5e1}
+html[data-theme="dark"] .otcopysum .v{color:#f8fafc}
+html[data-theme="dark"] .otcopysum .s{color:#cbd5e1}
+html[data-theme="dark"] .otcopycal{background:#0b1322;border-color:#334155}
+html[data-theme="dark"] .otcopycal .mcalday.src{box-shadow:inset 0 0 0 1.5px #94a3b8}
+html[data-theme="dark"] .otcopycal .mcallegend{color:#cbd5e1}
+html[data-theme="dark"] .otcopycal .mcallegend .lg-on{background:#2563eb}
+body.beta .cfm.otcopy[data-sec]::after{top:-11px !important;left:14px !important;right:auto !important;font-size:10.5px !important}
+body.beta .otcopysum[data-sec]::after,body.beta .otcopydate[data-sec]::after{top:-8px !important;right:8px !important}
 </style></head>
 <body>
 <div id="safeTop" aria-hidden="true"></div>
@@ -12048,7 +12118,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   var T = E.today(), tp = E.parts(T);
   // (FHA-271 annual vacation accrual runs after startup, once VAC_ACCRUAL_FIRST_YEAR is initialized; see vacAccrualAutoRefresh below)
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-0b39a117cf3c'; }
+  function buildTag() { return 'Build r180 · patrol-1d6a110877fc'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, otCatOpen: false, payOpen: {}, calPeek: null, calPeekPicker: false, calSpan: (function () { try { return localStorage.getItem('patrolSchedule.calSpan') === 'year' ? 'year' : 'month'; } catch (e) { return 'month'; } })(), calViewMenu: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -14590,7 +14660,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     else if (E.otDay(e) !== d) l2.push('<b class="nxtxt">counts ' + fmt(E.otDay(e)) + '</b>');
     if (e.notes) l2.push(esc(e.notes));
     l2 = l2.filter(function (x) { return x !== ''; });
-    return '<div class="swrow' + (on ? ' sw-sel' : '') + (opts.sum7b ? ' ot7brow' : '') + '" data-swipe="ot" data-id="' + esc(e.id) + '"><button class="item otitem ot2c" data-act="' + act + '" data-id="' + esc(e.id) + '"' + (sel ? ' aria-pressed="' + (on ? 'true' : 'false') + '"' : '') + '>' + chk +
+    var sw2cActs = opts.sum7b ? '' : sw2cActsHtml(e.id); // FHA-286
+    return '<div class="swrow' + (on ? ' sw-sel' : '') + (opts.sum7b ? ' ot7brow' : ' sw-ot2c') + '" data-swipe="ot" data-id="' + esc(e.id) + '">' + sw2cActs + '<button class="item otitem ot2c" data-act="' + act + '" data-id="' + esc(e.id) + '"' + (sel ? ' aria-pressed="' + (on ? 'true' : 'false') + '"' : '') + '>' + chk +
       '<div class="main"><div class="t1 ot2c-l1"><span class="ot2c-date">' + fmt(d) + '</span>' + badge +
       (function () { var cl = (e && typeof e.otCategory === 'string') ? e.otCategory.replace(/\s+/g, ' ').trim() : ''; return ' <span class="chip otchip otcatchip' + (cl ? '' : ' uncat') + '">' + esc(cl || 'Uncategorized') + '</span>'; })() +
       (function (t) { return t && !t.ineligible && t.minutes ? ' <span class="chip travchip otchip">Travel ' + E.fmtHM(t.minutes) + '</span>' : ''; })(entryPay(e).travel) +
@@ -24610,7 +24681,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       } });
     }
   }
-  var SW = { row: null, id: 0, x0: 0, y0: 0, dx: 0, axis: '', locked: false, suppressClick: false, suppressRow: null };
+  var SW = { row: null, id: 0, x0: 0, y0: 0, dx: 0, axis: '', locked: false, suppressClick: false, suppressRow: null, base: 0 };
   var SW_LOCK = 12, SW_THRESH = 72;
   function swipeClear(row, animate) {
     if (!row) return;
@@ -24634,8 +24705,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (ui.otSel || ui.pdSel) return;
     if (ev.target.closest && ev.target.closest('input,select,textarea,.otchk,.navbtns,a[href]')) return;
     var row = ev.target.closest && ev.target.closest('.swrow');
-    if (!row || !row.dataset.swipe) return;
+    if (ev.target.closest && ev.target.closest('.swact')) return; // FHA-286: action tiles handle their own taps
+    if (!row || !row.dataset.swipe) { sw2cCloseAll(null, true); return; } // FHA-286
+    sw2cCloseAll(row, true); // FHA-286: only one row open at a time
     SW.row = row; SW.id = ev.pointerId; SW.x0 = ev.clientX; SW.y0 = ev.clientY; SW.dx = 0; SW.axis = ''; SW.locked = false;
+    SW.base = (sw2cIs(row) && row.classList.contains('sw-open')) ? -SW2C_OPEN : 0; // FHA-286
   }
   function swipeMove(ev) {
     if (!SW.row || ev.pointerId !== SW.id) return;
@@ -24650,6 +24724,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (SW.axis !== 'x') return;
     ev.preventDefault();
     SW.dx = dx;
+    if (sw2cIs(SW.row)) { sw2cTint(SW.row, Math.max(-(SW.row.offsetWidth || 320), Math.min(SW.row.offsetWidth || 320, (SW.base || 0) + dx))); return; } // FHA-286
     swipeTint(SW.row, dx);
   }
   function swipeUp(ev) {
@@ -24659,10 +24734,214 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     SW.row = null; SW.id = 0; SW.axis = ''; SW.locked = false; SW.dx = 0;
     row.classList.remove('swiping');
     if (axis === 'x' && Math.abs(dx) >= 8) { SW.suppressClick = true; SW.suppressRow = row; }
+    if (sw2cIs(row)) { // FHA-286: partial left swipe opens Copy / OT Slip / Delete; full left swipe deletes; right swipe unchanged
+      var base = SW.base || 0, vis = base + dx, wasOpen = base < 0;
+      SW.base = 0;
+      if (axis !== 'x') { if (wasOpen) sw2cOpen(row); else swipeClear(row, true); return; }
+      if (dx >= SW_THRESH && !wasOpen) { swipeClear(row, true); if (swipeCanPay(kind)) { if (entryIsPaid(kind, key)) openRemovePaidDialog(kind, key); else openSwipePaidDialog(kind, key); } return; }
+      if (wasOpen && dx >= 30) { sw2cClose(row, true); return; } // swiping back right closes the tiles
+      if (dx < 0 && vis <= -sw2cFullPx(row)) { sw2cClose(row, true); openSwipeDeleteDialog(kind, key, row); return; }
+      if (dx < 0 && vis <= -SW2C_PART) { sw2cOpen(row); return; }
+      if (wasOpen && dx > -30 && dx < 30) { sw2cOpen(row); return; }
+      sw2cClose(row, true);
+      return;
+    }
     if (axis === 'x' && dx >= SW_THRESH) { swipeClear(row, true); if (swipeCanPay(kind)) { if (entryIsPaid(kind, key)) openRemovePaidDialog(kind, key); else openSwipePaidDialog(kind, key); } return; }
     if (axis === 'x' && dx <= -SW_THRESH) { swipeClear(row, true); openSwipeDeleteDialog(kind, key, row); return; }
     swipeClear(row, true);
   }
+
+  // ===== FHA-286: 2c partial right-to-left swipe actions (Copy / OT Slip / Delete) + Page 52 Copy entry to new date =====
+  var SW2C_OPEN = 195, SW2C_PART = 50, SW2C_FULL = 0.67;
+  var SW2C_ICO = {
+    copy: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="12" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>',
+    slip: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5"></path><path d="M9 13h6"></path><path d="M9 17h6"></path></svg>',
+    del: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"></path><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"></path><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></svg>'
+  };
+  function sw2cActsHtml(id) {
+    id = esc(id);
+    return '<div class="swacts" aria-hidden="true">' +
+      '<button type="button" class="swact copy" data-swact="copy" data-id="' + id + '" tabindex="-1" aria-label="Copy to a new date">' + SW2C_ICO.copy + '<span>Copy</span></button>' +
+      '<button type="button" class="swact slip" data-swact="slip" data-id="' + id + '" tabindex="-1" aria-label="Generate OT slip">' + SW2C_ICO.slip + '<span>OT Slip</span></button>' +
+      '<button type="button" class="swact del" data-swact="del" data-id="' + id + '" tabindex="-1" aria-label="Delete">' + SW2C_ICO.del + '<span>Delete</span></button></div>';
+  }
+  function sw2cIs(row) { return !!(row && row.classList && row.classList.contains('sw-ot2c')); }
+  function sw2cSetActs(row, on) {
+    var a = row && row.querySelector('.swacts'); if (!a) return;
+    a.setAttribute('aria-hidden', on ? 'false' : 'true');
+    Array.prototype.forEach.call(a.querySelectorAll('button'), function (b) { if (on) b.removeAttribute('tabindex'); else b.setAttribute('tabindex', '-1'); });
+  }
+  function sw2cClose(row, animate) {
+    if (!row) return;
+    row.classList.remove('sw-open');
+    sw2cSetActs(row, false);
+    sw2cUnfit(row);
+    var it0 = row.querySelector('.item'); if (it0) { it0.style.width = ''; }
+    swipeClear(row, animate !== false);
+  }
+  function sw2cCloseAll(except, animate) {
+    Array.prototype.forEach.call(document.querySelectorAll('.swrow.sw-open'), function (r) { if (r !== except) sw2cClose(r, animate); });
+  }
+  function sw2cOpen(row) {
+    sw2cCloseAll(row, true);
+    row.classList.remove('swiping', 'sw-paid', 'sw-del');
+    var item = row.querySelector('.item'); if (item) { item.style.transform = ''; item.style.width = ''; }
+    row.classList.add('sw-open');
+    sw2cSetActs(row, true);
+    sw2cFitOpen(row);
+  }
+  function sw2cUnfit(row) {
+    if (!row) return;
+    Array.prototype.forEach.call(row.querySelectorAll('.sw2c-hide'), function (c) { c.classList.remove('sw2c-hide'); });
+  }
+  function sw2cFitOpen(row) { // hide line-1 chips that would be cut off beside the tiles (as in the approved mockup)
+    sw2cUnfit(row);
+    var item = row.querySelector('.item'); if (!item) return;
+    var ir = item.getBoundingClientRect();
+    Array.prototype.forEach.call(item.querySelectorAll('.ot2c-l1 .chip, .ot2c-l1 .otbadge'), function (c) {
+      if (c.classList.contains('sw2c-hide')) return;
+      if (c.getBoundingClientRect().right > ir.right - 1 || c.scrollWidth > c.clientWidth + 1) c.classList.add('sw2c-hide'); // keep Paid/Unpaid whenever it fully fits; hide any clipped chip whole
+    });
+  }
+  function sw2cFullPx(row) { return Math.max(SW2C_OPEN + 40, Math.round((row.offsetWidth || 320) * SW2C_FULL)); }
+  function sw2cTint(row, vis) {
+    row.classList.toggle('sw-paid', vis > 8);
+    row.classList.toggle('sw-del', vis <= -sw2cFullPx(row));
+    var item = row.querySelector('.item');
+    if (!item) return;
+    if (vis >= 0) { // left-to-right (Mark paid) keeps the original slide
+      item.style.width = '';
+      item.style.transform = 'translateX(' + vis + 'px)';
+      return;
+    }
+    // right-to-left: narrow the item from the right so the left side (date) stays in place while the tiles are revealed
+    item.style.transform = '';
+    var reveal = Math.min(-vis, row.offsetWidth || 320);
+    item.style.width = 'calc(100% - ' + reveal + 'px)';
+  }
+  // OT slip straight into the built-in Page 32 viewer (never a new window, never print).
+  function otSlipOpenInApp(e, type) {
+    var seq = ++otSlipSeq, r;
+    try { r = otGenSlipMake(e, type); } catch (x) { toast('Could not build the slip: ' + (x && x.message || x)); return; }
+    var overlay = otSlipOverlay(r.name, r.blob, null, true);
+    var render;
+    try { render = otSlipPagesRender(r.bytes); } catch (x) { render = Promise.resolve(null); }
+    Promise.resolve(render).then(function (imgs) { if (seq === otSlipSeq) otSlipOverlayFill(overlay, r.blob, imgs); }, function () { if (seq === otSlipSeq) otSlipOverlayFill(overlay, r.blob, null); });
+  }
+  var OTCOPY = null;
+  function otCopyShiftIso(iso, delta) { return E.isISODate(iso) ? E.toISO(E.toDay(iso) + delta) : iso; }
+  function otCopySummary(e) {
+    var d = E.toDay(e.date), s = E.otEntryCashTime(e);
+    var v = fmt(d) + ' \u00b7 ' + otWorkedLabel(s.cashHours, s.timeHours);
+    var cat = (e && typeof e.otCategory === 'string') ? e.otCategory.replace(/\s+/g, ' ').trim() : '';
+    v += ' \u00b7 ' + (cat || 'Uncategorized');
+    var l2 = [];
+    var rs = otReasonLabel(e); if (rs) l2.push(esc(rs));
+    if (e.mode === 'times' && e.start) l2.push(esc(e.start) + ' X ' + esc(e.end));
+    var comp = e.comp === 'time' ? 'Time' : e.comp === 'split' ? 'Split' : 'Cash';
+    l2.push(comp);
+    var sub = ''; try { sub = ot2cPaySubHtml(e).replace(/<span class="psep">[\s\S]*?<\/span>/g, ' \u00b7 ').replace(/<[^>]+>/g, '').trim(); } catch (x) { sub = ''; }
+    if (sub) l2.push(esc(sub));
+    return '<div class="otcopysum" data-sec="52a"><span class="k">Copying</span><span class="v">' + esc(v) + '</span><span class="s">' + l2.join(' \u00b7 ') + '</span></div>';
+  }
+  function otCopyCalHtml() {
+    return '<div class="otcopycal" style="margin-top:8px"><div class="mcalhd"><button type="button" class="mcalnav" data-otcopy="prev" aria-label="Previous month">&lsaquo;</button>' +
+      '<b id="otCopyTitle"></b><button type="button" class="mcalnav" data-otcopy="next" aria-label="Next month">&rsaquo;</button></div>' +
+      '<div class="mcaldow"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div>' +
+      '<div class="mcalgrid" id="otCopyGrid"></div>' +
+      '<div class="mcallegend"><span><i class="lg-src"></i>Original date</span><span><i class="lg-on"></i>New date</span></div></div>';
+  }
+  function otCopyCalRender() {
+    if (!OTCOPY) return;
+    var title = document.getElementById('otCopyTitle'), grid = document.getElementById('otCopyGrid'); if (!title || !grid) return;
+    title.textContent = mcalMonthTitle(OTCOPY.y, OTCOPY.m);
+    var start = new Date(OTCOPY.y, OTCOPY.m, 1).getDay(), last = new Date(OTCOPY.y, OTCOPY.m + 1, 0).getDate();
+    var todayIso = E.toISO(T), html = '', d, iso, cls;
+    for (var i = 0; i < start; i++) html += '<span class="mcalblank"></span>';
+    for (d = 1; d <= last; d++) {
+      iso = OTCOPY.y + '-' + (OTCOPY.m + 1 < 10 ? '0' : '') + (OTCOPY.m + 1) + '-' + (d < 10 ? '0' : '') + d;
+      cls = 'mcalday' + (iso === todayIso ? ' today' : '') + (iso === OTCOPY.sel ? ' on' : '') + (iso === OTCOPY.src && iso !== OTCOPY.sel ? ' src' : '');
+      html += '<button type="button" class="' + cls + '" data-otcopy="pick" data-iso="' + iso + '" aria-pressed="' + (iso === OTCOPY.sel ? 'true' : 'false') + '"' + (iso === OTCOPY.src ? ' aria-label="' + d + ', original date"' : '') + '>' + d + '</button>';
+    }
+    grid.innerHTML = html;
+    var cap = document.getElementById('copyNewDate');
+    if (cap) { cap.dataset.iso = OTCOPY.sel || ''; var val = cap.querySelector('.datecap-val'); if (val) val.textContent = OTCOPY.sel ? E.fmtMDY(OTCOPY.sel) : ''; }
+  }
+  function otCopyMake(id, newIso) {
+    var src = overtimeById(id); if (!src || !E.isISODate(newIso)) return null;
+    var c = JSON.parse(JSON.stringify(src));
+    var delta = E.toDay(newIso) - E.toDay(src.date);
+    c.id = uid();
+    while (overtimeById(c.id)) c.id = uid();
+    c.date = newIso;
+    ['countsFor', 'startDate', 'endDate', 'workStartDate', 'workEndDate', 'schedStartDate', 'schedEndDate'].forEach(function (k) { if (c[k]) c[k] = otCopyShiftIso(c[k], delta); });
+    ['paid', 'paidDate', 'checkDate', 'linkedTour', 'linkedEnd', 'linkedEntry', 'linkedDate', 'countSameDay'].forEach(function (k) { delete c[k]; });
+    c.created = new Date().toISOString(); c.updated = c.created;
+    return c;
+  }
+  function openOtCopyDialog(id) {
+    var e = overtimeById(id); if (!e) return;
+    var old = document.getElementById('cfmDlg'); if (old) old.remove();
+    var srcIso = e.date, p = E.toDay(srcIso);
+    OTCOPY = { id: id, src: srcIso, sel: '', y: new Date(p * E.DAY).getUTCFullYear(), m: new Date(p * E.DAY).getUTCMonth() };
+    var w = document.createElement('div'); w.id = 'cfmDlg'; w.className = 'cfmwrap otcopywrap';
+    w.innerHTML = '<div class="cfm otcopy" role="dialog" aria-modal="true" aria-labelledby="cfmT" data-sec="52">' +
+      '<h3 id="cfmT"><span class="otcopyico" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="12" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></span><span>Copy entry to new date</span></h3>' +
+      '<div class="cfmbody">' + otCopySummary(e) +
+      '<div class="otcopydate" data-sec="52b"><div class="calframe"><button type="button" class="calcap empty" id="copyNewDate" data-iso="" aria-label="New date"><span class="datecap-lbl">New date</span><span class="datecap-val">Pick a date</span></button></div>' +
+      otCopyCalHtml() + '</div></div>' +
+      '<div class="cfmbtns"><button type="button" class="btn" id="cfmNo">Cancel</button><button type="button" class="btn primary" id="cfmYes">Copy entry</button></div></div>';
+    document.body.appendChild(w);
+    otCopyCalRender();
+    var close = function () { w.remove(); OTCOPY = null; document.removeEventListener('keydown', key, true); syncBodyScrollLock(); };
+    var key = function (ev) { if (ev.key === 'Escape') { ev.stopPropagation(); close(); } };
+    document.addEventListener('keydown', key, true);
+    w.addEventListener('click', function (ev) {
+      var b = ev.target.closest && ev.target.closest('[data-otcopy]');
+      if (b && OTCOPY) {
+        var a = b.dataset.otcopy;
+        if (a === 'prev') { OTCOPY.m--; if (OTCOPY.m < 0) { OTCOPY.m = 11; OTCOPY.y--; } }
+        else if (a === 'next') { OTCOPY.m++; if (OTCOPY.m > 11) { OTCOPY.m = 0; OTCOPY.y++; } }
+        else if (a === 'pick') { OTCOPY.sel = b.dataset.iso; }
+        otCopyCalRender(); return;
+      }
+      if (ev.target.closest && ev.target.closest('#copyNewDate')) return;
+      if (ev.target === w || ev.target.id === 'cfmNo' || (ev.target.closest && ev.target.closest('#cfmNo'))) { close(); return; }
+      if (ev.target.id === 'cfmYes' || (ev.target.closest && ev.target.closest('#cfmYes'))) {
+        if (!OTCOPY || !E.isISODate(OTCOPY.sel)) { toast('Pick the new date'); return; }
+        var c = otCopyMake(OTCOPY.id, OTCOPY.sel);
+        if (!c) { close(); return; }
+        var when = OTCOPY.sel;
+        S.overtime = S.overtime || []; S.overtime.push(c);
+        save(); close(); render(); refreshPayOtSheetIfOpen();
+        toast('Copied to ' + fmt(E.toDay(when)));
+      }
+    });
+    document.getElementById('cfmNo').focus();
+    syncBodyScrollLock();
+  }
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest && ev.target.closest('.swact');
+    if (b) {
+      ev.preventDefault(); ev.stopPropagation();
+      var row = b.closest('.swrow'), id = b.dataset.id, kind = b.dataset.swact;
+      SW.suppressClick = false; SW.suppressRow = null;
+      if (kind === 'copy') { sw2cClose(row, true); openOtCopyDialog(id); }
+      else if (kind === 'slip') { sw2cClose(row, true); var e = overtimeById(id); if (e) otSlipOpenInApp(e, otSlipTypeOf(e)); }
+      else if (kind === 'del') { sw2cClose(row, true); openSwipeDeleteDialog('ot', id, row); }
+      return;
+    }
+    if (SW.suppressClick) { // the click that ends the swipe gesture itself: keep the tiles open
+      var sameR = SW.suppressRow && ev.target.closest && ev.target.closest('.swrow') === SW.suppressRow;
+      SW.suppressClick = false; SW.suppressRow = null;
+      if (sameR) { ev.preventDefault(); ev.stopPropagation(); return; }
+    }
+    if (document.querySelector('.swrow.sw-open')) {
+      sw2cCloseAll(null, true);
+      ev.preventDefault(); ev.stopPropagation();
+    }
+  }, true);
+  // ===== end FHA-286 =====
   function pduKeep() {
     var box = document.getElementById('pduSched'), el = document.getElementById('pduKeep'); if (!box || !el) return;
     var lt = document.getElementById('dayLen').value.trim(), st = E.normTime(document.getElementById('dayStart').value) || box.dataset.ss, len = (lt && E.parseHM(lt)) || +box.dataset.sl, e = E.tourEnd(st, len);
@@ -25859,7 +26138,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
   function otBackCardHtml(e, show) {
     if (!show) return '';
-    return '<button type="button" class="otbackcard" data-sec="8p" data-act="otBackOpen" id="otBackOpen"><span>Edit Back of Slip</span><span class="otbackchev" aria-hidden="true">&rsaquo;</span></button><div class="otbacknote" id="otBackNote" role="status" hidden></div>';
+    var gold8p = otSlipDefault() === 'db' ? ' gold8p' : ''; // FHA-285: gold gradient when the Default OT Slip is the DB Slip
+    return '<button type="button" class="otbackcard' + gold8p + '" data-sec="8p" data-act="otBackOpen" id="otBackOpen"><span>Edit Back of Slip</span><span class="otbackchev" aria-hidden="true">&rsaquo;</span></button><div class="otbacknote" id="otBackNote" role="status" hidden></div>';
   }
   function otCurSlipType(e) { var s = document.getElementById('otSlipType'); return s && OT_SLIP_TYPES.indexOf(s.value) >= 0 ? s.value : otSlipTypeOf(e); }
   function otSetEntrySlip(e, t) { if (!e) return; if (t === otSlipDefaultAt(e.countsFor || e.date)) delete e.slipType; else e.slipType = t; e.updated = new Date().toISOString(); save(); }
