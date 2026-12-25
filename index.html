@@ -2473,6 +2473,15 @@ body:has(main#view > .ot-accrual) #otSegHost .otviewseg{margin-bottom:0}
 .ot245-fbtn .ot245-car{font-size:11px;line-height:1;opacity:.85}
 .ot245-fsum{font-size:12px;color:var(--muted);font-weight:600;margin-left:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .ottools.otselmode .ot245-fbar{flex:1 0 100%;width:100%;margin:0}
+/* FHA-289: single-line 2f Select-mode bar (Done, Filter, Paid, Unpaid, Category) on the same 46px line as idle Select + Filter, so 2c never shifts. */
+.ottools.otselmode.ot2f1{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:0 0 10px;padding:0 0 10px;min-width:0}
+.ottools.otselmode.ot2f1 .ot245-fbar{display:contents}
+.ottools.otselmode.ot2f1 .btn{flex:0 0 auto;min-width:0;min-height:36px;height:36px;white-space:nowrap;padding:0 5px;font-size:13px;letter-spacing:0;display:inline-flex;align-items:center;justify-content:center;gap:4px}
+.ottools.otselmode.ot2f1 #otFilterBtn svg{flex:none}
+.ottools.otselmode.ot2f1 #otSelMode.on{background:#0f172a;color:#fff;border-color:#0f172a}
+html[data-theme="dark"] .ottools.otselmode.ot2f1 #otSelMode.on{background:#6D28D9;color:#fff;border-color:#6D28D9}
+.ottools.otselmode.ot2f1 .ot245-fpanel{flex:1 0 100%;width:100%;margin:3px 0 0}
+.ottools.otselmode.ot2f1 .ot245-fsum{display:none}
 .ot245-fpanel{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 2px rgba(15,23,42,.08);padding:10px 12px 12px;margin:-2px 0 10px}
 .ot245-fgrp + .ot245-fgrp{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
 .ot245-fgl{font-size:11px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:var(--muted);margin:0 0 4px 2px}
@@ -3207,7 +3216,10 @@ html[data-theme="dark"] .ot245-opt.on .ot245-box,html[data-theme="dark"] .otancb
 /* FHA-258: dark-mode Select-mode selected rows (2c Overtime + 2g Paid Detail) get a dark highlight instead of the light #dbeafe, so the light date/text stays readable. */
 html[data-theme="dark"] .swrow.sw-sel,html[data-theme="dark"] .swrow.sw-sel .item{background:#1f3464!important}
 /* FHA-287: long-press a 2c overtime row to enter Select mode. No iOS callout / text selection while holding. */
-.card[data-sec="2c"] .swrow.sw-ot2c .item,.card[data-sec="2c"] .swrow.sw-ot2c .item *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+/* FHA-287 iOS fix: cover the ENTIRE 2c card (year/month summary headers .otyhd/.otmhd and their amounts, swipe rows, tiles, every descendant) so a long-press can never start native iOS text selection or the Copy | Look Up | Translate menu. */
+.card[data-sec="2c"],.card[data-sec="2c"] *{-webkit-touch-callout:none!important;-webkit-user-select:none!important;user-select:none!important}
+.card[data-sec="2c"] input,.card[data-sec="2c"] textarea,.card[data-sec="2c"] select,.card[data-sec="2c"] [contenteditable="true"]{-webkit-user-select:text!important;user-select:text!important}
+.card[data-sec="2c"] input[type="checkbox"]{-webkit-user-select:none!important;user-select:none!important}
 </style>
 <style id="vpCss">
 /* FHA-255: Vacation Picks & IVD (Page 48) + fuchsia calendar highlight */
@@ -12221,7 +12233,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   var T = E.today(), tp = E.parts(T);
   // (FHA-271 annual vacation accrual runs after startup, once VAC_ACCRUAL_FIRST_YEAR is initialized; see vacAccrualAutoRefresh below)
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-c1abac6698e7'; }
+  function buildTag() { return 'Build r180 · patrol-67ed97a782fa'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, otCatOpen: false, payOpen: {}, calPeek: null, calPeekPicker: false, calSpan: (function () { try { return localStorage.getItem('patrolSchedule.calSpan') === 'year' ? 'year' : 'month'; } catch (e) { return 'month'; } })(), calViewMenu: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -14979,14 +14991,16 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var selMode = !!ui.otSel;
     var rowOpen = selMode ? '<div class="ottoolrow" id="otToolRow1">' : '', rowClose = selMode ? '</div>' : '';
     if (main) {
-      var selBtnM = '<button type="button" class="btn sm' + (ui.otSel ? ' on' : '') + '" data-act="otSelMode" id="otSelMode">' + (ui.otSel ? 'Done selecting' : 'Select') + '</button>';
-      return '<div class="ottools' + (selMode ? ' otselmode' : '') + '" data-sec="2f">' +
-        (selMode ? rowOpen + selBtnM + rowClose : '') +
-        ot245FilterHtml(list, selMode ? '' : selBtnM) +
-        (selMode ? '<div class="ottoolrow" id="otToolRow2"><button type="button" class="btn sm" data-act="otMarkPaid" id="otMarkPaid">Mark paid' + (n ? ' (' + n + ')' : '') + '</button>' +
-          '<button type="button" class="btn sm" data-act="otMarkUnpaid" id="otMarkUnpaid">Mark unpaid</button>' +
-          '<button type="button" class="btn sm" data-act="otChangeType" id="otChangeType">Change OT category' + (n ? ' (' + n + ')' : '') + '</button></div>' : '') +
-        '</div>';
+      // FHA-289: single-line 2f. Select mode keeps Done, Filter, Paid, Unpaid and Category on the same one line as idle Select + Filter.
+      var selBtnM = '<button type="button" class="btn sm' + (ui.otSel ? ' on' : '') + '" data-act="otSelMode" id="otSelMode"' + (ui.otSel ? ' aria-label="Done selecting"' : '') + '>' + (ui.otSel ? 'Done' : 'Select') + '</button>';
+      if (!selMode) return '<div class="ottools" data-sec="2f">' + ot245FilterHtml(list, selBtnM) + '</div>';
+      var filM = ot245FilterHtml(list, selBtnM);
+      var actsM = '<button type="button" class="btn sm" data-act="otMarkPaid" id="otMarkPaid" aria-label="Mark paid' + (n ? ' (' + n + ' selected)' : '') + '">Paid</button>' +
+        '<button type="button" class="btn sm" data-act="otMarkUnpaid" id="otMarkUnpaid" aria-label="Mark unpaid">Unpaid</button>' +
+        '<button type="button" class="btn sm" data-act="otChangeType" id="otChangeType" aria-label="Change OT category' + (n ? ' (' + n + ' selected)' : '') + '">Category</button>';
+      var closeM = filM.indexOf('</div>');
+      filM = filM.slice(0, closeM) + actsM + filM.slice(closeM);
+      return '<div class="ottools otselmode ot2f1" data-sec="2f">' + filM + '</div>';
     }
     return '<div class="ottools' + (selMode ? ' otselmode' : '') + '" data-sec="2f">' + rowOpen +
       '<button type="button" class="btn sm' + (ui.otSel ? ' on' : '') + '" data-act="otSelMode" id="otSelMode">' + (ui.otSel ? 'Done selecting' : 'Select') + '</button>' +
@@ -25111,8 +25125,53 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     sw2cCloseAll(null, true);
     ui.otSel = true; ui.otSelIds = {}; ui.otSelIds[id] = true;
     try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) {}
+    lp2cClearSel();
     render();
+    lp2cClearSel();
+    lp2cSyncChecks();
+    // iOS can finish its native selection gesture slightly after the hold; clear again shortly after.
+    setTimeout(function () { lp2cClearSel(); lp2cSyncChecks(); }, 60);
+    setTimeout(function () { lp2cClearSel(); lp2cSyncChecks(); }, 350);
   }
+  // FHA-287 iOS fix: drop any native text selection iOS started during the hold.
+  function lp2cClearSel() {
+    try { var sel = window.getSelection && window.getSelection(); if (sel && sel.removeAllRanges && (sel.rangeCount || String(sel))) sel.removeAllRanges(); } catch (_) {}
+  }
+  // FHA-287 iOS fix: make sure every 2c Select-mode checkbox and row highlight matches ui.otSelIds after a long-press.
+  function lp2cSyncChecks() {
+    try {
+      if (!ui.otSel) return;
+      var ids = ui.otSelIds || {};
+      document.querySelectorAll('.card[data-sec="2c"] .swrow.sw-ot2c').forEach(function (row) {
+        var on = !!ids[row.dataset.id];
+        row.classList.toggle('sw-sel', on);
+        var c = row.querySelector('input.otchk');
+        if (c) {
+          if (c.checked !== on) c.checked = on;
+          if (on) c.setAttribute('checked', ''); else c.removeAttribute('checked');
+        }
+        var btn = row.querySelector('.item.ot2c');
+        if (btn && btn.hasAttribute('aria-pressed')) btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    } catch (_) {}
+  }
+  // FHA-287 iOS fix: never let a selection start anywhere inside the 2c card.
+  document.addEventListener('selectstart', function (ev) {
+    var t = ev.target; if (!t) return;
+    var el = t.nodeType === 1 ? t : t.parentElement;
+    if (!el || !el.closest) return;
+    if (el.closest('input:not([type="checkbox"]),textarea,select,[contenteditable="true"]')) return;
+    if (el.closest('.card[data-sec="2c"]')) ev.preventDefault();
+  }, true);
+  document.addEventListener('selectionchange', function () {
+    if (!(LP2C.t || LP2C.fired || LP2C.blockClick)) return;
+    try {
+      var sel = window.getSelection && window.getSelection();
+      if (!sel || !sel.rangeCount || sel.isCollapsed) return;
+      var n = sel.anchorNode, el = n && (n.nodeType === 1 ? n : n.parentElement);
+      if (el && el.closest && el.closest('.card[data-sec="2c"]')) sel.removeAllRanges();
+    } catch (_) {}
+  });
   document.addEventListener('pointerdown', function (ev) {
     if (LP2C.blockClick && Date.now() > LP2C.blockUntil) LP2C.blockClick = false;
     // a new press starts: any leftover suppression from a previous long-press is stale
@@ -25150,9 +25209,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     ev.preventDefault(); ev.stopImmediatePropagation();
   }, true);
   document.addEventListener('contextmenu', function (ev) {
-    var row = ev.target && ev.target.closest && ev.target.closest('.card[data-sec="2c"] .swrow.sw-ot2c');
-    if (!row) return;
-    if (LP2C.t || LP2C.fired || LP2C.blockClick) ev.preventDefault();
+    var t2 = ev.target; var el2 = t2 && (t2.nodeType === 1 ? t2 : t2.parentElement);
+    var card2 = el2 && el2.closest && el2.closest('.card[data-sec="2c"]');
+    if (!card2) return;
+    // suppress the iOS callout / context menu for the whole 2c card while a hold is pending or just fired
+    if (LP2C.t || LP2C.fired || LP2C.blockClick) { ev.preventDefault(); lp2cClearSel(); }
   }, true);
   // ===== end FHA-287 =====
   function pduKeep() {
