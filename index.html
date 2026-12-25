@@ -2784,6 +2784,17 @@ html[data-theme="dark"] .otexp{color:#94a3b8!important}
 html[data-theme="dark"] .item.otitem.ot2c .ot2c-date{color:#e8eef6}
 html[data-theme="dark"] .item.otitem.ot2c .ot2c-more{color:#e9d5ff;background:rgba(109,40,217,.32);border-color:#8b5cf6}
 html[data-theme="dark"] .item.otitem.ot2c .ot2c-l2.open,html[data-theme="dark"] .item.otitem.ot2c .ot2c-l3.open{background:rgba(139,92,246,.16)}
+/* FHA-277: 2c payout / comp-time subtitle directly under the bold right-side overtime hours. */
+.item.otitem.ot2c .right.ot2c-haspay{display:flex;flex-direction:column;align-items:flex-end;line-height:1.15}
+.item.otitem.ot2c .right .ot2c-pay{display:block;margin-top:2px;font-size:11px !important;font-weight:700 !important;line-height:1.2;text-align:right;white-space:nowrap;letter-spacing:0}
+.item.otitem.ot2c .ot2c-pay .pc{color:#047857}
+.item.otitem.ot2c .ot2c-pay .pt{color:#5b21b6}
+.item.otitem.ot2c .ot2c-pay .psep{color:#4b5a70;font-weight:600;padding:0 1px}
+.item.otitem.ot2c .ot2c-pay .pline{display:block}
+.item.otitem.ot2c .ot2c-l2,.item.otitem.ot2c .ot2c-l3{padding-right:var(--ot2cpayw,0px)}
+html[data-theme="dark"] .item.otitem.ot2c .ot2c-pay .pc{color:#34d399}
+html[data-theme="dark"] .item.otitem.ot2c .ot2c-pay .pt{color:#c4b5fd}
+html[data-theme="dark"] .item.otitem.ot2c .ot2c-pay .psep{color:#9aa8bc}
 /* FHA-250: Overtime / Paid Detail Analysis dark mode. The old dark rules keyed on body.dark / html.dark, which the app never sets (it sets html[data-theme="dark"]), so dark text sat on dark cards. */
 html[data-theme="dark"] .otanmodal{background:#0f1a2b;color:#e6ecf5}
 html[data-theme="dark"] .otanmodal .card{background:#1a2436;border-color:#2b3a52;color:#e6ecf5}
@@ -11926,7 +11937,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   var T = E.today(), tp = E.parts(T);
   // (FHA-271 annual vacation accrual runs after startup, once VAC_ACCRUAL_FIRST_YEAR is initialized; see vacAccrualAutoRefresh below)
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-7b3556f36484'; }
+  function buildTag() { return 'Build r180 · patrol-d158333ef542'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, otCatOpen: false, payOpen: {}, calPeek: null, calPeekPicker: false, calSpan: (function () { try { return localStorage.getItem('patrolSchedule.calSpan') === 'year' ? 'year' : 'month'; } catch (e) { return 'month'; } })(), calViewMenu: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -14251,6 +14262,28 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (!body) return '';
     return '<div class="chartline" id="dayChartTime">' + body + '</div>';
   }
+  // FHA-277: smaller payout / comp-time line under the bold 2c hours. Cash uses the app's own OT rate (entryPay);
+  // when no rate is known (no rank / hire date / manual rate) the dollar amount is left out instead of showing $0.00.
+  // Comp time uses the app's banked comp minutes (1.5x). Travel is shown separately, stacked under the OT line when both exist.
+  function ot2cPaySubHtml(e) {
+    var r; try { r = entryPay(e); } catch (x) { r = null; }
+    if (!r) return '';
+    var rateOk = (+r.rate || 0) > 0;
+    var parts = [];
+    if ((r.cashHours || 0) > 1e-9 && rateOk) parts.push('<span class="pc">' + money(r.otPay || 0) + '</span>');
+    if ((r.compHours || 0) > 1e-9) parts.push('<span class="pt">+' + E.fmtHM(Math.round(r.otCompMinutes || 0)) + ' time</span>');
+    var tv = r.travel && !r.travel.ineligible && r.travel.minutes ? r.travel : null, tvHtml = '';
+    if (tv) {
+      if (tv.comp === 'time') tvHtml = '<span class="pt">+' + E.fmtHM(Math.round(tv.compMinutes || 0)) + ' travel</span>';
+      else if ((+tv.rate || 0) > 0) tvHtml = '<span class="pc">+' + money(tv.pay || 0) + ' travel</span>';
+    }
+    if (tvHtml) parts.push(tvHtml);
+    if (!parts.length) return '';
+    var otParts = tvHtml ? parts.slice(0, -1) : parts, html;
+    if (tvHtml && otParts.length) html = '<span class="pline">' + otParts.join('<span class="psep"> · </span>') + '</span><span class="pline">' + tvHtml + '</span>';
+    else html = parts.join('<span class="psep"> · </span>');
+    return '<small class="ot2c-pay">' + html + '</small>';
+  }
   function otRow(e, opts) {
     opts = opts || {};
     var d = E.toDay(e.date), sel = !!(opts.select && ui.otSel);
@@ -14276,7 +14309,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       (function (t) { return t && !t.ineligible && t.minutes ? ' <span class="chip travchip otchip">Travel ' + E.fmtHM(t.minutes) + '</span>' : ''; })(entryPay(e).travel) +
       '</div><div class="t2 ot2c-l2"><span class="ot2c-txt">' + l2.join(' · ') + '</span></div>' +
       '<div class="t2 otexp ot2c-l3"><span class="ot2c-txt3">Expected pay date ' + exp + (paid ? ' · ' + paidLbl : '') + '</span></div></div>' +
-      (opts.sum7b ? '' : (function (s) { return '<div class="right">' + otWorkedLabel(s.cashHours, s.timeHours) + '</div>'; })(E.otEntryCashTime(e))) + '</button>' + (opts.sum7b ? ot7bColHtml(e) : '') + '</div>';
+      (opts.sum7b ? '' : (function (s) { var sub = ot2cPaySubHtml(e); return '<div class="right' + (sub ? ' ot2c-haspay' : '') + '">' + otWorkedLabel(s.cashHours, s.timeHours) + sub + '</div>'; })(E.otEntryCashTime(e))) + '</button>' + (opts.sum7b ? ot7bColHtml(e) : '') + '</div>';
   }
   // FHA-250: fit 2c rows after render. Line 1 shrinks pills when dense; line 2 / line 3 get a ▾ toggle when truncated.
   var ot2cOpen = {};
@@ -14323,6 +14356,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       var r = btn.querySelector('.right');
       var w = r ? Math.ceil(r.getBoundingClientRect().width + 8) + 'px' : '0px';
       if (btn.style.getPropertyValue('--ot2crw') !== w) btn.style.setProperty('--ot2crw', w);
+      var pw = (r && r.querySelector('.ot2c-pay')) ? w : '0px'; // FHA-277: keep lines 2/3 clear of the payout subtitle
+      if (btn.style.getPropertyValue('--ot2cpayw') !== pw) btn.style.setProperty('--ot2cpayw', pw);
     });
     rows.forEach(function (btn) {
       var l1 = btn.querySelector('.ot2c-l1'); if (!l1 || !l1.clientWidth) return;
