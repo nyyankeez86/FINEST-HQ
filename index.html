@@ -3206,6 +3206,8 @@ html[data-theme="dark"] .ot245-box,html[data-theme="dark"] .otancb i,html[data-t
 html[data-theme="dark"] .ot245-opt.on .ot245-box,html[data-theme="dark"] .otancb.on i,html[data-theme="dark"] input.otchk:checked,html[data-theme="dark"] #otCapForm .otexec input[type="checkbox"]:checked,html[data-theme="dark"] #otBulkExec:checked{background-color:#7c3aed!important;border-color:#a78bfa!important}
 /* FHA-258: dark-mode Select-mode selected rows (2c Overtime + 2g Paid Detail) get a dark highlight instead of the light #dbeafe, so the light date/text stays readable. */
 html[data-theme="dark"] .swrow.sw-sel,html[data-theme="dark"] .swrow.sw-sel .item{background:#1f3464!important}
+/* FHA-287: long-press a 2c overtime row to enter Select mode. No iOS callout / text selection while holding. */
+.card[data-sec="2c"] .swrow.sw-ot2c .item,.card[data-sec="2c"] .swrow.sw-ot2c .item *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 </style>
 <style id="vpCss">
 /* FHA-255: Vacation Picks & IVD (Page 48) + fuchsia calendar highlight */
@@ -3437,6 +3439,91 @@ html[data-theme="dark"] .otcopycal .mcallegend{color:#cbd5e1}
 html[data-theme="dark"] .otcopycal .mcallegend .lg-on{background:#2563eb}
 body.beta .cfm.otcopy[data-sec]::after{top:-11px !important;left:14px !important;right:auto !important;font-size:10.5px !important}
 body.beta .otcopysum[data-sec]::after,body.beta .otcopydate[data-sec]::after{top:-8px !important;right:8px !important}
+
+/* FHA-288: 9s multiple saved supervisors */
+.sup9-lbl{font-size:12.5px;color:var(--muted);font-weight:600;margin-bottom:2px}
+.sup9-sum{font-size:15.5px;font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sup9-sum .cnt{font-weight:700;color:var(--muted)}
+.sup9-cap{font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:4px 2px 5px}
+.sup9-list{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:0 0 8px;background:var(--card)}
+.sup9-row{display:flex;align-items:center;gap:6px;min-height:46px;padding:4px 5px 4px 9px;border-top:1px solid var(--line);min-width:0}
+.sup9-row:first-child{border-top:0}
+.sup9-row.isdef{background:var(--soft2)}
+html[data-theme="dark"] .sup9-row.isdef{background:#1f2939}
+.sup9-row.isediting{box-shadow:inset 3px 0 0 var(--navy)}
+html[data-theme="dark"] .sup9-row.isediting{box-shadow:inset 3px 0 0 #93C5FD}
+.sup9-who{display:flex;flex-direction:column;justify-content:center;gap:1px;min-width:0;flex:1;overflow:hidden}
+.sup9-name{font-size:13.5px;font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sup9-cmd{font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap}
+.sup9-def{flex:none;display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;background:var(--ok-bg);color:var(--ok-fg);border:1px solid var(--ok-line);font-size:11.5px;font-weight:800;line-height:1}
+html[data-theme="dark"] .sup9-def{background:#0f3b2e;color:#6ee7b7;border-color:#1f6b52}
+.sup9-set{flex:none;height:28px;padding:0 7px;border-radius:999px;border:1.5px solid var(--navy);background:var(--card);color:var(--navy);font:800 11.5px/1 inherit;cursor:pointer;white-space:nowrap}
+html[data-theme="dark"] .sup9-set{border-color:#93C5FD;color:#BFDBFE;background:transparent}
+.sup9-edit{flex:none;height:28px;padding:0 8px;border-radius:7px;border:1px solid var(--line);background:var(--btn-bg);color:var(--ink);font:700 12px/1 inherit;cursor:pointer}
+.sup9-x{flex:none;width:28px;height:28px;border-radius:7px;border:1px solid #f0c4c4;background:var(--btn-bg);color:#b91c1c;font:700 17px/1 inherit;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+html[data-theme="dark"] .sup9-x{border-color:#7f1d1d;color:#FCA5A5}
+.sup9-empty{border:1px dashed var(--line);border-radius:10px;padding:10px;margin:0 0 8px;font-size:13px;font-weight:600;color:var(--muted)}
+.sup9-form{border:1px solid var(--line);border-radius:10px;background:var(--soft2);padding:7px;display:flex;flex-direction:column;gap:6px;margin:0 0 4px}
+html[data-theme="dark"] .sup9-form{background:#151c27}
+.sup9-l{display:flex;align-items:center;gap:6px;min-width:0}
+.sup9-in{height:36px;box-sizing:border-box;border:1px solid #b9c3d3;border-radius:8px;background:var(--input-bg);color:var(--ink);font:700 14px/1 inherit;padding:0 9px;min-width:0}
+html[data-theme="dark"] .sup9-in{border-color:#4b5c75;color:#f1f5f9}
+.sup9-in::placeholder{color:var(--muted);opacity:1;-webkit-text-fill-color:var(--muted);font-weight:600}
+.sup9-namein{flex:1 1 auto}
+.sup9-cmdin{width:84px;flex:none}
+.sup9-fill{flex:1}
+.sup9-addh{font-size:13.5px;font-weight:800;color:var(--ink);padding:1px 2px 0}
+.sup9-labs{gap:6px;margin-bottom:-2px}
+.sup9-fl{font-size:11.5px;font-weight:700;color:var(--muted);padding-left:2px;white-space:nowrap}
+.sup9-fl.sup9-cmdin{width:84px;flex:none}
+.sup9-save{height:34px;padding:0 16px;border-radius:8px;border:1px solid var(--navy);background:var(--navy);color:#fff;font:800 13px/1 inherit;cursor:pointer;flex:none}
+html[data-theme="dark"] .sup9-save{background:#1D4ED8;border-color:#1D4ED8;color:#fff}
+.sup9-cancel{height:34px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--btn-bg);color:var(--ink);font:700 13px/1 inherit;cursor:pointer;flex:none}
+.sup9-exec{margin-top:10px;padding-top:4px;border-top:1px solid var(--line)}
+.sup9-execnote{font-size:12px;font-weight:600;color:var(--muted);margin:2px 0 0}
+.sup9-form .err:empty{display:none}
+.sup9-form .err{font-size:12px;font-weight:700;color:#b91c1c}
+html[data-theme="dark"] .sup9-form .err{color:#FCA5A5}
+/* FHA-288: 8q Saved Supv. / Other Supv. picker */
+#otAuthField.sup8q{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 8px;align-items:center}
+#otAuthField.sup8q>label{grid-column:1 / -1}
+.sup8q-seg{justify-self:start}
+#otAuthField.sup8q .sup8q-seg button{white-space:nowrap}
+.sup8q-pick{grid-column:1 / -1;display:contents}
+.sup8q-pick[hidden],#otAuthField.sup8q #otAuthSup[hidden]{display:none !important}
+#otAuthField.sup8q #otAuthSup{grid-column:1 / -1;width:100%;box-sizing:border-box;margin:0}
+.sup8q-dd{grid-column:1 / -1;display:grid;overflow:hidden;grid-template-columns:18px minmax(0,1fr) 8px var(--sup8q-cmdw,max-content) 58px 16px;column-gap:4px;align-items:center;width:100%;min-height:38px;box-sizing:border-box;padding:4px 6px;border:1.5px solid #5b6b84;border-radius:9px;background:var(--input-bg,#fff);color:var(--ink);font:inherit;text-align:left;cursor:pointer;margin:0}
+.sup8q-dd.open{border-color:#1e3a8a;border-bottom-left-radius:0;border-bottom-right-radius:0}
+.sup8q-ddname{font-size:14.5px;font-weight:800;color:var(--ink);white-space:normal;overflow-wrap:break-word;word-break:normal;line-height:1.2;min-width:0;max-width:100%;text-align:left}
+.sup8q-sep{color:#475569;font-weight:800;font-size:13px;text-align:center;width:8px;justify-self:center}
+.sup8q-cmd{font-size:13px;font-weight:700;color:#334155;white-space:nowrap;justify-self:start}
+.sup8q-fill{display:none}
+.sup8q-def{justify-self:end;box-sizing:border-box;white-space:nowrap;display:inline-flex;align-items:center;height:21px;padding:0 8px;border-radius:999px;background:#dcfce7;color:#14532d;border:1px solid #15803d;font-size:11.5px;font-weight:800;line-height:1}
+.sup8q-nodef{display:block;width:100%}
+.sup8q-car{width:16px;height:16px;color:#1e3a8a;display:block}
+.sup8q-list{grid-column:1 / -1;margin-top:-6px;border:1.5px solid #1e3a8a;border-top:0;border-radius:0 0 9px 9px;overflow:hidden;background:var(--card,#fff)}
+.sup8q-opt{display:grid;overflow:hidden;grid-template-columns:18px minmax(0,1fr) 8px var(--sup8q-cmdw,max-content) 58px 16px;column-gap:4px;align-items:center;width:100%;min-height:42px;box-sizing:border-box;padding:5px 6px;border:0;border-top:1px solid #64748b;background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer;margin:0}
+.sup8q-opt:first-child{border-top:0}
+.sup8q-opt.sel{background:#eff6ff}
+.sup8q-ck{width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center;color:#1e3a8a;font-weight:900;font-size:15px}
+.sup8q-opt .sup8q-ddname{font-weight:700}
+.sup8q-opt.sel .sup8q-ddname{font-weight:800}
+#otAuthField.sup8q .sup8q-hint{grid-column:1 / -1;font-size:12px;font-weight:600;line-height:1.35;color:#334155;margin:0 2px}
+#p6List #p6AuthBand #otAuthField.sup8q{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 8px;align-items:center}
+#p6List #p6AuthBand #otAuthField.sup8q .sup8q-seg button{min-height:34px;padding:4px 10px;font-size:13px}
+#p6List #p6AuthBand .sup8q-hint{display:block}
+html[data-theme="dark"] .sup8q-dd{border-color:#8ea0ba;background:#0f172a}
+html[data-theme="dark"] .sup8q-dd.open{border-color:#93c5fd}
+html[data-theme="dark"] .sup8q-sep{color:#cbd5e1}
+html[data-theme="dark"] .sup8q-cmd{color:#cbd5e1}
+html[data-theme="dark"] .sup8q-def{background:#0f3b2e;color:#6ee7b7;border-color:#34d399}
+html[data-theme="dark"] .sup8q-car{color:#93c5fd}
+html[data-theme="dark"] .sup8q-list{border-color:#93c5fd;background:#0f172a}
+html[data-theme="dark"] .sup8q-opt{border-top-color:#8b9bb3}
+html[data-theme="dark"] .sup8q-opt.sel{background:#1e293b}
+html[data-theme="dark"] .sup8q-ck{color:#93c5fd}
+html[data-theme="dark"] #otAuthField.sup8q .sup8q-hint{color:#cbd5e1}
+html[data-theme="dark"] .sup8q-ddname{color:#f1f5f9}
 </style></head>
 <body>
 <div id="safeTop" aria-hidden="true"></div>
@@ -12134,7 +12221,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   var T = E.today(), tp = E.parts(T);
   // (FHA-271 annual vacation accrual runs after startup, once VAC_ACCRUAL_FIRST_YEAR is initialized; see vacAccrualAutoRefresh below)
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-3a032001c83c'; }
+  function buildTag() { return 'Build r180 · patrol-c1abac6698e7'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, otCatOpen: false, payOpen: {}, calPeek: null, calPeekPicker: false, calSpan: (function () { try { return localStorage.getItem('patrolSchedule.calSpan') === 'year' ? 'year' : 'month'; } catch (e) { return 'month'; } })(), calViewMenu: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -25008,6 +25095,66 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }
   }, true);
   // ===== end FHA-286 =====
+  // ===== FHA-287: long-press a 2c overtime entry to lock in Select mode with that entry selected =====
+  var LP2C = { t: 0, id: null, pid: null, x0: 0, y0: 0, fired: false, blockClick: false, blockUntil: 0 };
+  var LP2C_MS = 480, LP2C_MOVE = 9;
+  function lp2cCancel() { if (LP2C.t) { clearTimeout(LP2C.t); LP2C.t = 0; } }
+  function lp2cFire() {
+    LP2C.t = 0;
+    var id = LP2C.id;
+    if (!id || ui.otSel || ui.pdSel) return;
+    if (!document.querySelector('.card[data-sec="2c"] .swrow.sw-ot2c[data-id="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]')) return;
+    LP2C.fired = true; LP2C.blockClick = true; LP2C.blockUntil = Date.now() + 1500;
+    // stop the swipe tracker from treating the rest of this press as a swipe
+    if (SW.row) { try { SW.row.releasePointerCapture(SW.id); } catch (e) {} SW.row.classList.remove('swiping'); }
+    SW.row = null; SW.id = 0; SW.axis = ''; SW.locked = false; SW.dx = 0; SW.base = 0;
+    sw2cCloseAll(null, true);
+    ui.otSel = true; ui.otSelIds = {}; ui.otSelIds[id] = true;
+    try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) {}
+    render();
+  }
+  document.addEventListener('pointerdown', function (ev) {
+    if (LP2C.blockClick && Date.now() > LP2C.blockUntil) LP2C.blockClick = false;
+    // a new press starts: any leftover suppression from a previous long-press is stale
+    if (LP2C.blockClick && !LP2C.down) LP2C.blockClick = false;
+    lp2cCancel(); LP2C.fired = false;
+    if (ev.button && ev.button !== 0) return;
+    if (ev.isPrimary === false) return;
+    if (ui.otSel || ui.pdSel) return;
+    var t = ev.target; if (!t || !t.closest) return;
+    var row = t.closest('.card[data-sec="2c"] .swrow.sw-ot2c');
+    if (!row || !row.dataset.id) return;
+    if (t.closest('.swact,.swacts,.ot2c-more,a[href],input,select,textarea,.otchk')) return;
+    var rb = t.closest('[role="button"],button');
+    if (rb && rb !== row.querySelector('.item')) return; // paid badge or other inner control
+    LP2C.id = row.dataset.id; LP2C.pid = ev.pointerId; LP2C.x0 = ev.clientX; LP2C.y0 = ev.clientY; LP2C.down = true;
+    LP2C.t = setTimeout(lp2cFire, LP2C_MS);
+  }, true);
+  document.addEventListener('pointermove', function (ev) {
+    if (!LP2C.t || ev.pointerId !== LP2C.pid) return;
+    if (Math.abs(ev.clientX - LP2C.x0) >= LP2C_MOVE || Math.abs(ev.clientY - LP2C.y0) >= LP2C_MOVE) lp2cCancel();
+  }, true);
+  function lp2cEnd(ev) {
+    if (LP2C.pid != null && ev.pointerId !== LP2C.pid) return;
+    lp2cCancel(); LP2C.down = false;
+  }
+  document.addEventListener('pointerup', lp2cEnd, true);
+  document.addEventListener('pointercancel', lp2cEnd, true);
+  window.addEventListener('scroll', function () { lp2cCancel(); }, true);
+  document.addEventListener('click', function (ev) {
+    if (!LP2C.blockClick) return;
+    LP2C.blockClick = false;
+    if (Date.now() > LP2C.blockUntil) return;
+    var row = ev.target && ev.target.closest && ev.target.closest('.card[data-sec="2c"] .swrow.sw-ot2c');
+    if (!row) return;
+    ev.preventDefault(); ev.stopImmediatePropagation();
+  }, true);
+  document.addEventListener('contextmenu', function (ev) {
+    var row = ev.target && ev.target.closest && ev.target.closest('.card[data-sec="2c"] .swrow.sw-ot2c');
+    if (!row) return;
+    if (LP2C.t || LP2C.fired || LP2C.blockClick) ev.preventDefault();
+  }, true);
+  // ===== end FHA-287 =====
   function pduKeep() {
     var box = document.getElementById('pduSched'), el = document.getElementById('pduKeep'); if (!box || !el) return;
     var lt = document.getElementById('dayLen').value.trim(), st = E.normTime(document.getElementById('dayStart').value) || box.dataset.ss, len = (lt && E.parseHM(lt)) || +box.dataset.sl, e = E.tourEnd(st, len);
@@ -26026,33 +26173,246 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var t = document.getElementById('otIncTime'); if (t) { if (m === 'eot') { t.readOnly = true; t.setAttribute('aria-readonly', 'true'); t.dataset.eotview = '1'; if (seg.dataset.eot !== undefined) t.value = seg.dataset.eot; } else { t.readOnly = false; t.removeAttribute('aria-readonly'); delete t.dataset.eotview; } if (m === 'time' && !t.value && seg.dataset.eot) t.value = seg.dataset.eot; } // r202: Enter time starts from the end-of-tour default
     var h = document.getElementById('otIncHint'); if (h) h.textContent = m === 'eot' ? 'Uses the time the overtime starts (pre-tour OT: actual start; post-tour OT: scheduled finish).' : 'Actual time of occurrence, printed on the overtime slip.';
   }
-  // r204: 8q Authorizing supervisor, shown directly above Notes (8h).
+  // ---- FHA-288: multiple saved supervisors (9s) + Saved Supv. picker (8q). Approved by Zee, Dec 25 2026. ----
+  // The list lives on S.profile.supervisors = [{ id, name, cmd }]; the Default is S.profile.supervisorDefaultId.
+  // The Default is always mirrored into the current Pedigree record's supervisorRankName / supervisorCommand,
+  // so every existing caller (8q default, OT slip generator, cloud sync, backup/restore) keeps working unchanged.
+  function supNorm(s) { return String(s == null ? '' : s).trim().replace(/\s+/g, ' '); }
+  function supCurRec() {
+    var pages = pedPages(); if (!pages.length) { var f0 = pedSnap(S.profile || {}); f0.created = 1; pages.push(f0); }
+    return pedSorted()[0] || null;
+  }
+  function supNewId() { return 'sv' + uid(); }
+  function supList() {
+    var p = S.profile = S.profile || {};
+    var cur = null; try { cur = pedSorted()[0] || null; } catch (x) { cur = null; }
+    var pedName = cur ? supNorm(cur.supervisorRankName) : '', pedCmd = cur ? supNorm(abbrCmd(supNorm(cur.supervisorCommand))) : '';
+    if (!Array.isArray(p.supervisors)) {
+      // Legacy single supervisor: seed it as the first saved supervisor, marked Default.
+      p.supervisors = pedName || pedCmd ? [{ id: supNewId(), name: pedName, cmd: pedCmd }] : [];
+      p.supervisorDefaultId = p.supervisors.length ? p.supervisors[0].id : '';
+      try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (x) {} // keep the seeded ids stable across reloads
+      return p.supervisors;
+    }
+    var seen = {}, clean = [];
+    p.supervisors.forEach(function (s) {
+      if (!s || typeof s !== 'object') return;
+      var n = supNorm(s.name), c = supNorm(s.cmd);
+      if (!n && !c) return;
+      var id = typeof s.id === 'string' && s.id && !seen[s.id] ? s.id : supNewId();
+      seen[id] = 1; clean.push({ id: id, name: n, cmd: c });
+    });
+    p.supervisors = clean;
+    var def = clean.filter(function (s) { return s.id === p.supervisorDefaultId; })[0] || null;
+    if (!clean.length) {
+      if (pedName || pedCmd) { var ns = { id: supNewId(), name: pedName, cmd: pedCmd }; clean.push(ns); p.supervisorDefaultId = ns.id; }
+      else p.supervisorDefaultId = '';
+      return clean;
+    }
+    if (!def) { def = clean[0]; p.supervisorDefaultId = def.id; }
+    // The Pedigree supervisor fields are the shared "default supervisor": if they were changed elsewhere
+    // (Pedigree record edit, another device on an older version), follow them.
+    if (cur && (pedName || pedCmd) && (pedName !== def.name || pedCmd !== def.cmd)) {
+      var same = clean.filter(function (s) { return s.name === pedName && s.cmd === pedCmd; })[0];
+      if (same) p.supervisorDefaultId = same.id; else { def.name = pedName; def.cmd = pedCmd; }
+    } else if (cur && !pedName && !pedCmd && (def.name || def.cmd)) {
+      cur.supervisorRankName = def.name; cur.supervisorCommand = def.cmd;
+    }
+    return clean;
+  }
+  function supDefault() {
+    var l = supList(), p = S.profile || {};
+    return l.filter(function (s) { return s.id === p.supervisorDefaultId; })[0] || l[0] || null;
+  }
+  function supMirrorDefault() {
+    // Mirror the chosen Default as-is: read the stored list directly so supList()'s "follow Pedigree" check
+    // cannot revert a just-changed Default (Set default / delete Default / edit Default) before it is written to Pedigree.
+    var p0 = S.profile = S.profile || {};
+    if (!Array.isArray(p0.supervisors)) supList();
+    var l0 = Array.isArray(p0.supervisors) ? p0.supervisors : [];
+    var d = l0.filter(function (s) { return s && s.id === p0.supervisorDefaultId; })[0] || l0[0] || null, cur = supCurRec(); if (!cur) return;
+    cur.supervisorRankName = d ? d.name : ''; cur.supervisorCommand = d ? d.cmd : '';
+    var s1 = document.getElementById('stSup'), s2 = document.getElementById('stSupCmd');
+    if (s1) s1.value = d ? d.name : ''; if (s2) s2.value = d ? d.cmd : '';
+  }
+  function supCmdLabel(c) { c = supNorm(c); if (!c) return ''; return /^cmd\b/i.test(c) ? 'Cmd' + c.slice(3) : 'Cmd ' + c; }
+  function supCmdStore(c) { c = supNorm(c); c = c.replace(/^cmd\b\.?\s*#?\s*/i, ''); try { c = supNorm(abbrCmd(c)); } catch (x) {} return c; }
+  var sup9 = { editId: null, formOpen: false };
+  function sup9ListHtml() {
+    var l = supList(), p = S.profile || {};
+    if (!l.length) return '<div class="sup9-empty" id="sup9Empty">No saved supervisors yet. Add one below.</div>';
+    return '<div class="sup9-list" id="sup9List" role="list">' + l.map(function (s) {
+      var isDef = s.id === p.supervisorDefaultId, nm = s.name || 'Supervisor', editing = sup9.editId === s.id;
+      return '<div class="sup9-row' + (isDef ? ' isdef' : '') + (editing ? ' isediting' : '') + '" role="listitem" data-id="' + esc(s.id) + '">' +
+        '<span class="sup9-who"><span class="sup9-name">' + esc(nm) + '</span>' + (s.cmd ? '<span class="sup9-cmd">' + esc(supCmdLabel(s.cmd)) + '</span>' : '') + '</span>' +
+        (isDef ? '<span class="sup9-def">Default</span>' : '<button type="button" class="sup9-set" data-act="sup9Default" data-id="' + esc(s.id) + '" aria-label="Set ' + esc(nm) + ' as default">Set default</button>') +
+        '<button type="button" class="sup9-edit" data-act="sup9Edit" data-id="' + esc(s.id) + '" aria-label="Edit ' + esc(nm) + '">Edit</button>' +
+        '<button type="button" class="sup9-x" data-act="sup9Delete" data-id="' + esc(s.id) + '" aria-label="Delete ' + esc(nm) + '">&times;</button></div>';
+    }).join('') + '</div>';
+  }
+  function sup9FormHtml() {
+    var l = supList(), e = sup9.editId ? l.filter(function (s) { return s.id === sup9.editId; })[0] : null;
+    if (sup9.editId && !e) { sup9.editId = null; }
+    return '<div class="sup9-form" id="sup9Form" role="group" aria-label="' + (e ? 'Edit supervisor' : 'Add supervisor') + '"' + (sup9.formOpen || e ? '' : '') + '>' +
+      '<div class="sup9-addh" id="sup9FormHead">' + (e ? 'Edit supervisor' : '+ Add supervisor') + '</div>' +
+      '<div class="sup9-l sup9-labs"><label class="sup9-fl sup9-namein" for="sup9Name">Supervisor rank/name</label><label class="sup9-fl sup9-cmdin" for="sup9Cmd">Command</label></div>' +
+      '<div class="sup9-l"><input class="sup9-in sup9-namein" id="sup9Name" autocomplete="off" maxlength="60" placeholder="Sgt / Lt / Capt name" value="' + esc(e ? e.name : '') + '"><input class="sup9-in sup9-cmdin" id="sup9Cmd" autocomplete="off" maxlength="40" placeholder="Cmd #" value="' + esc(e ? supCmdLabel(e.cmd) : '') + '"></div>' +
+      '<div class="err" id="sup9Err" role="alert"></div>' +
+      '<div class="sup9-l"><span class="sup9-fill"></span><button type="button" class="sup9-save" data-act="sup9Save" id="sup9SaveBtn">' + (e ? 'Save' : 'Add') + '</button><button type="button" class="sup9-cancel" data-act="sup9Cancel" id="sup9CancelBtn">Cancel</button></div>' +
+    '</div>';
+  }
+  function sup9ExecHtml() {
+    var cur = null; try { cur = pedSorted()[0] || null; } catch (x) {}
+    var ex = cur ? supNorm(cur.authorizingExecutive) : '';
+    return '<div class="sup9-exec">' +
+      '<div class="pedfld"><label for="supInExec">Authorizing Executive</label><input id="supInExec" autocomplete="off" placeholder="Not set" value="' + esc(ex) + '"></div>' +
+      '<div class="sup9-execnote">One Authorizing Executive for all supervisors.</div></div>';
+  }
+  function sup9SummaryRefresh() {
+    var el = document.getElementById('supSumName'); if (!el) return;
+    var l = supList(), d = supDefault();
+    if (!l.length) { el.innerHTML = 'Not set'; el.classList.add('none'); return; }
+    el.classList.remove('none');
+    el.innerHTML = 'Default: ' + esc(d ? (d.name || supCmdLabel(d.cmd)) : '') + ' <span class="cnt">&middot; ' + l.length + ' saved</span>';
+  }
+  function sup9Refresh(keepForm) {
+    var box = document.getElementById('sup9Body'); if (!box) return;
+    var nv = keepForm ? ((document.getElementById('sup9Name') || {}).value || '') : null, cv = keepForm ? ((document.getElementById('sup9Cmd') || {}).value || '') : null;
+    var listBox = document.getElementById('sup9ListWrap'); if (listBox) listBox.innerHTML = sup9ListHtml();
+    var fw = document.getElementById('sup9FormWrap');
+    if (fw) {
+      fw.innerHTML = sup9FormHtml();
+      if (keepForm) { var a = document.getElementById('sup9Name'), b = document.getElementById('sup9Cmd'); if (a) a.value = nv; if (b) b.value = cv; }
+    }
+    sup9SummaryRefresh();
+  }
+  function sup9ExecCommit() {
+    var e = document.getElementById('supInExec'); if (!e) return;
+    var v = supNorm(e.value), cur = supCurRec(); if (!cur) return;
+    if (supNorm(cur.authorizingExecutive) !== v) { cur.authorizingExecutive = v; var s3 = document.getElementById('stExec'); if (s3) s3.value = v; save(); }
+    else { var s3b = document.getElementById('stExec'); if (s3b) s3b.value = v; }
+  }
+  function supVals() {
+    var g = function (id) { var e = document.getElementById(id); return e ? e.value.trim() : ''; };
+    var d = null; try { d = supDefault(); } catch (x) {}
+    var cur = null; try { cur = pedSorted()[0] || null; } catch (x) {}
+    return { name: d ? d.name : g('stSup'), cmd: d ? d.cmd : abbrCmd(g('stSupCmd')), exec: document.getElementById('supInExec') ? g('supInExec') : (cur ? supNorm(cur.authorizingExecutive) : g('stExec')) };
+  }
+  function supViewFieldsHtml(ped) {
+    ped = ped || {};
+    var v = supVals();
+    var row = function (k, x, id) { return '<div class="pedfrow"><span class="k">' + k + '</span>' + (x ? '<span class="v" id="' + id + '">' + esc(x) + '</span>' : '<span class="none" id="' + id + '">Not set</span>') + '</div>'; };
+    return row('Supervisor rank/name', v.name, 'supViewName') + row('Supervisor command', v.cmd, 'supViewCmd') + row('Authorizing Executive', v.exec, 'supViewExec');
+  }
+  function supViewRefresh() { sup9SummaryRefresh(); }
+  function supFillInputs() {}
+  // Kept for the Settings Save path: commit the shared Authorizing Executive and keep the hidden default fields in step.
+  function supCommitEdits() {
+    if (!document.getElementById('supHead')) return false;
+    sup9ExecCommit(); supMirrorDefault(); return true;
+  }
+  function sup9Html(curPed) {
+    supList();
+    var l = supList(), d = supDefault();
+    var sumTxt = l.length ? 'Default: ' + esc(d ? (d.name || supCmdLabel(d.cmd)) : '') + ' <span class="cnt">&middot; ' + l.length + ' saved</span>' : 'Not set';
+    sup9.editId = null;
+    return '<h3 id="supHead" data-sec="9s" style="margin-top:16px">Supervisors &amp; Authorizing Executive</h3>' +
+      '<div class="sup-sum-card" id="supSumCard"><div class="sup-sum-txt"><div class="sup-sum-lbl sup9-lbl">Supervisors</div><div class="sup-sum-val sup9-sum' + (l.length ? '' : ' none') + '" id="supSumName">' + sumTxt + '</div></div>' +
+      '<button type="button" class="btn sm" data-act="supViewToggle" id="supEditBtn" aria-expanded="false" aria-controls="supEditWrap">Edit</button></div>' +
+      '<div class="profedit-wrap sup9-wrap" id="supEditWrap" hidden><div class="profedit-head"><span>Edit supervisors</span><button type="button" class="btn sm" data-act="supEditDone" id="supEditDoneBtn">Done</button></div>' +
+      '<div id="sup9Body"><div class="sup9-cap">Saved supervisors</div><div id="sup9ListWrap">' + sup9ListHtml() + '</div><div id="sup9FormWrap">' + sup9FormHtml() + '</div>' + sup9ExecHtml() + '</div></div>' +
+      '<div hidden><input id="stSup" value="' + esc(d ? d.name : '') + '"><input id="stSupCmd" value="' + esc(d ? d.cmd : '') + '"><input id="stExec" value="' + esc(String((curPed && curPed.authorizingExecutive) || '').trim()) + '"></div>';
+  }
+  // r204 / FHA-288: 8q Authorizing supervisor, shown directly above Notes (8h).
+  // Saved Supv. = pick from the saved supervisors in 9s (Default pre-selected on new entries); Other Supv. = one-off typed supervisor.
+  var SUP8Q_CAR_UP = '<svg class="sup8q-car" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>';
+  var SUP8Q_CAR_DN = '<svg class="sup8q-car" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+  function sup8qMatch(list, name, cmd) {
+    name = supNorm(name); if (!name) return null;
+    var byName = list.filter(function (s) { return supNorm(s.name).toLowerCase() === name.toLowerCase(); });
+    if (!byName.length) return null;
+    if (typeof cmd === 'string') { var c = byName.filter(function (s) { return supNorm(s.cmd) === supNorm(cmd); })[0]; if (c) return c; }
+    return byName[0];
+  }
+  function sup8qCells(s, checked, isDef, caret) {
+    return '<span class="sup8q-ck" aria-hidden="true">' + (checked ? '&#10003;' : '') + '</span>' +
+      '<span class="sup8q-ddname">' + esc(s ? (s.name || 'Supervisor') : 'Not set in Profile') + '</span>' +
+      '<span class="sup8q-sep"' + (s && s.cmd ? '' : ' aria-hidden="true"') + '>' + (s && s.cmd ? '&middot;' : '') + '</span>' +
+      '<span class="sup8q-cmd">' + esc(s && s.cmd ? supCmdLabel(s.cmd) : '') + '</span>' +
+      '<span class="sup8q-fill"></span>' + (isDef ? '<span class="sup8q-def">Default</span>' : '<span class="sup8q-nodef" aria-hidden="true"></span>') +
+      (caret == null ? '' : caret);
+  }
+  function sup8qPickerHtml(selId, open) {
+    var l = supList(), p = S.profile || {};
+    var sel = l.filter(function (s) { return s.id === selId; })[0] || supDefault();
+    var h = '<button type="button" class="sup8q-dd' + (open ? ' open' : '') + '" id="sup8qDd" data-act="sup8qToggle" aria-haspopup="listbox" aria-expanded="' + (open ? 'true' : 'false') + '"' + (l.length ? '' : ' disabled') + '>' +
+      sup8qCells(sel, false, !!(sel && sel.id === p.supervisorDefaultId), open ? SUP8Q_CAR_UP : SUP8Q_CAR_DN) + '</button>';
+    if (open && l.length) {
+      h += '<div class="sup8q-list" id="sup8qList" role="listbox" aria-label="Saved supervisors">' + l.map(function (s) {
+        var on = !!(sel && s.id === sel.id);
+        return '<button type="button" class="sup8q-opt' + (on ? ' sel' : '') + '" role="option" aria-selected="' + on + '" data-act="sup8qPick" data-id="' + esc(s.id) + '">' + sup8qCells(s, on, s.id === p.supervisorDefaultId, '<span class="sup8q-car" aria-hidden="true"></span>') + '</button>';
+      }).join('') + '</div>';
+    }
+    return h;
+  }
+  function sup8qHint(mode) {
+    return mode === 'other'
+      ? 'Other Supv.: used for this entry only. Your saved supervisors in Profile are not changed.'
+      : 'Your default supervisor is picked automatically. Tap another saved supervisor to use them for this entry only, or tap Other Supv. to type a one-off supervisor.';
+  }
   function otAuthFieldHtml(e) {
     var iso = (e && (e.countsFor || e.date)) || E.toISO(T), def = '';
     try { def = slipSupervisor(iso).rankName || ''; } catch (x) { def = ''; }
-    var ov = otAuthOverride(e), mode = ov ? 'override' : 'default';
-    return '<div class="field otauthfld" data-sec="8q" id="otAuthField"><label for="otAuthSup">Authorizing supervisor</label>' +
-      '<div class="seg" id="otAuthSeg" data-mode="' + mode + '" data-def="' + esc(def) + '" role="radiogroup" aria-label="Authorizing supervisor">' +
-      '<button type="button" data-act="otAuthMode" data-m="default" class="' + (mode === 'default' ? 'on' : '') + '" role="radio" aria-checked="' + (mode === 'default') + '">Default Supv.</button>' +
-      '<button type="button" data-act="otAuthMode" data-m="override" class="' + (mode === 'override' ? 'on' : '') + '" role="radio" aria-checked="' + (mode === 'override') + '">Other Supv.</button></div>' +
-      '<input id="otAuthSup" maxlength="60" autocomplete="off" value="' + esc(mode === 'override' ? ov : def) + '"' +
-      (mode === 'default' ? ' readonly aria-readonly="true" data-defview="1" placeholder="Not set in Pedigree"' : ' placeholder="Supervisor for this entry only"') + '>' +
-      '<div class="hint keep-hint" id="otAuthHint">' + (mode === 'default'
-        ? 'Supervisor certification on the OT slip: uses your default supervisor (Supervisor rank/name) from Pedigree' + (def ? '' : ' (not set yet)') + '.'
-        : 'Other Supervisor: used for this entry only. Your default supervisor in Pedigree is not changed.') + '</div></div>';
+    var l = supList(), d = supDefault();
+    var ov = otAuthOverride(e), mode = 'saved', selId = d ? d.id : '', otherVal = '';
+    if (ov) {
+      var m = (e && e.authSupervisorId) ? l.filter(function (s) { return s.id === e.authSupervisorId && supNorm(s.name) === supNorm(ov); })[0] : null;
+      if (!m) m = sup8qMatch(l, ov, e && typeof e.authSupervisorCmd === 'string' ? e.authSupervisorCmd : undefined);
+      if (m) selId = m.id; else { mode = 'other'; otherVal = ov; }
+    }
+    return '<div class="field otauthfld sup8q" data-sec="8q" id="otAuthField"><label for="otAuthSup">Authorizing supervisor</label>' +
+      '<div class="seg sup8q-seg" id="otAuthSeg" data-mode="' + mode + '" data-def="' + esc(def) + '" data-sel="' + esc(selId) + '" data-open="0" role="radiogroup" aria-label="Authorizing supervisor">' +
+      '<button type="button" data-act="otAuthMode" data-m="default" class="' + (mode === 'saved' ? 'on' : '') + '" role="radio" aria-checked="' + (mode === 'saved') + '">Saved Supv.</button>' +
+      '<button type="button" data-act="otAuthMode" data-m="override" class="' + (mode === 'other' ? 'on' : '') + '" role="radio" aria-checked="' + (mode === 'other') + '">Other Supv.</button></div>' +
+      '<div class="sup8q-pick" id="sup8qPick"' + (mode === 'saved' ? '' : ' hidden') + '>' + sup8qPickerHtml(selId, false) + '</div>' +
+      '<input id="otAuthSup" maxlength="60" autocomplete="off" value="' + esc(otherVal) + '" placeholder="Supervisor for this entry only"' + (mode === 'other' ? '' : ' hidden') + '>' +
+      '<div class="hint keep-hint sup8q-hint" id="otAuthHint">' + sup8qHint(mode) + '</div></div>';
+  }
+  function sup8qSizeNames() {
+    var f = document.getElementById('otAuthField'); if (!f) return;
+    f.style.removeProperty('--sup8q-namew');
+    f.style.removeProperty('--sup8q-cmdw');
+    var max = 0;
+    Array.prototype.forEach.call(f.querySelectorAll('.sup8q-cmd'), function (n) { max = Math.max(max, n.getBoundingClientRect().width); });
+    if (max > 0) f.style.setProperty('--sup8q-cmdw', Math.ceil(max) + 'px');
+  }
+  function sup8qRenderPick(open) {
+    var seg = document.getElementById('otAuthSeg'), pick = document.getElementById('sup8qPick'); if (!seg || !pick) return;
+    seg.dataset.open = open ? '1' : '0';
+    pick.innerHTML = sup8qPickerHtml(seg.dataset.sel || '', !!open);
+    sup8qSizeNames();
   }
   function otAuthSetMode(m) {
     var seg = document.getElementById('otAuthSeg'); if (!seg) return;
     var prevMode = seg.dataset.mode; seg.dataset.mode = m;
     Array.prototype.forEach.call(seg.children, function (b) { var on = b.dataset.m === m; b.classList.toggle('on', on); b.setAttribute('aria-checked', on ? 'true' : 'false'); });
-    var t = document.getElementById('otAuthSup'), def = seg.dataset.def || '';
-    if (t) {
-      if (m === 'default') { t.value = def; t.readOnly = true; t.setAttribute('aria-readonly', 'true'); t.dataset.defview = '1'; t.placeholder = 'Not set in Pedigree'; }
-      else { if (prevMode !== 'override') t.value = def; t.readOnly = false; t.removeAttribute('aria-readonly'); delete t.dataset.defview; t.placeholder = 'Supervisor for this entry only'; try { t.focus(); if (t.select) t.select(); } catch (x) {} }
+    var t = document.getElementById('otAuthSup'), pick = document.getElementById('sup8qPick');
+    if (m === 'default') {
+      if (pick) pick.hidden = false;
+      if (t) t.hidden = true;
+      sup8qRenderPick(false);
+    } else {
+      if (pick) { pick.hidden = true; seg.dataset.open = '0'; }
+      if (t) {
+        t.hidden = false;
+        if (prevMode !== 'override' && !t.value) {
+          var l = supList(), s = l.filter(function (x) { return x.id === seg.dataset.sel; })[0] || supDefault();
+          t.value = s ? s.name : (seg.dataset.def || '');
+        }
+        try { t.focus(); if (t.select) t.select(); } catch (x) {}
+      }
     }
-    var h = document.getElementById('otAuthHint'); if (h) h.textContent = m === 'default'
-      ? 'Supervisor certification on the OT slip: uses your default supervisor (Supervisor rank/name) from Pedigree' + (def ? '' : ' (not set yet)') + '.'
-      : 'Other Supervisor: used for this entry only. Your default supervisor in Pedigree is not changed.';
+    var h = document.getElementById('otAuthHint'); if (h) h.textContent = sup8qHint(m === 'default' ? 'saved' : 'other');
   }
   // Applied on every overtime save path (sheet, linked entries, day-page inline details).
   function otSlipExtrasApply(o, prev) {
@@ -26074,7 +26434,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var aseg = document.getElementById('otAuthSeg'); // r204: 8q Authorizing supervisor
     if (aseg) {
       var av = aseg.dataset.mode === 'override' ? String(((document.getElementById('otAuthSup') || {}).value || '')).trim().replace(/\s+/g, ' ') : '';
-      if (av && av !== String(aseg.dataset.def || '').trim()) o.authSupervisor = av; else delete o.authSupervisor; // Default (or blank / same as default) = follow Pedigree
+      delete o.authSupervisorCmd; delete o.authSupervisorId;
+      if (aseg.dataset.mode !== 'override') { // FHA-288: a saved supervisor other than the Default is stored on this entry (name + command)
+        var sl8 = supList(), ss8 = sl8.filter(function (x) { return x.id === aseg.dataset.sel; })[0], sd8 = supDefault();
+        if (ss8 && sd8 && ss8.id !== sd8.id) { o.authSupervisor = ss8.name || supCmdLabel(ss8.cmd); o.authSupervisorCmd = ss8.cmd || ''; o.authSupervisorId = ss8.id; }
+        else delete o.authSupervisor; // Default = follow the 9s / Pedigree default
+      } else if (av && av !== String(aseg.dataset.def || '').trim()) o.authSupervisor = av; else delete o.authSupervisor; // Default (or blank / same as default) = follow Pedigree
     } else if (prev && prev.authSupervisor && o !== prev) o.authSupervisor = prev.authSupervisor;
     var cs = document.getElementById('otComp'), comp = cs ? cs.dataset.comp : (o.comp || 'cash');
     if (comp === 'split') {
@@ -26144,7 +26509,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function otAuthOverride(e) { return e && typeof e.authSupervisor === 'string' ? e.authSupervisor.trim() : ''; }
   function otAuthSlipSupervisor(e, iso) {
     var s = slipSupervisor(iso), o = otAuthOverride(e);
-    return o ? Object.assign({}, s, { rankName: o }) : s;
+    if (!o) return s;
+    var out = Object.assign({}, s, { rankName: o });
+    if (e && typeof e.authSupervisorCmd === 'string') out.command = e.authSupervisorCmd; // FHA-288: chosen saved supervisor's command
+    return out;
   }
   function shortSlipFields(e) { return E.slipMemberFields(shortSlipCtx(e)); }
   function shortSlipMake(e) { var bytes = E.shortSlipBytes(shortSlipFields(e)); return { name: E.shortSlipFileName(e), bytes: bytes, blob: new Blob([bytes], { type: 'application/pdf' }) }; }
@@ -28302,33 +28670,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
   function reopenMaps() { ui.fold9f = true; settingsSheet('more'); var h = document.getElementById('mapsHead'); if (h && h.scrollIntoView) h.scrollIntoView({ block: 'start' }); }
   // FHA-186: Supervisor & authorizing executive uses the same View -> read-only details -> Edit inline pattern (no popup).
-  function supVals() {
-    var g = function (id) { var e = document.getElementById(id); return e ? e.value.trim() : ''; };
-    return { name: g('stSup'), cmd: abbrCmd(g('stSupCmd')), exec: g('stExec') };
-  }
-  function supViewFieldsHtml(ped) {
-    ped = ped || {};
-    var v = document.getElementById('stSup') ? supVals() : { name: String(ped.supervisorRankName || '').trim(), cmd: abbrCmd(String(ped.supervisorCommand || '').trim()), exec: String(ped.authorizingExecutive || '').trim() };
-    var row = function (k, x, id) { return '<div class="pedfrow"><span class="k">' + k + '</span>' + (x ? '<span class="v" id="' + id + '">' + esc(x) + '</span>' : '<span class="none" id="' + id + '">Not set</span>') + '</div>'; };
-    return row('Supervisor rank/name', v.name, 'supViewName') + row('Supervisor command', v.cmd, 'supViewCmd') + row('Authorizing executive', v.exec, 'supViewExec');
-  }
-  function supViewRefresh() { var box = document.getElementById('supViewFields'); if (box && document.getElementById('stSup')) box.innerHTML = supViewFieldsHtml(); }
-  function supFillInputs() {
-    var v = supVals(), set = function (id, x) { var e = document.getElementById(id); if (e) e.value = x; };
-    set('supInName', v.name); set('supInCmd', v.cmd); set('supInExec', v.exec);
-  }
-  // Writes the inline edit fields to the hidden fields, the summary and the current profile record, then saves (same as the old popup's Save).
-  function supCommitEdits() {
-    var w = document.getElementById('supEditWrap'); if (!w || w.hidden) return false;
-    var g = function (id) { var e = document.getElementById(id); return e ? e.value.trim() : ''; };
-    var nv = g('supInName'), cv = abbrCmd(g('supInCmd')), ev2 = g('supInExec');
-    var s1 = document.getElementById('stSup'), s2 = document.getElementById('stSupCmd'), s3 = document.getElementById('stExec');
-    if (s1) s1.value = nv; if (s2) s2.value = cv; if (s3) s3.value = ev2;
-    var sum = document.getElementById('supSumName'); if (sum) { sum.textContent = nv || 'Not set'; sum.classList.toggle('none', !nv); }
-    var pages = pedPages(); if (!pages.length) { var f0 = pedSnap(S.profile); f0.created = 1; pages.push(f0); }
-    var curRec = pedSorted()[0]; if (curRec) { curRec.supervisorRankName = nv; curRec.supervisorCommand = cv; curRec.authorizingExecutive = ev2; }
-    save(); return true;
-  }
+  // FHA-288: supVals / supViewFieldsHtml / supCommitEdits are defined with the saved-supervisors helpers below.
   // FHA-186: read-only profile fields, numbered like the 24B edit form (labels left, values right). Home address stays hidden.
   function profViewFieldsHtml(pf, ped) {
     var row = function (k, x, n) { x = x == null ? '' : String(x).trim(); return '<div class="pedfrow"><span class="k">' + pedNo(n) + k + '</span>' + (x ? '<span class="v">' + esc(x) + '</span>' : '<span class="none">Not set</span>') + '</div>'; };
@@ -28390,16 +28732,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '<div class="pedfld"><label for="stPromo">' + pedNo(11) + 'Most recent promotion date</label><input id="stPromo" type="date" class="dateIn" max="' + E.toISO(E.today()) + '" value="' + esc(p.promotionDate || '') + '"></div><div class="err" id="stPromo-err"></div><div class="hint" id="stSvcLine">' + svcLine(p) + '</div>' +
       '<div class="pedfld"><label for="stRetire">' + pedNo(12) + 'Scheduled retirement date</label><input id="stRetire" type="date" class="dateIn" value="' + esc(p.retirementDate || '') + '"></div><div class="err" id="stRetire-err"></div>' +
       '</div>';
-    var supNameDisp = String(curPed.supervisorRankName || '').trim();
-    var supHtml = '<h3 id="supHead" data-sec="9s" style="margin-top:16px">Supervisor &amp; authorizing executive</h3>' +
-      '<div class="sup-sum-card" id="supSumCard"><div class="sup-sum-txt"><div class="sup-sum-lbl">Supervisor</div><div class="sup-sum-val' + (supNameDisp ? '' : ' none') + '" id="supSumName">' + esc(supNameDisp || 'Not set') + '</div></div>' +
-      '<button type="button" class="btn sm" data-act="supViewToggle" id="supEditBtn" aria-expanded="false" aria-controls="supViewWrap">View</button></div>' +
-      '<div class="profedit-wrap profview-wrap" id="supViewWrap" hidden><div class="profedit-head"><span>Supervisor details</span><button type="button" class="btn sm" data-act="supViewEdit" id="supViewEditBtn">Edit</button></div><div class="pedfull" id="supViewFields">' + supViewFieldsHtml(curPed) + '</div></div>' +
-      '<div class="profedit-wrap" id="supEditWrap" hidden><div class="profedit-head"><span>Edit supervisor</span><button type="button" class="btn sm" data-act="supEditDone" id="supEditDoneBtn">Done</button></div>' +
-      '<div class="pedfld"><label for="supInName">Supervisor rank/name</label><input id="supInName" autocomplete="off" placeholder="Not set" value="' + esc(supNameDisp) + '"></div>' +
-      '<div class="pedfld"><label for="supInCmd">Supervisor command</label><input id="supInCmd" autocomplete="off" placeholder="Not set" value="' + esc(abbrCmd(String(curPed.supervisorCommand || '').trim())) + '"></div>' +
-      '<div class="pedfld"><label for="supInExec">Authorizing executive</label><input id="supInExec" autocomplete="off" placeholder="Not set" value="' + esc(String(curPed.authorizingExecutive || '').trim()) + '"></div></div>' +
-      '<div hidden><input id="stSup" value="' + esc(curPed.supervisorRankName || '') + '"><input id="stSupCmd" value="' + esc(curPed.supervisorCommand || '') + '"><input id="stExec" value="' + esc(curPed.authorizingExecutive || '') + '"></div>';
+    var supHtml = sup9Html(curPed);
     openSheet(mode === 'more' ? 'Settings' : 'Profile',
       '<div class="stpart" data-part="profile"' + stHid('profile') + '>' +
       '<h3 data-sec="9b" style="margin-top:6px">Profile</h3>' + profSummaryHtml + profileEmailRowHtml() + profEdit24bHtml +
@@ -30720,27 +31053,71 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     },
     // FHA-186: collapsed summary -> View expands read-only details inline -> Edit makes them editable inline -> Done saves and returns to the details. Hide collapses from either state.
     supViewToggle: function () {
-      var v = document.getElementById('supViewWrap'), w = document.getElementById('supEditWrap'), b = document.getElementById('supEditBtn'); if (!v) return;
-      var open = v.hidden && !(w && !w.hidden);
-      if (!open && w && !w.hidden) { supCommitEdits(); w.hidden = true; }
-      if (open) supViewRefresh();
-      v.hidden = !open;
-      if (b) { b.textContent = open ? 'Hide' : 'View'; b.setAttribute('aria-expanded', open ? 'true' : 'false'); }
+      var w = document.getElementById('supEditWrap'), b = document.getElementById('supEditBtn'); if (!w) return;
+      var open = w.hidden;
+      if (!open) { sup9ExecCommit(); sup9.editId = null; }
+      w.hidden = !open;
+      if (open) sup9Refresh();
+      if (b) { b.textContent = open ? 'Hide' : 'Edit'; b.setAttribute('aria-expanded', open ? 'true' : 'false'); }
     },
     supViewEdit: function () {
-      var v = document.getElementById('supViewWrap'), w = document.getElementById('supEditWrap'); if (!w) return;
-      supFillInputs();
-      if (v) v.hidden = true;
+      var w = document.getElementById('supEditWrap'); if (!w) return;
       w.hidden = false;
-      var f = document.getElementById('supInName'); if (f && f.focus) try { f.focus({ preventScroll: true }); } catch (e) {}
+      var b = document.getElementById('supEditBtn'); if (b) { b.textContent = 'Hide'; b.setAttribute('aria-expanded', 'true'); }
     },
     supEditDone: function () {
-      var v = document.getElementById('supViewWrap'), w = document.getElementById('supEditWrap'); if (!w) return;
-      var changed = supCommitEdits();
+      var w = document.getElementById('supEditWrap'); if (!w) return;
+      sup9ExecCommit();
+      sup9.editId = null;
       w.hidden = true;
-      supViewRefresh();
-      if (v) v.hidden = false;
-      if (changed) toast('Supervisor updated');
+      sup9SummaryRefresh();
+      var b = document.getElementById('supEditBtn'); if (b) { b.textContent = 'Edit'; b.setAttribute('aria-expanded', 'false'); }
+    },
+    sup9Save: function () {
+      var ni = document.getElementById('sup9Name'), ci = document.getElementById('sup9Cmd'), er = document.getElementById('sup9Err'); if (!ni) return;
+      var n = supNorm(ni.value), c = supCmdStore(ci ? ci.value : '');
+      if (!n) { if (er) er.textContent = 'Enter the supervisor rank/name.'; try { ni.focus(); } catch (x) {} return; }
+      var l = supList(), p = S.profile;
+      var dup = l.filter(function (s) { return s.id !== sup9.editId && s.name.toLowerCase() === n.toLowerCase() && s.cmd === c; })[0];
+      if (dup) { if (er) er.textContent = 'That supervisor is already saved.'; return; }
+      if (sup9.editId) {
+        var e = l.filter(function (s) { return s.id === sup9.editId; })[0];
+        if (e) { e.name = n; e.cmd = c; }
+        sup9.editId = null;
+        supMirrorDefault(); save(); sup9Refresh(); toast('Supervisor updated');
+      } else {
+        var ns = { id: supNewId(), name: n, cmd: c }; l.push(ns);
+        if (l.length === 1) p.supervisorDefaultId = ns.id;
+        supMirrorDefault(); save(); sup9Refresh(); toast('Supervisor added');
+      }
+    },
+    sup9Cancel: function () { sup9.editId = null; sup9Refresh(); },
+    sup9Edit: function (t) {
+      sup9.editId = t.dataset.id; sup9Refresh();
+      var f = document.getElementById('sup9Name'); if (f) { try { f.focus({ preventScroll: true }); } catch (x) {} }
+    },
+    sup9Default: function (t) {
+      var l = supList(), s = l.filter(function (x) { return x.id === t.dataset.id; })[0]; if (!s) return;
+      S.profile.supervisorDefaultId = s.id;
+      supMirrorDefault(); save(); sup9Refresh(true); toast('Default supervisor: ' + (s.name || supCmdLabel(s.cmd)));
+    },
+    sup9Delete: function (t) {
+      var l = supList(), p = S.profile, id = t.dataset.id;
+      var s = l.filter(function (x) { return x.id === id; })[0]; if (!s) return;
+      var wasDef = p.supervisorDefaultId === id;
+      p.supervisors = l.filter(function (x) { return x.id !== id; });
+      if (wasDef) p.supervisorDefaultId = p.supervisors.length ? p.supervisors[0].id : '';
+      if (sup9.editId === id) sup9.editId = null;
+      supMirrorDefault(); save(); sup9Refresh(true); toast('Supervisor deleted');
+    },
+    sup8qToggle: function () {
+      var seg = document.getElementById('otAuthSeg'); if (!seg) return;
+      sup8qRenderPick(seg.dataset.open !== '1');
+    },
+    sup8qPick: function (t) {
+      var seg = document.getElementById('otAuthSeg'); if (!seg) return;
+      seg.dataset.sel = t.dataset.id || '';
+      sup8qRenderPick(false);
     },
     chartShowAll: function (t) {
       // FHA-190: toggles. Expanded, the same bubble reads "Show fewer chart options" and collapses back to the selected option.
