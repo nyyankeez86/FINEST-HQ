@@ -3370,20 +3370,36 @@ html[data-theme="dark"] .otbackcard.gold8p,html[data-theme="dark"] #p6List #p6Ba
 .otbackcard.gold8p:active{filter:brightness(.96)}
 
 /* FHA-286: 2c partial right-to-left swipe reveals Copy / OT Slip / Delete */
+/* Smooth swipe: the row itself never changes width, layout or height. The item is clipped from the right (clip-path, composited) by --sw2c-r px,
+   which uncovers the stationary Copy / OT Slip / Delete tray underneath, so the date on the left never moves. The compact payout summary
+   (a clone of the right column, laid out in a row) fades in over line 3 while the Expected pay date fades out, driven by --sw2c-p (0..1). */
+.swrow.sw-ot2c,.sheet .swrow.sw-ot2c{touch-action:pan-y}
 .swrow.sw-ot2c .swacts{position:absolute;top:0;right:0;bottom:0;width:195px;display:flex;z-index:0;visibility:hidden}
-.swrow.sw-ot2c.swiping .swacts,.swrow.sw-ot2c.sw-open .swacts,.swrow.sw-ot2c.sw-del .swacts{visibility:visible}
+.swrow.sw-ot2c.swiping .swacts,.swrow.sw-ot2c.sw-open .swacts,.swrow.sw-ot2c.sw-del .swacts,.swrow.sw-ot2c.sw2c-track .swacts{visibility:visible}
 .swrow.sw-ot2c .item{position:relative;z-index:1}
-/* Partial-open state matches the approved mockup: the item narrows from the right (no left slide), so the date and left side stay readable while Copy / OT Slip / Delete occupy the right 195px. */
-.swrow.sw-ot2c.sw-open .item{transform:none;width:calc(100% - 195px);overflow:hidden;flex-direction:column;align-items:stretch;box-shadow:6px 0 10px -6px rgba(15,23,42,.35)}
-.swrow.sw-ot2c.sw-open .item .right{position:static !important;align-items:flex-start !important;flex-direction:row !important;gap:5px;margin-top:1px}
-.swrow.sw-ot2c.sw-open .item .right .ot2c-pay{margin-top:0 !important}
-.swrow.sw-ot2c.sw-open .item .ot2c-l1,.swrow.sw-ot2c.sw-open .item .ot2c-l2,.swrow.sw-ot2c.sw-open .item .ot2c-l3{padding-right:0 !important}
-.swrow.sw-ot2c.sw-open .item .ot2c-l3{display:none !important}
-.swrow.sw-ot2c.sw-open .item .ot2c-more{display:none !important}
+.swrow.sw-ot2c.sw2c-track .item,.swrow.sw-ot2c.sw-open .item{transform:none!important;clip-path:inset(0 var(--sw2c-r,0px) 0 0);transition:clip-path .36s cubic-bezier(.22,1,.36,1),background-color .18s ease,box-shadow .18s ease}
+.swrow.sw-ot2c.sw-open .item{box-shadow:6px 0 10px -6px rgba(15,23,42,.35)}
+.swrow.sw-ot2c.swiping .item{transition:none!important}
+/* Height lock: while swiping / open, each text line keeps exactly its idle height (chips hidden whole or the expand toggle appearing must not shrink or grow the row). */
+.swrow.sw-ot2c.sw2c-track .item .ot2c-l1,.swrow.sw-ot2c.sw-open .item .ot2c-l1{height:var(--sw2c-h1,auto);min-height:var(--sw2c-h1,17px);box-sizing:border-box}
+.swrow.sw-ot2c.sw2c-track .item .ot2c-l2,.swrow.sw-ot2c.sw-open .item .ot2c-l2{height:var(--sw2c-h2,auto);box-sizing:border-box}
+.swrow.sw-ot2c.sw2c-track .item .ot2c-l3,.swrow.sw-ot2c.sw-open .item .ot2c-l3{height:var(--sw2c-h3,auto);box-sizing:border-box}
+.swrow.sw-ot2c.sw2c-track .item .ot2c-more,.swrow.sw-ot2c.sw-open .item .ot2c-more{display:none!important}
+.swrow.sw-ot2c .item .ot2c-l3{transition:opacity .36s cubic-bezier(.22,1,.36,1)}
+.swrow.sw-ot2c.sw2c-track .item .ot2c-l3,.swrow.sw-ot2c.sw-open .item .ot2c-l3{opacity:calc(1 - var(--sw2c-p,0))}
+.swrow.sw-ot2c.swiping .item .ot2c-l3{transition:none!important}
+.swrow.sw-ot2c .item .right.sw2c-compact{position:absolute;left:var(--sw2c-cx,2px);top:var(--sw2c-cy,0px);right:auto;display:flex;flex-direction:row!important;align-items:center!important;gap:5px;white-space:nowrap;pointer-events:none;opacity:var(--sw2c-p,0);transition:opacity .36s cubic-bezier(.22,1,.36,1);margin:0;max-width:calc(100% - 195px - 6px);overflow:hidden}
+.swrow.sw-ot2c.swiping .item .right.sw2c-compact{transition:none!important}
+.swrow.sw-ot2c .item .right.sw2c-compact .ot2c-pay{margin-top:0!important;display:inline-flex;align-items:baseline;gap:0}
+.swrow.sw-ot2c .item .right.sw2c-compact .ot2c-pay .pline{display:inline}
+.swrow.sw-ot2c .item .right.sw2c-compact .ot2c-pay .pline + .pline::before{content:" \00b7  ";white-space:pre;color:#4b5a70;font-weight:600}
+html[data-theme="dark"] .swrow.sw-ot2c .item .right.sw2c-compact .ot2c-pay .pline + .pline::before{color:#9aa8bc}
+/* Open: text lines end (with ellipsis) at the tile edge, as in the approved mockup */
+.swrow.sw-ot2c.sw-open .item .ot2c-l1{padding-right:195px !important}
+.swrow.sw-ot2c.sw-open .item .ot2c-l2{padding-right:195px !important}
 .swrow.sw-ot2c .item .otcatchip.sw2c-hide,.swrow.sw-ot2c .item .chip.sw2c-hide,.swrow.sw-ot2c .item .otbadge.sw2c-hide{display:none !important}
 /* 375px open-row pill fix: category chips keep their natural width while the tiles are open, so a chip that does not fit is hidden whole instead of shrinking to a clipped "Inv..." */
 .swrow.sw-ot2c.sw-open .item .ot2c-l1 .otcatchip{flex:0 0 auto !important;min-width:auto !important;max-width:none !important}
-.swrow.sw-ot2c.swiping .item{transition:none}
 .swrow.sw-ot2c .swact{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#fff;font-size:12px;font-weight:700;line-height:1;letter-spacing:.01em;border:0;border-radius:0;padding:0;margin:0;cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent}
 .swrow.sw-ot2c .swact svg{display:block;color:#fff;stroke:#fff}
 .swrow.sw-ot2c .swact span{color:#fff}
@@ -12131,7 +12147,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   var T = E.today(), tp = E.parts(T);
   // (FHA-271 annual vacation accrual runs after startup, once VAC_ACCRUAL_FIRST_YEAR is initialized; see vacAccrualAutoRefresh below)
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-test-1d6a110877fc'; }
+  function buildTag() { return 'Build r180 · patrol-test-3a032001c83c'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, otCatOpen: false, payOpen: {}, calPeek: null, calPeekPicker: false, calSpan: (function () { try { return localStorage.getItem('patrolSchedule.calSpan') === 'year' ? 'year' : 'month'; } catch (e) { return 'month'; } })(), calViewMenu: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -24723,6 +24739,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     sw2cCloseAll(row, true); // FHA-286: only one row open at a time
     SW.row = row; SW.id = ev.pointerId; SW.x0 = ev.clientX; SW.y0 = ev.clientY; SW.dx = 0; SW.axis = ''; SW.locked = false;
     SW.base = (sw2cIs(row) && row.classList.contains('sw-open')) ? -SW2C_OPEN : 0; // FHA-286
+    SW.vx = 0; SW.lt = ev.timeStamp || 0; SW.lx = ev.clientX; // smooth swipe: release velocity
+    if (sw2cIs(row)) { row._sw2cW = row.offsetWidth || 320; if (row._sw2cT) { clearTimeout(row._sw2cT); row._sw2cT = 0; } }
   }
   function swipeMove(ev) {
     if (!SW.row || ev.pointerId !== SW.id) return;
@@ -24737,6 +24755,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (SW.axis !== 'x') return;
     ev.preventDefault();
     SW.dx = dx;
+    var tN = ev.timeStamp || 0, dtN = tN - (SW.lt || tN);
+    if (dtN > 0) { var vN = (ev.clientX - SW.lx) / dtN; SW.vx = (SW.vx || 0) * 0.3 + vN * 0.7; }
+    SW.lt = tN; SW.lx = ev.clientX;
     if (sw2cIs(SW.row)) { sw2cTint(SW.row, Math.max(-(SW.row.offsetWidth || 320), Math.min(SW.row.offsetWidth || 320, (SW.base || 0) + dx))); return; } // FHA-286
     swipeTint(SW.row, dx);
   }
@@ -24748,12 +24769,15 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     row.classList.remove('swiping');
     if (axis === 'x' && Math.abs(dx) >= 8) { SW.suppressClick = true; SW.suppressRow = row; }
     if (sw2cIs(row)) { // FHA-286: partial left swipe opens Copy / OT Slip / Delete; full left swipe deletes; right swipe unchanged
-      var base = SW.base || 0, vis = base + dx, wasOpen = base < 0;
+      var base = SW.base || 0, vis = base + dx, wasOpen = base < 0, vx = SW.vx || 0;
       SW.base = 0;
+      if (SW.lt && ev.timeStamp && ev.timeStamp - SW.lt > 90) vx = 0; // finger paused before lifting: no flick
       if (axis !== 'x') { if (wasOpen) sw2cOpen(row); else swipeClear(row, true); return; }
-      if (dx >= SW_THRESH && !wasOpen) { swipeClear(row, true); if (swipeCanPay(kind)) { if (entryIsPaid(kind, key)) openRemovePaidDialog(kind, key); else openSwipePaidDialog(kind, key); } return; }
-      if (wasOpen && dx >= 30) { sw2cClose(row, true); return; } // swiping back right closes the tiles
+      if (dx >= SW_THRESH && !wasOpen) { sw2cClose(row, true); if (swipeCanPay(kind)) { if (entryIsPaid(kind, key)) openRemovePaidDialog(kind, key); else openSwipePaidDialog(kind, key); } return; }
       if (dx < 0 && vis <= -sw2cFullPx(row)) { sw2cClose(row, true); openSwipeDeleteDialog(kind, key, row); return; }
+      if (wasOpen && (dx >= 30 || (dx > 6 && vx >= 0.35))) { sw2cClose(row, true); return; } // swiping (or flicking) back right closes the tiles
+      if (!wasOpen && dx < 0 && vis > -SW2C_PART && vis <= -22 && vx <= -0.35) { sw2cOpen(row); return; } // quick flick left opens the tiles
+      if (wasOpen && vx <= -0.35 && vis > -sw2cFullPx(row)) { sw2cOpen(row); return; }
       if (dx < 0 && vis <= -SW2C_PART) { sw2cOpen(row); return; }
       if (wasOpen && dx > -30 && dx < 30) { sw2cOpen(row); return; }
       sw2cClose(row, true);
@@ -24789,17 +24813,58 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     row.classList.remove('sw-open');
     sw2cSetActs(row, false);
     sw2cUnfit(row);
-    var it0 = row.querySelector('.item'); if (it0) { it0.style.width = ''; }
+    var it0 = row.querySelector('.item'); if (it0) { it0.style.width = ''; it0.style.clipPath = ''; }
+    if (row._sw2cT) { clearTimeout(row._sw2cT); row._sw2cT = 0; }
+    if (row.classList.contains('sw2c-track')) {
+      row.style.setProperty('--sw2c-r', '0px');
+      row.style.setProperty('--sw2c-p', '0');
+      if (animate === false) sw2cUntrack(row);
+      else row._sw2cT = setTimeout(function () { row._sw2cT = 0; if (!row.classList.contains('sw-open') && !row.classList.contains('swiping')) sw2cUntrack(row); }, 390);
+    }
     swipeClear(row, animate !== false);
+  }
+  function sw2cUntrack(row) {
+    row.classList.remove('sw2c-track');
+    row.style.removeProperty('--sw2c-r'); row.style.removeProperty('--sw2c-p');
+    row.style.removeProperty('--sw2c-h1'); row.style.removeProperty('--sw2c-h2'); row.style.removeProperty('--sw2c-h3');
+    var c = row.querySelector('.sw2c-compact'); if (c) c.parentNode.removeChild(c);
+    var it = row.querySelector('.item'); if (it) it.style.clipPath = '';
   }
   function sw2cCloseAll(except, animate) {
     Array.prototype.forEach.call(document.querySelectorAll('.swrow.sw-open'), function (r) { if (r !== except) sw2cClose(r, animate); });
   }
+  function sw2cPrepare(row) { // build the compact line-3 payout summary once per gesture/open; measured only here, never per move
+    var item = row.querySelector('.item'); if (!item) return;
+    if (!row.classList.contains('sw2c-track')) { // lock the three text lines to their idle heights so hiding chips / adding the more toggle never changes the row height
+      ['1', '2', '3'].forEach(function (n) { var ln = item.querySelector('.ot2c-l' + n); if (ln) row.style.setProperty('--sw2c-h' + n, ln.getBoundingClientRect().height.toFixed(2) + 'px'); });
+    }
+    row.classList.add('sw2c-track');
+    if (item.querySelector('.sw2c-compact')) return;
+    var right = item.querySelector('.right'); if (!right) return;
+    var c = right.cloneNode(true);
+    c.classList.add('sw2c-compact'); c.removeAttribute('id');
+    c.setAttribute('aria-hidden', 'true');
+    item.appendChild(c);
+    var l3 = item.querySelector('.ot2c-l3');
+    var ir = item.getBoundingClientRect(), bt = parseFloat(getComputedStyle(item).borderTopWidth) || 0, bl = parseFloat(getComputedStyle(item).borderLeftWidth) || 0;
+    var top, left;
+    if (l3 && l3.getBoundingClientRect().height) { var l3r = l3.getBoundingClientRect(); top = l3r.top - ir.top - bt; left = l3r.left - ir.left - bl; }
+    else { top = ir.height - 5 - 15; left = 2; }
+    var ch = c.getBoundingClientRect().height || 15;
+    var l3h = (l3 && l3.getBoundingClientRect().height) || 14.4;
+    top = top + (l3h - ch) / 2;
+    row.style.setProperty('--sw2c-cx', left.toFixed(1) + 'px');
+    row.style.setProperty('--sw2c-cy', top.toFixed(1) + 'px');
+  }
   function sw2cOpen(row) {
     sw2cCloseAll(row, true);
     row.classList.remove('swiping', 'sw-paid', 'sw-del');
+    if (row._sw2cT) { clearTimeout(row._sw2cT); row._sw2cT = 0; }
     var item = row.querySelector('.item'); if (item) { item.style.transform = ''; item.style.width = ''; }
+    sw2cPrepare(row);
     row.classList.add('sw-open');
+    row.style.setProperty('--sw2c-r', SW2C_OPEN + 'px');
+    row.style.setProperty('--sw2c-p', '1');
     sw2cSetActs(row, true);
     sw2cFitOpen(row);
   }
@@ -24810,27 +24875,28 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function sw2cFitOpen(row) { // hide line-1 chips that would be cut off beside the tiles (as in the approved mockup)
     sw2cUnfit(row);
     var item = row.querySelector('.item'); if (!item) return;
-    var ir = item.getBoundingClientRect();
+    var edge = item.getBoundingClientRect().right - SW2C_OPEN; // item keeps full width; tiles cover the right 195px
     Array.prototype.forEach.call(item.querySelectorAll('.ot2c-l1 .chip, .ot2c-l1 .otbadge'), function (c) {
       if (c.classList.contains('sw2c-hide')) return;
-      if (c.getBoundingClientRect().right > ir.right - 1 || c.scrollWidth > c.clientWidth + 1) c.classList.add('sw2c-hide'); // keep Paid/Unpaid whenever it fully fits; hide any clipped chip whole
+      if (c.getBoundingClientRect().right > edge - 1 || c.scrollWidth > c.clientWidth + 1) c.classList.add('sw2c-hide'); // keep Paid/Unpaid whenever it fully fits; hide any clipped chip whole
     });
   }
-  function sw2cFullPx(row) { return Math.max(SW2C_OPEN + 40, Math.round((row.offsetWidth || 320) * SW2C_FULL)); }
+  function sw2cFullPx(row) { return Math.max(SW2C_OPEN + 40, Math.round((row._sw2cW || row.offsetWidth || 320) * SW2C_FULL)); }
   function sw2cTint(row, vis) {
     row.classList.toggle('sw-paid', vis > 8);
     row.classList.toggle('sw-del', vis <= -sw2cFullPx(row));
     var item = row.querySelector('.item');
     if (!item) return;
-    if (vis >= 0) { // left-to-right (Mark paid) keeps the original slide
-      item.style.width = '';
+    if (vis >= 0 && !row.classList.contains('sw2c-track')) { // left-to-right (Mark paid) keeps the original slide
       item.style.transform = 'translateX(' + vis + 'px)';
       return;
     }
-    // right-to-left: narrow the item from the right so the left side (date) stays in place while the tiles are revealed
+    // right-to-left: clip the item from the right (no width/layout change) so the left side (date) stays in place while the tiles are revealed
     item.style.transform = '';
-    var reveal = Math.min(-vis, row.offsetWidth || 320);
-    item.style.width = 'calc(100% - ' + reveal + 'px)';
+    if (!row.classList.contains('sw2c-track')) sw2cPrepare(row);
+    var reveal = vis < 0 ? Math.min(-vis, row._sw2cW || 320) : 0;
+    row.style.setProperty('--sw2c-r', reveal.toFixed(1) + 'px');
+    row.style.setProperty('--sw2c-p', Math.max(0, Math.min(1, reveal / SW2C_OPEN)).toFixed(3));
   }
   // OT slip straight into the built-in Page 32 viewer (never a new window, never print).
   function otSlipOpenInApp(e, type) {
