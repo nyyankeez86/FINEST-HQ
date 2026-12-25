@@ -2795,6 +2795,14 @@ html[data-theme="dark"] .item.otitem.ot2c .ot2c-l2.open,html[data-theme="dark"] 
 html[data-theme="dark"] .item.otitem.ot2c .ot2c-pay .pc{color:#34d399}
 html[data-theme="dark"] .item.otitem.ot2c .ot2c-pay .pt{color:#c4b5fd}
 html[data-theme="dark"] .item.otitem.ot2c .ot2c-pay .psep{color:#9aa8bc}
+/* FHA-278: 7b Day Summary overtime line 2 shows the calculated payout / comp time (same calculation and colors as 2c) directly before the Pay date. */
+#sumOT .sdmeta2 .ot7b-pay{font-weight:700 !important}
+#sumOT .sdmeta2 .ot7b-pay.pc{color:#047857}
+#sumOT .sdmeta2 .ot7b-pay.pt{color:#5b21b6}
+#sumOT .sdmeta2 .nw{white-space:nowrap}
+#sumOT .sdmeta2.ot7b-haspay{white-space:normal !important;overflow:visible !important;text-overflow:clip !important;line-height:1.35}
+html[data-theme="dark"] #sumOT .sdmeta2 .ot7b-pay.pc{color:#34d399}
+html[data-theme="dark"] #sumOT .sdmeta2 .ot7b-pay.pt{color:#c4b5fd}
 /* FHA-250: Overtime / Paid Detail Analysis dark mode. The old dark rules keyed on body.dark / html.dark, which the app never sets (it sets html[data-theme="dark"]), so dark text sat on dark cards. */
 html[data-theme="dark"] .otanmodal{background:#0f1a2b;color:#e6ecf5}
 html[data-theme="dark"] .otanmodal .card{background:#1a2436;border-color:#2b3a52;color:#e6ecf5}
@@ -11937,7 +11945,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   var T = E.today(), tp = E.parts(T);
   // (FHA-271 annual vacation accrual runs after startup, once VAC_ACCRUAL_FIRST_YEAR is initialized; see vacAccrualAutoRefresh below)
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-d158333ef542'; }
+  function buildTag() { return 'Build r180 · patrol-9e9d2a166d7b'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, otCatOpen: false, payOpen: {}, calPeek: null, calPeekPicker: false, calSpan: (function () { try { return localStorage.getItem('patrolSchedule.calSpan') === 'year' ? 'year' : 'month'; } catch (e) { return 'month'; } })(), calViewMenu: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -14283,6 +14291,23 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (tvHtml && otParts.length) html = '<span class="pline">' + otParts.join('<span class="psep"> · </span>') + '</span><span class="pline">' + tvHtml + '</span>';
     else html = parts.join('<span class="psep"> · </span>');
     return '<small class="ot2c-pay">' + html + '</small>';
+  }
+  // FHA-278: same payout / comp-time parts as the 2c subtitle, laid out inline on 7b line 2 right before the Pay date.
+  // Cash dollars are left out when no rate is known; comp time still shows.
+  function ot7bPayInlineHtml(e) {
+    var r; try { r = entryPay(e); } catch (x) { r = null; }
+    if (!r) return '';
+    var rateOk = (+r.rate || 0) > 0;
+    var parts = [];
+    if ((r.cashHours || 0) > 1e-9 && rateOk) parts.push('<b class="ot7b-pay pc nw">' + money(r.otPay || 0) + '</b>');
+    if ((r.compHours || 0) > 1e-9) parts.push('<b class="ot7b-pay pt nw">+' + E.fmtHM(Math.round(r.otCompMinutes || 0)) + ' time</b>');
+    var tv = r.travel && !r.travel.ineligible && r.travel.minutes ? r.travel : null;
+    if (tv) {
+      if (tv.comp === 'time') parts.push('<b class="ot7b-pay pt nw">+' + E.fmtHM(Math.round(tv.compMinutes || 0)) + ' travel</b>');
+      else if ((+tv.rate || 0) > 0) parts.push('<b class="ot7b-pay pc nw">+' + money(tv.pay || 0) + ' travel</b>');
+    }
+    if (!parts.length) return '';
+    return parts.join(' &middot; ') + ' &middot; ';
   }
   function otRow(e, opts) {
     opts = opts || {};
@@ -28033,10 +28058,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var metaLbl = tvOnly ? (E.fmtHM(tvR.minutes) + (tvR.comp === 'time' ? ' (T)' : ' ($)')) : otWorkedLabel(s.cashHours, s.timeHours);
     var cashyPay = tvOnly ? tvR.comp !== 'time' : cashy;
     if (tvOnly) expD = cashyPay ? pe : p0;
+    var pay7b = ot7bPayInlineHtml(e); // FHA-278
     return '<div class="sdotblk' + (tvOnly ? ' sdtravelonly' : '') + '" data-id="' + id + '"><div class="swrow ot7brow" data-swipe="ot" data-id="' + id + '"><button type="button" class="item otitem sdot" data-act="otEdit" data-id="' + id + '">' +
       '<div class="sdmain"><div class="sdottop"><span class="sdlbl">' + topLbl + '</span>' + ((reason || cl) ? '<span class="sdtitle sdcat">' + esc(reason || cl) + '</span>' : '') +
       (cl && reason && cl.toLowerCase() !== reason.toLowerCase() ? ' <span class="chip otchip otcatchip sdcatchip">' + esc(cl) + '</span>' : '') + badge + '</div>' +
-      '<div class="sdmeta sdmeta2">' + metaLbl + ' &middot; Pay ' + fmt(expD) + (cashyPay && pe !== p0 ? ' <b class="carrytag">carried from ' + fmt(p0, 'md') + '</b>' : '') + '</div></div>' +
+      '<div class="sdmeta sdmeta2' + (pay7b ? ' ot7b-haspay' : '') + '">' + metaLbl + ' &middot; ' + pay7b + '<span class="nw">Pay ' + fmt(expD) + '</span>' + (cashyPay && pe !== p0 ? ' <b class="carrytag">carried from ' + fmt(p0, 'md') + '</b>' : '') + '</div></div>' +
       '</button></div>' +
       '<div class="sd7bslip"><div class="ot7b-split" role="group" aria-label="Generate slip"><button type="button" class="ot7b-main" data-act="ot7bGen" data-id="' + id + '" data-slip="' + t + '">Generate ' + OT7B_SHORT[t] + ' Slip</button>' +
       '<button type="button" class="ot7b-arrow" data-act="ot7bMenu" data-id="' + id + '" aria-haspopup="menu" aria-expanded="false" aria-label="Choose slip type">&#9662;</button></div></div></div>';
