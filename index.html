@@ -10201,17 +10201,24 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
   // r193: OT Category drives the monthly caps and the per-category totals (2h, glance). The key is the
   // category's code-style id ('Investigative' -> 'c:investigative'), the same id a matching saved OT code
-  // and existing caps already use. Entries with no OT Category (saved before r193, or left on None) fall
-  // back to their OT Reason id, exactly as before, so older months keep their totals and caps.
+  // and existing caps already use.
+  // FHA-281: entries with no OT Category (blank, missing, or literally "Uncategorized") are keyed as their own
+  // 'c:uncategorized' bucket, so they show as Uncategorized in 2h / 1c and count toward an Uncategorized category cap.
+  // They no longer borrow their OT Reason id (which used to file them under a category they were never labeled with).
+  // The overall monthly cap has always counted every cash entry, Uncategorized included.
+  var OT_UNCAT_KEY = 'c:uncategorized';
   function otCategoryKey(label) {
     var s = String(label == null ? '' : label).replace(/\s+/g, ' ').trim();
     return s ? (otCustomId(s) || '') : '';
   }
   function otCapKeyOf(entry) {
-    var c = entry && typeof entry.otCategory === 'string' ? otCategoryKey(entry.otCategory) : '';
-    if (c) return c;
-    return String((entry && entry.type) || '') || 'other';
+    var raw = entry && typeof entry.otCategory === 'string' ? entry.otCategory.replace(/\s+/g, ' ').trim() : '';
+    var c = raw && raw.toLowerCase() !== 'uncategorized' ? otCategoryKey(raw) : '';
+    return c || OT_UNCAT_KEY;
   }
+  function otCapIsUncatKey(id) { return id === OT_UNCAT_KEY || id === 'other'; }
+  // FHA-281: a legacy 'other' cap row and the Uncategorized bucket are the same category.
+  function otCapSameKey(a, b) { return a === b || (otCapIsUncatKey(a) && otCapIsUncatKey(b)); }
   // Labels for cap/total rows: the user's OT Categories first, then saved OT codes (legacy rows).
   function otCapGroups(storedCodes, categories) {
     var out = [], seen = {};
@@ -10221,6 +10228,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       seen[id] = 1; out.push({ id: id, label: c.replace(/\s+/g, ' ').trim(), category: true });
     });
     otCodeList(storedCodes).forEach(function (c) { if (seen[c.id]) return; seen[c.id] = 1; out.push(c); });
+    if (!seen[OT_UNCAT_KEY]) { seen[OT_UNCAT_KEY] = 1; out.push({ id: OT_UNCAT_KEY, label: 'Uncategorized', custom: true }); } // FHA-281
     return out;
   }
   var OT_GLANCE_MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -10230,11 +10238,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       if (!e || monthKeyOfOt(e) !== monthKey) return;
       var s = otEntryCashTime(e);
       var raw = otCapKeyOf(e);
-      var other = !raw || raw === 'other';
-      var id = other ? 'other' : raw;
-      var t = other ? { label: 'Other' } : otTypeOf(id, storedCodes);
-      var label = (t && t.label) ? t.label : 'Other';
-      if (!label || label === 'Overtime' && other) label = 'Other';
+      var other = !raw || otCapIsUncatKey(raw);
+      var id = other ? OT_UNCAT_KEY : raw;
+      var t = other ? { label: 'Uncategorized' } : otTypeOf(id, storedCodes);
+      var label = (t && t.label) ? t.label : 'Uncategorized';
+      if (!label || label === 'Overtime' && other) label = 'Uncategorized';
       if (!map[id]) map[id] = { id: id, label: label, cashHours: 0, timeHours: 0 };
       map[id].cashHours += s.cashHours;
       map[id].timeHours += s.timeHours;
@@ -10246,8 +10254,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       rows.push({ id: r.id, label: r.label, cashHours: Math.round(r.cashHours * 1e6) / 1e6, timeHours: Math.round(r.timeHours * 1e6) / 1e6, totalHours: Math.round((r.cashHours + r.timeHours) * 1e6) / 1e6 });
     });
     rows.sort(function (a, b) {
-      if (a.id === 'other' && b.id !== 'other') return 1;
-      if (b.id === 'other' && a.id !== 'other') return -1;
+      if (otCapIsUncatKey(a.id) && !otCapIsUncatKey(b.id)) return 1;
+      if (otCapIsUncatKey(b.id) && !otCapIsUncatKey(a.id)) return -1;
       return String(a.label).localeCompare(String(b.label), 'en', { sensitivity: 'base' });
     });
     var parts = String(monthKey || '').split('-');
@@ -10426,7 +10434,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var rows = [];
     Object.keys(caps.byType).forEach(function (id) {
       var t = otTypeOf(id, storedCodes);
-      rows.push(line(id, t.label, caps.byType[id], usedType[id] || 0));
+      var used = usedType[id] || 0, label = t.label;
+      if (otCapIsUncatKey(id)) { // FHA-281: an Uncategorized cap (or a legacy 'other' cap) counts every Uncategorized cash entry
+        used = (usedType[OT_UNCAT_KEY] || 0) + (usedType.other || 0);
+        label = 'Uncategorized';
+      }
+      rows.push(line(id, label, caps.byType[id], used));
     });
     rows.sort(function (a, b) { return String(a.label).localeCompare(String(b.label), 'en', { sensitivity: 'base' }); });
     return { month: monthKey, rows: rows, overall: caps.overall ? line('overall', 'Cash OT', caps.overall, usedAll) : null, usedAll: Math.round(usedAll * 100) / 100, hasCaps: otCapMonthHasCaps(caps) };
@@ -10448,7 +10461,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }
     for (i = 0; i < usage.rows.length; i++) {
       row = usage.rows[i];
-      addProj(row, row.id === typeId ? add : 0);
+      addProj(row, otCapSameKey(row.id, typeId) ? add : 0);
     }
     addProj(usage.overall, add);
     var exec = !!(newEntry && (newEntry.execApproved === true || newEntry.execApproved === '1' || newEntry.execApproved === 1));
@@ -10488,7 +10501,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var typeId = otCapKeyOf(newEntry);
     var cands = [];
     (usage.rows || []).forEach(function (row) {
-      if (row.id === typeId && row.cap != null) cands.push(row);
+      if (otCapSameKey(row.id, typeId) && row.cap != null) cands.push(row);
     });
     if (usage.overall && usage.overall.cap != null) {
       var ov = usage.overall;
@@ -11845,7 +11858,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     travelEligible: travelEligible, travelSuggest: travelSuggest, travelMinutes: travelMinutes, cleanTravel: cleanTravel, travelPay: travelPay, precinctAt: precinctAt, precinctForAddress: precinctForAddress, inNycBox: inNycBox,
     finishTimeInput: finishTimeInput, otEntryPayBase: otEntryPayBase,
     cleanFuelFilter: cleanFuelFilter, visibleFuelFilter: visibleFuelFilter, effectiveFuelFilter: effectiveFuelFilter, fuelMatches: fuelMatches, fuelRmpIncompatible: fuelRmpIncompatible, haversineMiles: haversineMiles, nearestFuel: nearestFuel, FUEL_RMP_NOTE: FUEL_RMP_NOTE, FUEL_SOURCE_NOTE: FUEL_SOURCE_NOTE, FUEL_TYPES: FUEL_TYPES, pointInGeom: pointInGeom, firstContaining: firstContaining, nearestStation: nearestStation, coverAt: coverAt,
-    otTypeOf: otTypeOf, otStamp: otStamp, otSyncItems: otSyncItems, otTypeCarry: otTypeCarry, otCapMonthForScope: otCapMonthForScope, shiftMonth: shiftMonth, builtinOtTypes: builtinOtTypes, otCustomId: otCustomId, isBuiltinOtId: isBuiltinOtId, cleanOtCode: cleanOtCode, otCodeList: otCodeList, otTypes: otTypes, rememberOtCode: rememberOtCode, renameOtCode: renameOtCode, deleteOtCode: deleteOtCode, resolveOtType: resolveOtType, monthKeyOfOt: monthKeyOfOt, otEntryCashTime: otEntryCashTime, otGlanceMonthSummary: otGlanceMonthSummary, otTotalsByType: otTotalsByType, parseCapHours: parseCapHours, cleanOtCapLine: cleanOtCapLine, cleanOtCapMonth: cleanOtCapMonth, otCapMonthHasCaps: otCapMonthHasCaps, otCapsMap: otCapsMap, otCapsLegacyDefault: otCapsLegacyDefault, otCapsForMonth: otCapsForMonth, previousOtCapMonth: previousOtCapMonth, copyOtCaps: copyOtCaps, otCapPresets: otCapPresets, applyOtCapPreset: applyOtCapPreset, otCategoryKey: otCategoryKey, otCapKeyOf: otCapKeyOf, otCapGroups: otCapGroups, otHoursForCaps: otHoursForCaps, otCapUsage: otCapUsage, otCapCheck: otCapCheck, otCapRoundHours: otCapRoundHours, otCapFmtHours: otCapFmtHours, otCapSplitMessage: otCapSplitMessage, otCapSplitSuggest: otCapSplitSuggest,
+    otTypeOf: otTypeOf, otStamp: otStamp, otSyncItems: otSyncItems, otTypeCarry: otTypeCarry, otCapMonthForScope: otCapMonthForScope, shiftMonth: shiftMonth, builtinOtTypes: builtinOtTypes, otCustomId: otCustomId, isBuiltinOtId: isBuiltinOtId, cleanOtCode: cleanOtCode, otCodeList: otCodeList, otTypes: otTypes, rememberOtCode: rememberOtCode, renameOtCode: renameOtCode, deleteOtCode: deleteOtCode, resolveOtType: resolveOtType, monthKeyOfOt: monthKeyOfOt, otEntryCashTime: otEntryCashTime, otGlanceMonthSummary: otGlanceMonthSummary, otTotalsByType: otTotalsByType, parseCapHours: parseCapHours, cleanOtCapLine: cleanOtCapLine, cleanOtCapMonth: cleanOtCapMonth, otCapMonthHasCaps: otCapMonthHasCaps, otCapsMap: otCapsMap, otCapsLegacyDefault: otCapsLegacyDefault, otCapsForMonth: otCapsForMonth, previousOtCapMonth: previousOtCapMonth, copyOtCaps: copyOtCaps, otCapPresets: otCapPresets, applyOtCapPreset: applyOtCapPreset, otCategoryKey: otCategoryKey, otCapKeyOf: otCapKeyOf, otCapIsUncatKey: otCapIsUncatKey, otCapSameKey: otCapSameKey, otCapGroups: otCapGroups, otHoursForCaps: otHoursForCaps, otCapUsage: otCapUsage, otCapCheck: otCapCheck, otCapRoundHours: otCapRoundHours, otCapFmtHours: otCapFmtHours, otCapSplitMessage: otCapSplitMessage, otCapSplitSuggest: otCapSplitSuggest,
     slipMemberFields: slipMemberFields, slipRankOnSlip: slipRankOnSlip, slipOtSegments: slipOtSegments, slipAbsHM: slipAbsHM, dbBackClean: dbBackClean, dbBackBuild: dbBackBuild, DB_BACK_P2: DB_BACK_P2, hwyBackClean: hwyBackClean, hwyBackBuild: hwyBackBuild, longBackClean: longBackClean, longBackBuild: longBackBuild, HWY_P2: HWY_P2, LONG_L: LONG_L, JTTF_TOUR: JTTF_TOUR, otSlipBytes: otSlipBytes, otSlipFileName: otSlipFileName, SLIP_TYPES: SLIP_TYPES, SLIP_TYPE_LABELS: SLIP_TYPE_LABELS, SLIP_LAYOUTS: SLIP_LAYOUTS, slipOverlayOps: slipOverlayOps, pdfOverlayFirstPage: pdfOverlayFirstPage, shortSlipBytes: shortSlipBytes, shortSlipFileName: shortSlipFileName, dbSlipBytes: dbSlipBytes, dbSlipFileName: dbSlipFileName, slipMDY: slipMDY,
     pdfCalendarList: pdfCalendarList, pdfCalendarMonth: pdfCalendarMonth, pdfCalendarBytes: pdfCalendarBytes, pdfCalendarFileName: pdfCalendarFileName, pdfBuildDocument: pdfBuildDocument, pdfMonthContent: pdfMonthContent, pdfYearContent: pdfYearContent, pdfOtjLogoJpeg: pdfOtjLogoJpeg, pdfSlug: pdfSlug
   };
@@ -11999,7 +12012,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   var T = E.today(), tp = E.parts(T);
   // (FHA-271 annual vacation accrual runs after startup, once VAC_ACCRUAL_FIRST_YEAR is initialized; see vacAccrualAutoRefresh below)
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-46094fda0189'; }
+  function buildTag() { return 'Build r180 · patrol-b11e78a9152b'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, otCatOpen: false, payOpen: {}, calPeek: null, calPeekPicker: false, calSpan: (function () { try { return localStorage.getItem('patrolSchedule.calSpan') === 'year' ? 'year' : 'month'; } catch (e) { return 'month'; } })(), calViewMenu: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -12287,15 +12300,18 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var caps = E.otCapsForMonth(otCapsStored(), mk);
     var hasCaps = E.otCapMonthHasCaps(caps);
     var usage = hasCaps ? E.otCapUsage(mk, S.overtime, caps, codes) : { rows: [], overall: null };
-    var capBy = {}; (usage.rows || []).forEach(function (r) { capBy[r.id] = r; });
-    var filt = 'all', selC = otFilSelCats(); // FHA-245: 2h rows follow the 2f multi-select category filter
+    var capBy = {}; (usage.rows || []).forEach(function (r) { capBy[r.id === 'other' ? 'c:uncategorized' : r.id] = r; }); // FHA-281: legacy 'other' cap = Uncategorized
+    (usage.rows || []).forEach(function (r) { if (r.id === 'other') r.id = 'c:uncategorized'; });
+    var filt = 'all', selC = otFilSelCats().map(function (x) { return x === '__uncat__' ? 'c:uncategorized' : x; }); // FHA-245: 2h rows follow the 2f multi-select category filter; FHA-281: Uncategorized = c:uncategorized
     var rows = tot.rows.slice(), have = {};
+    rows.forEach(function (r) { if (r.id === 'other') r.id = 'c:uncategorized'; }); // FHA-281
     if (selC.length) rows = rows.filter(function (r) { return selC.indexOf(r.id) >= 0; });
     rows.forEach(function (r) { have[r.id] = 1; });
     (usage.rows || []).forEach(function (r) {
       if (have[r.id] || (selC.length && selC.indexOf(r.id) < 0)) return;
       rows.push({ id: r.id, label: r.label, cashHours: 0, timeHours: 0, pay: 0 });
     });
+    rows.forEach(function (r) { if (E.otCapIsUncatKey && E.otCapIsUncatKey(r.id)) r.label = 'Uncategorized'; }); // FHA-281
     rows.sort(function (a, b) { return String(a.label).localeCompare(String(b.label), 'en', { sensitivity: 'base' }); });
     // FHA-247: hidden categories leave the 2h list unless they have hours in this period or a cap this month (logged hours never disappear).
     var hidOut = 0;
@@ -12415,6 +12431,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var prev = E.previousOtCapMonth(otCapsStored(), monthKey);
     var ids = Object.keys(caps.byType || {});
     var unused = otCats().map(function (c) { return { id: E.otCategoryKey(c), label: c }; }).filter(function (t, i, a) { return t.id && !caps.byType[t.id] && a.findIndex(function (x) { return x.id === t.id; }) === i; });
+    if (!caps.byType['c:uncategorized'] && !caps.byType.other) unused.push({ id: 'c:uncategorized', label: 'Uncategorized' }); // FHA-281
     var body = '<form id="otCapForm" class="otcapform" data-sec="2k" data-month="' + esc(monthKey) + '" data-copied="' + esc(caps.copiedFrom || '') + '" onsubmit="return false">' +
       otCapMonthNavHtml(monthKey, true) +
       '<p class="muted" style="margin:10px 0;font-size:13px">Set a monthly hours cap per OT Category, and an optional overall cap. Hard caps block a new cash overtime entry that would go over unless you tick Approved by executive.</p>' +
@@ -12567,7 +12584,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (!(cashMin > 0)) return null;
     var usage = E.otCapUsage(mk, S.overtime, caps, otCapCodes(), entry.id);
     var typeId = E.otCapKeyOf(entry), cands = [];
-    (usage.rows || []).forEach(function (row) { if (row.id === typeId && row.cap != null) cands.push({ id: row.id, label: row.label, used: row.used, cap: row.cap, hard: !!row.hard, overall: false }); });
+    (usage.rows || []).forEach(function (row) { if (E.otCapSameKey(row.id, typeId) && row.cap != null) cands.push({ id: row.id, label: row.label, used: row.used, cap: row.cap, hard: !!row.hard, overall: false }); });
     if (usage.overall && usage.overall.cap != null) cands.push({ id: 'overall', label: usage.overall.label, used: usage.overall.used, cap: usage.overall.cap, hard: !!usage.overall.hard, overall: true });
     var exceeded = cands.filter(function (c) { return Math.round(c.used * 60) + cashMin > Math.round(c.cap * 60); });
     if (!exceeded.length) return null;
@@ -30066,7 +30083,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         typed = typed.slice(0, 40);
         id = E.otCategoryKey(typed);
         if (!id) return toast('Enter a category');
-        label = otCatRemember(typed);
+        label = id === 'c:uncategorized' ? 'Uncategorized' : otCatRemember(typed); // FHA-281
       } else if (sel && sel.value) {
         id = sel.value; label = otCapLabel(id);
       } else return toast('Pick a saved category or type a new one');
