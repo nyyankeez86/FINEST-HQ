@@ -2542,6 +2542,7 @@ html[data-theme="dark"] .vacbank-amt input{background:var(--card);color:var(--in
 .lbps-l{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
 .lbps-sel,.lbps-date{display:block;width:100%;min-height:44px;font-size:16px;padding:8px 10px;border-radius:10px;box-sizing:border-box}
 .lbps-date{margin-top:8px}
+.lbps-date[hidden]{display:none} /* FHA-280: keep 9w Other date input hidden unless Other date is chosen */
 .lbps-note{font-size:12.5px;line-height:1.35;margin-top:6px;color:var(--muted)}
 .lbps-hint{font-size:12.5px;line-height:1.35;margin-top:6px;font-weight:600}
 .lbps-cap{font-size:13.5px;font-weight:700;line-height:1.35}
@@ -11958,7 +11959,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   var T = E.today(), tp = E.parts(T);
   // (FHA-271 annual vacation accrual runs after startup, once VAC_ACCRUAL_FIRST_YEAR is initialized; see vacAccrualAutoRefresh below)
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-test-9e9d2a166d7b'; }
+  function buildTag() { return 'Build r180 · patrol-test-d3be6e64476d'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, otCatOpen: false, payOpen: {}, calPeek: null, calPeekPicker: false, calSpan: (function () { try { return localStorage.getItem('patrolSchedule.calSpan') === 'year' ? 'year' : 'month'; } catch (e) { return 'month'; } })(), calViewMenu: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
