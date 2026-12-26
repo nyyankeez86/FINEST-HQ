@@ -2615,7 +2615,7 @@ html[data-theme="dark"] .capdlg .capacts .capcancel{color:#e2e8f0}
 html[data-theme="dark"] #capApplied{background:#052e22;border-color:#059669;color:#6ee7b7}
 
 /* FHA-283: Page 51 Update available pop-up (native iOS / Android app only) */
-.updwrap{position:fixed;inset:0;z-index:100020;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px;padding-top:calc(16px + env(safe-area-inset-top,0px));padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+.updwrap{position:fixed;inset:0;z-index:2147483000;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px;padding-top:calc(16px + env(safe-area-inset-top,0px));padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
 .upddlg{position:relative;background:#fff;color:#0f172a;border-radius:18px;width:100%;max-width:358px;max-height:calc(100dvh - 32px);overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.38);border-top:5px solid #1d4ed8}
 .upddlg .updhd{display:flex;align-items:center;gap:10px;padding:16px 16px 4px}
 .upddlg .updico{flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:#dbeafe;border:1.5px solid #3b82f6;display:flex;align-items:center;justify-content:center;color:#1e40af}
@@ -2649,6 +2649,21 @@ html[data-theme="dark"] .upddlg .updnoteslbl{color:#cbd5e1}
 html[data-theme="dark"] .upddlg .updnotes{color:#e2e8f0}
 html[data-theme="dark"] .upddlg .updacts .btn.primary{background:#2563eb;border-color:#2563eb;color:#fff}
 html[data-theme="dark"] .upddlg .updacts .updlater{color:#e2e8f0}
+/* FHA-291: 9x Check for updates (Settings, beside 9z App version) */
+.settings-build.updchk-card{flex-direction:column;align-items:stretch;gap:8px}
+.updchk-card .updchk-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.updchk-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;position:relative;padding-top:8px;border-top:1px solid rgba(255,255,255,.22)}
+.updchk-row{flex-direction:column;align-items:stretch}
+.updchk-row .updchk-ver{font-size:14px;font-weight:700;color:#fff;font-variant-numeric:tabular-nums;min-width:0;white-space:nowrap}
+.updchk-row .updchk-ver:empty{display:none}
+.updchk-btn{flex:0 0 auto;margin-left:auto;min-height:40px;padding:7px 14px;border-radius:10px;border:1.5px solid #fff;background:#fff;color:#0b1f3a;font:inherit;font-size:14px;font-weight:800;cursor:pointer;white-space:nowrap}
+.updchk-btn[disabled]{opacity:.85;cursor:default}
+.updchk-status{font-size:13.5px;font-weight:700;line-height:1.35;color:#fff;overflow-wrap:anywhere}
+.updchk-status:empty{display:none}
+.updchk-status.bad{color:#fde68a}
+html[data-theme="dark"] .updchk-btn{background:#f8fafc;border-color:#f8fafc;color:#0b1f3a}
+html[data-theme="dark"] .updchk-status{color:#f8fafc}
+html[data-theme="dark"] .updchk-status.bad{color:#fde68a}
 </style>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <style id="r211-local-css">
@@ -12233,7 +12248,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   var T = E.today(), tp = E.parts(T);
   // (FHA-271 annual vacation accrual runs after startup, once VAC_ACCRUAL_FIRST_YEAR is initialized; see vacAccrualAutoRefresh below)
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-67ed97a782fa'; }
+  function buildTag() { return 'Build r180 · patrol-051bf5bb843d'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, otCatOpen: false, payOpen: {}, calPeek: null, calPeekPicker: false, calSpan: (function () { try { return localStorage.getItem('patrolSchedule.calSpan') === 'year' ? 'year' : 'month'; } catch (e) { return 'month'; } })(), calViewMenu: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -28805,7 +28820,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '<div class="field"><label for="stMult">OT multiplier</label><input id="stMult" type="number" inputmode="decimal" min="1" step="0.05" value="' + esc(s.multiplier) + '"><div class="hint">Only used with your own rate.</div></div></div>' +
       pedSummaryHtml() +
       '</div><div class="stpart" data-part="more"' + stHid('more') + '>' +
-      '<div class="settings-build" id="settingsBuildTop" data-sec="9z"><span class="sb-l">App version</span><b class="sb-v">' + esc(buildTag()) + '</b></div>' +
+      '<div class="settings-build updchk-card" id="settingsBuildTop" data-sec="9z"><div class="updchk-top"><span class="sb-l">App version</span><b class="sb-v">' + esc(buildTag()) + '</b></div><div class="updchk-row" data-sec="9x"><span class="updchk-ver" id="updChkVer"></span><button type="button" class="updchk-btn" id="updChkBtn">Check for updates</button></div><div class="updchk-status" id="updChkStatus" role="status" aria-live="polite"></div></div>' +
       otSlipSettingsHtml() +
       '<h3 style="margin-top:20px" data-sec="9o">Default navigation app</h3>' +
       '<div class="muted" style="font-size:13px;margin-bottom:8px">Used when you tap a navigate button. Saved to your account when you\'re signed in. You can still pick a different app for one trip.</div>' +
@@ -34162,10 +34177,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   'use strict';
   var URL_JSON = 'https://nyyankeez86.github.io/FINEST-HQ/version.json';
   var DISMISS_KEY = 'patrolSchedule.dismissedUpdateBuild';
-  var THROTTLE_MS = 30 * 60 * 1000, TIMEOUT_MS = 6000;
+  var THROTTLE_MS = 5 * 60 * 1000, TIMEOUT_MS = 6000; // FHA-291: 5 minute resume throttle
   var IOS_FALLBACK = 'itms-beta://';
   var ANDROID_FALLBACK = 'https://play.google.com/store/apps/details?id=com.onthejobapps.app';
-  var lastCheck = 0, inFlight = false, current = null;
+  var lastCheck = 0, inFlight = false, current = null, lastResult = null, chain = Promise.resolve();
 
   function cap() { return window.Capacitor || null; }
   function isNative() { var c = cap(); try { return !!(c && typeof c.isNativePlatform === 'function' && c.isNativePlatform()); } catch (e) { return false; } }
@@ -34270,45 +34285,73 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var b = document.getElementById('updOpen'); if (b) try { b.focus({ preventScroll: true }); } catch (x) {}
   }
 
-  function check(force) {
-    if (!isNative()) return;
+  function res(status, extra) {
+    var o = { status: status, installedVersion: '', installedBuild: null, latestVersion: '', latestBuild: null, payload: null };
+    if (extra) for (var k in extra) if (Object.prototype.hasOwnProperty.call(extra, k)) o[k] = extra[k];
+    lastResult = o;
+    try { window.__otjVersionCheck.lastResult = o; } catch (e) {}
+    return o;
+  }
+
+  function doCheck(force, opts) {
+    var manual = !!(opts && opts.manual);
+    if (!isNative()) return Promise.resolve(res('not-native'));
     var plat = platform();
-    if (plat !== 'ios' && plat !== 'android') return;
-    var P = appPlugin(); if (!P) return;
+    if (plat !== 'ios' && plat !== 'android') return Promise.resolve(res('not-native'));
+    var P = appPlugin();
+    if (!P) return Promise.resolve(res('error', { reason: 'app-info' }));
     var now = Date.now();
-    if (!force && lastCheck && now - lastCheck < THROTTLE_MS) return;
-    if (inFlight) return;
-    inFlight = true; lastCheck = now;
+    if (!force && !manual && lastCheck && now - lastCheck < THROTTLE_MS) return Promise.resolve(res('throttled'));
     var infoP;
-    try { infoP = Promise.resolve(P.getInfo()); } catch (e) { inFlight = false; return; }
-    infoP.then(function (info) {
+    try { infoP = Promise.resolve(P.getInfo()); } catch (e) { infoP = Promise.reject(e); }
+    return infoP.then(function (info) {
       var installed = num(info && info.build);
-      if (!isFinite(installed)) return null;
+      var base = { installedBuild: isFinite(installed) ? installed : null, installedVersion: info && info.version ? String(info.version) : '' };
+      if (!isFinite(installed)) return res('error', Object.assign({ reason: 'app-info' }, base));
       return fetchJson().then(function (j) {
-        if (!j || typeof j !== 'object') return;
+        if (!j || typeof j !== 'object') {
+          var off = false; try { off = navigator.onLine === false; } catch (e) {}
+          return res(off ? 'offline' : 'offline', Object.assign({ reason: 'fetch' }, base));
+        }
+        // FHA-291: only a successful version.json fetch starts the resume throttle.
+        lastCheck = Date.now();
         var entry = j[plat];
-        if (!entry || typeof entry !== 'object') return;
+        if (!entry || typeof entry !== 'object') return res('error', Object.assign({ reason: 'no-platform-entry' }, base));
         var latest = num(entry.latestBuild);
-        if (!isFinite(latest) || !(installed < latest)) {
+        base.latestBuild = isFinite(latest) ? latest : null;
+        base.latestVersion = entry.version ? String(entry.version) : '';
+        if (!isFinite(latest)) return res('error', Object.assign({ reason: 'bad-latest' }, base));
+        if (!(installed < latest)) {
           if (document.getElementById('updWrap')) close(false);
-          return;
+          return res('current', base);
         }
         var minB = num(entry.minBuild); if (!isFinite(minB)) minB = 0;
         var required = installed < minB;
-        if (!required) {
-          var d = num(dismissed()[plat]);
-          if (isFinite(d) && d >= latest) return;
-        }
         var url = typeof entry.url === 'string' && /^(https:\/\/|itms-beta:|itms-apps:)/i.test(entry.url) ? entry.url : (plat === 'ios' ? IOS_FALLBACK : ANDROID_FALLBACK);
         var payload = {
           platform: plat, installedBuild: installed, latestBuild: latest, required: required, url: url,
-          installedVersion: info && info.version ? String(info.version) : '',
-          latestVersion: entry.version ? String(entry.version) : '',
+          installedVersion: base.installedVersion,
+          latestVersion: base.latestVersion,
           notes: typeof entry.notes === 'string' ? entry.notes : ''
         };
-        whenSplashGone(function () { if (isNative()) show(payload); });
+        base.payload = payload;
+        if (!required && !manual) {
+          var d = num(dismissed()[plat]);
+          if (isFinite(d) && d >= latest) return res('update', Object.assign({ dismissed: true }, base));
+        }
+        if (manual) { if (isNative()) show(payload); }
+        else whenSplashGone(function () { if (isNative()) show(payload); });
+        return res('update', base);
       });
-    }).catch(function () {}).then(function () { inFlight = false; });
+    }, function () { return res('error', { reason: 'app-info' }); });
+  }
+
+  function check(force, opts) {
+    // Serialize checks so a manual tap during an automatic check still runs afterwards.
+    var run = function () { inFlight = true; return doCheck(force, opts).then(function (r) { inFlight = false; return r; }, function () { inFlight = false; return res('error', { reason: 'exception' }); }); };
+    var p = chain.then(run, run);
+    chain = p.then(function () {}, function () {});
+    return p;
   }
 
   function start() {
@@ -34323,7 +34366,65 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     window.addEventListener('pageshow', function () { check(false); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
-  window.__otjVersionCheck = { check: check };
+  /* FHA-291: 9x manual "Check for updates" beside 9z App version in Settings. */
+  function nativeNow() { var p = platform(); return isNative() && (p === 'ios' || p === 'android'); }
+  function fmtVer(v, b) { return (v ? 'v' + v + ' ' : '') + '(build ' + b + ')'; }
+  function setStatus(msg, bad) {
+    var el = document.getElementById('updChkStatus'); if (!el) return;
+    el.textContent = msg || '';
+    el.classList.toggle('bad', !!bad);
+  }
+  function fillInstalled() {
+    var el = document.getElementById('updChkVer'); if (!el || !nativeNow()) return;
+    var P = appPlugin(); if (!P) return;
+    var ip; try { ip = Promise.resolve(P.getInfo()); } catch (e) { return; }
+    ip.then(function (info) {
+      var e2 = document.getElementById('updChkVer'); if (!e2 || !info) return;
+      var b = num(info.build);
+      var platLbl = platform() === 'ios' ? 'Apple (iOS) ' : platform() === 'android' ? 'Google (Android) ' : '';
+      e2.textContent = platLbl + fmtVer(info.version ? String(info.version) : '', isFinite(b) ? b : String(info.build || ''));
+    }, function () {});
+  }
+  function manualCheck(btn) {
+    if (btn.disabled) return;
+    var label = btn.textContent;
+    btn.disabled = true; btn.textContent = 'Checking\u2026';
+    setStatus('', false);
+    var restore = function () { var b = document.getElementById('updChkBtn') || btn; b.disabled = false; b.textContent = label; };
+    if (!nativeNow()) {
+      var done = function () { setStatus('Web version \u2014 refreshes automatically when a new build is live', false); restore(); };
+      var rp = null;
+      try { if (navigator.serviceWorker && typeof navigator.serviceWorker.getRegistration === 'function') rp = navigator.serviceWorker.getRegistration(); } catch (e) {}
+      Promise.resolve(rp).then(function (reg) { if (reg && typeof reg.update === 'function') return reg.update(); }).then(done, done);
+      return;
+    }
+    check(true, { manual: true }).then(function (r) {
+      r = r || {};
+      if (r.status === 'update') {
+        setStatus('Update available \u2014 ' + fmtVer(r.latestVersion, r.latestBuild), false);
+      } else if (r.status === 'current') {
+        var v = r.latestVersion || r.installedVersion, b = r.latestBuild != null ? r.latestBuild : r.installedBuild;
+        setStatus('You\u2019re up to date \u2014 ' + fmtVer(v, b), false);
+      } else {
+        setStatus('Couldn\u2019t check for updates \u2014 check your connection and try again.', true);
+      }
+      restore();
+    }, function () { setStatus('Couldn\u2019t check for updates \u2014 check your connection and try again.', true); restore(); });
+  }
+  document.addEventListener('click', function (ev) {
+    var t = ev.target; var btn = t && t.closest ? t.closest('#updChkBtn') : null;
+    if (!btn) return;
+    ev.preventDefault();
+    manualCheck(btn);
+  });
+  // Fill the installed version whenever the Settings sheet renders 9x.
+  if (typeof MutationObserver === 'function') {
+    try {
+      new MutationObserver(function () { var el = document.getElementById('updChkVer'); if (el && !el.textContent) fillInstalled(); }).observe(document.documentElement, { childList: true, subtree: true });
+    } catch (e) {}
+  }
+
+  window.__otjVersionCheck = { check: check, lastResult: null, isNative: nativeNow, THROTTLE_MS: THROTTLE_MS };
 })();
 </script>
 </body>
