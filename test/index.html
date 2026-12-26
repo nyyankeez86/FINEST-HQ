@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1f3a">
 <script>
 (function(){
@@ -3219,6 +3219,7 @@ html[data-theme="dark"] .otcm-row.otcm-hidden .otcm-nm .s{color:#cbd5e1}
 .otcm-acts .btn.otcm-hidebtn.unhide{border-color:#1d4ed8;color:#1e3a8a;background:#eff6ff}
 html[data-theme="dark"] .otcm-acts .btn.otcm-hidebtn.unhide{background:#172554;border-color:#60a5fa;color:#dbeafe}
 .otcathide{margin:12px 0 10px}
+.otcm-embed27c .otcm-card{margin-top:0} /* FHA-297: shared 27c at the bottom of 2k */
 .otcathide-note{font-size:12px;line-height:1.35;color:var(--muted);margin:0 0 6px}
 html[data-theme="dark"] .otcathide-note{color:#cbd5e1}
 .ochidnote{font-size:12px;line-height:1.35;color:#475569;margin:6px 2px 2px}
@@ -3613,6 +3614,28 @@ html[data-theme="dark"] #qiblaWrap button.qb-enable{color:#0b1220}
 #qiblaWrap .qb-ask{display:flex;flex-wrap:wrap;gap:6px;padding:0 0 10px}
 #qiblaWrap .qb-ask a{display:inline-flex;align-items:center;min-height:32px;padding:0 10px;border-radius:9px;border:1px solid var(--line);background:var(--btn-bg,#fff);color:var(--qb-dir);font-size:12.5px;font-weight:800;text-decoration:none}
 @media (max-width:340px){#qiblaWrap .qb-row{gap:8px}#qiblaWrap .qb-deg{font-size:26px}}
+</style>
+<style id="fha294compactcss">
+/* Compact Page 53 sheet: the 53a compass keeps its size; the 53b results list is shorter and scrolls on its own, so the sheet covers about half the screen and the Map stays visible above it. */
+#qiblaWrap .qb-sheet{max-height:min(55dvh,470px);display:flex;flex-direction:column;overflow:hidden;padding:0 12px calc(10px + env(safe-area-inset-bottom, 0px))}
+#qiblaWrap .qb-bar{flex:0 0 auto;margin:0 -12px 8px;padding:6px 12px 7px}
+#qiblaWrap .qb-grab{margin:2px auto 7px}
+#qiblaWrap .qb-card{padding:8px 12px;margin-bottom:8px}
+#qiblaWrap .qb-card[data-sec="53a"]{flex:0 0 auto}
+#qiblaWrap .qb-card[data-sec="53b"]{flex:0 1 auto;min-height:0;display:flex;flex-direction:column;margin-bottom:0}
+#qiblaWrap .qb-ch{margin:0 0 4px}
+#qiblaWrap #qbList{max-height:126px;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
+#qiblaWrap .qb-mrow{padding:7px 0}
+#qiblaWrap .qb-loc{margin-top:6px}
+#qiblaWrap .qb-pill,#qiblaWrap button.qb-enable{margin-top:7px}
+</style>
+<style id="fha296css">
+/* FHA-296: iOS Safari / WKWebView auto-zooms the whole page when a focused text field is under 16px, and the zoom can stay stuck.
+   Every focusable text / numeric / date / select field in the app is at least 16px, so focusing one never zooms. Checkboxes, radios, ranges, hidden and button-type inputs are excluded. */
+input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="range"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="file"]):not([type="image"]):not([type="color"]),
+textarea,
+select,
+[contenteditable="true"],[contenteditable=""]{font-size:16px!important}
 </style>
 <style id="testBarOffset">:root{--safe-top:calc(env(safe-area-inset-top, 0px) + 4px) !important}
 html body{padding-top:4px}
@@ -12322,7 +12345,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   var T = E.today(), tp = E.parts(T);
   // (FHA-271 annual vacation accrual runs after startup, once VAC_ACCRUAL_FIRST_YEAR is initialized; see vacAccrualAutoRefresh below)
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-test-a3a20886cf10'; }
+  function buildTag() { return 'Build r180 · patrol-test-53c3799c720b'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, otCatOpen: false, payOpen: {}, calPeek: null, calPeekPicker: false, calSpan: (function () { try { return localStorage.getItem('patrolSchedule.calSpan') === 'year' ? 'year' : 'month'; } catch (e) { return 'month'; } })(), calViewMenu: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -16304,7 +16327,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     stopLocateMe({ silent: true });
     clearNearestMarkers();
     if (ui.tab !== 'map') clearNearestMode();
-    if (dirMap) { try { dirMap.remove(); } catch (e) {} }
+    if (dirMap) {
+      try { var mc = dirMap.getCenter(); if (mapOpenState.opened) mapOpenState.saved = { lat: mc.lat, lng: mc.lng, zoom: dirMap.getZoom() }; } catch (e) {}
+      try { dirMap.remove(); } catch (e) {}
+    }
     dirSectorLayer = null; dirSectorLabels = null; dirSectorPolys = {};
     dirMap = null; dirFuelLayer = null; dirPctLayer = null; dirWmLayer = null; dirWmMarkers = []; dirSearchMarker = null; dirCoverLayer = null; dirShieldLayer = null; dirShieldMarkers = []; dirEvLayer = null; dirEvAttrOn = false; dirNearestLayer = null;
   }
@@ -17860,6 +17886,57 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       function () {},
       { enableHighAccuracy: false, timeout: 12000, maximumAge: 60000 });
   }
+  // FHA-295: default Map location = current live location (never the command of assignment).
+  var mapOpenState = { opened: false, pending: false, done: false, userMoved: false, programmatic: false, saved: null };
+  function mapSetViewQuiet(map, ll, z) {
+    mapOpenState.programmatic = true;
+    try { map.setView(ll, z, { animate: false }); } finally { setTimeout(function () { mapOpenState.programmatic = false; }, 0); }
+  }
+  function mapMarkUserMoved() {
+    if (mapOpenState.programmatic) return;
+    mapOpenState.userMoved = true;
+    mapOpenState.pending = false;
+  }
+  function mapApplyOpeningView(map) {
+    if (!map) return;
+    var st = mapOpenState;
+    map.on('movestart zoomstart', function () { mapMarkUserMoved(); });
+    map.on('dragstart', function () { mapMarkUserMoved(); });
+    if (st.opened && st.saved) {
+      // Coming back to the Map tab: restore where the user left it; never re-apply the default over their view.
+      mapSetViewQuiet(map, [st.saved.lat, st.saved.lng], st.saved.zoom);
+      st.returnView = { lat: st.saved.lat, lng: st.saved.lng, zoom: st.saved.zoom };
+      if (st.pending && !st.userMoved) mapRequestDefaultLocation(map);
+      return;
+    }
+    if (st.opened) return;
+    st.opened = true;
+    if (String(ui.mapQ || '').trim()) { st.done = true; return; } // a search already decides the view (dirMapSearch below)
+    st.pending = true;
+    mapRequestDefaultLocation(map);
+  }
+  function mapRequestDefaultLocation(map) {
+    var st = mapOpenState;
+    var finish = function () { st.pending = false; st.done = true; };
+    if (!navigator.geolocation || !navigator.geolocation.getCurrentPosition) { finish(); return; }
+    var settle = function (lat, lon, acc) {
+      if (st.userMoved || !st.pending) return;
+      if (dirMap !== map || ui.tab !== 'map') return; // left the tab; the next open retries while still pending
+      if (String(ui.mapQ || '').trim() || dirSearchMarker || ui.mapFocusPct) { finish(); return; }
+      finish();
+      if (!isFinite(lat) || !isFinite(lon)) return;
+      dirLocateLast = { lat: lat, lon: lon, accuracy: acc };
+      paintLocateFix(lat, lon, acc);
+      mapSetViewQuiet(map, [lat, lon], 15);
+    };
+    try {
+      navigator.geolocation.getCurrentPosition(function (pos) {
+        if (!pos || !pos.coords) { finish(); return; }
+        settle(+pos.coords.latitude, +pos.coords.longitude, pos.coords.accuracy);
+      }, function () { finish(); /* denied / unavailable / timeout: stay on the NYC citywide view */ },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 });
+    } catch (e) { finish(); }
+  }
   function setupDirMap() {
     var el = document.getElementById('dirMap');
     if (!el) return;
@@ -17889,17 +17966,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     dirMap.fitBounds([[40.496, -74.26], [40.92, -73.7]], { animate: false });
     addPctWatermarks();
     addCommandShields();
-    if (mine) {
-      var mineCmd = E.commandById(commandIdFromPct(mine));
-      var mineLL = mineCmd && commandLL(mineCmd, commandSiteById(), geo);
-      if (!mineLL) {
-        var feats = (geo && geo.features) || [];
-        for (var i = 0; i < feats.length; i++) {
-          if (feats[i].properties && feats[i].properties.pct === mine) { mineLL = pctCentroid(feats[i]); break; }
-        }
-      }
-      if (mineLL) dirMap.setView(mineLL, 13, { animate: false });
-    }
+    // FHA-295: the Map opens on the user's current live location instead of their command of assignment.
+    // Until the GPS fix arrives (or if it is denied / unavailable / times out) the NYC citywide view above stays.
+    mapApplyOpeningView(dirMap);
     refreshSectorLayer();
     dirMap.on('zoomend moveend', updateSectorLabels);
     refreshFuelMarkers(); refreshHospitalMarkers();
@@ -17908,6 +17977,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     addNorthControl();
     if (nearestMode) { renderNearestPanel(); paintNearestMarkers(); }
     dirMapSearch(true);
+    // FHA-295: coming back to the Map tab restores the view the user left, even if the search bar still holds text they typed but never submitted.
+    if (mapOpenState.returnView) { var rv = mapOpenState.returnView; mapOpenState.returnView = null; mapSetViewQuiet(dirMap, [rv.lat, rv.lng], rv.zoom); }
     loadMapCoverData();
     setTimeout(function () { if (dirMap) dirMap.invalidateSize(); }, 80);
     setTimeout(function () { if (dirMap) dirMap.invalidateSize(); }, 300);
@@ -19819,6 +19890,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (prev.node) { sheetRoot.appendChild(prev.node); var sh = prev.node.querySelector('.sheet'); if (sh) sh.scrollTop = prev.scroll || 0; prev.node = null; }
     else if (prev.fn) { NAV.stack.push(prev); NAV.cur = { key: '' }; sheetRoot.innerHTML = '<div></div>'; prev.fn(); }
     if (OTCM && !document.getElementById('otcmCard')) { try { otcmSyncUnderlying(); } catch (e) {} OTCM = null; }
+    if (typeof otcmEmbedded === 'function' && otcmEmbedded()) { try { var embTop = (sheetRoot.querySelector('.sheet') || {}).scrollTop; document.getElementById('otCatHideList').outerHTML = otCatHideListHtml(); otCapSyncCatPickers(); var embSh = sheetRoot.querySelector('.sheet'); if (embSh && embTop != null) embSh.scrollTop = embTop; } catch (e) {} } // FHA-297
     syncNearestBtn();
     syncBodyScrollLock();
   }
@@ -26180,7 +26252,56 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '<div class="otcm-donebar" data-sec="27d"><button type="button" class="btn primary block otcm-done" data-act="otcmDone" id="otcmDone">Done</button></div>';
     return h;
   }
+  // FHA-297: the shared 27c editor is embedded at the bottom of the 2k OT guidelines sheet (replacing the old "Show or hide categories" list).
+  function otcmEmbedded() { var f = document.getElementById('otCapForm'); return !!(f && f.querySelector('#otCatHideList [data-sec="27c"]')); }
+  function otcmEnsureState() { if (!OTCM) OTCM = { sel: null, edit: '', msg: null, newKey: '' }; }
+  function otcmEmbedRefresh(focusId) {
+    var box = document.getElementById('otCatHideList'); if (!box) return;
+    var typed = document.getElementById('otcmAddIn'), tv = typed ? typed.value : '';
+    var sh = sheetRoot.querySelector('.sheet'), top = sh ? sh.scrollTop : 0;
+    box.outerHTML = otCatHideListHtml();
+    typed = document.getElementById('otcmAddIn'); if (typed && tv && focusId !== 'otcmAddIn') typed.value = tv;
+    if (sh) sh.scrollTop = top;
+    try { otCapSyncCatPickers(); } catch (e) {}
+    if (focusId) { var f = document.getElementById(focusId); if (f) { try { f.focus({ preventScroll: true }); } catch (e) { f.focus(); } if (f.select) try { f.select(); } catch (e) {} } }
+  }
+  // Keep the 2k "Add a category cap" saved-category picker in step with 27c (add / rename / delete), without touching unsaved cap edits.
+  function otCapSyncCatPickers() {
+    var form = document.getElementById('otCapForm'); if (!form) return;
+    var list = document.getElementById('otCapTypeList'), used = {};
+    if (list) Array.prototype.forEach.call(list.querySelectorAll('[data-cap-type]'), function (r) { var id = r.getAttribute('data-cap-type'); if (id) used[id] = 1; });
+    var unused = otCats().map(function (c) { return { id: E.otCategoryKey(c), label: c }; }).filter(function (t, i, a) { return t.id && !used[t.id] && a.findIndex(function (x) { return x.id === t.id; }) === i; });
+    if (!used['c:uncategorized'] && !used.other) unused.push({ id: 'c:uncategorized', label: 'Uncategorized' });
+    var field = document.getElementById('otCapAddField'); if (!field) return;
+    var sel = document.getElementById('otCapAddSel'), empty = document.getElementById('otCapAddEmpty');
+    if (unused.length) {
+      var html = '<option value="">Saved category&hellip;</option>' + unused.map(function (t) { return '<option value="' + esc(t.id) + '">' + esc(t.label) + '</option>'; }).join('');
+      if (sel) { var keep = sel.value; sel.innerHTML = html; sel.value = keep; if (sel.value !== keep) sel.value = ''; }
+      else {
+        var ns = document.createElement('select'); ns.id = 'otCapAddSel'; ns.setAttribute('aria-label', 'Saved OT categories'); ns.innerHTML = html;
+        if (empty) empty.replaceWith(ns); else { var anchor = field.querySelector('#otCapRecs'); if (anchor) field.insertBefore(ns, anchor); }
+      }
+    } else if (sel) {
+      var ne = document.createElement('div'); ne.className = 'empty'; ne.id = 'otCapAddEmpty'; ne.style.cssText = 'margin:0 0 8px'; ne.textContent = 'No saved OT categories yet. Tap a recommendation below or type a new category.';
+      sel.replaceWith(ne);
+    }
+  }
+  // Rename / delete in 27c: carry the change into the unsaved cap rows on the 2k form so Save guidelines cannot bring back the old key.
+  function otCapApplyCatRename(oldK, newK, label) {
+    var list = document.getElementById('otCapTypeList'); if (!list) return;
+    var row = list.querySelector('[data-cap-type="' + String(oldK).replace(/"/g, '') + '"]'); if (!row) return;
+    var clash = newK !== oldK ? list.querySelector('[data-cap-type="' + String(newK).replace(/"/g, '') + '"]') : null;
+    if (clash) { row.remove(); return; }
+    row.setAttribute('data-cap-type', newK);
+    var rm = row.querySelector('[data-act="otCapRemoveType"]'); if (rm) rm.setAttribute('data-id', newK);
+    var lab = row.querySelector('.field label'); if (lab) lab.textContent = label;
+  }
+  function otCapApplyCatDelete(k) {
+    var list = document.getElementById('otCapTypeList'); if (!list) return;
+    var row = list.querySelector('[data-cap-type="' + String(k).replace(/"/g, '') + '"]'); if (row) row.remove();
+  }
   function otcmRender(focusId) {
+    if (otcmEmbedded()) { otcmEnsureState(); otcmEmbedRefresh(focusId); return; }
     if (!OTCM || !document.getElementById('otcmCard')) return;
     var sh = sheetRoot.querySelector('.sheet'), top = sh ? sh.scrollTop : 0;
     otcmOpenSheet(true);
@@ -26220,6 +26341,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (typeof otCapFormUpdate === 'function') { try { otCapFormUpdate(); } catch (e) {} }
   }
   function otcmAdd(v) {
+    otcmEnsureState(); // FHA-297
     v = otcmClean(v);
     if (!v) { OTCM.msg = { k: 'err', text: 'Type a category name' }; otcmRender('otcmAddIn'); return; }
     if (otcmKey(v) === otcmKey('Uncategorized') || v.toLowerCase() === 'uncategorized') { OTCM.msg = { k: 'err', text: '\u201cUncategorized\u201d is always on and can\u2019t be added as a category.' }; otcmRender('otcmAddIn'); return; }
@@ -26240,6 +26362,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var i = document.getElementById('otcmAddIn'); if (i) i.value = '';
   }
   function otcmRenameSave() {
+    otcmEnsureState(); // FHA-297
     var i = document.getElementById('otcmEditIn'), oldK = OTCM.edit, old = otCats().filter(function (c) { return otcmKey(c) === oldK; })[0];
     if (!old) { OTCM.edit = ''; otcmRender(); return; }
     var v = otcmClean(i ? i.value : '');
@@ -26265,11 +26388,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     save();
     if (OTCM.sel && otcmKey(OTCM.sel) === oldK) OTCM.sel = v;
     if (OTCM.newKey === oldK) OTCM.newKey = nk;
+    try { otCapApplyCatRename(oldK, nk, v); } catch (e) {} // FHA-297
     OTCM.edit = ''; OTCM.msg = { k: 'ok', text: 'Renamed \u201c' + old + '\u201d to \u201c' + v + '\u201d.' };
     otcmSyncUnderlying(); render();
     otcmRender();
   }
   function otcmDelete(k) {
+    otcmEnsureState(); // FHA-297
     var c = otCats().filter(function (x) { return otcmKey(x) === k; })[0]; if (!c) return;
     var n = otcmCount(c), caps = otcmCapCount(c);
     confirmDlg({
@@ -26287,6 +26412,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         save();
         if (OTCM.sel && otcmKey(OTCM.sel) === k) OTCM.sel = '';
         if (OTCM.newKey === k) OTCM.newKey = '';
+        try { otCapApplyCatDelete(k); } catch (e) {} // FHA-297
         if (OTCM.edit === k) OTCM.edit = '';
         OTCM.msg = { k: 'ok', text: 'Deleted \u201c' + c + '\u201d.' + (n ? ' ' + otcmEntries(n) + ' moved to Uncategorized.' : '') };
         otcmSyncUnderlying(); render();
@@ -26296,6 +26422,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
   // FHA-247: Hide / Unhide from page 27
   function otcmToggleHide(k) {
+    if (!OTCM && otcmEmbedded()) otcmEnsureState(); // FHA-297
     if (!OTCM) return;
     var c = otCats().filter(function (x) { return otcmKey(x) === k; })[0]; if (!c) return;
     var hide = !otCatIsHidden(c);
@@ -26317,19 +26444,16 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (b) { try { b.focus({ preventScroll: true }); } catch (e) {} }
   }
   function otCatHideListHtml() {
-    var list = otcmList(), h = '<div class="otcm-card otcathide" id="otCatHideList" data-sec="2k"><div class="otcm-hd"><h4>Show or hide categories</h4><span class="cnt">' + list.length + ' saved</span></div>' +
-      '<p class="otcathide-note">Hidden categories stay on saved entries and their hours still count. They are left out of the 8n picker, the 2f filter and the 2h list unless used in the current period.</p>';
-    if (!list.length) h += '<div class="otcm-empty">No saved OT categories yet.</div>';
-    list.forEach(function (c) {
-      var k = otcmKey(c), hid = otCatIsHidden(c);
-      h += '<div class="otcm-row' + (hid ? ' otcm-hidden' : '') + '" data-key="' + esc(k) + '"' + (hid ? ' data-hidden="1"' : '') + '><div class="otcm-nm"><span class="n">' + esc(c) + (hid ? ' <span class="otcm-hbadge">Hidden</span>' : '') + '</span></div>' +
-        '<div class="otcm-acts"><button type="button" class="btn sm otcm-hidebtn' + (hid ? ' unhide' : '') + '" data-act="otCapHide" data-key="' + esc(k) + '" aria-pressed="' + (hid ? 'true' : 'false') + '" aria-label="' + (hid ? 'Unhide ' : 'Hide ') + esc(c) + '">' + (hid ? 'Unhide' : 'Hide') + '</button></div></div>';
-    });
-    h += '<div class="otcm-def"><div><span class="n">Uncategorized</span><span class="s">Default when no category is picked</span></div><span class="otcm-lock">Always on</span></div></div>';
-    return h;
+    // FHA-297: the bottom of the 2k OT guidelines sheet now shows the shared 27c "Your OT categories" editor (same state,
+    // renderer and handlers as Page 27), so add / rename / delete / hide / unhide work in place and stay synced with Page 27.
+    var st = OTCM || {}, h = otcmBodyHtml();
+    var di = h.indexOf('<div class="otcm-donebar"'); if (di >= 0) h = h.slice(0, di); // no Done bar here: the guidelines sheet keeps its own Save
+    return '<div class="otcathide otcm-embed27c" id="otCatHideList">' + h + '</div>';
   }
   document.addEventListener('keydown', function (ev) {
-    if (ev.key !== 'Enter' || !ev.target || !OTCM) return;
+    if (ev.key !== 'Enter' || !ev.target) return;
+    if (!OTCM && typeof otcmEmbedded === 'function' && otcmEmbedded()) otcmEnsureState(); // FHA-297
+    if (!OTCM) return;
     if (ev.target.id === 'otcmAddIn') { ev.preventDefault(); otcmAdd(ev.target.value); }
     else if (ev.target.id === 'otcmEditIn') { ev.preventDefault(); otcmRenameSave(); }
   });
@@ -31220,7 +31344,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     otcmOpen: function () { otcmOpenSheet(); },
     otcmAdd: function () { var i = document.getElementById('otcmAddIn'); otcmAdd(i ? i.value : ''); },
     otcmRec: function (t) { otcmAdd(t.dataset.cat); },
-    otcmRename: function (t) { OTCM.edit = t.dataset.key; OTCM.msg = null; otcmRender('otcmEditIn'); },
+    otcmRename: function (t) { otcmEnsureState(); OTCM.edit = t.dataset.key; OTCM.msg = null; otcmRender('otcmEditIn'); },
     otcmRenameSave: function () { otcmRenameSave(); },
     otcmRenameCancel: function () { OTCM.edit = ''; otcmRender(); },
     otcmDelete: function (t) { otcmDelete(t.dataset.key); },
@@ -32893,8 +33017,86 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var sc = inp.parentElement; while (sc && sc !== document.body && !/(auto|scroll)/.test(getComputedStyle(sc).overflowY)) sc = sc.parentElement;
     if (sc && sc !== document.body) sc.scrollTop += delta; else window.scrollBy(0, delta);
   }
+  // FHA-295: 4e live results while typing. Precincts / commands / highway units / fuel & EV sites that match the typed
+  // text are listed above the address suggestions. Listing them never moves the map; only a tap (or Enter/Search) does.
+  function mapPctDisplayName(n) {
+    n = +n;
+    if (n === 14) return 'Midtown South Precinct';
+    if (n === 18) return 'Midtown North Precinct';
+    if (n === 22) return 'Central Park Precinct';
+    return pctOrdinal(n) + ' Precinct';
+  }
+  function mapPctJumpLL(n) {
+    var geo = loadPctBounds(), feat = pctFeatByNum(n, geo), ll = feat && pctPole(feat);
+    if (!ll) {
+      var cmd = E.commandById(commandIdFromPct(n));
+      ll = cmd && commandLL(cmd, commandSiteById(), geo);
+    }
+    return ll || null;
+  }
+  function mapAllPctNums() {
+    var seen = {}, out = [];
+    (C.patrolBoroughs || []).forEach(function (b) { (b.pcts || []).forEach(function (n) { if (!seen[n]) { seen[n] = 1; out.push(+n); } }); });
+    return out.sort(function (a, b) { return a - b; });
+  }
+  function mapPlaceSuggestions(q) {
+    var s = String(q || '').trim(), out = [], seen = {};
+    if (!s || qbIsCode(s)) return out;
+    var add = function (value, label, lat, lon, pct) {
+      if (!value || lat == null || lon == null) return;
+      var k = String(value).toLowerCase(); if (seen[k]) return; seen[k] = 1;
+      out.push({ value: value, label: label || '', lat: +lat, lon: +lon, source: 'mapplace', nyc: true, mapPct: pct || null });
+    };
+    var pctItem = function (n) {
+      var ll = mapPctJumpLL(n); if (!ll) return;
+      var cmd = E.commandById(commandIdFromPct(n));
+      add(mapPctDisplayName(n), cmd && cmd.address ? cmd.address : 'Precinct', ll[0], ll[1], n);
+    };
+    var wordStart = function (t) { var h = String(t || '').toLowerCase(), i = h.indexOf(low); while (i >= 0) { if (i === 0 || !/[a-z0-9]/.test(h.charAt(i - 1))) return true; i = h.indexOf(low, i + 1); } return false; };
+    var low = s.toLowerCase();
+    var m = low.match(/^0*(\d{1,3})(?:st|nd|rd|th)?(?:\s+(?:pct|precinct|prec)\.?)?$/);
+    if (m) {
+      var typed = m[1], exact = parsePctQuery(s);
+      if (exact) pctItem(exact);
+      mapAllPctNums().forEach(function (n) {
+        if (out.length >= 6 || n === exact) return;
+        if (String(n).indexOf(typed) === 0) pctItem(n);
+      });
+      return out;
+    }
+    if (s.length < 2 || /^[\d\s#-]+$/.test(s)) return out;
+    // A street address (starts with a house number, e.g. "350 5th ave") lists addresses only, not commands whose street happens to share a word.
+    if (/^\d+[a-z]?\s+\S/i.test(s) && /\b(st|street|ave|avenue|rd|road|blvd|boulevard|pl|place|dr|drive|pkwy|parkway|ln|lane|ct|court|ter|terrace|hwy|highway|expy|expressway|broadway|concourse)\b\.?/i.test(s)) return out;
+    parsePctQuery(s) && pctItem(parsePctQuery(s)); // MTN / MTS / Central Park names
+    var hh = highwayMapHits(s);
+    (hh || []).forEach(function (h) { add(h.name, 'Highway', h.lat, h.lon); });
+    var geo = loadPctBounds(), sites = commandSiteById();
+    E.searchCommands(s, 0).filter(function (c) { return wordStart(c.name) || wordStart(c.aka) || wordStart(c.abbr); }).slice(0, 6).forEach(function (c) {
+      if (c.kind === 'pct') { var pn = E.pctNumFromId(c.id); if (pn) { pctItem(pn); return; } }
+      var ll = commandLL(c, sites, geo);
+      if (ll) add(c.name, c.address || '', ll[0], ll[1]);
+    });
+    fuelOrEvSearchHits(low).filter(function (f) { return wordStart(f.name) || wordStart(f.address); }).slice(0, 4).forEach(function (f) {
+      add(f.id === 'fuel-mtn' ? 'MTN Precinct' : f.id === 'fuel-mts' ? 'MTS Precinct' : f.name, f.address || '', f.lat, f.lon);
+    });
+    return out.slice(0, 6);
+  }
+  function mapMergePlaces(inp, items) {
+    if (!inp || inp.dataset.ac !== 'map' || ui.tab !== 'map') return items;
+    var places = mapPlaceSuggestions(inp.value);
+    if (!places.length) return items;
+    var keys = {}; places.forEach(function (p) { keys[String(p.value).toLowerCase()] = 1; });
+    return places.concat((items || []).filter(function (x) { return !keys[String(x.value || '').toLowerCase()]; })).slice(0, Math.max(C.geo.max, places.length));
+  }
+  function jumpMapPct(n) {
+    if (!dirMap || !n) return;
+    setPctFocus(n);
+    var ll = mapPctJumpLL(n);
+    if (ll) dirMap.setView(ll, 14);
+  }
   function acQuery(inp) {
     var q = inp.value, seq = ++AC.seq, local = acLocal(inp), online = navigator.onLine !== false;
+    if (inp.dataset.ac === 'map' && ui.tab === 'map' && !String(q || '').trim()) { acClose(inp); return; } // FHA-295: cleared search closes the list
     if (AC.ctrl) { try { AC.ctrl.abort(); } catch (e) { } }
     AC.ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
     var o = { fetch: window.fetch && window.fetch.bind(window), signal: AC.ctrl && AC.ctrl.signal, online: online, local: local };
@@ -32902,11 +33104,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (mapsKey() && online) o.google = googlePredict;
     // saved matches right away; remote ones replace the list when they arrive
     var quick = E.geoSuggest(q, { local: local, online: false });
-    quick.then(function (r) { if (seq !== AC.seq || document.activeElement !== inp) return; acRender(inp, r.items, String(q).trim().length >= C.geo.minChars && online ? 'Searching…' : (!online && r.items.length ? 'Offline: saved addresses only' : '')); });
+    quick.then(function (r) { if (seq !== AC.seq || document.activeElement !== inp) return; var qi = mapMergePlaces(inp, r.items); acRender(inp, qi, String(q).trim().length >= C.geo.minChars && online ? 'Searching…' : (!online && qi.length ? 'Offline: saved addresses only' : '')); });
     if (String(q).trim().length < C.geo.minChars || !online) return;
     E.geoSuggest(q, o).then(function (r) {
       if (seq !== AC.seq || document.activeElement !== inp) return;
-      acRender(inp, r.items, r.failed ? (r.items.length ? 'Address search unavailable: saved addresses only' : 'Address search unavailable') : (r.items.length ? '' : 'No matches'));
+      var ri = mapMergePlaces(inp, r.items);
+      acRender(inp, ri, r.failed ? (ri.length ? 'Address search unavailable: saved addresses only' : 'Address search unavailable') : (ri.length ? '' : 'No matches'));
     }, function () { /* aborted by a newer keystroke */ });
   }
   function googlePredict(q) {
@@ -32934,7 +33137,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       useFuelAddress();
     }
     if (inp.dataset.ac === 'map') {
-      applyMapSearchResult(s);
+      if (s.source === 'mapplace' && s.mapPct) { ui.mapQ = inp.value; jumpMapPct(s.mapPct); } // FHA-295: same precinct jump as Enter/Search
+      else if (s.source === 'mapplace' && s.lat != null && s.lon != null) { ui.mapQ = inp.value; showMapCover(s.lat, s.lon, s.value); }
+      else applyMapSearchResult(s);
       if (ui.tab === 'map') {
         try { inp.blur(); } catch (e) {}
         showSearchTabs();
@@ -33228,7 +33433,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }
     if (ev.target.classList && ev.target.classList.contains('pedcmdq')) { ev.target.dataset.cmdid = ''; pedCmdResults(ev.target); }
     if (ev.target.classList && ev.target.classList.contains('pedbad') && String(ev.target.value || '').trim()) ev.target.classList.remove('pedbad');
-    if (ev.target.id === 'dirQ') { if (ui.tab === 'map') { ui.mapQ = ev.target.value; dirMapSearch(); } else { ui.dirQ = ev.target.value; refreshDirList(); } if (ui.tab === 'map' || ui.tab === 'directory') hideSearchTabs(); }
+    if (ev.target.id === 'dirQ') { if (ui.tab === 'map') { ui.mapQ = ev.target.value; mapMarkUserMoved(); /* FHA-295: typing only updates the live results list; the map moves on a tap of a result or Enter/Search */ if (!String(ev.target.value || '').trim()) { try { acClose(ev.target); } catch (e) {} } } else { ui.dirQ = ev.target.value; refreshDirList(); } if (ui.tab === 'map' || ui.tab === 'directory') hideSearchTabs(); }
     if (ev.target.classList.contains('otSplitIn')) {
       var form = document.getElementById('otForm'); if (form) form.dataset.splitSrc = ev.target.id === 'otTimeDur' ? 'time-h' : 'cash-h';
       if (/^\d{1,2}:\d{2}$/.test(String(ev.target.value || '').trim())) otPreview();
