@@ -1256,6 +1256,52 @@ a.vdir-pdf-link{position:absolute;display:block;z-index:2;background:rgba(37,99,
 .biochk{align-items:flex-start;margin:8px 0 4px}.biochk input{margin-top:2px}.biochk .keeptxt{flex:1;min-width:0}
 .keeprow{display:flex;align-items:center;gap:12px;margin:10px 0 4px;padding:8px 0 2px;border-top:1px solid rgba(0,0,0,.08)}.keeprow .keeptxt{flex:1 1 auto;font-size:14px}
 .vdirtog{display:block;margin:8px auto 0;padding:4px 10px;border:0;background:none;color:var(--muted,#64748b);font:inherit;font-size:12px;text-decoration:underline;cursor:pointer}
+/* FHA-305: Page 13 Admin Users as a dedicated full-screen page (z-index 40, below sheets at 50 so 13b / 13c sheets open on top) */
+#adminPage{position:fixed;inset:0;bottom:var(--kb,0px);z-index:40;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;overflow:hidden;overscroll-behavior:none}
+#adminPage[hidden]{display:none!important}
+.adminpg-bar{display:flex;align-items:center;gap:8px;padding:calc(8px + var(--safe-top, env(safe-area-inset-top, 0px))) 12px 8px;padding-left:max(12px, env(safe-area-inset-left, 0px));padding-right:max(12px, env(safe-area-inset-right, 0px));background:var(--navy);color:#fff;flex-shrink:0}
+.adminpg-bar h2{margin:0;font-size:18px;font-weight:800;color:#fff;flex:0 0 auto}
+.adminpg-bar .adminpg-badge{flex:1 1 auto;min-width:0;font-size:12.5px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
+.adminpg-bar .adminpg-badge.haspend{color:#fde68a}
+#adminPageBack,#adminPageRefresh{flex:0 0 auto;min-width:44px;min-height:44px;padding:0 12px;background:#fff;color:#0b1f3a;border:1px solid #fff;border-radius:10px;font-weight:700;white-space:nowrap}
+#adminPageRefresh[disabled]{opacity:.75}
+.adminpg-tools{flex-shrink:0;padding:10px 12px 8px;background:var(--bg);border-bottom:1px solid var(--line)}
+.adminpg-tools .admtool{margin:0 0 8px}
+#adminPage .admtool .admpend small{color:var(--muted)}
+.adminpg-search{position:relative;display:flex;align-items:center}
+#adminSearch{width:100%;min-height:44px;border:1.5px solid #64748b;border-radius:10px;padding:8px 46px 8px 12px;font-size:16px;background:var(--input-bg,#fff);color:var(--ink);-webkit-appearance:none;appearance:none}
+#adminSearch::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;display:none}
+#adminSearch::placeholder{color:#475569;opacity:1;-webkit-text-fill-color:#475569}
+#adminSearchClear{position:absolute;right:2px;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;background:transparent;color:var(--ink);font-size:24px;line-height:1;border-radius:10px;cursor:pointer}
+#adminSearchClear[hidden]{display:none!important}
+.adminpg-sort{display:flex;align-items:center;gap:8px;margin-top:8px}
+.adminpg-sort label{font-size:14px;font-weight:800;color:var(--ink);flex:0 0 auto}
+#adminSort{flex:1 1 auto;min-width:0;min-height:44px;border:1.5px solid #64748b;border-radius:10px;padding:0 10px;font-size:15px;font-weight:600;background:var(--input-bg,#fff);color:var(--ink)}
+#adminSort option{background:var(--input-bg,#fff);color:var(--ink)}
+.adminpg-chips{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.adminpg-chips .chip{flex:0 0 auto;white-space:nowrap;margin:0;min-height:38px;padding:4px 12px;font-size:13.5px;cursor:pointer;background:var(--card,#fff);color:var(--ink);border:1.5px solid #64748b}
+.adminpg-chips .chip .n{font-weight:700;margin-left:3px}
+.adminpg-chips .chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.adminpg-meta{font-size:13px;font-weight:700;color:var(--ink);margin:8px 0 0}
+#adminPageList{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:8px 12px calc(24px + env(safe-area-inset-bottom, 0px));overscroll-behavior:contain}
+#adminPage #adminList{max-width:720px;margin:0 auto}
+#adminPage .admrow{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 8px}
+#adminPage .admrow .t2{color:var(--ink)}
+#adminPage .admrow .muted,#adminPage .muted{color:var(--muted)}
+#adminPage .admh{margin:12px 2px 6px;font-size:15px;color:var(--ink)}
+#adminPage .admstatchip{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:800;border:1px solid #64748b;background:var(--soft,#eef1f6);color:var(--ink)}
+#adminPage .admstatchip[data-st="pending"]{background:#fef3c7;color:#78350f;border-color:#b45309}
+#adminPage .admstatchip[data-st="approved"]{background:#dcfce7;color:#14532d;border-color:#15803d}
+#adminPage .admstatchip[data-st="denied"],#adminPage .admstatchip[data-st="revoked"]{background:#fee2e2;color:#7f1d1d;border-color:#b91c1c}
+#adminPage .adminpg-none{padding:18px 8px;text-align:center;color:var(--ink);font-weight:600}
+html[data-theme="dark"] #adminSearch,html[data-theme="dark"] #adminSort{border-color:#7c8ba1;background:var(--input-bg,#121821);color:var(--ink)}
+html[data-theme="dark"] #adminSearch::placeholder{color:#b6c2d4;opacity:1;-webkit-text-fill-color:#b6c2d4}
+html[data-theme="dark"] .adminpg-chips .chip{background:var(--chip-bg,#232b38);color:var(--ink);border-color:#7c8ba1}
+html[data-theme="dark"] .adminpg-chips .chip.on{background:#2563eb;color:#fff;border-color:#93c5fd}
+html[data-theme="dark"] #adminPage .admstatchip{background:#232b38;color:#e8eef6;border-color:#7c8ba1}
+html[data-theme="dark"] #adminPage .admstatchip[data-st="pending"]{background:#422006;color:#fde68a;border-color:#b45309}
+html[data-theme="dark"] #adminPage .admstatchip[data-st="approved"]{background:#052e16;color:#bbf7d0;border-color:#15803d}
+html[data-theme="dark"] #adminPage .admstatchip[data-st="denied"],html[data-theme="dark"] #adminPage .admstatchip[data-st="revoked"]{background:#450a0a;color:#fecaca;border-color:#dc2626}
 #vlistWrap{position:fixed;inset:0;bottom:var(--kb,0px);z-index:6000;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;overflow:hidden;overscroll-behavior:none} /* r206: only #vlistList scrolls; ends above the on-screen keyboard */
 #vlistWrap[hidden]{display:none!important}
 .vlist-bar{display:flex;align-items:center;gap:10px;padding:calc(8px + var(--safe-top, env(safe-area-inset-top, 0px))) 12px 8px;padding-left:max(12px, env(safe-area-inset-left, 0px));padding-right:max(12px, env(safe-area-inset-right, 0px));background:var(--navy);color:#fff;flex-shrink:0}
@@ -3037,8 +3083,8 @@ html[data-theme="dark"] .ot2b-card button.ot2b-calbtn .ot2b-calic{color:#93c5fd}
 html,body{overscroll-behavior-x:none}
 html{width:100%;max-width:100%;overflow-x:hidden}
 body{width:100%;max-width:100%;overflow-x:clip}
-.sheet,#drawerRoot .drawer,#drawerRoot .dscroll,.cfm,.sugpop .sugcard,.mcal,#vdirPdfStage,#vlistWrap,#vlistList,.nearest-panel.map-mode,.nearest-panel.list-mode,.nearest-panel.list-mode #nearestFuelList,.otanbody,#otSlipPages,#sugAttachStage,.frwrap,.pdimpbody,.pdfmenu,.payban-menu,.daysel-list,.pdvlist,.cmdlist,.acdrop,#vdirPdfResults,.map-cover,#nearestFuelList,.sigmodal-sheet,.supmodal-sheet,.sector-opts .sector-chips,.nearest-panel.list-mode .nearest-chiprow,.pdimptblwrap{overscroll-behavior-x:none}
-html,body,#app,#view,main,#drawerRoot .drawer,#drawerRoot .dscroll,#vlistWrap,#vlistList,.otanbody{touch-action:pan-y}
+.sheet,#drawerRoot .drawer,#drawerRoot .dscroll,.cfm,.sugpop .sugcard,.mcal,#vdirPdfStage,#vlistWrap,#vlistList,#adminPage,#adminPageList,.nearest-panel.map-mode,.nearest-panel.list-mode,.nearest-panel.list-mode #nearestFuelList,.otanbody,#otSlipPages,#sugAttachStage,.frwrap,.pdimpbody,.pdfmenu,.payban-menu,.daysel-list,.pdvlist,.cmdlist,.acdrop,#vdirPdfResults,.map-cover,#nearestFuelList,.sigmodal-sheet,.supmodal-sheet,.sector-opts .sector-chips,.nearest-panel.list-mode .nearest-chiprow,.pdimptblwrap{overscroll-behavior-x:none}
+html,body,#app,#view,main,#drawerRoot .drawer,#drawerRoot .dscroll,#vlistWrap,#vlistList,#adminPage,#adminPageList,.otanbody{touch-action:pan-y}
 .sheet{touch-action:pan-y pinch-zoom}
 /* FHA-237: keep intentional horizontal gestures working */
 #dirMap,.leaflet-container{touch-action:none}
@@ -3847,7 +3893,7 @@ html body{padding-top:4px}
 #dirSearchPin.search-pin{top:calc(var(--stackh,72px) + 4px) !important}
 .slipflow,#sugAttachWrap,.frwrap{top:calc(env(safe-area-inset-top, 0px) + 4px) !important}
 /* FHA-238: 5l/5m bars already pad by --safe-top (safe-area + 4px test line); the overlay itself only clears the 4px test line */
-#vdirPdfWrap,#vlistWrap{top:4px !important}
+#vdirPdfWrap,#vlistWrap,#adminPage{top:4px !important}
 .slipflow{padding-top:0 !important}
 body.sugpick #sheetRoot .sheet-bg{padding-top:calc(60px + env(safe-area-inset-top,0px)) !important}
 #bootSplash{top:calc(env(safe-area-inset-top, 0px) + 4px) !important}
@@ -12563,7 +12609,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   var T = E.today(), tp = E.parts(T);
   // (FHA-271 annual vacation accrual runs after startup, once VAC_ACCRUAL_FIRST_YEAR is initialized; see vacAccrualAutoRefresh below)
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-test-90afdf2af1ec'; }
+  function buildTag() { return 'Build r180 · patrol-test-b7fdcfa5c317'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, otCatOpen: false, payOpen: {}, calPeek: null, calPeekPicker: false, calSpan: (function () { try { return localStorage.getItem('patrolSchedule.calSpan') === 'year' ? 'year' : 'month'; } catch (e) { return 'month'; } })(), calViewMenu: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -19841,6 +19887,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (document.querySelector('.sugpop:not([hidden])')) n++;
     if (document.getElementById('fsCalOv')) n++; // FHA-243: full screen calendar
     if (document.getElementById('qiblaWrap')) n++;
+    if (document.getElementById('adminPage')) n++; // FHA-305: Admin Users full page
     var mc = document.getElementById('miniCalWrap');
     if (mc && !mc.hidden) n++;
     return n;
@@ -23513,10 +23560,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 
   function adminSheet(opts) {
     opts = opts || {};
-    var tool = '<div class="admtool" id="adminTool" data-sec="13d"><div class="admpend" id="adminPendLine" aria-live="polite">' + (canSeeBetaAdmin() && CL.betaPending != null ? esc(betaPendText(CL.betaPending || 0)) : 'Beta access requests') + '<small id="adminUpdLine">' + (CL.adminUpdatedAt ? 'Updated ' + esc(fmtClockHM(CL.adminUpdatedAt)) : '') + '</small></div><button type="button" class="btn sm" id="adminRefresh" data-act="adminRefresh" aria-label="Refresh beta users">&#8635; Refresh</button></div>' +
+    var tool = '<div class="admtool" id="adminTool" data-sec="13d"><div class="admpend" id="adminPendLine" aria-live="polite">' + (canSeeBetaAdmin() && CL.betaPending != null ? esc(betaPendText(CL.betaPending || 0)) : 'Beta access requests') + '<small id="adminUpdLine">' + (CL.adminUpdatedAt ? 'Updated ' + esc(fmtClockHM(CL.adminUpdatedAt)) : '') + '</small></div></div>' +
       (isBetaApprover() ? '<div class="admnote" id="adminApproverNote" data-sec="13f">Admin (approve only): you can review pending beta access requests and approve them. Other changes are made by the owner admin.</div>' : '');
-    if (opts.refresh && document.getElementById('adminList')) { var lb = document.getElementById('adminList'); lb.classList.add('muted'); lb.textContent = 'Refreshing\u2026'; }
-    else openSheet('Beta users', tool + '<div id="adminList" data-sec="13a" class="muted">Loading\u2026</div>');
+    // FHA-305: Admin Users (Page 13) is a dedicated full-screen page (#adminPage) instead of a sheet.
+    if (document.getElementById('adminPage')) {
+      if (opts.refresh) { var lb = document.getElementById('adminList'); if (lb) { lb.classList.add('muted'); lb.textContent = 'Refreshing\u2026'; } }
+    } else openAdminPage(tool);
     var c = cloudClient();
     var usersP = Promise.resolve(c.rpc('admin_list_users')).then(q);
     var dirP = isDirectoryAdmin() ? Promise.resolve(c.rpc('directory_admin_overview')).then(q).catch(function () { return null; }) : Promise.resolve(null);
@@ -23537,50 +23586,174 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         (overview.pending || []).forEach(function (r) { if (r && r.user_id) pendingBy[r.user_id] = r; });
       }
       var showDir = !!(overview && isDirectoryAdmin());
-      var el = document.getElementById('adminList'); if (!el) return; el.classList.remove('muted');
-      var groups = [['pending', 'Pending'], ['approved', 'Approved'], ['denied', 'Denied'], ['revoked', 'Revoked']];
-      el.innerHTML = groups.map(function (g) {
-        var list = ui.adminRows.filter(function (r) { return r.status === g[0]; });
-        return '<h3 class="admh" data-g="' + g[0] + '">' + g[1] + ' <span class="muted">(' + list.length + ')</span></h3>' + (list.length ? '<div class="list">' + list.map(function (r) {
-          var me = r.id === CS.uid;
-          var dirChip = '', st = '';
-          if (showDir && g[0] === 'approved') {
-            st = verified[r.id] ? 'verified' : (pendingBy[r.id] ? 'pending' : 'none');
-            dirChip = st === 'verified' ? '<span class="dirstat dirstat-on" data-dirstat="verified">Verified</span>'
-              : st === 'pending' ? '<span class="dirstat dirstat-pending" data-dirstat="pending">Pending request</span>'
-              : '<span class="dirstat dirstat-off" data-dirstat="none">Not verified</span>';
-          }
-          var items = [], directApprove = '';
-          var approverView = isBetaApprover();
-          if (approverView) {
-            // FHA-256: approve-only admin sees a single Approve button on pending requests and nothing else.
-            if (g[0] === 'pending') directApprove = '<div class="admapprove"><button type="button" class="btn sm primary" data-act="adminSet" data-id="' + r.id + '" data-s="approved">Approve</button></div>';
-          } else if (g[0] === 'approved') {
-            items.push('<button type="button" role="menuitem" data-act="adminBeta" data-id="' + r.id + '" aria-pressed="' + !!r.beta + '"' + (r.beta ? ' class="on"' : '') + '>Beta tags ' + (r.beta ? 'on' : 'off') + '</button>');
-            if (showDir && !me && r.username !== 'admin' && r.username !== 'zee') {
-              if (st === 'verified') items.push('<button type="button" role="menuitem" class="danger" data-act="adminDirRevoke" data-id="' + r.id + '" data-user="' + esc(r.username) + '">Revoke verified access</button>');
-              else items.push('<button type="button" role="menuitem" class="primary" data-act="adminDirGrant" data-id="' + r.id + '" data-user="' + esc(r.username) + '">Grant verified access</button>');
-            }
-            if (!me && isDirectoryAdmin()) items.push('<button type="button" role="menuitem" data-act="adminPwReset" data-id="' + r.id + '" data-user="' + esc(r.username) + '">Reset password</button>'); // r183a: directory admin only (server checks too)
-            if (!me && isDirectoryAdmin()) items.push('<button type="button" role="menuitem" data-act="adminRecEmail" data-id="' + r.id + '" data-user="' + esc(r.username) + '">Set recovery email</button>'); // r169: directory admin only (server checks too)
-            if (!me) items.push('<button type="button" role="menuitem" class="danger" data-act="adminSet" data-id="' + r.id + '" data-s="revoked">Revoke beta</button>');
-            if (!me && isOwnerAdmin() && r.role !== 'admin') {
-              if (r.role === 'approver') items.push('<button type="button" role="menuitem" class="danger" data-sec="13e" data-act="adminRole" data-id="' + r.id + '" data-role="user">Remove Admin</button>');
-              else items.push('<button type="button" role="menuitem" data-sec="13e" data-act="adminRole" data-id="' + r.id + '" data-role="approver">Make Admin</button>');
-            }
-          } else if (g[0] === 'pending') {
-            items.push('<button type="button" role="menuitem" class="primary" data-act="adminSet" data-id="' + r.id + '" data-s="approved">Approve</button>');
-            items.push('<button type="button" role="menuitem" class="danger" data-act="adminSet" data-id="' + r.id + '" data-s="denied">Deny</button>');
-          } else {
-            items.push('<button type="button" role="menuitem" data-act="adminSet" data-id="' + r.id + '" data-s="approved">Approve</button>');
-          }
-          var opts = items.length ? ('<div class="admopts"><button type="button" class="btn sm admopts-btn" data-act="adminOpts" aria-expanded="false" aria-haspopup="menu" aria-label="Options for ' + esc(r.username) + '">Options ▾</button><div class="admopts-menu" hidden role="menu">' + items.join('') + '</div></div>') : '';
-          return '<div class="item admrow" data-u="' + esc(r.username) + '"' + (showDir && g[0] === 'approved' ? ' data-dirstat="' + st + '"' : '') + '><div class="admhead"><div class="t1"><span class="admname">' + esc(r.username) + '</span>' + (r.role === 'admin' ? '<span class="betatag">admin</span>' : '') + (r.role === 'approver' && !approverView ? '<span class="admroletag" data-role="approver">Admin \u00b7 Approve only</span>' : '') + dirChip + (me ? '<span class="muted admyou">you</span>' : '') + '</div>' + opts + '</div><div class="t2 admreq" data-req="name">Name: ' + esc(String(r.full_name || '').trim() || 'Not provided') + (r.command ? ' \u00b7 ' + esc(r.command) : '') + '</div><div class="t2">Requested ' + esc(fmtStamp(r.created_at)) + (r.decided_at && g[0] !== 'pending' ? ' \u00b7 ' + g[1].toLowerCase() + ' ' + esc(fmtStamp(r.decided_at)) : '') + '</div>' + adminVersionLine(r) + directApprove + (function () { if (!recStat || !isDirectoryAdmin()) return ''; var rs = recStat[r.id] || 'none'; var lbl = rs === 'confirmed' ? 'confirmed' : rs === 'pending' ? 'pending (not confirmed)' : 'none'; return '<div class="t2 admrec" data-recstat="' + esc(rs) + '">Recovery email: ' + lbl + '</div>'; })() + '</div>';
-        }).join('') + '</div>' : '<div class="empty">None</div>');
-      }).join('') + (isBetaApprover()
-        ? '<div class="hint keep-hint" data-hint="approver">Approving lets the person sign in and sync their own data. As an approve-only admin you can approve pending beta access requests only; denying, revoking, or changing anyone’s access or admin permission is done by the owner admin. Nobody can see anyone else’s data, including admins.</div>'
-        : '<div class="hint">Approving lets the person sign in and sync their own data. The first time you approve someone, they get an email from admin@otjapp.com saying their account is live (only if they have an email address on file). Revoke stops their access (their device keeps its local copy). Nobody can see anyone else\'s data, including the admin.' + (showDir ? ' Grant or revoke verified directory access from this list the same way as the Verified Access queue; it does not add anyone to the directory.' : '') + '</div>');
+      if (!document.getElementById('adminList')) return;
+      ui.adminCtx = { verified: verified, pendingBy: pendingBy, recStat: recStat, showDir: showDir };
+      adminPageSyncHead();
+      adminRenderUsers();
     }).catch(function (e) { var el = document.getElementById('adminList'); if (el) el.textContent = 'Couldn\'t load users: ' + errText(e); var rb = document.getElementById('adminRefresh'); if (rb) { rb.disabled = false; rb.innerHTML = '&#8635; Refresh'; } });
+  }
+
+  // ---------- FHA-305: Page 13 Admin Users full-screen page with Search (13h), Sort by (13i), Status chips (13j) ----------
+  var ADMIN_SORTS = [['pending', 'Pending first'], ['newest', 'Newest first'], ['oldest', 'Oldest first'], ['seen', 'Last seen (recent)'], ['name', 'Name (A\u2013Z)'], ['username', 'Username (A\u2013Z)'], ['command', 'Command (A\u2013Z)'], ['platform', 'Platform / Version'], ['status', 'Status']];
+  var ADMIN_STATUSES = [['', 'All'], ['pending', 'Pending'], ['approved', 'Approved'], ['revoked', 'Revoked'], ['denied', 'Denied']];
+  var ADMIN_STATUS_RANK = { pending: 0, approved: 1, denied: 2, revoked: 3 };
+  function adminView() { if (!CL.adminView) CL.adminView = { q: '', sort: 'pending', status: '' }; return CL.adminView; }
+  function adminStatusLabel(s) { s = String(s || ''); return s ? s.charAt(0).toUpperCase() + s.slice(1) : 'Unknown'; }
+  function openAdminPage(tool) {
+    closeAdminPage(true);
+    var v = adminView();
+    var wrap = document.createElement('div');
+    wrap.id = 'adminPage';
+    wrap.setAttribute('data-sec', '13');
+    wrap.setAttribute('role', 'dialog');
+    wrap.setAttribute('aria-modal', 'true');
+    wrap.setAttribute('aria-labelledby', 'adminPageTitle');
+    wrap.innerHTML = '<div class="adminpg-bar" data-sec="13g"><button type="button" class="btn sm" id="adminPageBack" data-act="adminPageBack" aria-label="Back">&larr; Back</button><h2 id="adminPageTitle">Users</h2><span class="adminpg-badge" id="adminPageBadge" aria-live="polite"></span><button type="button" class="btn sm" id="adminPageRefresh" data-act="adminRefresh" aria-label="Refresh users" data-sec="13g">&#8635;</button></div>' +
+      '<div class="adminpg-tools">' + (tool || '') +
+      '<div class="adminpg-search" data-sec="13h"><input id="adminSearch" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Search name, username, command, status, version" aria-label="Search users" value="' + esc(v.q || '') + '"><button type="button" id="adminSearchClear" data-act="adminSearchClear" aria-label="Clear search"' + (v.q ? '' : ' hidden') + '>&times;</button></div>' +
+      '<div class="adminpg-sort" data-sec="13i"><label for="adminSort">Sort by</label><select id="adminSort" aria-label="Sort users by">' + ADMIN_SORTS.map(function (s) { return '<option value="' + s[0] + '"' + (v.sort === s[0] ? ' selected' : '') + '>' + s[1] + '</option>'; }).join('') + '</select></div>' +
+      '<div class="adminpg-chips" id="adminStatusChips" data-sec="13j" role="group" aria-label="Filter by status">' + ADMIN_STATUSES.map(function (s) { var on = (v.status || '') === s[0]; return '<button type="button" class="btn sm chip' + (on ? ' on' : '') + '" data-act="adminStatusChip" data-status="' + s[0] + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + s[1] + '<span class="n" data-n="' + s[0] + '"></span></button>'; }).join('') + '</div>' +
+      '<div class="adminpg-meta" id="adminMatchCount" aria-live="polite"></div></div>' +
+      '<div id="adminPageList"><div id="adminList" data-sec="13a" class="muted">Loading\u2026</div></div>';
+    document.body.appendChild(wrap);
+    var inp = document.getElementById('adminSearch'), sel = document.getElementById('adminSort');
+    if (inp) inp.addEventListener('input', function () { adminView().q = inp.value; adminSearchClearSync(); adminRenderUsers(); adminListTop(); });
+    if (sel) sel.addEventListener('change', function () { adminView().sort = sel.value || 'pending'; adminRenderUsers(); adminListTop(); });
+    CL.adminPageOnKey = function (ev) {
+      if (ev.key !== 'Escape' || !document.getElementById('adminPage')) return;
+      // Capture phase: runs before the sheet's own Escape handler closes the sheet, so Escape on a sheet on top never also closes this page.
+      if (document.querySelector('#sheetRoot .sheet, .cfmwrap, .daydiscard-bg, #cfmDlg')) return; // a sheet / confirm on top closes first
+      if (document.querySelector('.admopts-menu:not([hidden])')) return;
+      ev.preventDefault(); closeAdminPage();
+    };
+    document.addEventListener('keydown', CL.adminPageOnKey, true);
+    syncBodyScrollLock();
+    setTimeout(function () { var b = document.getElementById('adminPageBack'); if (b && document.getElementById('adminPage')) try { b.focus({ preventScroll: true }); } catch (e) { b.focus(); } }, 30);
+  }
+  function closeAdminPage(silent) {
+    var wrap = document.getElementById('adminPage');
+    if (wrap && wrap.parentNode) wrap.parentNode.removeChild(wrap);
+    if (CL.adminPageOnKey) { document.removeEventListener('keydown', CL.adminPageOnKey, true); CL.adminPageOnKey = null; }
+    if (!silent) {
+      CL.adminView = null; // next open starts fresh: Pending first, All, empty search
+      if (NAV.menuLaunch || NAV.adminFromMenu) { NAV.adminFromMenu = false; }
+      syncBodyScrollLock();
+    }
+  }
+  function adminListTop() { var l = document.getElementById('adminPageList'); if (l) l.scrollTop = 0; }
+  function adminSearchClearSync() { var b = document.getElementById('adminSearchClear'); if (b) b.hidden = !String(adminView().q || ''); }
+  function adminPageSyncHead() {
+    var rows = ui.adminRows || [];
+    var pend = rows.filter(function (r) { return r.status === 'pending'; }).length;
+    var b = document.getElementById('adminPageBadge');
+    if (b) { b.textContent = rows.length + ' user' + (rows.length === 1 ? '' : 's') + ' \u00b7 ' + pend + ' pending'; b.classList.toggle('haspend', pend > 0); }
+    var hb = document.getElementById('adminPageRefresh'); if (hb) { hb.disabled = false; hb.innerHTML = '&#8635;'; }
+  }
+  function adminSearchText(r) {
+    var plat = String(r.app_platform || '').toLowerCase();
+    var label = plat === 'ios' ? 'iOS' : plat === 'android' ? 'Android' : plat === 'web' ? 'Web' : plat;
+    return [r.full_name, r.username, r.command, r.status, r.role, r.role === 'approver' ? 'admin approve only' : '', r.app_platform, label, r.app_version, r.web_cache].map(function (x) { return String(x == null ? '' : x); }).join(' \u0001 ').toLowerCase();
+  }
+  function adminCmpText(a, b) { return String(a || '').trim().localeCompare(String(b || '').trim(), undefined, { sensitivity: 'base', numeric: true }); }
+  function adminTs(x) { var t = Date.parse(x); return isFinite(t) ? t : null; }
+  function adminEmptyLast(a, b, key) {
+    var ea = !String(key(a) || '').trim(), eb = !String(key(b) || '').trim();
+    if (ea !== eb) return ea ? 1 : -1;
+    return 0;
+  }
+  function adminSortRows(list, sort) {
+    var newest = function (a, b) { return (adminTs(b.created_at) || 0) - (adminTs(a.created_at) || 0); };
+    var rank = function (r) { var k = ADMIN_STATUS_RANK[r.status]; return k == null ? 9 : k; };
+    var arr = list.slice();
+    arr.sort(function (a, b) {
+      var c = 0;
+      if (sort === 'newest') c = newest(a, b);
+      else if (sort === 'oldest') c = -newest(a, b);
+      else if (sort === 'seen') {
+        var sa = adminTs(a.app_last_seen_at), sb = adminTs(b.app_last_seen_at);
+        if ((sa == null) !== (sb == null)) return sa == null ? 1 : -1;
+        c = (sb || 0) - (sa || 0);
+      } else if (sort === 'name') c = adminEmptyLast(a, b, function (r) { return r.full_name; }) || adminCmpText(a.full_name, b.full_name) || adminCmpText(a.username, b.username);
+      else if (sort === 'username') c = adminCmpText(a.username, b.username);
+      else if (sort === 'command') c = adminEmptyLast(a, b, function (r) { return r.command; }) || adminCmpText(a.command, b.command) || adminCmpText(a.username, b.username);
+      else if (sort === 'platform') c = adminEmptyLast(a, b, function (r) { return r.app_platform || r.app_version; }) || adminCmpText(a.app_platform, b.app_platform) || adminCmpText(a.app_version, b.app_version) || adminCmpText(a.username, b.username);
+      else if (sort === 'status') c = (rank(a) - rank(b)) || adminCmpText(a.username, b.username);
+      else c = (rank(a) - rank(b)) || newest(a, b); // Pending first (default)
+      return c || adminCmpText(a.username, b.username);
+    });
+    return arr;
+  }
+  function adminRowHtml(r, flat, ctx) {
+    var verified = ctx.verified || {}, pendingBy = ctx.pendingBy || {}, recStat = ctx.recStat, showDir = !!ctx.showDir;
+      var me = r.id === CS.uid;
+      var dirChip = '', st = '';
+      if (showDir && r.status === 'approved') {
+        st = verified[r.id] ? 'verified' : (pendingBy[r.id] ? 'pending' : 'none');
+        dirChip = st === 'verified' ? '<span class="dirstat dirstat-on" data-dirstat="verified">Verified</span>'
+          : st === 'pending' ? '<span class="dirstat dirstat-pending" data-dirstat="pending">Pending request</span>'
+          : '<span class="dirstat dirstat-off" data-dirstat="none">Not verified</span>';
+      }
+      var items = [], directApprove = '';
+      var approverView = isBetaApprover();
+      if (approverView) {
+        // FHA-256: approve-only admin sees a single Approve button on pending requests and nothing else.
+        if (r.status === 'pending') directApprove = '<div class="admapprove"><button type="button" class="btn sm primary" data-act="adminSet" data-id="' + r.id + '" data-s="approved">Approve</button></div>';
+      } else if (r.status === 'approved') {
+        items.push('<button type="button" role="menuitem" data-act="adminBeta" data-id="' + r.id + '" aria-pressed="' + !!r.beta + '"' + (r.beta ? ' class="on"' : '') + '>Beta tags ' + (r.beta ? 'on' : 'off') + '</button>');
+        if (showDir && !me && r.username !== 'admin' && r.username !== 'zee') {
+          if (st === 'verified') items.push('<button type="button" role="menuitem" class="danger" data-act="adminDirRevoke" data-id="' + r.id + '" data-user="' + esc(r.username) + '">Revoke verified access</button>');
+          else items.push('<button type="button" role="menuitem" class="primary" data-act="adminDirGrant" data-id="' + r.id + '" data-user="' + esc(r.username) + '">Grant verified access</button>');
+        }
+        if (!me && isDirectoryAdmin()) items.push('<button type="button" role="menuitem" data-act="adminPwReset" data-id="' + r.id + '" data-user="' + esc(r.username) + '">Reset password</button>'); // r183a: directory admin only (server checks too)
+        if (!me && isDirectoryAdmin()) items.push('<button type="button" role="menuitem" data-act="adminRecEmail" data-id="' + r.id + '" data-user="' + esc(r.username) + '">Set recovery email</button>'); // r169: directory admin only (server checks too)
+        if (!me) items.push('<button type="button" role="menuitem" class="danger" data-act="adminSet" data-id="' + r.id + '" data-s="revoked">Revoke beta</button>');
+        if (!me && isOwnerAdmin() && r.role !== 'admin') {
+          if (r.role === 'approver') items.push('<button type="button" role="menuitem" class="danger" data-sec="13e" data-act="adminRole" data-id="' + r.id + '" data-role="user">Remove Admin</button>');
+          else items.push('<button type="button" role="menuitem" data-sec="13e" data-act="adminRole" data-id="' + r.id + '" data-role="approver">Make Admin</button>');
+        }
+      } else if (r.status === 'pending') {
+        items.push('<button type="button" role="menuitem" class="primary" data-act="adminSet" data-id="' + r.id + '" data-s="approved">Approve</button>');
+        items.push('<button type="button" role="menuitem" class="danger" data-act="adminSet" data-id="' + r.id + '" data-s="denied">Deny</button>');
+      } else {
+        items.push('<button type="button" role="menuitem" data-act="adminSet" data-id="' + r.id + '" data-s="approved">Approve</button>');
+      }
+      var opts = items.length ? ('<div class="admopts"><button type="button" class="btn sm admopts-btn" data-act="adminOpts" aria-expanded="false" aria-haspopup="menu" aria-label="Options for ' + esc(r.username) + '">Options ▾</button><div class="admopts-menu" hidden role="menu">' + items.join('') + '</div></div>') : '';
+      return '<div class="item admrow" data-u="' + esc(r.username) + '" data-status="' + esc(r.status) + '"' + (showDir && r.status === 'approved' ? ' data-dirstat="' + st + '"' : '') + '><div class="admhead"><div class="t1"><span class="admname">' + esc(r.username) + '</span>' + (flat ? '<span class="admstatchip" data-st="' + esc(r.status) + '">' + esc(adminStatusLabel(r.status)) + '</span>' : '') + (r.role === 'admin' ? '<span class="betatag">admin</span>' : '') + (r.role === 'approver' && !approverView ? '<span class="admroletag" data-role="approver">Admin \u00b7 Approve only</span>' : '') + dirChip + (me ? '<span class="muted admyou">you</span>' : '') + '</div>' + opts + '</div><div class="t2 admreq" data-req="name">Name: ' + esc(String(r.full_name || '').trim() || 'Not provided') + (r.command ? ' \u00b7 ' + esc(r.command) : '') + '</div><div class="t2">Requested ' + esc(fmtStamp(r.created_at)) + (r.decided_at && r.status !== 'pending' ? ' \u00b7 ' + String(r.status) + ' ' + esc(fmtStamp(r.decided_at)) : '') + '</div>' + adminVersionLine(r) + directApprove + (function () { if (!recStat || !isDirectoryAdmin()) return ''; var rs = recStat[r.id] || 'none'; var lbl = rs === 'confirmed' ? 'confirmed' : rs === 'pending' ? 'pending (not confirmed)' : 'none'; return '<div class="t2 admrec" data-recstat="' + esc(rs) + '">Recovery email: ' + lbl + '</div>'; })() + '</div>';
+  }
+  function adminRenderUsers() {
+    var el = document.getElementById('adminList'); if (!el) return;
+    if (!ui.adminCtx) return;
+    var ctx = ui.adminCtx, v = adminView(), all = ui.adminRows || [];
+    el.classList.remove('muted');
+    var q = String(v.q || '').trim().toLowerCase();
+    var terms = q ? q.split(/\s+/) : [];
+    var searched = all.filter(function (r) { if (!terms.length) return true; var txt = adminSearchText(r); return terms.every(function (t) { return txt.indexOf(t) >= 0; }); });
+    var counts = { '': searched.length };
+    ['pending', 'approved', 'revoked', 'denied'].forEach(function (s) { counts[s] = searched.filter(function (r) { return r.status === s; }).length; });
+    Array.prototype.forEach.call(document.querySelectorAll('#adminStatusChips [data-n]'), function (n) { n.textContent = String(counts[n.getAttribute('data-n')] || 0); });
+    Array.prototype.forEach.call(document.querySelectorAll('#adminStatusChips [data-act="adminStatusChip"]'), function (b) { var on = (b.getAttribute('data-status') || '') === (v.status || ''); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    var list = v.status ? searched.filter(function (r) { return r.status === v.status; }) : searched;
+    list = adminSortRows(list, v.sort || 'pending');
+    var mc = document.getElementById('adminMatchCount');
+    if (mc) mc.textContent = 'Showing ' + list.length + ' of ' + all.length + ' user' + (all.length === 1 ? '' : 's');
+    var grouped = (v.sort || 'pending') === 'pending';
+    var html = '';
+    if (!all.length) html = '<div class="adminpg-none">No users yet</div>';
+    else if (!list.length) html = '<div class="adminpg-none" id="adminNoMatch">No users match' + (q ? ' \u201c' + esc(String(v.q).trim()) + '\u201d' : '') + (v.status ? (q ? ' with' : ' with') + ' status ' + esc(adminStatusLabel(v.status)) : '') + '.</div>';
+    else if (grouped) {
+      html = [['pending', 'Pending'], ['approved', 'Approved'], ['denied', 'Denied'], ['revoked', 'Revoked']].map(function (g) {
+        var gl = list.filter(function (r) { return r.status === g[0]; });
+        if (!gl.length) return '';
+        return '<h3 class="admh" data-g="' + g[0] + '">' + g[1] + ' <span class="muted">(' + gl.length + ')</span></h3><div class="list">' + gl.map(function (r) { return adminRowHtml(r, false, ctx); }).join('') + '</div>';
+      }).join('');
+      var other = list.filter(function (r) { return ['pending', 'approved', 'denied', 'revoked'].indexOf(r.status) < 0; });
+      if (other.length) html += '<h3 class="admh" data-g="other">Other <span class="muted">(' + other.length + ')</span></h3><div class="list">' + other.map(function (r) { return adminRowHtml(r, true, ctx); }).join('') + '</div>';
+    } else {
+      html = '<div class="list" data-flat="1">' + list.map(function (r) { return adminRowHtml(r, true, ctx); }).join('') + '</div>';
+    }
+    el.innerHTML = html + (isBetaApprover()
+  ? '<div class="hint keep-hint" data-hint="approver">Approving lets the person sign in and sync their own data. As an approve-only admin you can approve pending beta access requests only; denying, revoking, or changing anyone’s access or admin permission is done by the owner admin. Nobody can see anyone else’s data, including admins.</div>'
+  : '<div class="hint">Approving lets the person sign in and sync their own data. The first time you approve someone, they get an email from admin@otjapp.com saying their account is live (only if they have an email address on file). Revoke stops their access (their device keeps its local copy). Nobody can see anyone else\'s data, including the admin.' + (ctx.showDir ? ' Grant or revoke verified directory access from this list the same way as the Verified Access queue; it does not add anyone to the directory.' : '') + '</div>');
   }
   // FHA-302: version line on each Admin -> Users row (13a), e.g. "iOS 1.0 (23) · Web b7e1e9c999d3 · seen 4m ago".
   function adminSeenAgo(ts) {
@@ -31934,9 +32107,19 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     },
     syncNowBtn: function () { if (!online()) return toast('Offline: changes will sync when you\'re back online'); syncNow('manual').then(function () { toast(CL.status === 'error' ? 'Sync problem: ' + CL.error : 'Synced'); }); },
     adminOpen: function () { if (!canSeeBetaAdmin()) return; adminSheet(); if (canSeeBetaAdmin()) refreshBetaPending(false); },
+    adminPageBack: function () { closeAdminPage(); }, // FHA-305
+    adminSearchClear: function () {
+      adminView().q = '';
+      var inp = document.getElementById('adminSearch'); if (inp) { inp.value = ''; try { inp.focus({ preventScroll: true }); } catch (e) { inp.focus(); } }
+      adminSearchClearSync(); adminRenderUsers(); adminListTop();
+    },
+    adminStatusChip: function (t) {
+      adminView().status = (t && t.getAttribute('data-status')) || '';
+      adminRenderUsers(); adminListTop();
+    },
     adminRefresh: function (t) {
       if (!canSeeBetaAdmin()) return;
-      if (t) { t.disabled = true; t.textContent = 'Refreshing\u2026'; }
+      if (t) { t.disabled = true; if (t.id !== 'adminPageRefresh') t.textContent = 'Refreshing\u2026'; }
       adminSheet({ refresh: true });
       refreshBetaPending(true);
     },
