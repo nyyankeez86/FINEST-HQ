@@ -12609,7 +12609,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   var T = E.today(), tp = E.parts(T);
   // (FHA-271 annual vacation accrual runs after startup, once VAC_ACCRUAL_FIRST_YEAR is initialized; see vacAccrualAutoRefresh below)
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-test-b7fdcfa5c317'; }
+  function buildTag() { return 'Build r180 · patrol-test-0c76b2e1da5b'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, otCatOpen: false, payOpen: {}, calPeek: null, calPeekPicker: false, calSpan: (function () { try { return localStorage.getItem('patrolSchedule.calSpan') === 'year' ? 'year' : 'month'; } catch (e) { return 'month'; } })(), calViewMenu: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -18209,6 +18209,129 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 });
     } catch (e) { finish(); }
   }
+  // One-handed zoom: tap once, then tap again within ~400 ms and ~36 px, hold, and drag vertically.
+  // Slide up zooms in, slide down zooms out (continuous fractional zoom around the second tap point).
+  // A quick double-tap without a drag is left alone so Leaflet still zooms in one step.
+  function enableDirDoubleTapDragZoom(map) {
+    if (!map || map._dirDblDragZoom || typeof L === 'undefined') return;
+    map._dirDblDragZoom = true;
+    var cont = map.getContainer();
+    var GAP_MS = 400, NEAR_PX = 36, TAP_SLOP = 12, TAP_MAX_MS = 350, START_PX = 6, PX_PER_ZOOM = 120;
+    var lastTap = null, down = null, cand = null, suppressUntil = 0, dragWasOn = false;
+    function ignored(t) { return !!(t && t.closest && t.closest('.leaflet-control, .leaflet-popup')); }
+    function cpt(t) { var r = cont.getBoundingClientRect(); return L.point(t.clientX - r.left, t.clientY - r.top); }
+    function stopMapDrag() {
+      var dr = map.dragging && map.dragging._draggable;
+      if (dr && dr.finishDrag) { try { dr.finishDrag(true); } catch (x) {} }
+    }
+    function apply() {
+      if (!cand || !cand.zooming) return;
+      var z = cand.z0 + (cand.y0 - cand.y) / PX_PER_ZOOM;
+      z = Math.max(map.getMinZoom(), Math.min(map.getMaxZoom(), z));
+      var logical = (map._dirToLogical && map._dirRot && (map._dirRot.deg || map._dirRot.big)) ? map._dirToLogical(cand.pt) : cand.pt;
+      var half = map.getSize().divideBy(2);
+      var cpx = map.project(cand.ll, z).subtract(logical.subtract(half));
+      map._move(map.unproject(cpx, z), z, { pinch: true, round: false });
+    }
+    function finish(zoomed) {
+      var c = cand; cand = null;
+      if (!c) return;
+      if (c.zooming) {
+        suppressUntil = Date.now() + 500;
+        lastTap = null;
+        try { map._resetView(map.getCenter(), map._limitZoom(map.getZoom())); } catch (x) {}
+      }
+      if (dragWasOn && map.dragging && !map.dragging.enabled()) { try { map.dragging.enable(); } catch (x) {} }
+      dragWasOn = false;
+    }
+    function onStart(e) {
+      var now = Date.now();
+      if (!e.touches || e.touches.length !== 1 || ignored(e.target)) {
+        if (cand) finish(true);
+        down = null; lastTap = null;
+        return;
+      }
+      var t = e.touches[0];
+      down = { x: t.clientX, y: t.clientY, t: now, moved: false };
+      if (cand) finish(true);
+      if (lastTap && now - lastTap.t <= GAP_MS && Math.hypot(t.clientX - lastTap.x, t.clientY - lastTap.y) <= NEAR_PX) {
+        try { if (map._animatingZoom && map._stop) map._stop(); } catch (x) {}
+        var p = cpt(t);
+        cand = { id: t.identifier, x0: t.clientX, y0: t.clientY, y: t.clientY, pt: p, z0: map.getZoom(), ll: null, zooming: false, dead: false };
+        lastTap = null;
+        // Hold the normal one-finger pan while we see whether this second tap becomes a drag-zoom.
+        stopMapDrag();
+        dragWasOn = !!(map.dragging && map.dragging.enabled());
+        if (dragWasOn) { try { map.dragging.disable(); } catch (x) {} }
+      } else {
+        cand = null;
+      }
+    }
+    function onMove(e) {
+      if (!e.touches || !e.touches.length) return;
+      if (e.touches.length !== 1) { if (cand) finish(true); if (down) down.moved = true; return; }
+      var t = e.touches[0];
+      if (down && Math.hypot(t.clientX - down.x, t.clientY - down.y) > TAP_SLOP) down.moved = true;
+      if (!cand || cand.dead) return;
+      var dx = t.clientX - cand.x0, dy = t.clientY - cand.y0;
+      if (!cand.zooming) {
+        if (Math.abs(dx) > TAP_SLOP && Math.abs(dx) > Math.abs(dy)) { cand.dead = true; return; } // sideways: let the normal pan happen
+        if (Math.abs(dy) < START_PX || Math.abs(dy) < Math.abs(dx)) return;
+        cand.zooming = true;
+        try { if (map._stop) map._stop(); } catch (x) {}
+        cand.z0 = map.getZoom();
+        var logical = (map._dirToLogical && map._dirRot && (map._dirRot.deg || map._dirRot.big)) ? map._dirToLogical(cand.pt) : cand.pt;
+        cand.ll = map.containerPointToLatLng(logical);
+        map._moveStart(true, false);
+      }
+      if (e.cancelable) e.preventDefault();
+      e.stopPropagation();
+      cand.y = t.clientY;
+      apply();
+    }
+    function onEnd(e) {
+      var now = Date.now();
+      if (cand) {
+        var zoomed = cand.zooming;
+        var wasCand = cand;
+        finish(true);
+        if (zoomed) {
+          if (e.cancelable) e.preventDefault();
+          down = null;
+          return;
+        }
+        // second tap lifted without a drag: a normal double-tap, Leaflet handles the zoom
+        var ct = e.changedTouches && e.changedTouches[0];
+        if (down && !down.moved && ct && now - down.t <= TAP_MAX_MS) lastTap = { t: now, x: ct.clientX, y: ct.clientY };
+        else lastTap = null;
+        down = null;
+        return;
+      }
+      var c2 = e.changedTouches && e.changedTouches[0];
+      if (down && !down.moved && c2 && now - down.t <= TAP_MAX_MS && (!e.touches || e.touches.length === 0)) lastTap = { t: now, x: c2.clientX, y: c2.clientY };
+      else if (!down || down.moved) lastTap = null;
+      down = null;
+    }
+    function onCancel(e) { if (cand) finish(true); down = null; lastTap = null; }
+    function onClick(e) {
+      if (Date.now() < suppressUntil) { e.preventDefault(); e.stopPropagation(); if (e.stopImmediatePropagation) e.stopImmediatePropagation(); }
+    }
+    var opt = { capture: true, passive: false };
+    cont.addEventListener('touchstart', onStart, opt);
+    cont.addEventListener('touchmove', onMove, opt);
+    cont.addEventListener('touchend', onEnd, opt);
+    cont.addEventListener('touchcancel', onCancel, opt);
+    cont.addEventListener('click', onClick, true);
+    cont.addEventListener('dblclick', onClick, true);
+    map.on('unload', function () {
+      cont.removeEventListener('touchstart', onStart, opt);
+      cont.removeEventListener('touchmove', onMove, opt);
+      cont.removeEventListener('touchend', onEnd, opt);
+      cont.removeEventListener('touchcancel', onCancel, opt);
+      cont.removeEventListener('click', onClick, true);
+      cont.removeEventListener('dblclick', onClick, true);
+    });
+  }
   function setupDirMap() {
     var el = document.getElementById('dirMap');
     if (!el) return;
@@ -18216,6 +18339,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     teardownDirMap();
     dirMap = L.map(el, { zoomControl: true, attributionControl: true, maxZoom: 19, minZoom: 9 }); el._dirMap = dirMap;
     enableDirRotation(dirMap); // r180t: two-finger rotate (in-house)
+    enableDirDoubleTapDragZoom(dirMap); // one-handed double-tap-and-drag zoom
     // OSM tile usage policy: show the required copyright attribution, load only tiles
     // for the current view (no bulk prefetch), and use the browser's default caching
     // (no cache-buster on the tile URL). CARTO Voyager/light_all started returning
@@ -19946,7 +20070,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   } catch (e) {}
   function overlayScrollable(el) {
     if (!el || !el.closest) return null;
-    var node = el.closest('#qbList, #trashList, .sheet, .cfm, .sugcard, .mcal, .acdrop, .daysel-list, .otanbody, .dscroll'); // Map sheet results list scrolls by touch while the page behind is locked // r182e: the Menu drawer list scrolls by touch while the page behind is locked // r180r: the Overtime Analysis popup body scrolls
+    var node = el.closest('#qbList, #trashList, #adminPageList, .sheet, .cfm, .sugcard, .mcal, .acdrop, .daysel-list, .otanbody, .dscroll'); // Map sheet results list scrolls by touch while the page behind is locked // r182e: the Menu drawer list scrolls by touch while the page behind is locked // r180r: the Overtime Analysis popup body scrolls
     if (!node) return null;
     if (node.scrollHeight > node.clientHeight + 1) return node;
     return node;
