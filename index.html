@@ -3891,6 +3891,61 @@ html[data-theme="dark"] .tr-empty p{color:#cbd5e1}
 <div id="bootSplash" role="img" aria-label="On The Job"><img id="bootSplashAnim" class="is-on" src="startup.webp" alt="" aria-hidden="true"><video id="bootSplashVideo" muted playsinline webkit-playsinline autoplay preload="auto" controls="false" disablepictureinpicture controlslist="nodownload nofullscreen noremoteplayback" data-src="startup.mp4" aria-hidden="true"></video></div>
 <div id="app">
   <div id="topStack" class="topstack">
+<!-- FHA-306: migration notice. Shown ONLY on nyyankeez86.github.io (web), never on otjapp.com or in the native iOS/Android app. -->
+<div id="otjMovedBanner" class="otjmoved" role="region" aria-label="New web address" hidden>
+  <p class="otjmoved-txt">On The Job on the web has a new address: <a href="https://otjapp.com/app/" rel="noopener">otjapp.com/app</a></p>
+  <a class="otjmoved-go" href="https://otjapp.com/app/" rel="noopener">Open</a>
+  <button type="button" class="otjmoved-x" id="otjMovedDismiss" aria-label="Dismiss this notice" title="Dismiss">&times;</button>
+</div>
+<style id="otjMovedBannerCss">
+#otjMovedBanner[hidden]{display:none!important}
+#otjMovedBanner.otjmoved{display:flex;align-items:center;gap:10px;box-sizing:border-box;width:100%;padding:8px 8px 8px 14px;padding-left:max(14px, env(safe-area-inset-left, 0px));padding-right:max(8px, env(safe-area-inset-right, 0px));background:#fff4d6;color:#1f2937;border-bottom:1px solid #d6b656;font-size:14px;line-height:1.35}
+#otjMovedBanner .otjmoved-txt{margin:0;flex:1 1 auto;min-width:0;color:#1f2937;font-weight:500}
+#otjMovedBanner .otjmoved-txt a{color:#0b3d91;font-weight:700;text-decoration:underline}
+#otjMovedBanner .otjmoved-go{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 14px;border-radius:999px;background:#0b1f3a;color:#ffffff;font-weight:700;text-decoration:none}
+#otjMovedBanner .otjmoved-x{flex:none;width:40px;height:40px;min-width:40px;border:0;border-radius:50%;background:transparent;color:#1f2937;font-size:26px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0}
+#otjMovedBanner .otjmoved-x:focus-visible,#otjMovedBanner .otjmoved-go:focus-visible,#otjMovedBanner .otjmoved-txt a:focus-visible{outline:3px solid #0b3d91;outline-offset:2px}
+html[data-theme="dark"] #otjMovedBanner.otjmoved{background:#3b2f0b;color:#fff6dc;border-bottom-color:#8a6d1f}
+html[data-theme="dark"] #otjMovedBanner .otjmoved-txt{color:#fff6dc}
+html[data-theme="dark"] #otjMovedBanner .otjmoved-txt a{color:#9ad7ff}
+html[data-theme="dark"] #otjMovedBanner .otjmoved-go{background:#f5c542;color:#1a1400}
+html[data-theme="dark"] #otjMovedBanner .otjmoved-x{color:#fff6dc}
+html[data-theme="dark"] #otjMovedBanner .otjmoved-x:focus-visible,html[data-theme="dark"] #otjMovedBanner .otjmoved-go:focus-visible,html[data-theme="dark"] #otjMovedBanner .otjmoved-txt a:focus-visible{outline-color:#f5c542}
+</style>
+<script id="otjMovedBannerJs">
+(function () {
+  'use strict';
+  var KEY = 'otj.movedBannerDismissed';
+  function isNative() {
+    try {
+      var C = window.Capacitor;
+      if (C) {
+        if (typeof C.isNativePlatform === 'function' && C.isNativePlatform()) return true;
+        if (typeof C.getPlatform === 'function' && C.getPlatform() !== 'web') return true;
+      }
+    } catch (e) {}
+    return /^(capacitor|ionic):$/i.test(location.protocol);
+  }
+  function shouldShow() {
+    if (String(location.hostname || '').toLowerCase() !== 'nyyankeez86.github.io') return false;
+    if (isNative()) return false;
+    try { if (localStorage.getItem(KEY) === '1') return false; } catch (e) {}
+    return true;
+  }
+  function init() {
+    var b = document.getElementById('otjMovedBanner');
+    if (!b) return;
+    if (!shouldShow()) { b.hidden = true; return; }
+    b.hidden = false;
+    var x = document.getElementById('otjMovedDismiss');
+    if (x) x.addEventListener('click', function () {
+      b.hidden = true;
+      try { localStorage.setItem(KEY, '1'); } catch (e) {}
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
   <header class="top">
     <div class="brand"><img class="hdrlogo" src="icons/icon-192.png" alt="On The Job"><h1>On The Job</h1></div>
     <div class="headacts" id="headActs" hidden>
