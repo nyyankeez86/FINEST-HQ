@@ -1014,6 +1014,7 @@ html[data-theme="dark"] [data-sec="3a"] .ysum-note{color:var(--muted)}
 .privnote{font-size:12.5px;color:#334155;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:8px 10px;margin:6px 0 10px}.privsec .privnote p{margin:0 0 8px}.privsec .privnote p:last-child{margin:0}
 .privbanner{background:#fefce8;border:1px solid #fde68a;border-radius:12px;padding:10px 12px;margin:0 0 10px;font-size:13.5px}
 .acct{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.admrow .admver{font-size:12px;font-weight:600;color:#334155;font-variant-numeric:tabular-nums}.admrow .admver-none{font-weight:500;font-style:italic}html[data-theme="dark"] .admrow .admver{color:#dbe4f0}
 .admrow{display:flex;flex-direction:column;align-items:stretch;gap:4px;min-width:0}.admrow .main{flex:0 0 auto;width:100%;min-width:0}.admrow .admhead{display:flex;align-items:flex-start;gap:8px;width:100%;min-width:0}.admrow .t1{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0;flex:1 1 auto}.admrow .admname{min-width:0;overflow-wrap:anywhere;word-break:break-word}.admrow .dirstat,.admrow .betatag,.admrow .admyou{flex:0 0 auto;white-space:nowrap;max-width:100%;margin-left:0}.admrow .t2{white-space:normal;overflow:visible;text-overflow:unset;overflow-wrap:anywhere;word-break:break-word}.admbtns{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-start;width:100%;flex:0 0 auto}.admrow .admbtns .btn{min-height:44px;flex:0 1 auto;white-space:nowrap;max-width:100%}.admopts{position:relative;flex:0 0 auto}.admopts-btn.btn.sm{min-height:44px;padding:0 12px;white-space:nowrap}.admopts-menu{position:absolute;right:0;top:calc(100% + 4px);z-index:80;min-width:220px;max-width:min(280px,calc(100vw - 16px));padding:4px;display:flex;flex-direction:column;gap:0;background:var(--card,#fff);color:var(--ink);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18)}.admopts-menu[hidden]{display:none!important}.admopts-menu button{display:block;width:100%;text-align:left;min-height:44px;padding:8px 12px;border:0;border-radius:8px;background:transparent;color:var(--ink);font:inherit;font-weight:700;font-size:14px;cursor:pointer}.admopts-menu button.primary{color:#1d4ed8}.admopts-menu button.danger{color:#b91c1c}.admopts-menu button:hover,.admopts-menu button:focus{background:var(--soft);outline:none}.admh{margin:14px 0 6px;font-size:15px}.dirstat{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.02em;border-radius:6px;padding:2px 6px;margin-left:6px;vertical-align:middle;line-height:1.3}.dirstat-on{background:#dcfce7;color:#166534}.dirstat-pending{background:#fef3c7;color:#92400e}.dirstat-off{background:#e2e8f0;color:#334155}#sugPickBanner{position:fixed;top:0;left:0;right:0;z-index:55;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(10px + var(--safe-top, env(safe-area-inset-top, 0px))) 12px 10px;background:#f5f3ff;color:#4c1d95;border-bottom:2px solid #c4b5fd;font-weight:800;font-size:14px;line-height:1.3}
 #sugPickBanner .btn{flex:none;background:#fff;color:#4c1d95;border-color:#c4b5fd}
 body.sugpick [data-sec]{position:relative;outline:2px solid #7c3aed;outline-offset:2px;border-radius:10px;cursor:pointer}
@@ -12549,7 +12550,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   var T = E.today(), tp = E.parts(T);
   // (FHA-271 annual vacation accrual runs after startup, once VAC_ACCRUAL_FIRST_YEAR is initialized; see vacAccrualAutoRefresh below)
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-b7e1e9c999d3'; }
+  function buildTag() { return 'Build r180 · patrol-90afdf2af1ec'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, otCatOpen: false, payOpen: {}, calPeek: null, calPeekPicker: false, calSpan: (function () { try { return localStorage.getItem('patrolSchedule.calSpan') === 'year' ? 'year' : 'month'; } catch (e) { return 'month'; } })(), calViewMenu: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -22208,16 +22209,79 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       return loadSignupMeta().then(function () { // FHA-240
       loadRecoveryEmail();
       if (CS.status === 'approved' && mustResetOn()) { render(); return; } // r183a: admin reset this password; nothing else until a new one is set
-      if (CS.status === 'approved') { if (!adoptDevice(uid)) return signOutLocal(); render(); inboxListen(); refreshDirAccess(true); refreshBetaPending(true); if (ui.pushOpenInbox) { ui.pushOpenInbox = false; if (!notifRouteState().pending) notifRouteState().pending = 'inbox'; } flushNotifRoute(); /* FHA-267 */ nativePushResume(); if (SM.migrating) toast('Uploading the schedule saved on this device to your account\u2026'); return syncNow('signin'); }
+      if (CS.status === 'approved') { if (!adoptDevice(uid)) return signOutLocal(); render(); reportAppVersion(false); inboxListen(); refreshDirAccess(true); refreshBetaPending(true); if (ui.pushOpenInbox) { ui.pushOpenInbox = false; if (!notifRouteState().pending) notifRouteState().pending = 'inbox'; } flushNotifRoute(); /* FHA-267 */ nativePushResume(); if (SM.migrating) toast('Uploading the schedule saved on this device to your account\u2026'); return syncNow('signin'); }
       render();
       });
     });
   }
   function signOutLocal() { CS = {}; saveCS(); render(); }
+  // ----- FHA-302: report this device's app version / platform (for diagnosis purposes and for error tracking) -----
+  // Own-row only, through public.report_app_version. Throttled to once per 15 minutes unless forced or the
+  // platform / version / web bundle changed. Silent: never shows errors or toasts (offline, old server, etc.).
+  var APPVER_KEY = 'patrolSchedule.appVerReport', APPVER_EVERY = 15 * 60 * 1000, appVerBusy = null;
+  function appVerPlatform() {
+    var p = '';
+    try { if (capNative()) p = String(capPlatform() || '').toLowerCase(); } catch (e) {}
+    return (p === 'ios' || p === 'android') ? p : 'web';
+  }
+  function appVerVersion(plat) {
+    if (plat === 'web') return Promise.resolve('Web');
+    var P = null;
+    try { P = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App; } catch (e) {}
+    if (!P || typeof P.getInfo !== 'function') return Promise.resolve('');
+    return Promise.resolve().then(function () { return P.getInfo(); }).then(function (i) {
+      if (!i) return '';
+      var v = String(i.version || '').trim(), b = String(i.build || '').trim();
+      return v && b ? v + ' (' + b + ')' : (v || b);
+    }, function () { return ''; });
+  }
+  function appVerWebCache() {
+    // The built page carries its bundle tag ("Build rNNN · patrol-<hash>" live, the Test build uses its own prefix).
+    try {
+      var m = /patrol-(?:test-)?[0-9a-f]{12}/.exec(document.documentElement.outerHTML);
+      if (m) return Promise.resolve(m[0]);
+    } catch (e) {}
+    if (typeof fetch !== 'function') return Promise.resolve('');
+    return fetch('./sw.js', { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
+      var m = /const CACHE = '(patrol-(?:test-)?[0-9a-f]+)'/.exec(t || ''); return m ? m[1] : '';
+    }, function () { return ''; });
+  }
+  function reportAppVersion(force) {
+    try {
+      if (!cloudReady() || !online() || !CL.client && !CL.factory) return Promise.resolve(null);
+      if (appVerBusy) return appVerBusy;
+      var uid = CS.uid, plat = appVerPlatform();
+      appVerBusy = appVerVersion(plat).then(function (ver) {
+        return appVerWebCache().then(function (cache) {
+          if (!cloudReady() || CS.uid !== uid || !online()) return null;
+          ver = String(ver || '').slice(0, 48); cache = String(cache || '').slice(0, 64);
+          var sig = plat + '|' + ver + '|' + cache, last = lsGet(APPVER_KEY, null);
+          if (!force && last && last.uid === uid && last.sig === sig && Date.now() - (+last.at || 0) < APPVER_EVERY) return null;
+          return Promise.resolve(cloudClient().rpc('report_app_version', { p_platform: plat, p_version: ver || null, p_web_cache: cache || null })).then(function (res) {
+            if (res && res.error) return null;
+            lsSet(APPVER_KEY, { uid: uid, sig: sig, at: Date.now() });
+            return sig;
+          }, function () { return null; });
+        });
+      }).catch(function () { return null; }).then(function (x) { appVerBusy = null; return x; });
+      return appVerBusy;
+    } catch (e) { appVerBusy = null; return Promise.resolve(null); }
+  }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) reportAppVersion(false); });
+  (function () {
+    var tries = 0;
+    (function bind() {
+      try {
+        var P = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+        if (P && typeof P.addListener === 'function') { P.addListener('appStateChange', function (st) { if (st && st.isActive) reportAppVersion(false); }); return; }
+      } catch (e) { return; }
+      if (++tries < 20) setTimeout(bind, 500);
+    })();
+  })();
   // On start: show the cached state right away (works offline), then check the session and approval in the background.
   function cloudBoot() {
     nativePushBoot();
-    render(); if (cloudReady()) { slipReconcile(); inboxListen(); refreshDirAccess(true); refreshBetaPending(true); flushNotifRoute(); /* FHA-267 */ }
+    render(); if (cloudReady()) { reportAppVersion(false); slipReconcile(); inboxListen(); refreshDirAccess(true); refreshBetaPending(true); flushNotifRoute(); /* FHA-267 */ }
     var c = cloudClient();
     if (c.auth && c.auth.onAuthStateChange) {
       c.auth.onAuthStateChange(function (ev) {
@@ -22235,7 +22299,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }).catch(function () { /* offline or service down: keep the cached screen */ });
     window.addEventListener('online', function () { if (cloudReady()) syncNow('online'); else if (CS.uid) afterAuth(CS.uid).catch(function () {}); else render(); });
     window.addEventListener('offline', function () { CL.status = 'offline'; if (!CS.uid) render(); });
-    document.addEventListener('visibilitychange', function () { if (!document.hidden && cloudReady()) { syncNow('visible'); refreshDirAccess(true); refreshBetaPending(true); } });
+    document.addEventListener('visibilitychange', function () { if (!document.hidden && cloudReady()) { syncNow('visible'); refreshDirAccess(true); refreshBetaPending(true); reportAppVersion(false); } });
     setInterval(function () { if (!document.hidden && cloudReady()) syncNow('timer'); }, 120000);
   }
   // ----- private profile (r162: tax #, reference #, shield #, home address, Maps key, leave balances, appearance/navigation prefs) -----
@@ -23498,12 +23562,39 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
             items.push('<button type="button" role="menuitem" data-act="adminSet" data-id="' + r.id + '" data-s="approved">Approve</button>');
           }
           var opts = items.length ? ('<div class="admopts"><button type="button" class="btn sm admopts-btn" data-act="adminOpts" aria-expanded="false" aria-haspopup="menu" aria-label="Options for ' + esc(r.username) + '">Options ▾</button><div class="admopts-menu" hidden role="menu">' + items.join('') + '</div></div>') : '';
-          return '<div class="item admrow" data-u="' + esc(r.username) + '"' + (showDir && g[0] === 'approved' ? ' data-dirstat="' + st + '"' : '') + '><div class="admhead"><div class="t1"><span class="admname">' + esc(r.username) + '</span>' + (r.role === 'admin' ? '<span class="betatag">admin</span>' : '') + (r.role === 'approver' && !approverView ? '<span class="admroletag" data-role="approver">Admin \u00b7 Approve only</span>' : '') + dirChip + (me ? '<span class="muted admyou">you</span>' : '') + '</div>' + opts + '</div><div class="t2 admreq" data-req="name">Name: ' + esc(String(r.full_name || '').trim() || 'Not provided') + (r.command ? ' \u00b7 ' + esc(r.command) : '') + '</div><div class="t2">Requested ' + esc(fmtStamp(r.created_at)) + (r.decided_at && g[0] !== 'pending' ? ' \u00b7 ' + g[1].toLowerCase() + ' ' + esc(fmtStamp(r.decided_at)) : '') + '</div>' + directApprove + (function () { if (!recStat || !isDirectoryAdmin()) return ''; var rs = recStat[r.id] || 'none'; var lbl = rs === 'confirmed' ? 'confirmed' : rs === 'pending' ? 'pending (not confirmed)' : 'none'; return '<div class="t2 admrec" data-recstat="' + esc(rs) + '">Recovery email: ' + lbl + '</div>'; })() + '</div>';
+          return '<div class="item admrow" data-u="' + esc(r.username) + '"' + (showDir && g[0] === 'approved' ? ' data-dirstat="' + st + '"' : '') + '><div class="admhead"><div class="t1"><span class="admname">' + esc(r.username) + '</span>' + (r.role === 'admin' ? '<span class="betatag">admin</span>' : '') + (r.role === 'approver' && !approverView ? '<span class="admroletag" data-role="approver">Admin \u00b7 Approve only</span>' : '') + dirChip + (me ? '<span class="muted admyou">you</span>' : '') + '</div>' + opts + '</div><div class="t2 admreq" data-req="name">Name: ' + esc(String(r.full_name || '').trim() || 'Not provided') + (r.command ? ' \u00b7 ' + esc(r.command) : '') + '</div><div class="t2">Requested ' + esc(fmtStamp(r.created_at)) + (r.decided_at && g[0] !== 'pending' ? ' \u00b7 ' + g[1].toLowerCase() + ' ' + esc(fmtStamp(r.decided_at)) : '') + '</div>' + adminVersionLine(r) + directApprove + (function () { if (!recStat || !isDirectoryAdmin()) return ''; var rs = recStat[r.id] || 'none'; var lbl = rs === 'confirmed' ? 'confirmed' : rs === 'pending' ? 'pending (not confirmed)' : 'none'; return '<div class="t2 admrec" data-recstat="' + esc(rs) + '">Recovery email: ' + lbl + '</div>'; })() + '</div>';
         }).join('') + '</div>' : '<div class="empty">None</div>');
       }).join('') + (isBetaApprover()
         ? '<div class="hint keep-hint" data-hint="approver">Approving lets the person sign in and sync their own data. As an approve-only admin you can approve pending beta access requests only; denying, revoking, or changing anyone’s access or admin permission is done by the owner admin. Nobody can see anyone else’s data, including admins.</div>'
         : '<div class="hint">Approving lets the person sign in and sync their own data. The first time you approve someone, they get an email from admin@otjapp.com saying their account is live (only if they have an email address on file). Revoke stops their access (their device keeps its local copy). Nobody can see anyone else\'s data, including the admin.' + (showDir ? ' Grant or revoke verified directory access from this list the same way as the Verified Access queue; it does not add anyone to the directory.' : '') + '</div>');
     }).catch(function (e) { var el = document.getElementById('adminList'); if (el) el.textContent = 'Couldn\'t load users: ' + errText(e); var rb = document.getElementById('adminRefresh'); if (rb) { rb.disabled = false; rb.innerHTML = '&#8635; Refresh'; } });
+  }
+  // FHA-302: version line on each Admin -> Users row (13a), e.g. "iOS 1.0 (23) · Web b7e1e9c999d3 · seen 4m ago".
+  function adminSeenAgo(ts) {
+    var t = Date.parse(ts); if (!isFinite(t)) return '';
+    var s = Math.max(0, Math.round((Date.now() - t) / 1000));
+    if (s < 60) return 'just now';
+    var m = Math.floor(s / 60); if (m < 60) return m + 'm ago';
+    var h = Math.floor(m / 60); if (h < 24) return h + 'h ago';
+    var d = Math.floor(h / 24); if (d < 30) return d + 'd ago';
+    try { return 'on ' + new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }); } catch (e) { return d + 'd ago'; }
+  }
+  function adminVersionText(r) {
+    if (!r || (!r.app_platform && !r.app_version && !r.web_cache && !r.app_last_seen_at)) return 'Version not reported yet';
+    var plat = String(r.app_platform || '').toLowerCase(), parts = [];
+    var label = plat === 'ios' ? 'iOS' : plat === 'android' ? 'Android' : plat === 'web' ? 'Web' : (plat ? plat.charAt(0).toUpperCase() + plat.slice(1) : '');
+    var ver = String(r.app_version || '').trim();
+    if (plat === 'web') parts.push('Web' + (ver && ver !== 'Web' ? ' ' + ver : ''));
+    else if (label || ver) parts.push((label + (ver && ver !== label ? ' ' + ver : '')).trim());
+    var wc = String(r.web_cache || '').trim();
+    if (wc) { var short = wc.replace(/^patrol-(test-)?/, ''); parts.push((wc.indexOf('patrol-' + 'test-') === 0 ? 'Web test ' : 'Web ') + short); }
+    var ago = r.app_last_seen_at ? adminSeenAgo(r.app_last_seen_at) : '';
+    if (ago) parts.push('seen ' + ago);
+    return parts.join(' \u00b7 ') || 'Version not reported yet';
+  }
+  function adminVersionLine(r) {
+    var none = !r || (!r.app_platform && !r.app_version && !r.web_cache && !r.app_last_seen_at);
+    return '<div class="t2 admver' + (none ? ' admver-none' : '') + '" data-sec="13a" data-appver="' + esc(r && r.app_platform || '') + '">' + esc(adminVersionText(r)) + '</div>';
   }
   function fmtClockHM(d) { d = d || new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
   // ---------- r170 Admin: approval email ----------

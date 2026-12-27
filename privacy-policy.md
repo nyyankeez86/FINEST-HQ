@@ -1,6 +1,6 @@
 # On The Job Privacy Policy
 
-**Effective date: December 3, 2026**
+**Effective date: December 27, 2026**
 
 This Privacy Policy describes how On The Job (“the app,” “we”) handles information when you use the On The Job web app and any future official store builds that use the same services. It is based on the current product, including its cloud database rules, and on Map and Directory features that may use location (for example to sort nearby fuel sites or to show your current sector).
 
@@ -40,7 +40,7 @@ When cloud sign-in is turned on, the app uses **Supabase** (Postgres, Auth, Stor
 
 When you request access, you choose a username and password and may provide an optional name and your command. The app creates a sign-in identifier in the form of a username plus a configured email domain (this is not a personal email address you type). Supabase Auth stores that identifier and a hashed password. A profile is created with your username, optional name, optional command, approval status, role (user or administrator), and related timestamps.
 
-An administrator can see the account roster (username, the name you provided, approval status, role, and, through the profiles table, command) in order to approve or deny access. Administrators cannot read your synced schedule, other `user_records`, or the tax and reference numbers described below through the app’s row-level security policies.
+An administrator can see the account roster (username, the name you provided, approval status, role, and, through the profiles table, command, plus the platform (iOS, Android, or Web), app version/build number, web bundle version, and last-seen time reported by your device (for diagnosis purposes and for error tracking)) in order to approve or deny access. Administrators cannot read your synced schedule, other `user_records`, or the tax and reference numbers described below through the app’s row-level security policies.
 
 ### Tax number and reference number
 
