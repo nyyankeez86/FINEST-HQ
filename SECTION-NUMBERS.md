@@ -325,3 +325,13 @@ Existing identifiers are unchanged. Tags use the same `data-sec` attribute and t
 |---|---|---|
 | **53 Qibla & Nearest Mosque** | 53 / 53a / 53b | Compact layout: the 53a compass keeps its size; the 53b results list is shorter and scrolls independently. The sheet is capped at about 55% of the viewport height. (Internal note: keep Page 53 out of all release/update notes.) |
 | **All pages** | (all input fields) | Every text, numeric, date, select, textarea, and editable field is at least 16px, and the viewport uses `maximum-scale=1`, so iOS Safari / the iOS app no longer auto-zooms when a field is focused and the zoom cannot get stuck. Map pinch and +/- zoom still work. |
+
+## Added Dec 26 2026: Restore accidentally deleted entries (Undo toast + Page 54 Recently Deleted)
+| Page | Section | What it is |
+|---|---|---|
+| **2 Overtime** | 2m | **Recently Deleted** pill button with count badge at the bottom of the 2c Overtime log card (shown whenever one or more deleted entries are available to restore). Opens Page 54. |
+| **9 Settings** | 9y | **Recently Deleted** card right above 9k Erase all data, showing the current count of restorable entries (or 30-day retention note) with an **Open** button that opens Page 54. |
+| **26 Menu** | 26i | **Recently Deleted** row inside the 26e Settings group in the Menu drawer, showing a count badge when deleted entries are available and opening Page 54. |
+| **54 Recently Deleted** | 54 | Sheet "Recently Deleted" (with Back and close ×). Retains deleted entries (overtime, paid details, full/partial day deletes, tours, additional tours, assignments, leave, and notes) for 30 days before auto-purging, synced across devices via `S.trash`. Every entry deletion also shows an immediate 9-second **Undo** toast above the active screen/sheet for one-tap instant restoration. |
+| | 54a | Info & bulk actions bar: 30-day retention note, deleted item count pill, **Restore All (N)** button, and **Empty Trash** button (with confirmation). |
+| | 54b | Recently Deleted entries list (newest deleted first): each card shows the entry type badge, category/label, date, time range in 4-digit 24-hour `HHMM X HHMM` format when present, hours/payout summary, notes preview, expiration countdown pill (`30 days left`, `1 day left`, `Expires today`), **Restore** button (restores every original field and recalculates totals), and **Delete forever** button (with confirmation). Shows a clean empty state when no deleted entries remain. |

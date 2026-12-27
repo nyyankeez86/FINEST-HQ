@@ -3637,6 +3637,81 @@ textarea,
 select,
 [contenteditable="true"],[contenteditable=""]{font-size:16px!important}
 </style>
+<style id="fha300TrashCss">
+/* FHA-300: Undo toast polish + Page 54 Recently Deleted (light + dark mode) */
+#toast{z-index:260;box-shadow:0 8px 24px rgba(15,23,42,.28);border:1px solid rgba(255,255,255,.12);max-width:min(92vw,420px)}
+#toast .toast-undo{background:rgba(147,197,253,.18);border:1px solid rgba(147,197,253,.55);color:#bfdbfe;border-radius:8px;padding:5px 12px;min-height:32px;text-decoration:none;white-space:nowrap;flex:0 0 auto;font-size:13.5px;font-weight:800;letter-spacing:.01em}
+#toast .toast-undo:active{background:rgba(147,197,253,.32)}
+html[data-theme="dark"] #toast{background:#0f172a;color:#f8fafc;border-color:#334155;box-shadow:0 10px 28px rgba(0,0,0,.55)}
+html[data-theme="dark"] #toast .toast-undo{background:rgba(96,165,250,.22);border-color:rgba(147,197,253,.6);color:#dbeafe}
+
+.trash-2m-wrap{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);display:flex;justify-content:center}
+.trash-2m-btn{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;min-height:38px;border-radius:999px;border:1px solid var(--line);background:var(--soft,#f8fafc);color:var(--ink);font-size:13px;font-weight:700;cursor:pointer}
+.trash-2m-btn:active{opacity:.82}
+.trash-cnt-pill{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#dbeafe;color:#1e3a8a;font-size:11.5px;font-weight:800}
+html[data-theme="dark"] .trash-2m-btn{background:#162033;border-color:#334155;color:#e2e8f0}
+html[data-theme="dark"] .trash-cnt-pill{background:#1e3a8a;color:#dbeafe}
+
+.drtrash-badge{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 7px;border-radius:999px;background:#dbeafe;color:#1e3a8a;font-size:12px;font-weight:800;margin-right:4px}
+html[data-theme="dark"] .drtrash-badge{background:#1e3a8a;color:#dbeafe}
+
+.st-trash-card{margin-top:18px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--soft,#f8fafc);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.st-trash-meta{min-width:0}
+.st-trash-meta b{display:block;font-size:14.5px;color:var(--ink)}
+.st-trash-meta span{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
+html[data-theme="dark"] .st-trash-card{background:#162033;border-color:#334155}
+
+/* Page 54: Recently Deleted sheet */
+.tr-bar{background:var(--soft,#f8fafc);border:1px solid var(--line);border-radius:12px;padding:12px;margin:4px 0 12px}
+.tr-bar-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tr-bar-note{font-size:13px;color:var(--muted);line-height:1.4;margin:0}
+.tr-bar-acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.tr-bar-acts .btn{flex:1 1 130px;min-height:40px;font-size:13.5px;font-weight:700}
+.tr-list{display:flex;flex-direction:column;gap:10px;padding-bottom:14px}
+.tr-card{background:var(--card,#fff);border:1px solid var(--line);border-radius:12px;padding:12px 13px;box-shadow:0 1px 3px rgba(15,23,42,.05)}
+.tr-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px;flex-wrap:wrap}
+.tr-badges{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.tr-kind{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:800;background:#e0e7ff;color:#1e3a8a}
+.tr-kind.k-pd{background:#fef3c7;color:#92400e}
+.tr-kind.k-lv{background:#dcfce7;color:#166534}
+.tr-kind.k-day{background:#f3e8ff;color:#6b21a8}
+.tr-kind.k-asg{background:#e0f2fe;color:#075985}
+.tr-cat{font-size:12.5px;font-weight:700;color:var(--ink)}
+.tr-exp{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:#f1f5f9;color:#475569;white-space:nowrap}
+.tr-exp.soon{background:#fef3c7;color:#92400e}
+.tr-date{font-size:14.5px;font-weight:800;color:var(--ink);margin:2px 0}
+.tr-meta{font-size:13px;color:var(--muted);line-height:1.4;margin:2px 0 0}
+.tr-meta .tr-rng{font-weight:700;color:var(--ink)}
+.tr-note{font-size:12.5px;color:var(--muted);margin-top:4px;font-style:italic;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.tr-acts{display:flex;gap:8px;margin-top:10px}
+.tr-acts .btn{flex:1 1 0;min-height:38px;font-size:13px;font-weight:700}
+.tr-del-btn{border:1px solid #fecaca!important;background:#fef2f2!important;color:#b91c1c!important}
+.tr-empty{text-align:center;padding:30px 18px;border:1px dashed var(--line);border-radius:14px;background:var(--soft,#f8fafc);margin-top:6px}
+.tr-empty-ico{width:44px;height:44px;border-radius:12px;background:#e2e8f0;color:#334155;display:inline-flex;align-items:center;justify-content:center;margin-bottom:10px}
+.tr-empty h4{margin:0 0 6px;font-size:15.5px;color:var(--ink)}
+.tr-empty p{margin:0;font-size:13px;color:var(--muted);line-height:1.45}
+
+html[data-theme="dark"] .tr-bar{background:#162033;border-color:#334155}
+html[data-theme="dark"] .tr-bar-note{color:#cbd5e1}
+html[data-theme="dark"] .tr-card{background:#131c2e;border-color:#2c3a52;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+html[data-theme="dark"] .tr-kind{background:#1e3a8a;color:#dbeafe}
+html[data-theme="dark"] .tr-kind.k-pd{background:#451a03;color:#fde68a}
+html[data-theme="dark"] .tr-kind.k-lv{background:#14532d;color:#bbf7d0}
+html[data-theme="dark"] .tr-kind.k-day{background:#3b0764;color:#e9d5ff}
+html[data-theme="dark"] .tr-kind.k-asg{background:#0c4a6e;color:#bae6fd}
+html[data-theme="dark"] .tr-cat{color:#f1f5f9}
+html[data-theme="dark"] .tr-exp{background:#1e293b;color:#cbd5e1}
+html[data-theme="dark"] .tr-exp.soon{background:#451a03;color:#fde68a}
+html[data-theme="dark"] .tr-date{color:#f8fafc}
+html[data-theme="dark"] .tr-meta{color:#cbd5e1}
+html[data-theme="dark"] .tr-meta .tr-rng{color:#f8fafc}
+html[data-theme="dark"] .tr-note{color:#94a3b8}
+html[data-theme="dark"] .tr-del-btn{border-color:#7f1d1d!important;background:#3b1116!important;color:#fecaca!important}
+html[data-theme="dark"] .tr-empty{background:#131c2e;border-color:#334155}
+html[data-theme="dark"] .tr-empty-ico{background:#1e293b;color:#cbd5e1}
+html[data-theme="dark"] .tr-empty h4{color:#f8fafc}
+html[data-theme="dark"] .tr-empty p{color:#cbd5e1}
+</style>
 <style id="testBarOffset">:root{--safe-top:calc(env(safe-area-inset-top, 0px) + 4px) !important}
 html body{padding-top:4px}
 .topstack{top:4px !important}
@@ -8889,7 +8964,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
 
   // The whole local state as a flat list of records { kind, key, data } (what gets synced)
-  var SYNC_MAPS = ['tours', 'leave', 'assignments', 'extra15', 'slips'];
+  var SYNC_MAPS = ['tours', 'leave', 'assignments', 'extra15', 'slips', 'trash'];
   function syncRecords(state) {
     var out = [], st = state || {};
     if (st.profile) out.push({ kind: 'profile', key: 'main', data: stripPrivate('profile', st.profile) });
@@ -12281,7 +12356,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function defaultState() {
     return { app: 'patrol-schedule', version: 1, profile: null,
       settings: { unit: C.defaultUnit, multiplier: 1.5, calendarView: 'mine', defaultCalendar: 'google', fuelFilter: ['unleaded'], showPaidDetail: true }, // paydays and the 80:00 regular target are fixed (CONFIG.payday), not settings
-      overtime: [], leave: {}, tours: {}, extra15: {}, assignments: {}, slips: {} };
+      overtime: [], leave: {}, tours: {}, extra15: {}, assignments: {}, slips: {}, trash: {} };
   }
   function normalize(d) {
     var b = defaultState(); d = d || {};
@@ -12299,10 +12374,24 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       extra15: d.extra15 && typeof d.extra15 === 'object' && !Array.isArray(d.extra15) ? d.extra15 : {}, // per-month +15 range overrides
       assignments: unified.assignments,
       slips: (function (m) { var o = {}; if (m && typeof m === 'object') Object.keys(m).forEach(function (k) { var c = /^\d{4}-\d{2}-\d{2}$/.test(k) && E.cleanSlipMeta(m[k]); if (c) o[k] = c; }); return o; })(d.slips), // slip metadata (files live in IndexedDB) // daily assignments by date (preset name in training text -> location)
+      trash: cleanTrashMap(d.trash),
       dirMine: E.cleanDirMine(d.dirMine) };
   }
   // t517u: linked overtime (late end / holdover / extra entry) must follow its parent tour's counted day. Re-derive countsFor from the parent
   // on load (standalone rows are never touched); rows whose parent can't be found are left alone.
+  var TRASH_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+  function cleanTrashMap(m) {
+    var out = {}, now = Date.now();
+    if (!m || typeof m !== 'object' || Array.isArray(m)) return out;
+    Object.keys(m).forEach(function (k) {
+      var it = m[k];
+      if (!it || typeof it !== 'object' || !it.kind || !it.payload) return;
+      var ts = +it.deletedAt || 0;
+      if (!ts || (now - ts) >= TRASH_TTL_MS) return;
+      out[k] = Object.assign({}, it, { tid: it.tid || k, deletedAt: ts });
+    });
+    return out;
+  }
   function repairOT(d, tours, prof) {
     var ot = Array.isArray(d.overtime) ? d.overtime : [];
     if (!ot.some(function (e) { return e && (e.linkedEnd || e.linkedEntry); })) return ot;
@@ -12345,7 +12434,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   var T = E.today(), tp = E.parts(T);
   // (FHA-271 annual vacation accrual runs after startup, once VAC_ACCRUAL_FIRST_YEAR is initialized; see vacAccrualAutoRefresh below)
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-test-9f67030c41f3'; }
+  function buildTag() { return 'Build r180 · patrol-test-909586580cee'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, otCatOpen: false, payOpen: {}, calPeek: null, calPeekPicker: false, calSpan: (function () { try { return localStorage.getItem('patrolSchedule.calSpan') === 'year' ? 'year' : 'month'; } catch (e) { return 'month'; } })(), calViewMenu: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -15352,6 +15441,14 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           if (!mClosed) html += '<div class="list otlist">' + g.map(function (e) { return otRow(e, { select: true }); }).join('') + '</div>';
         });
       });
+    }
+    if (main) {
+      var tc = trashCount();
+      if (tc > 0) {
+        html += '<div class="trash-2m-wrap" data-sec="2m"><button type="button" class="trash-2m-btn" data-act="trashOpen" id="otTrashBtn">' +
+          '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>' +
+          '<span>Recently Deleted</span><span class="trash-cnt-pill">' + tc + '</span></button></div>';
+      }
     }
     return html + '</div>';
   }
@@ -19595,7 +19692,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   // Only a top-level sheet closes to the main screen.
   var NAV = { stack: [], cur: null, pending: null, fromMenu: false, menuLaunch: false }; // FHA-186: fromMenu = the top-level page was opened from the side menu
   // Beta section numbers: pages 1-5 are the bottom tabs (1 Schedule, 2 Overtime, 3 Pay, 4 Map, 5 Directory); sheets have fixed numbers here (see SECTION-NUMBERS.md). Never computed from order. Lookup (former page 5, 5a–5e) is vacated from the tab bar; those letters are not reused. Directory uses 5f–5i.
-  var SHEET_PAGES = { day: '6', sum: '7', ot: '8', settings: '9', hist: '10', suggest: '11', inbox: '12', admin: '13', adminRec: '13', leaveNew: '14', sync: '15', x15: '16', x15ed: '17', chart: '18', pd: '19', pdTax: '20', messages: '21', payOt: '22', dirAccess: '23', otcm: '27', otBack: '28', vac: '48', calColors: '49', recoveryEmail: '37', pwForgot: '38', pwSet: '39', pwChange: '40' };
+  var SHEET_PAGES = { day: '6', sum: '7', ot: '8', settings: '9', hist: '10', suggest: '11', inbox: '12', admin: '13', adminRec: '13', leaveNew: '14', sync: '15', x15: '16', x15ed: '17', chart: '18', pd: '19', pdTax: '20', messages: '21', payOt: '22', dirAccess: '23', otcm: '27', otBack: '28', vac: '48', calColors: '49', trash: '54', recoveryEmail: '37', pwForgot: '38', pwSet: '39', pwChange: '40' };
   var TAB_PAGES = { schedule: '1', overtime: '2', paidDetail: '3', pay: '2', leave: '4', map: '4', directory: '5' };
   function navable(name, f, keyFn) {
     return function () {
@@ -19673,7 +19770,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   } catch (e) {}
   function overlayScrollable(el) {
     if (!el || !el.closest) return null;
-    var node = el.closest('#qbList, .sheet, .cfm, .sugcard, .mcal, .acdrop, .daysel-list, .otanbody, .dscroll'); // Map sheet results list scrolls by touch while the page behind is locked // r182e: the Menu drawer list scrolls by touch while the page behind is locked // r180r: the Overtime Analysis popup body scrolls
+    var node = el.closest('#qbList, #trashList, .sheet, .cfm, .sugcard, .mcal, .acdrop, .daysel-list, .otanbody, .dscroll'); // Map sheet results list scrolls by touch while the page behind is locked // r182e: the Menu drawer list scrolls by touch while the page behind is locked // r180r: the Overtime Analysis popup body scrolls
     if (!node) return null;
     if (node.scrollHeight > node.clientHeight + 1) return node;
     return node;
@@ -24805,9 +24902,435 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return tot > 0 ? tot : null;
   }
   function slipKindOf(iso) { var m = (S.slips || {})[iso], k = m && E.slipKind ? E.slipKind(m.kind) : null; return k && k.label ? k.label : 'Slip'; }
+  // ---------- FHA-300: Recently Deleted (Page 54) + Immediate Undo ----------
+  function trashClone(v) { return v == null ? v : JSON.parse(JSON.stringify(v)); }
+  function trashRange(s, e) {
+    if (!s && !e) return '';
+    if (s && e) return clock4(s) + ' X ' + clock4(e);
+    return clock4(s || e);
+  }
+  function trashPrune(st) {
+    st = st || S;
+    if (!st.trash || typeof st.trash !== 'object') { st.trash = {}; return false; }
+    var now = Date.now(), changed = false;
+    Object.keys(st.trash).forEach(function (k) {
+      var it = st.trash[k];
+      if (!it || !it.payload || !it.deletedAt || (now - (+it.deletedAt)) >= TRASH_TTL_MS) {
+        delete st.trash[k]; changed = true;
+      }
+    });
+    return changed;
+  }
+  function trashList() {
+    trashPrune(S);
+    var m = S.trash || {};
+    return Object.keys(m).map(function (k) { return m[k]; }).sort(function (a, b) { return (+b.deletedAt || 0) - (+a.deletedAt || 0); });
+  }
+  function trashCount() { return trashList().length; }
+  function trashDaysLeft(it) {
+    var ms = ((+it.deletedAt || Date.now()) + TRASH_TTL_MS) - Date.now();
+    return Math.max(0, Math.ceil(ms / 86400000));
+  }
+  function trashPush(rec) {
+    S.trash = Object.assign({}, S.trash || {});
+    trashPrune(S);
+    var tid = 'tr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+    var item = Object.assign({ tid: tid, deletedAt: Date.now() }, rec);
+    S.trash[tid] = item;
+    return tid;
+  }
+  function trashSnapOt(e) {
+    if (!e) return null;
+    var lk = e.linkedTour || e.linkedEnd || '';
+    var linkedTourPrev = lk && S.tours && S.tours[lk] ? trashClone(S.tours[lk]) : null;
+    var s = E.otEntryCashTime(e);
+    var comp = e.comp === 'time' ? 'Time' : e.comp === 'split' ? 'Split' : 'Cash';
+    var cat = (e.otCategory && String(e.otCategory).trim()) ? String(e.otCategory).trim() : 'Uncategorized';
+    var parts = [otWorkedLabel(s.cashHours, s.timeHours), comp];
+    try {
+      var p = entryPay(e);
+      if (p && p.cash > 0) parts.push('$' + p.cash.toFixed(2));
+    } catch (_) {}
+    if (otIsPaid(e)) parts.push('Paid');
+    var tr = (e.mode === 'times' && e.start && e.end) ? trashRange(e.start, e.end) : '';
+    var note = (e.notes && String(e.notes).trim()) || otReasonLabel(e) || '';
+    return trashPush({
+      kind: 'ot',
+      date: e.date || '',
+      title: 'Overtime',
+      category: cat,
+      timeRange: tr,
+      summary: parts.filter(Boolean).join(' · '),
+      notes: note,
+      payload: { ot: trashClone(e), linkedTourKey: lk, linkedEnd: !!e.linkedEnd, linkedTourPrev: linkedTourPrev }
+    });
+  }
+  function trashSnapPd(iso, prevAsg) {
+    if (!iso || !prevAsg || !E.hasPaidDetail(prevAsg)) return null;
+    var pd = E.cleanPaidDetail(prevAsg.pd || {});
+    var parts = [];
+    if (pd.hours > 0) parts.push(E.fmtHM(Math.round(pd.hours * 60)));
+    if (pd.pay > 0) parts.push('$' + Number(pd.pay).toFixed(2));
+    else if (pd.rate > 0 && pd.hours > 0) parts.push('$' + (pd.rate * pd.hours).toFixed(2));
+    if (pd.paidDate) parts.push('Paid');
+    return trashPush({
+      kind: 'pd',
+      date: iso,
+      title: 'Paid Detail',
+      category: pd.vendor || 'Paid Detail',
+      timeRange: (pd.start && pd.end) ? trashRange(pd.start, pd.end) : '',
+      summary: parts.join(' · ') || 'Paid detail',
+      notes: pd.notes || pd.location || '',
+      payload: { iso: iso, pd: trashClone(prevAsg.pd) }
+    });
+  }
+  function trashSnapDay(iso, keepPaid) {
+    var lv = (S.leave || {})[iso] ? trashClone(S.leave[iso]) : null;
+    var aRaw = (S.assignments || {})[iso] ? trashClone(S.assignments[iso]) : null;
+    var aSnap = aRaw;
+    if (keepPaid && aRaw && E.hasPaidDetail(aRaw)) {
+      aSnap = trashClone(aRaw);
+      delete aSnap.pd;
+      if (aSnap.type === 'paiddetail') aSnap.type = '';
+      if (!E.cleanAssignment(aSnap)) aSnap = null;
+    }
+    var tr = (S.tours || {})[iso] ? trashClone(S.tours[iso]) : null;
+    var partnerIso = (tr && (tr.status === 'dd' || tr.status === 'ddoff') && tr.swap) ? tr.swap : '';
+    var partnerTour = (partnerIso && (S.tours || {})[partnerIso]) ? trashClone(S.tours[partnerIso]) : null;
+    var ots = (S.overtime || []).filter(function (e) { return dayOtOnIso(e, iso); }).map(trashClone);
+    if (!lv && !aSnap && !tr && !ots.length) return null;
+    var cats = [];
+    if (tr) cats.push('Tour');
+    if (ots.length) cats.push(ots.length + ' OT');
+    if (aSnap && E.hasPaidDetail(aSnap)) cats.push('Paid Detail');
+    if (aSnap && aSnap.type && aSnap.type !== 'paiddetail') cats.push(E.assignmentLabel(aSnap));
+    if (lv && lv.type) cats.push(lvType(lv.type).label);
+    if (lv && lv.note) cats.push('Note');
+    var rng = (tr && tr.start && tr.end) ? trashRange(tr.start, tr.end) : '';
+    return trashPush({
+      kind: keepPaid ? 'dayKeepPaid' : 'day',
+      date: iso,
+      title: 'Day entries',
+      category: cats.join(', ') || 'Saved entries',
+      timeRange: rng,
+      summary: keepPaid ? 'Tour & other entries (paid detail kept)' : ('All saved entries for ' + fmt(E.toDay(iso), 'md')),
+      notes: (lv && lv.note) || '',
+      payload: { iso: iso, leave: lv, assignment: aSnap, tour: tr, partnerIso: partnerIso, partnerTour: partnerTour, overtime: ots }
+    });
+  }
+  function trashSnapTour(iso, prevT, linkedOts, partnerIso, partnerTour) {
+    if (!iso || !prevT) return null;
+    var rng = (prevT.start && prevT.end) ? trashRange(prevT.start, prevT.end) : '';
+    var parts = [];
+    if (prevT.len) parts.push(E.fmtHM(prevT.len));
+    if (prevT.status === 'dd' || prevT.status === 'ddoff') parts.push('Day-for-day');
+    else if (prevT.status === 'work' || prevT.extra) parts.push('Extra tour on RDO');
+    if (linkedOts && linkedOts.length) parts.push(linkedOts.length + ' linked OT');
+    return trashPush({
+      kind: 'tour',
+      date: iso,
+      title: 'Tour',
+      category: (prevT.status === 'dd' || prevT.status === 'ddoff') ? 'Day-for-day' : (prevT.status === 'work' ? 'Extra tour' : 'Tour'),
+      timeRange: rng,
+      summary: parts.join(' · ') || 'Saved tour',
+      notes: '',
+      payload: { iso: iso, tour: trashClone(prevT), partnerIso: partnerIso || '', partnerTour: partnerTour ? trashClone(partnerTour) : null, overtime: (linkedOts || []).map(trashClone) }
+    });
+  }
+  function trashSnapAddTour(iso, entry, linkedOts) {
+    if (!iso || !entry) return null;
+    var rng = (entry.start && entry.end) ? trashRange(entry.start, entry.end) : '';
+    var parts = [];
+    if (entry.len) parts.push(E.fmtHM(entry.len));
+    if (linkedOts && linkedOts.length) parts.push(linkedOts.length + ' linked OT');
+    return trashPush({
+      kind: 'addTour',
+      date: iso,
+      title: 'Additional tour',
+      category: entry.label || 'Additional tour',
+      timeRange: rng,
+      summary: parts.join(' · ') || 'Additional tour',
+      notes: entry.note || '',
+      payload: { iso: iso, entry: trashClone(entry), overtime: (linkedOts || []).map(trashClone) }
+    });
+  }
+  function trashSnapAsgEntry(iso, entry) {
+    if (!iso || !entry) return null;
+    var rng = (entry.start && entry.end) ? trashRange(entry.start, entry.end) : '';
+    return trashPush({
+      kind: 'asg',
+      date: iso,
+      title: 'Assignment',
+      category: E.assignmentLabel(entry) || entry.label || 'Assignment',
+      timeRange: rng,
+      summary: entry.location || entry.address || 'Saved assignment',
+      notes: entry.note || entry.notes || '',
+      payload: { iso: iso, entry: trashClone(entry) }
+    });
+  }
+  function trashSnapDayAsg(iso, prevAsg) {
+    if (!iso || !prevAsg) return null;
+    var snap = trashClone(prevAsg);
+    delete snap.pd;
+    if (snap.type === 'paiddetail') snap.type = '';
+    if (!E.cleanAssignment(snap)) return null;
+    return trashPush({
+      kind: 'dayAsg',
+      date: iso,
+      title: 'Assignment',
+      category: E.assignmentLabel(snap) || 'Assignment',
+      timeRange: (snap.start && snap.end) ? trashRange(snap.start, snap.end) : '',
+      summary: snap.location || snap.address || 'Day assignment',
+      notes: snap.note || snap.notes || '',
+      payload: { iso: iso, assignment: snap }
+    });
+  }
+  function trashSnapLeave(iso, prevLv) {
+    if (!iso || !prevLv || !prevLv.type) return null;
+    var lt = lvType(prevLv.type);
+    var parts = [lt.label];
+    if (prevLv.vacBank === 'days' && prevLv.vacDays != null) parts.push(prevLv.vacDays + ' day' + (prevLv.vacDays === 1 ? '' : 's'));
+    else if (prevLv.vacBank === 'hours' && prevLv.vacMinutes != null) parts.push(E.fmtHM(prevLv.vacMinutes));
+    return trashPush({
+      kind: 'leave',
+      date: iso,
+      title: 'Leave',
+      category: lt.label,
+      timeRange: '',
+      summary: parts.join(' · '),
+      notes: '',
+      payload: { iso: iso, type: prevLv.type, vacBank: prevLv.vacBank, vacDays: prevLv.vacDays, vacMinutes: prevLv.vacMinutes }
+    });
+  }
+  function trashSnapNote(iso, note) {
+    if (!iso || !note) return null;
+    return trashPush({
+      kind: 'note',
+      date: iso,
+      title: 'Note',
+      category: 'Day note',
+      timeRange: '',
+      summary: 'Saved day note',
+      notes: String(note),
+      payload: { iso: iso, note: String(note) }
+    });
+  }
+  function trashApplyRestore(it) {
+    if (!it || !it.payload) return false;
+    var p = it.payload, k = it.kind;
+    var mergeOt = function (arr) {
+      if (!Array.isArray(arr) || !arr.length) return;
+      var list = (S.overtime || []).slice();
+      arr.forEach(function (e) {
+        if (!e) return;
+        list = list.filter(function (o) { return String(o.id) !== String(e.id); });
+        list.push(trashClone(e));
+      });
+      list.sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+      S.overtime = list;
+    };
+    if (k === 'ot') {
+      mergeOt([p.ot]);
+      if (p.linkedTourKey && p.linkedTourPrev) {
+        S.tours = Object.assign({}, S.tours || {});
+        if (!S.tours[p.linkedTourKey]) S.tours[p.linkedTourKey] = trashClone(p.linkedTourPrev);
+        else if (p.linkedEnd) {
+          var curT = Object.assign({}, S.tours[p.linkedTourKey]);
+          if (!curT.end && p.linkedTourPrev.end) curT.end = p.linkedTourPrev.end;
+          if (!curT.short && p.linkedTourPrev.short) curT.short = trashClone(p.linkedTourPrev.short);
+          S.tours[p.linkedTourKey] = curT;
+        }
+      }
+      return true;
+    }
+    if (k === 'pd') {
+      S.assignments = Object.assign({}, S.assignments || {});
+      var curA = Object.assign({}, S.assignments[p.iso] || {});
+      curA.pd = trashClone(p.pd);
+      if (!curA.type) curA.type = 'paiddetail';
+      S.assignments[p.iso] = Object.assign(E.cleanAssignment(curA) || curA, { updated: new Date().toISOString() });
+      return true;
+    }
+    if (k === 'day' || k === 'dayKeepPaid') {
+      if (p.leave) { S.leave = Object.assign({}, S.leave || {}); S.leave[p.iso] = trashClone(p.leave); }
+      if (p.assignment) {
+        S.assignments = Object.assign({}, S.assignments || {});
+        var existingPd = (k === 'dayKeepPaid' && S.assignments[p.iso] && E.hasPaidDetail(S.assignments[p.iso])) ? S.assignments[p.iso].pd : null;
+        var mergedA = trashClone(p.assignment);
+        if (existingPd) mergedA.pd = trashClone(existingPd);
+        S.assignments[p.iso] = Object.assign(E.cleanAssignment(mergedA) || mergedA, { updated: new Date().toISOString() });
+      }
+      if (p.tour) { S.tours = Object.assign({}, S.tours || {}); S.tours[p.iso] = trashClone(p.tour); }
+      if (p.partnerIso && p.partnerTour) { S.tours = Object.assign({}, S.tours || {}); S.tours[p.partnerIso] = trashClone(p.partnerTour); }
+      mergeOt(p.overtime);
+      return true;
+    }
+    if (k === 'tour') {
+      S.tours = Object.assign({}, S.tours || {});
+      var curEntries = (S.tours[p.iso] && S.tours[p.iso].entries) || null;
+      var restoredT = trashClone(p.tour);
+      if (curEntries && !restoredT.entries) restoredT.entries = curEntries;
+      S.tours[p.iso] = restoredT;
+      if (p.partnerIso && p.partnerTour) S.tours[p.partnerIso] = trashClone(p.partnerTour);
+      mergeOt(p.overtime);
+      return true;
+    }
+    if (k === 'addTour') {
+      S.tours = Object.assign({}, S.tours || {});
+      var baseT = S.tours[p.iso] || {};
+      var tList = E.tourEntries(baseT).filter(function (x) { return x.id !== p.entry.id; });
+      tList.push(trashClone(p.entry));
+      S.tours[p.iso] = Object.assign({}, baseT, { entries: E.mergeTourEntries(baseT, tList), updated: new Date().toISOString() });
+      mergeOt(p.overtime);
+      return true;
+    }
+    if (k === 'asg') {
+      S.tours = Object.assign({}, S.tours || {});
+      var baseA = S.tours[p.iso] || {};
+      var aList = E.assignmentEntries(baseA).filter(function (x) { return x.id !== p.entry.id; });
+      aList.push(trashClone(p.entry));
+      S.tours[p.iso] = Object.assign({}, baseA, { entries: E.writeAssignmentEntries(baseA, aList), updated: new Date().toISOString() });
+      return true;
+    }
+    if (k === 'dayAsg') {
+      S.assignments = Object.assign({}, S.assignments || {});
+      var keepPd = (S.assignments[p.iso] && E.hasPaidDetail(S.assignments[p.iso])) ? S.assignments[p.iso].pd : null;
+      var nextA = trashClone(p.assignment);
+      if (keepPd) nextA.pd = trashClone(keepPd);
+      S.assignments[p.iso] = Object.assign(E.cleanAssignment(nextA) || nextA, { updated: new Date().toISOString() });
+      return true;
+    }
+    if (k === 'leave') {
+      S.leave = Object.assign({}, S.leave || {});
+      var curLv = Object.assign({}, S.leave[p.iso] || {});
+      curLv.type = p.type;
+      if (p.vacBank != null) curLv.vacBank = p.vacBank;
+      if (p.vacDays != null) curLv.vacDays = p.vacDays;
+      if (p.vacMinutes != null) curLv.vacMinutes = p.vacMinutes;
+      S.leave[p.iso] = curLv;
+      return true;
+    }
+    if (k === 'note') {
+      S.leave = Object.assign({}, S.leave || {});
+      var curN = Object.assign({}, S.leave[p.iso] || {});
+      curN.note = p.note;
+      S.leave[p.iso] = curN;
+      return true;
+    }
+    return false;
+  }
+  function restoreTrashItem(tid, opts) {
+    if (!tid || !S.trash || !S.trash[tid]) return false;
+    var it = S.trash[tid];
+    if (!trashApplyRestore(it)) return false;
+    S.trash = Object.assign({}, S.trash);
+    delete S.trash[tid];
+    save(); render();
+    if (document.getElementById('trashSheetBody')) trashSheetRender();
+    toast((opts && opts.fromUndo) ? 'Entry restored' : ('Restored ' + (it.title || 'entry').toLowerCase()));
+    return true;
+  }
+  function restoreAllTrash() {
+    var items = trashList();
+    if (!items.length) return;
+    items.slice().reverse().forEach(function (it) {
+      if (trashApplyRestore(it)) delete S.trash[it.tid];
+    });
+    S.trash = Object.assign({}, S.trash);
+    save(); render();
+    if (document.getElementById('trashSheetBody')) trashSheetRender();
+    toast('Restored ' + items.length + ' ' + (items.length === 1 ? 'entry' : 'entries'));
+  }
+  function purgeTrashItem(tid) {
+    if (!tid || !S.trash || !S.trash[tid]) return;
+    var it = S.trash[tid];
+    confirmDlg({
+      title: 'Delete forever?',
+      body: '<p>Permanently remove this ' + esc((it.title || 'entry').toLowerCase()) + (it.date && E.isISODate(it.date) ? ' (' + esc(fmt(E.toDay(it.date), 'mdy')) + ')' : '') + '? This can\'t be undone.</p>',
+      ok: 'Delete forever',
+      danger: true,
+      onOk: function () {
+        S.trash = Object.assign({}, S.trash || {});
+        delete S.trash[tid];
+        save(); render();
+        if (document.getElementById('trashSheetBody')) trashSheetRender();
+        toast('Permanently deleted');
+      }
+    });
+  }
+  function emptyTrashAsk() {
+    var n = trashCount();
+    if (!n) return;
+    confirmDlg({
+      title: 'Empty Recently Deleted?',
+      body: '<p>Permanently delete all <b>' + n + '</b> ' + (n === 1 ? 'entry' : 'entries') + ' in Recently Deleted? This can\'t be undone.</p>',
+      ok: 'Empty Trash',
+      danger: true,
+      onOk: function () {
+        S.trash = {};
+        save(); render();
+        if (document.getElementById('trashSheetBody')) trashSheetRender();
+        toast('Recently Deleted emptied');
+      }
+    });
+  }
+  function toastDeleteUndo(msg, tid) {
+    if (!tid) { toast(msg); return; }
+    toast(msg, 9000, { label: 'Undo', onClick: function () { restoreTrashItem(tid, { fromUndo: true }); } });
+  }
+  function trashKindCls(k) {
+    if (k === 'pd') return 'k-pd';
+    if (k === 'leave' || k === 'note') return 'k-lv';
+    if (k === 'day' || k === 'dayKeepPaid' || k === 'tour' || k === 'addTour') return 'k-day';
+    if (k === 'asg' || k === 'dayAsg') return 'k-asg';
+    return '';
+  }
+  function trashSheetHtml() {
+    var items = trashList(), n = items.length;
+    var bar = '<div class="tr-bar" data-sec="54a">' +
+      '<div class="tr-bar-top"><p class="tr-bar-note">Deleted entries stay here for <b>30 days</b> before they are removed permanently.</p>' +
+      (n ? '<span class="trash-cnt-pill" id="trCountPill">' + n + '</span>' : '') + '</div>' +
+      (n ? '<div class="tr-bar-acts"><button type="button" class="btn primary" data-act="trashRestoreAll" id="trRestoreAll">Restore All (' + n + ')</button>' +
+        '<button type="button" class="btn tr-del-btn" data-act="trashEmpty" id="trEmptyBtn">Empty Trash</button></div>' : '') +
+      '</div>';
+    if (!n) {
+      return bar + '<div class="tr-empty" id="trashList" data-sec="54b">' +
+        '<div class="tr-empty-ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></div>' +
+        '<h4>No recently deleted entries</h4>' +
+        '<p>When you delete an overtime entry, paid detail, tour, assignment, leave, or note, it appears here for 30 days so you can restore it anytime.</p>' +
+        '</div>';
+    }
+    var cards = items.map(function (it) {
+      var days = trashDaysLeft(it);
+      var expTxt = days <= 0 ? 'Expires today' : (days === 1 ? '1 day left' : (days + ' days left'));
+      var dtStr = (it.date && E.isISODate(it.date)) ? fmt(E.toDay(it.date), 'long') : 'Saved entry';
+      var metaParts = [];
+      if (it.timeRange) metaParts.push('<span class="tr-rng">' + esc(it.timeRange) + '</span>');
+      if (it.summary) metaParts.push(esc(it.summary));
+      return '<div class="tr-card" data-tid="' + esc(it.tid) + '">' +
+        '<div class="tr-head"><div class="tr-badges"><span class="tr-kind ' + trashKindCls(it.kind) + '">' + esc(it.title || 'Entry') + '</span>' +
+        (it.category ? '<span class="tr-cat">' + esc(it.category) + '</span>' : '') + '</div>' +
+        '<span class="tr-exp' + (days <= 5 ? ' soon' : '') + '">' + esc(expTxt) + '</span></div>' +
+        '<div class="tr-date">' + esc(dtStr) + '</div>' +
+        (metaParts.length ? '<div class="tr-meta">' + metaParts.join(' &middot; ') + '</div>' : '') +
+        (it.notes ? '<div class="tr-note">' + esc(it.notes) + '</div>' : '') +
+        '<div class="tr-acts">' +
+          '<button type="button" class="btn primary" data-act="trashRestore" data-tid="' + esc(it.tid) + '">Restore</button>' +
+          '<button type="button" class="btn tr-del-btn" data-act="trashPurge" data-tid="' + esc(it.tid) + '">Delete forever</button>' +
+        '</div></div>';
+    }).join('');
+    return bar + '<div class="tr-list" id="trashList" data-sec="54b">' + cards + '</div>';
+  }
+  function trashSheetRender() {
+    var box = document.getElementById('trashSheetBody');
+    if (box) box.innerHTML = trashSheetHtml();
+  }
+  var trashSheet = navable('trash', function () {
+    openSheet('Recently Deleted', '<div id="trashSheetBody">' + trashSheetHtml() + '</div>', 'Recently Deleted');
+  });
   function deleteDayNow(d) {
-    var iso = E.toISO(d), r = E.deleteDay(S, iso); ['leave', 'assignments', 'slips', 'tours', 'overtime'].forEach(function (k) { S[k] = r.state[k]; });
-    var fin = function () { save(); closeAll(); render(); toast('Deleted everything for ' + fmt(d, 'md')); };
+    var iso = E.toISO(d), tid = trashSnapDay(iso, false), r = E.deleteDay(S, iso); ['leave', 'assignments', 'slips', 'tours', 'overtime'].forEach(function (k) { S[k] = r.state[k]; });
+    var fin = function () { save(); closeAll(); render(); toastDeleteUndo('Deleted everything for ' + fmt(d, 'md'), tid); };
     slipDel(iso).then(function () { if (r.removed.slip) slipQueue(iso, 'del'); }, function () {}).then(fin, fin); // slip PDF: this device (IndexedDB) and the cloud bucket
   }
   function dayOtOnIso(e, iso) {
@@ -24831,7 +25354,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function daySummaryIsOpen() { return !!(document.getElementById('daySum') || document.getElementById('sumList') || document.getElementById('sumOT')); }
   function reopenDaySummaryIf(flag, iso) { if (flag && iso) reopenDayAfterPartialDelete(iso); }
   function deleteDayKeepPaid(d) {
-    var iso = E.toISO(d), t = (S.tours || {})[iso], hadSlip = !!(S.slips || {})[iso], a = (S.assignments || {})[iso], pd = a && a.pd;
+    var iso = E.toISO(d), tid = trashSnapDay(iso, true), t = (S.tours || {})[iso], hadSlip = !!(S.slips || {})[iso], a = (S.assignments || {})[iso], pd = a && a.pd;
     S.leave = Object.assign({}, S.leave || {}); delete S.leave[iso];
     S.slips = Object.assign({}, S.slips || {}); delete S.slips[iso];
     if (t && (t.status === 'dd' || t.status === 'ddoff')) S.tours = E.clearDayForDay(S.tours, iso);
@@ -24842,7 +25365,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       var kept = E.cleanAssignment({ type: 'paiddetail', pd: pd }) || { type: 'paiddetail', pd: pd };
       S.assignments[iso] = Object.assign(kept, { updated: new Date().toISOString() });
     } else delete S.assignments[iso];
-    var fin = function () { save(); reopenDayAfterPartialDelete(d); toast('Tour and other entries deleted. Paid detail kept.'); };
+    var fin = function () { save(); reopenDayAfterPartialDelete(d); toastDeleteUndo('Tour and other entries deleted. Paid detail kept.', tid); };
     if (!hadSlip) { fin(); return; }
     slipDel(iso).then(function () { slipQueue(iso, 'del'); }, function () {}).then(fin, fin);
   }
@@ -24898,24 +25421,27 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return le ? 'Delete this entry? This also clears the late tour end on ' + fmt(E.toDay(lk)) + '.' : lk ? 'Delete this entry? This also removes the extra tour from ' + fmt(E.toDay(lk)) + ' on your calendar.' : 'Delete this overtime entry?';
   }
   function commitOvertimeDelete(id, closeForm) {
-    var e = overtimeById(id) || {}, lk = e.linkedTour || e.linkedEnd || '', le = !!e.linkedEnd;
+    var e = overtimeById(id);
+    if (!e) return;
+    var tid = trashSnapOt(e), lk = e.linkedTour || e.linkedEnd || '', le = !!e.linkedEnd;
     var keepOt = daySummaryIsOpen();
     var otIso = e.date || '';
     S.overtime = (S.overtime || []).filter(function (o) { return String(o.id) !== String(id); });
     if (le && S.tours[lk]) { var tt = Object.assign({}, S.tours[lk]); /* FHA-251: copy() lives in the engine scope only */ delete tt.end; delete tt.short; if (!tt.status && !tt.len && !tt.start) delete S.tours[lk]; else S.tours[lk] = tt; }
     else if (lk && S.tours[lk] && S.tours[lk].status === 'work') delete S.tours[lk];
-    save(); if (closeForm) closeSheet(); render(); toast('Entry deleted');
+    save(); if (closeForm) closeSheet(); render(); toastDeleteUndo('Entry deleted', tid);
     reopenDaySummaryIf(keepOt, otIso);
   }
   function commitPaidDetailDelete(iso) {
     if (!iso || !S.assignments[iso]) return;
+    var tid = trashSnapPd(iso, S.assignments[iso]);
     var cur = Object.assign({}, S.assignments[iso]);
     delete cur.pd;
     if (cur.type === 'paiddetail') cur.type = '';
     var asg = E.cleanAssignment(cur);
     if (asg) S.assignments[iso] = Object.assign(asg, { updated: new Date().toISOString() });
     else delete S.assignments[iso];
-    save(); render(); toast('Paid detail removed');
+    save(); render(); toastDeleteUndo('Paid detail removed', tid);
   }
   function openSwipePaidDialog(kind, key) {
     var today = E.toISO(T), paidIso = today, checkIso = '', body;
@@ -24991,33 +25517,36 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       var isoA = (row && row.dataset.iso) || key;
       if (!isoA) return;
       confirmDlg({ title: 'Delete this assignment?', body: '<p>Remove this assignment from the day. Other entries stay saved.</p>', ok: 'Delete', danger: true, onOk: function () {
+        var tid = trashSnapDayAsg(isoA, S.assignments[isoA]);
         var cur = Object.assign({}, S.assignments[isoA] || {});
         var pdKeep = E.hasPaidDetail(cur) ? cur.pd : null;
         if (pdKeep) {
           var kept = E.cleanAssignment({ type: 'paiddetail', pd: pdKeep }) || { type: 'paiddetail', pd: pdKeep };
           S.assignments[isoA] = Object.assign(kept, { updated: new Date().toISOString() });
         } else delete S.assignments[isoA];
-        afterSumEntryDelete(E.toDay(isoA), 'Assignment deleted');
+        afterSumEntryDelete(E.toDay(isoA), 'Assignment deleted', tid);
       } });
     } else if (kind === 'sumNote') {
       var isoN = (row && row.dataset.iso) || key;
       if (!isoN || !S.leave[isoN]) return;
       confirmDlg({ title: 'Delete this note?', body: '<p>Remove this note from the day. Other entries stay saved.</p>', ok: 'Delete', danger: true, onOk: function () {
+        var tid = trashSnapNote(isoN, S.leave[isoN] && S.leave[isoN].note);
         var next = Object.assign({}, S.leave[isoN]);
         delete next.note;
         if (!next.type) delete S.leave[isoN];
         else S.leave[isoN] = next;
-        afterSumEntryDelete(E.toDay(isoN), 'Note deleted');
+        afterSumEntryDelete(E.toDay(isoN), 'Note deleted', tid);
       } });
     } else if (kind === 'sumLeave') {
       var isoL = (row && row.dataset.iso) || key;
       if (!isoL || !S.leave[isoL]) return;
       confirmDlg({ title: 'Delete this leave?', body: '<p>Remove this leave from the day. Other entries stay saved.</p>', ok: 'Delete', danger: true, onOk: function () {
+        var tid = trashSnapLeave(isoL, S.leave[isoL]);
         var nextL = Object.assign({}, S.leave[isoL]);
         delete nextL.type; delete nextL.vacBank; delete nextL.vacDays; delete nextL.vacMinutes; // FHA-269
         if (!nextL.note) delete S.leave[isoL];
         else S.leave[isoL] = nextL;
-        afterSumEntryDelete(E.toDay(isoL), 'Leave deleted');
+        afterSumEntryDelete(E.toDay(isoL), 'Leave deleted', tid);
       } });
     } else if (kind === 'sumSlip') {
       var isoS = (row && row.dataset.iso) || key;
@@ -28979,7 +29508,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         '<div class="pdtoggle-top"><span class="drt">Show Paid Detail page</span><span class="pdsw" aria-hidden="true"></span></div>' +
         '<small class="pdtoggle-sub">Hide or show the Paid Detail tab; your saved data stays intact</small>' +
       '</button>' +
-      drRow('menuAppearance', 'drAppearance', 'Appearance') + drRow('menuMore', 'drMore', 'Calendar, backup, Maps key &amp; more') + '</div>';
+      drRow('menuAppearance', 'drAppearance', 'Appearance') +
+      (function () { var tc = trashCount(); return drRow('trashOpen', 'drTrash', 'Recently Deleted', { small: 'Restore deleted entries (30 days)', badge: tc ? '<span class="drtrash-badge" id="drTrashBadge">' + tc + '</span>' : '', attrs: ' data-sec="26i"' }); })() +
+      drRow('menuMore', 'drMore', 'Calendar, backup, Maps key &amp; more') + '</div>';
     h += drSec('about', 'About &amp; help') + '<div class="drgrp" id="drAbout" data-sec="26f">' +
       '<a class="drow about" id="drPolicy" href="' + PRIVACY_POLICY_URL + '" target="_blank" rel="noopener"><span class="drt">Privacy policy</span><span class="drchev" aria-hidden="true">&rsaquo;</span></a>' +
       drRow('suggestOpen', 'drFeedback', 'Send feedback', { cls: 'about', attrs: ' data-section="Menu"' }) + '</div>';
@@ -29130,6 +29661,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '<button type="button" class="pedtoggle" data-act="cal9lFold" id="cal9lFoldBtn" aria-expanded="' + (ui.fold9l ? 'true' : 'false') + '" aria-controls="cal9lFoldBody" style="border:1px solid var(--line);border-radius:12px;margin:8px 0"><span id="cal9lFoldLbl">' + (ui.fold9l ? 'Hide' : 'Show') + ' default calendar details</span><span class="pedtchev" id="cal9lFoldChev" aria-hidden="true">' + (ui.fold9l ? '&#9652;' : '&#9662;') + '</span></button><div id="cal9lFoldBody"' + (ui.fold9l ? '' : ' hidden') + '><div class="muted" style="font-size:13px;margin-bottom:8px">Used when you tap <b>Add to calendar</b> on a day. Change this any time. A one-off add cannot be taken back; subscribe (below) is the way to keep a calendar up to date.</div>' +
       '</div>' +
       '<h3 style="margin-top:20px" data-sec="9m">Subscribe to calendar</h3>' + calendarSubscribeHtml() +
+      (function () { var tc = trashCount(); return '<div class="st-trash-card" data-sec="9y"><div class="st-trash-meta"><b>Recently Deleted</b><span>' + (tc ? (tc + ' ' + (tc === 1 ? 'entry' : 'entries') + ' available to restore') : 'Deleted entries are kept for 30 days') + '</span></div><button type="button" class="btn sm" data-act="trashOpen" id="stTrashBtn">Open' + (tc ? ' (' + tc + ')' : '') + '</button></div>'; })() +
       '<button class="btn danger block" data-act="reset" data-sec="9k" style="margin-top:20px">Erase all data</button>' +
       '<p class="build-tag muted" id="appBuildTag">' + buildTag() + '</p>' +
       '</div>' +
@@ -29253,35 +29785,46 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (!t) return;
     if (!t.start && !t.end && !t.len && !t.status && !t.timesSet && !t.short && !E.tourEntries(t).length && !E.assignmentEntries(t).length) delete S.tours[iso];
   }
-  function afterSumEntryDelete(d, msg) {
+  function afterSumEntryDelete(d, msg, tid) {
     var iso = E.toISO(d);
     pruneEmptyTour(iso);
     save();
     render();
     closeAll(); // r179: same as asgEntrySave, so Done never reopens the form of an entry that was just deleted
-    if (E.dayHasEntries(S, iso)) daySummary(d, msg);
+    if (E.dayHasEntries(S, iso)) daySummary(d, tid ? '' : msg);
     else closeSheet();
+    if (tid) toastDeleteUndo(msg || 'Entry deleted', tid);
   }
   function commitAsgEntryDelete(d, eid) {
     if (!eid) return;
     var iso = E.toISO(d), prevT = S.tours[iso] || {};
+    var found = E.assignmentEntries(prevT).filter(function (e) { return e.id === eid; })[0];
+    var tid = found ? trashSnapAsgEntry(iso, found) : null;
     var list = E.assignmentEntries(prevT).filter(function (e) { return e.id !== eid; });
     S.tours[iso] = Object.assign({}, prevT, { entries: E.writeAssignmentEntries(prevT, list), updated: new Date().toISOString() });
-    afterSumEntryDelete(d, 'Assignment deleted');
+    afterSumEntryDelete(d, 'Assignment deleted', tid);
   }
   function commitAdditionalTourDelete(d, eid) {
     if (!eid) return;
     var iso = E.toISO(d), prevT = S.tours[iso] || {};
+    var found = E.tourEntries(prevT).filter(function (e) { return e.id === eid; })[0];
+    var linkedOts = (S.overtime || []).filter(function (e) { return e.linkedEntry === eid; });
+    var tid = found ? trashSnapAddTour(iso, found, linkedOts) : null;
     var tours = E.tourEntries(prevT).filter(function (e) { return e.id !== eid; });
     S.tours[iso] = Object.assign({}, prevT, { entries: E.mergeTourEntries(prevT, tours), updated: new Date().toISOString() });
     S.overtime = E.syncEntryOT(S.overtime, iso, { id: eid }, null);
-    afterSumEntryDelete(d, 'Entry deleted');
+    afterSumEntryDelete(d, 'Entry deleted', tid);
   }
   function commitSumTourDelete(d) {
     var iso = E.toISO(d), prevT = S.tours[iso] || {};
+    var partner = (prevT.status === 'dd' || prevT.status === 'ddoff') ? prevT.swap : '';
+    var partnerTour = (partner && S.tours && S.tours[partner]) ? S.tours[partner] : null;
+    var linkedOts = (S.overtime || []).filter(function (e) {
+      return e.linkedEnd === iso || e.linkedTour === iso || (partner && (e.linkedEnd === partner || e.linkedTour === partner));
+    });
+    var tid = trashSnapTour(iso, prevT, linkedOts, partner, partnerTour);
     var keepEntries = prevT.entries;
     if (prevT.status === 'dd' || prevT.status === 'ddoff') {
-      var partner = prevT.swap;
       var strip = function (id) {
         var t = (S.tours || {})[id]; if (!t) return;
         S.tours[id] = { entries: t.entries, updated: new Date().toISOString() };
@@ -29296,7 +29839,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       S.overtime = (S.overtime || []).filter(function (e) { return e.linkedEnd !== iso && e.linkedTour !== iso; });
       pruneEmptyTour(iso);
     }
-    afterSumEntryDelete(d, 'Tour deleted');
+    afterSumEntryDelete(d, 'Tour deleted', tid);
   }
   function asgEntryDel(d, eid) {
     if (!eid) return;
@@ -29717,6 +30260,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     pedBack: function () { pedListSheet(); },
     menuChart: function () { chartInfoSheet(); },
     vacOpen: function () { vacPicksSheet(); },
+    trashOpen: function () { trashSheet(); },
+    trashRestore: function (t) { restoreTrashItem(t.dataset.tid); },
+    trashRestoreAll: function () { restoreAllTrash(); },
+    trashPurge: function (t) { purgeTrashItem(t.dataset.tid); },
+    trashEmpty: function () { emptyTrashAsk(); },
     vpYear: function (t) { vpSetYear((VP ? VP.year : E.parts(T).y) + (+t.dataset.d || 0)); },
     vpClear: function (t) { vpSyncInputs(); var w = VP.weeks[+t.dataset.i]; w.from = ''; w.to = ''; w.custom = false; w.customOn = false; w.cFrom = ''; w.cTo = ''; vpRender(true); },
     vpCustom: function (t) { vpSyncInputs(); var w = VP.weeks[+t.dataset.i]; w.customOn = true; if (w.from && !w.cFrom) { w.cFrom = vpYY(w.from); w.cTo = vpYY(w.to); } vpRender(true); },
@@ -30738,7 +31286,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       if (ots.length) items.push(ots.length + ' overtime entr' + (ots.length === 1 ? 'y' : 'ies'));
       if ((S.slips || {})[iso]) items.push(slipKindOf(iso) + ' (PDF)');
       var list = '<ul class="cfmlist">' + items.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
-      var footnote = '<p class="muted">Your regular chart and RDOs don\'t change. This can\'t be undone.</p>';
+      var footnote = '<p class="muted">Your regular chart and RDOs don\'t change. Deleted entries can be restored from Recently Deleted for 30 days.</p>';
       if (E.hasPaidDetail(a) && dayHasOtherThanPaid(iso)) {
         choiceDlg({
           title: 'Delete this entry?',
@@ -30853,7 +31401,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       var form = document.getElementById('pdForm');
       var iso = (form && form.dataset.iso) || dayIsoFromForm();
       if ((form ? pdHasInput() : E.hasPaidDetail(S.assignments[iso] || {})) && !confirm('Remove this paid detail from the day?')) return;
+      var pdTid = null;
       if (iso && S.assignments[iso]) {
+        pdTid = trashSnapPd(iso, S.assignments[iso]);
         var cur = Object.assign({}, S.assignments[iso]);
         delete cur.pd;
         if (cur.type === 'paiddetail') cur.type = '';
@@ -30873,6 +31423,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       var tb = document.getElementById('tourBox'); if (tb && tb.dataset.status === 'paid') tb.dataset.status = '';
       if (form) { navBack(); pdRefreshDaySection(); }
       else pdRefreshDaySection();
+      render();
+      if (pdTid) toastDeleteUndo('Paid detail removed', pdTid);
       render();
       toast('Paid detail removed');
     },
@@ -31724,8 +32276,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     },
     otDelete: function () {
       var f = document.getElementById('otForm'), id = f.dataset.id, e = overtimeById(id) || { linkedTour: f.dataset.linked, linkedEnd: f.dataset.lkind === 'end' ? f.dataset.linked : '' };
-      if (!confirm(overtimeDeleteMessage(e))) return;
-      commitOvertimeDelete(id, true);
+      confirmDlg({ title: 'Delete overtime', body: '<p>' + esc(overtimeDeleteMessage(e)) + '</p>', ok: 'Delete', danger: true, onOk: function () { commitOvertimeDelete(id, true); } });
     },
     otView: function (t) {
       var next = t.dataset.v === 'pay' ? 'pay' : 'ot';
