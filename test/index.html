@@ -2924,22 +2924,36 @@ html,body{overscroll-behavior-y:none}
 #sigModal.sig-wide .sigpad canvas{width:100%;height:100%;aspect-ratio:auto}
 #sigModal.sig-wide .sigmodal-acts{margin-top:8px}
 /* FHA-230: dark mode visibility fixes */
-/* P1 Back of Slip: white slip card labels -> crisp dark slate (inputs/buttons keep dark-theme colors) */
-html[data-theme="dark"] .bk .bkcard{color:#1e293b}
+/* P1 Back of Slip: dark card surfaces with crisp light text in dark mode (FHA-315) */
+html[data-theme="dark"] .bk .bkcard{background:#161f30;border-color:#2a374d;color:#e8eef6}
+html[data-theme="dark"] .bk .bkcard h4,
 html[data-theme="dark"] .bk .bkcard label,
 html[data-theme="dark"] .bk .bkcard label.use,
 html[data-theme="dark"] .bk .bkcard .bkyn .q,
 html[data-theme="dark"] .bk .bkcard .lbl,
 html[data-theme="dark"] .bk .bkcard .chk,
 html[data-theme="dark"] .bk .bkcard .bksq .sqlbl,
-html[data-theme="dark"] .bk .bkcard details summary{color:#1e293b;-webkit-text-fill-color:#1e293b}
+html[data-theme="dark"] .bk .bkcard details summary{color:#e8eef6;-webkit-text-fill-color:#e8eef6}
 html[data-theme="dark"] .bk .bkcard .muted,
-html[data-theme="dark"] .bk .bkcard .bkrowt,
-html[data-theme="dark"] .bk .bkcard .sup{color:#334155;-webkit-text-fill-color:#334155}
-html[data-theme="dark"] .bk .bkcard button{color:#e8eef6;-webkit-text-fill-color:#e8eef6}
-html[data-theme="dark"] .bk .bkcard input,
+html[data-theme="dark"] .bk .bkcard .bkrowt{color:#a9b6c9;-webkit-text-fill-color:#a9b6c9}
+html[data-theme="dark"] .bk .chk{background:#111827;border-color:#334155;color:#e8eef6}
+html[data-theme="dark"] .bk .bkrow{border-top-color:#2a374d}
+html[data-theme="dark"] .bk .sup{background:#111827;border-color:#475569;color:#cbd5e1;-webkit-text-fill-color:#cbd5e1}
+html[data-theme="dark"] .bk .sup b{color:#e8eef6;-webkit-text-fill-color:#e8eef6}
+html[data-theme="dark"] .otbacknote,html[data-theme="dark"] .bknotice{background:rgba(59,130,246,.16);border-color:rgba(96,165,250,.35);color:#bfdbfe}
+html[data-theme="dark"] .bk .bkcard input[type="text"],
+html[data-theme="dark"] .bk .bkcard input[type="date"],
 html[data-theme="dark"] .bk .bkcard select,
-html[data-theme="dark"] .bk .bkcard textarea{color:#e8eef6;-webkit-text-fill-color:#e8eef6}
+html[data-theme="dark"] .bk .bkcard textarea,
+html[data-theme="dark"] .bk > .field input,
+html[data-theme="dark"] .bk > .field select{background:#0d1422;border:1px solid #334155;color:#e8eef6;-webkit-text-fill-color:#e8eef6}
+html[data-theme="dark"] .bk input::placeholder,html[data-theme="dark"] .bk textarea::placeholder{color:#94a3b8;opacity:1;-webkit-text-fill-color:#94a3b8}
+html[data-theme="dark"] .bk .field label,html[data-theme="dark"] .bk > .field label{color:#e8eef6;-webkit-text-fill-color:#e8eef6}
+html[data-theme="dark"] .bk .seg{background:#0d1422;border:1px solid #334155}
+html[data-theme="dark"] .bk .seg button{color:#e8eef6;-webkit-text-fill-color:#e8eef6;background:transparent}
+html[data-theme="dark"] .bk .seg button.on{background:var(--chip-on,#6D28D9);border-color:var(--chip-on,#6D28D9);color:var(--chip-on-fg,#fff);-webkit-text-fill-color:var(--chip-on-fg,#fff)}
+html[data-theme="dark"] .bk .bkcard button:not(.seg button){color:#e8eef6;-webkit-text-fill-color:#e8eef6}
+html[data-theme="dark"] .bk .bkcard input[type="checkbox"]{accent-color:#60a5fa}
 /* P1 Back of Slip header "DB Slip" and P2 note on the dark sheet */
 html[data-theme="dark"] .bk .bkslip{color:var(--ink,#e8eef6)}
 html[data-theme="dark"] .bk .note{color:var(--muted,#9aa8bc)}
@@ -12703,7 +12717,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   var T = E.today(), tp = E.parts(T);
   // (FHA-271 annual vacation accrual runs after startup, once VAC_ACCRUAL_FIRST_YEAR is initialized; see vacAccrualAutoRefresh below)
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-test-fe222b0e9096'; }
+  function buildTag() { return 'Build r180 · patrol-test-a88f00639cea'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, otCatOpen: false, payOpen: {}, calPeek: null, calPeekPicker: false, calSpan: (function () { try { return localStorage.getItem('patrolSchedule.calSpan') === 'year' ? 'year' : 'month'; } catch (e) { return 'month'; } })(), calViewMenu: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
