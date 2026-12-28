@@ -321,6 +321,8 @@ h3{font-size:17px;margin:0 0 6px}
 .cell .marks i.m-pay{background:var(--pay);color:#fff}
 .cell .marks{margin-top:auto;display:flex;gap:2px;flex-wrap:wrap}
 .cell .marks i{font-style:normal;font-size:9.5px;font-weight:800;padding:1px 3px;border-radius:4px;line-height:1.25}
+/* One-line calendar OT bubble ("OT 11:50", including 10+ hour entries) */
+.cell .marks i.m-ot{white-space:nowrap;font-size:8px;font-variant-numeric:tabular-nums;letter-spacing:-.02em;padding:1px 1px;line-height:1.3;flex:0 0 auto;max-width:none;overflow:visible;text-overflow:clip;box-sizing:border-box}
 .cell .marks i.m-asg-lg,.legend i.m-asg-lg{font-size:8px;font-weight:800;letter-spacing:-.03em;padding:0 2px;line-height:1.05;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;white-space:nowrap;max-width:100%}
 .cell .marks i.m-asg-lg span,.legend i.m-asg-lg span{display:block;line-height:1.05}
 .m-ot{background:var(--ot);color:#fff}
@@ -12704,7 +12706,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   var T = E.today(), tp = E.parts(T);
   // (FHA-271 annual vacation accrual runs after startup, once VAC_ACCRUAL_FIRST_YEAR is initialized; see vacAccrualAutoRefresh below)
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-1aa765823f8b'; }
+  function buildTag() { return 'Build r180 · patrol-da440dae7aaa'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, otCatOpen: false, payOpen: {}, calPeek: null, calPeekPicker: false, calSpan: (function () { try { return localStorage.getItem('patrolSchedule.calSpan') === 'year' ? 'year' : 'month'; } catch (e) { return 'month'; } })(), calViewMenu: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -36902,7 +36904,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   var DISMISS_KEY = 'patrolSchedule.dismissedUpdateBuild';
   var THROTTLE_MS = 5 * 60 * 1000, TIMEOUT_MS = 6000; // FHA-291: 5 minute resume throttle
   var IOS_FALLBACK = 'itms-beta://';
-  var ANDROID_FALLBACK = 'https://play.google.com/store/apps/details?id=com.onthejobapps.app';
+  var ANDROID_FALLBACK = 'https://play.google.com/apps/internaltest/4699884050681534966';
   var lastCheck = 0, inFlight = false, current = null, lastResult = null, chain = Promise.resolve();
 
   function cap() { return window.Capacitor || null; }
@@ -36966,6 +36968,14 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function openStore(url) {
     // A target=_blank link click: Capacitor hands new windows / outside top-level navigations to the OS
     // (iOS UIApplication.open -> TestFlight via itms-beta://, Android launchIntent -> Google Play).
+    // Android fix: the Android WebView does not support multiple windows (no onCreateWindow), so a
+    // target=_blank click / window.open is silently dropped there. On Android navigate the same window
+    // instead: BridgeWebViewClient.shouldOverrideUrlLoading -> Bridge.launchIntent starts an ACTION_VIEW
+    // intent for any host other than the app origin (play.google.com) and returns true, so the link opens
+    // in the Play Store / browser and the app itself stays on the current page.
+    if (platform() === 'android') {
+      try { window.location.href = url; return; } catch (eA) {}
+    }
     try {
       var a = document.createElement('a');
       a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.style.display = 'none';
