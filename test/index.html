@@ -3649,6 +3649,15 @@ html[data-theme="dark"] .sup8q-ck{color:#93c5fd}
 html[data-theme="dark"] #otAuthField.sup8q .sup8q-hint{color:#cbd5e1}
 html[data-theme="dark"] .sup8q-ddname{color:#f1f5f9}
 
+/* FHA-326: 8r Page Number, in place of the 8q helper note under Authorizing supervisor */
+#otAuthField.sup8q .otpgno8r{position:relative;grid-column:1 / -1;display:flex;align-items:center;gap:10px;margin:2px 0 0}
+#otAuthField.sup8q .otpgno8r>label{flex:0 0 auto;margin:0 0 0 2px;font-size:12px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--navy,#0b1f3a)}
+#otAuthField.sup8q .otpgno8r>input{flex:0 1 120px;width:120px;min-width:0;box-sizing:border-box;min-height:36px;margin:0;padding:4px 10px;border:1px solid #b9c3d3;border-radius:9px;background:#fff;color:#0f172a;font-size:16px;font-weight:600}
+#p6List #p6AuthBand #otAuthField.sup8q .otpgno8r>input{min-height:34px;font-size:15px}
+html[data-theme="dark"] #otAuthField.sup8q .otpgno8r>label{color:#e2e8f0}
+html[data-theme="dark"] #otAuthField.sup8q .otpgno8r>input{background:#0f172a;color:#f8fafc;border-color:#8ea0ba;-webkit-text-fill-color:#f8fafc}
+html[data-theme="dark"] #otAuthField.sup8q .otpgno8r>input::placeholder{color:#b6c2d4;opacity:1;-webkit-text-fill-color:#b6c2d4}
+
 /* FHA-294: hidden Page 53 sheet (internal) */
 #qiblaWrap{position:fixed;inset:0;z-index:70;display:flex;align-items:flex-end;justify-content:center;background:rgba(5,15,30,.42);--qb-dial:#f8fafc;--qb-dial-line:#cfd6e2;--qb-tick:#94a3b8;--qb-ring:#e2e8f0;--qb-needle:#0b1f3a;--qb-tail:#cbd5e1;--qb-north:#b91c1c;--qb-kaaba:#0b1f3a;--qb-band:#d4a017;--qb-dir:#0b1f3a;--qb-pin:#1d4ed8;--qb-pin-bg:#eff6ff;--qb-grab:#c8cfdb;--qb-soft:#f5f7fb}
 html[data-theme="dark"] #qiblaWrap{background:rgba(0,0,0,.6);--qb-dial:#121821;--qb-dial-line:#3a4a61;--qb-tick:#64748b;--qb-ring:#2c394c;--qb-needle:#f8fafc;--qb-tail:#475569;--qb-north:#f87171;--qb-kaaba:#0b1220;--qb-band:#f2c14e;--qb-dir:#e8eef6;--qb-pin:#93c5fd;--qb-pin-bg:#172554;--qb-grab:#4b5568;--qb-soft:#151c27}
@@ -12016,6 +12025,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         38: [23.1, 287.2, 354], 39: [23.1, 287.2, 378], 40: [23.1, 287.2, 403],
         41: [23.1, 92, 437], 42: [100, 150, 437, 'l'],
         52: [23.5, 64.1, 549], 53: [64.1, 226.4, 549], 54: [226.4, 287.4, 549],
+        pageNo: [247.7, 286.9, 526], // FHA-326: PAGE NO. box, command log section
         ae: [23.5, 200, 497.5], aeDate: [200, 287.4, 497.5]
       },
       checks: { 23: [37.0, 275.0], 30: [37.0, 299.0], 35: [106.1, 325.1], 36: [149.0, 325.1], 43: [104.25, 460.6], 44: [185.45, 460.6] },
@@ -12033,7 +12043,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         28: [227.5, 259.2, 324], 29: [259.2, 298.9, 324], '37h': [227.5, 259.2, 350.5], '37m': [259.2, 298.9, 350.5],
         38: [30.9, 298.9, 376], 39: [30.9, 298.9, 400], 40: [30.9, 298.9, 425],
         41: [30.9, 105.5, 458.5], 42: [110, 160, 458.5, 'l'],
-        52: [30.9, 91.2, 567], 53: [91.2, 244.1, 567], 54: [244.1, 298.9, 567]
+        52: [30.9, 91.2, 567], 53: [91.2, 244.1, 567], 54: [244.1, 298.9, 567],
+        pageNo: [260.6, 298.4, 542.5] // FHA-326: PAGE NO. box, command log section
       },
       checks: { 23: [45.3, 297], 30: [45.3, 321], 35: [115.1, 347.1], 36: [158.6, 347.1], 43: [119.5, 478.5], 44: [194, 478.5] },
       labels: [["Supervisor's Name Printed", 167.65, 555.6, 6.5]],
@@ -12719,7 +12730,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   var T = E.today(), tp = E.parts(T);
   // (FHA-271 annual vacation accrual runs after startup, once VAC_ACCRUAL_FIRST_YEAR is initialized; see vacAccrualAutoRefresh below)
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-test-da440dae7aaa'; }
+  function buildTag() { return 'Build r180 · patrol-test-add899e35860'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, otCatOpen: false, payOpen: {}, calPeek: null, calPeekPicker: false, calSpan: (function () { try { return localStorage.getItem('patrolSchedule.calSpan') === 'year' ? 'year' : 'month'; } catch (e) { return 'month'; } })(), calViewMenu: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -28614,6 +28625,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       ? 'Other Supv.: used for this entry only. Your saved supervisors in Profile are not changed.'
       : 'Your default supervisor is picked automatically. Tap another saved supervisor to use them for this entry only, or tap Other Supv. to type a one-off supervisor.';
   }
+  // FHA-326: 8r Page Number. Stored on the OT entry as slipPageNumber; prints in the PAGE NO. box of the command log section on every OT slip type.
+  function otPageNoClean(v) { return String(v == null ? '' : v).replace(/[^0-9A-Za-z\-\/ ]/g, '').trim().slice(0, 10); }
+  function otPageNoFieldHtml(e) {
+    var v = e && e.id && e.slipPageNumber != null ? otPageNoClean(e.slipPageNumber) : '';
+    return '<div class="otpgno8r" data-sec="8r" id="otPageNoField"><label for="otSlipPageNo">Page Number</label>' +
+      '<input id="otSlipPageNo" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="10" autocomplete="off" enterkeyhint="done" value="' + esc(v) + '"></div>';
+  }
   function otAuthFieldHtml(e) {
     var iso = (e && (e.countsFor || e.date)) || E.toISO(T), def = '';
     try { def = slipSupervisor(iso).rankName || ''; } catch (x) { def = ''; }
@@ -28630,7 +28648,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '<button type="button" data-act="otAuthMode" data-m="override" class="' + (mode === 'other' ? 'on' : '') + '" role="radio" aria-checked="' + (mode === 'other') + '">Other Supv.</button></div>' +
       '<div class="sup8q-pick" id="sup8qPick"' + (mode === 'saved' ? '' : ' hidden') + '>' + sup8qPickerHtml(selId, false) + '</div>' +
       '<input id="otAuthSup" maxlength="60" autocomplete="off" value="' + esc(otherVal) + '" placeholder="Supervisor for this entry only"' + (mode === 'other' ? '' : ' hidden') + '>' +
-      '<div class="hint keep-hint sup8q-hint" id="otAuthHint">' + sup8qHint(mode) + '</div></div>';
+      otPageNoFieldHtml(e) + '</div>'; // FHA-326: 8r Page Number replaces the 8q helper note
   }
   function sup8qSizeNames() {
     var f = document.getElementById('otAuthField'); if (!f) return;
@@ -28695,6 +28713,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         else delete o.authSupervisor; // Default = follow the 9s / Pedigree default
       } else if (av && av !== String(aseg.dataset.def || '').trim()) o.authSupervisor = av; else delete o.authSupervisor; // Default (or blank / same as default) = follow Pedigree
     } else if (prev && prev.authSupervisor && o !== prev) o.authSupervisor = prev.authSupervisor;
+    var pgn = document.getElementById('otSlipPageNo'); // FHA-326: 8r Page Number
+    if (pgn) { var pgv = otPageNoClean(pgn.value); if (pgv) o.slipPageNumber = pgv; else delete o.slipPageNumber; }
+    else if (prev && prev !== o && prev.slipPageNumber) o.slipPageNumber = prev.slipPageNumber;
     var cs = document.getElementById('otComp'), comp = cs ? cs.dataset.comp : (o.comp || 'cash');
     if (comp === 'split') {
       var g = function (id) { return E.normTime(((document.getElementById(id) || {}).value || '').trim()) || ''; };
@@ -28768,7 +28789,17 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (e && typeof e.authSupervisorCmd === 'string') out.command = e.authSupervisorCmd; // FHA-288: chosen saved supervisor's command
     return out;
   }
-  function shortSlipFields(e) { return E.slipMemberFields(shortSlipCtx(e)); }
+  // FHA-326: PAGE NO. on the slip = the live 8r Page Number field when this entry's day-entry form is open
+  // (the day sheet's OT slip button can generate a slip before saving), otherwise the saved slipPageNumber.
+  function slipPageNumberFor(e) {
+    var el = document.getElementById('otSlipPageNo'), f = document.getElementById('otForm');
+    if (el && f && e) {
+      var fid = f.dataset.id || '';
+      if (e.id === 'draft' ? !fid : (!!fid && fid === e.id)) return otPageNoClean(el.value);
+    }
+    return e && e.slipPageNumber != null ? otPageNoClean(e.slipPageNumber) : '';
+  }
+  function shortSlipFields(e) { var f = E.slipMemberFields(shortSlipCtx(e)); f.pageNo = slipPageNumberFor(e); return f; }
   function shortSlipMake(e) { var bytes = E.shortSlipBytes(shortSlipFields(e)); return { name: E.shortSlipFileName(e), bytes: bytes, blob: new Blob([bytes], { type: 'application/pdf' }) }; }
   function dbSlipMake(e) { var bytes = E.dbSlipBytes(shortSlipFields(e)); return { name: E.dbSlipFileName(e), bytes: bytes, blob: new Blob([bytes], { type: 'application/pdf' }) }; }
   function shortSlipSave(e, kind) {
