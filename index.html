@@ -12704,7 +12704,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   var T = E.today(), tp = E.parts(T);
   // (FHA-271 annual vacation accrual runs after startup, once VAC_ACCRUAL_FIRST_YEAR is initialized; see vacAccrualAutoRefresh below)
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-a88f00639cea'; }
+  function buildTag() { return 'Build r180 · patrol-49d8b111ebca'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, otCatOpen: false, payOpen: {}, calPeek: null, calPeekPicker: false, calSpan: (function () { try { return localStorage.getItem('patrolSchedule.calSpan') === 'year' ? 'year' : 'month'; } catch (e) { return 'month'; } })(), calViewMenu: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -15227,9 +15227,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (!parts.length) return '';
     return parts.join(' &middot; ') + ' &middot; ';
   }
+  // FHA-316: OT rows are listed under the day the overtime COUNTS for (E.otDay), never the clock date plus a "counts <other day>" note.
+  function otListDay(e) { var d = E.otDay(e); return d || E.toDay(e.date); }
+  function otListISO(e) { var d = E.otDay(e); return d ? E.toISO(d) : ((e && e.date) || ''); }
   function otRow(e, opts) {
     opts = opts || {};
-    var d = E.toDay(e.date), sel = !!(opts.select && ui.otSel);
+    var d = otListDay(e), sel = !!(opts.select && ui.otSel);
     var paid = otIsPaid(e), paidIso = otPaidDate(e), p0 = E.overtimePaydayFor(E.otDay(e), payOpts()), pe = E.otExpectedPayday(e, T, paid, payOpts()), cashy = (entryPay(e).cashHours || 0) > 1e-9, exp = fmt(cashy ? pe : p0) + (cashy && pe !== p0 ? ' <b class="carrytag">carried from ' + fmt(p0, 'md') + '</b>' : '');
     var paidLbl = paid ? ('Paid' + (paidIso ? ' ' + E.fmtMDY(paidIso) : '')) : 'Unpaid';
     // FHA-250: the line 1 status pill says only Paid / Unpaid; the paid date stays on line 3.
@@ -15242,8 +15245,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     // Late end / RDO tour pills are not shown on line 1 (that is identified on line 2).
     var l2 = [esc(otReasonLabel(e))];
     if (e.mode === 'times' && e.start) l2.push(esc(e.start) + ' X ' + esc(e.end));
-    if (e.countSameDay && E.otRuleApplies(e)) l2.push('<b class="nxtxt">counts ' + fmt(d) + ' (override)</b>');
-    else if (E.otDay(e) !== d) l2.push('<b class="nxtxt">counts ' + fmt(E.otDay(e)) + '</b>');
+    // FHA-316: no counts-date note here; the row's bold date above is already the counted day.
     if (e.notes) l2.push(esc(e.notes));
     l2 = l2.filter(function (x) { return x !== ''; });
     var sw2cActs = opts.sum7b ? '' : sw2cActsHtml(e.id); // FHA-286
@@ -15696,7 +15698,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       if (fil === 'unpaid') return !otIsPaid(e);
       if (fil === 'paid') return otIsPaid(e);
       return true;
-    }).sort(function (p, q) { return p.date < q.date ? 1 : p.date > q.date ? -1 : (q.start || '').localeCompare(p.start || ''); });
+    }).sort(function (p, q) { var a = otListISO(p), b = otListISO(q); return a < b ? 1 : a > b ? -1 : (q.start || '').localeCompare(p.start || ''); });
     var html = '<div class="card otlog" data-sec="2c">';
     if (!list.length) html += '<div class="empty">' + (main && (S.overtime || []).length && otFilCount() ? 'No overtime matches these filters.' : fil === 'unpaid' ? 'No unpaid overtime.' : fil === 'paid' ? 'No overtime marked paid yet.' : (ui.otTypeFilter && ui.otTypeFilter !== 'all' ? 'No overtime in that category in this list.' : 'No overtime logged yet.')) + '</div>';
     else {
