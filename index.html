@@ -12321,8 +12321,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       28: [236.6, 263.3, 298], 29: [263.3, 296, 298], '37h': [210, 263.3, 323.5], '37m': [263.3, 296, 323.5],
       ae: [29, 205, 488], aeDate: [205, 296, 488], otc1: [48.6, 83.6, 274.5], otc2: [48.6, 83.6, 301] },
     checks: { 23: [41.6, 268.3], 30: [41.6, 292.4], 35: [111.35, 318.5], 36: [154.9, 318.5] }, labels: [] });
-  SLIP_LAYOUTS.db.taxBig = SLIP_TAX_BIG.db; SLIP_LAYOUTS.short.taxBig = SLIP_TAX_BIG.short;
-  SLIP_LAYOUTS.long.taxBig = SLIP_TAX_BIG.long; SLIP_LAYOUTS.highway.taxBig = SLIP_TAX_BIG.highway; SLIP_LAYOUTS.jttf.taxBig = SLIP_TAX_BIG.jttf;
+  // FHA-319: the larger, bolder Tax Number is only for the Short OT Slip; DB, Long, Highway Patrol and JTTF keep the original size and weight.
+  SLIP_LAYOUTS.short.taxBig = SLIP_TAX_BIG.short;
   var JTTF_TOUR = { 1: [169.3, 119, 7, 8], 2: [188.4, 119, 7, 8], 3: [207.4, 119, 7, 8], 4: [226.4, 119, 7, 8], 5: [245.4, 119, 7, 8], RDO: [274.55, 119, 17, 8.5] };
   function slipEllipse(c) {
     var cx = c[0], cy = 792 - c[1], rx = c[2], ry = c[3], k = 0.5523, n = pdfNum;
@@ -12704,7 +12704,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   var T = E.today(), tp = E.parts(T);
   // (FHA-271 annual vacation accrual runs after startup, once VAC_ACCRUAL_FIRST_YEAR is initialized; see vacAccrualAutoRefresh below)
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-49d8b111ebca'; }
+  function buildTag() { return 'Build r180 · patrol-1aa765823f8b'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, otCatOpen: false, payOpen: {}, calPeek: null, calPeekPicker: false, calSpan: (function () { try { return localStorage.getItem('patrolSchedule.calSpan') === 'year' ? 'year' : 'month'; } catch (e) { return 'month'; } })(), calViewMenu: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
