@@ -3650,10 +3650,12 @@ html[data-theme="dark"] #otAuthField.sup8q .sup8q-hint{color:#cbd5e1}
 html[data-theme="dark"] .sup8q-ddname{color:#f1f5f9}
 
 /* FHA-326: 8r Date + Page Number on one row, in place of the 8q helper note under Authorizing supervisor */
-#otAuthField.sup8q .otpgno8r{position:relative;grid-column:1 / -1;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:8px;align-items:end;margin:2px 0 0;min-width:0}
+#otAuthField.sup8q .otpgno8r{position:relative;grid-column:1 / -1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,.78fr);gap:6px;align-items:end;margin:2px 0 0;min-width:0}
 #otAuthField.sup8q .otpgno8r .otpg8r-col{display:flex;flex-direction:column;gap:3px;min-width:0}
-#otAuthField.sup8q .otpgno8r label{display:block;margin:0 0 0 2px;font-size:11.5px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;white-space:nowrap;color:var(--navy,#0b1f3a)}
-#otAuthField.sup8q .otpgno8r .otpg8r-page>label{padding-right:22px}
+#otAuthField.sup8q .otpgno8r label{display:block;margin:0 0 0 1px;font-size:11px;font-weight:800;letter-spacing:0;text-transform:uppercase;white-space:nowrap;color:var(--navy,#0b1f3a)}
+#otAuthField.sup8q .otpgno8r{padding-top:0}
+body.beta #otPageNoField[data-sec="8r"]::after{top:-7px;right:-2px}
+#otAuthField.sup8q .otpgno8r input{text-align:center}
 #otAuthField.sup8q .otpgno8r input,#otAuthField.sup8q .otpgno8r button.datecap{display:block;width:100%;min-width:0;box-sizing:border-box;height:36px;min-height:36px;margin:0;padding:4px 10px;border:1px solid #b9c3d3;border-radius:9px;background:#fff;color:#0f172a;font-size:15px;font-weight:600;line-height:1.2;text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums}
 #p6List #p6AuthBand #otAuthField.sup8q .otpgno8r input,#p6List #p6AuthBand #otAuthField.sup8q .otpgno8r button.datecap{height:34px;min-height:34px;font-size:15px;padding:3px 9px}
 html[data-theme="dark"] #otAuthField.sup8q .otpgno8r label{color:#e2e8f0}
@@ -12028,7 +12030,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         41: [23.1, 92, 437], 42: [100, 150, 437, 'l'],
         52: [23.5, 64.1, 549], 53: [64.1, 226.4, 549], 54: [226.4, 287.4, 549],
         pageNo: [247.7, 286.9, 526], // FHA-326: PAGE NO. box, command log section
-        pageDate: [206.8, 246.0, 526], // FHA-326: DATE box next to PAGE NO.
+        pageTime: [145.8, 205.2, 526], pageDate: [206.8, 246.0, 526], // FHA-326: DATE box next to PAGE NO.
         ae: [23.5, 200, 497.5], aeDate: [200, 287.4, 497.5]
       },
       checks: { 23: [37.0, 275.0], 30: [37.0, 299.0], 35: [106.1, 325.1], 36: [149.0, 325.1], 43: [104.25, 460.6], 44: [185.45, 460.6] },
@@ -12048,6 +12050,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         41: [30.9, 105.5, 458.5], 42: [110, 160, 458.5, 'l'],
         52: [30.9, 91.2, 567], 53: [91.2, 244.1, 567], 54: [244.1, 298.9, 567],
         pageNo: [260.6, 298.4, 542.5], // FHA-326: PAGE NO. box, command log section
+        pageTime: [127.0, 180.5, 542.5], // FHA-326: TIME OF ENTRY box
         pageDate: [182.5, 258.3, 542.5] // FHA-326: DATE box next to PAGE NO.
       },
       checks: { 23: [45.3, 297], 30: [45.3, 321], 35: [115.1, 347.1], 36: [158.6, 347.1], 43: [119.5, 478.5], 44: [194, 478.5] },
@@ -12734,7 +12737,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   var T = E.today(), tp = E.parts(T);
   // (FHA-271 annual vacation accrual runs after startup, once VAC_ACCRUAL_FIRST_YEAR is initialized; see vacAccrualAutoRefresh below)
   // r180: the one place the build number is written (build-test.sh appends the cache id on test builds); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-test-6aaf9e3b31e9'; }
+  function buildTag() { return 'Build r180 · patrol-test-74642d926fe0'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, otCatOpen: false, payOpen: {}, calPeek: null, calPeekPicker: false, calSpan: (function () { try { return localStorage.getItem('patrolSchedule.calSpan') === 'year' ? 'year' : 'month'; } catch (e) { return 'month'; } })(), calViewMenu: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -28679,6 +28682,47 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }
     return e ? otPageDateDefault(e) : '';
   }
+  function otPageTimeDefault(e) {
+    e = e || {};
+    var iso = E.isISODate(e.date || '') ? e.date : (E.isISODate(e.countsFor || '') ? e.countsFor : ''), d = '';
+    if (e.workStart && e.workEnd) d = (otPageEndDate(e.workStartDate || iso, e.workStart, e.workEndDate, e.workEnd) ? E.normTime(e.workEnd) : '');
+    if (!d && e.mode !== 'hours' && e.start && e.end) d = (otPageEndDate(e.startDate || iso, e.start, e.endDate, e.end) ? E.normTime(e.end) : '');
+    if (!d && (e.linkedEnd || e.linkedTour || e.linkedEntry)) {
+      try { var w = otResolveWindows(e); if (w.work.start && w.work.end) d = (otPageEndDate(w.work.startDate || iso, w.work.start, w.work.endDate, w.work.end) ? E.normTime(w.work.end) : ''); } catch (x) {}
+    }
+    if (!d && e.schedStart && e.schedEnd) d = (otPageEndDate(e.schedStartDate || iso, e.schedStart, e.schedEndDate, e.schedEnd) ? E.normTime(e.schedEnd) : '');
+    if (!d && e.start && e.end) d = (otPageEndDate(e.startDate || iso, e.start, e.endDate, e.end) ? E.normTime(e.end) : '');
+    if (!d && e.mode === 'hours' && iso && !e.rdoEntry) {
+      try { var dw = otDefaultWin(iso); if (dw && dw.start && dw.end) d = (otPageEndDate(dw.startDate || iso, dw.start, dw.endDate, dw.end) ? E.normTime(dw.end) : ''); } catch (x) {}
+    }
+    return d || '';
+  }
+  function otPageTimeLiveDefault(e) {
+    var f = document.getElementById('otForm');
+    if (f) {
+      try {
+        var iso = ((document.getElementById('otDate') || {}).value || '') || (e && (e.date || e.countsFor)) || '';
+        var me = document.getElementById('otMode'), hours = !!(me && me.dataset.mode === 'hours'), d = '';
+        if (!hours) {
+          var wr = otReadWorked();
+          if (wr && wr.start && wr.end) d = (otPageEndDate(wr.startDate || iso, wr.start, wr.endDate, wr.end) ? E.normTime(wr.end) : '');
+        }
+        if (!d && document.getElementById('otSchedStart')) {
+          var sc = otReadSched(false);
+          if (sc && sc.start && sc.end) d = (otPageEndDate(sc.startDate || iso, sc.start, sc.endDate, sc.end) ? E.normTime(sc.end) : '');
+        }
+        if (d) return d;
+        if (!e && E.isISODate(iso)) return '';
+      } catch (x) {}
+    }
+    return e ? otPageTimeDefault(e) : '';
+  }
+  function otPageTimeClean(v) {
+    v = String(v == null ? '' : v).trim();
+    if (!v) return '';
+    var f = E.finishTimeInput(v);
+    return E.normTime(f || v) || '';
+  }
   function otPageFormEntry() {
     var f = document.getElementById('otForm'); if (!f) return null;
     var id = f.dataset.id || '';
@@ -28686,21 +28730,48 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return null;
   }
   function otPageDateSync() {
+    otPageTimeSync();
     var b = document.getElementById('otSlipPageDate'); if (!b || b.dataset.user === '1') return;
     var e = otPageFormEntry(), d = otPageDateLiveDefault(e);
     if (!d) d = b.dataset.initial || '';
     if (d && b.dataset.iso !== d) setDateCap('otSlipPageDate', d, 'auto');
   }
+  function otPageTimeSync() {
+    var t = document.getElementById('otSlipEntryTime'); if (!t || t.dataset.user === '1') return;
+    var v = otPageTimeLiveDefault(otPageFormEntry());
+    if (v && t.value !== v) t.value = v;
+  }
+  document.addEventListener('input', function (ev) {
+    var t = ev.target;
+    if (t && t.id === 'otSlipEntryTime') {
+      if (!t.value.trim()) { delete t.dataset.user; }
+      else t.dataset.user = '1';
+    }
+  }, true);
+  ['change', 'focusout'].forEach(function (evn) {
+    document.addEventListener(evn, function (ev) {
+      var t = ev.target;
+      if (!t || t.id !== 'otSlipEntryTime') return;
+      var v = t.value.trim();
+      if (!v) { delete t.dataset.user; setTimeout(otPageTimeSync, 0); return; }
+      var n = otPageTimeClean(v);
+      if (n) t.value = n;
+    });
+  });
   function otPageNoFieldHtml(e) {
     var v = e && e.id && e.slipPageNumber != null ? otPageNoClean(e.slipPageNumber) : '';
     var custom = !!(e && e.id && E.isISODate(e.slipPageDate || ''));
     var d = custom ? e.slipPageDate : otPageDateDefault(e || {});
     if (!d) d = E.toISO(T);
+    var tcustom = !!(e && e.id && e.slipEntryTime && E.normTime(e.slipEntryTime));
+    var tm = tcustom ? E.normTime(e.slipEntryTime) : otPageTimeDefault(e || {});
     setTimeout(otPageDateSync, 0);
     return '<div class="otpgno8r" data-sec="8r" id="otPageNoField">' +
+      '<div class="otpg8r-col otpg8r-time"><label for="otSlipEntryTime">Time of Entry</label>' +
+      '<input id="otSlipEntryTime" class="timeIn" type="text" inputmode="numeric" pattern="[0-9:]*" maxlength="5" autocomplete="off" enterkeyhint="done" placeholder="HH:MM" value="' + esc(tm) + '"' + (tcustom ? ' data-user="1"' : '') + '></div>' +
       '<div class="otpg8r-col otpg8r-date"><label for="otSlipPageDate" id="otSlipPageDateLbl">Date</label>' +
       '<button type="button" class="datecap" id="otSlipPageDate" data-act="miniCal" data-iso="' + esc(d) + '" data-initial="' + esc(d) + '"' + (custom ? ' data-user="1"' : ' data-auto="1"') + ' aria-label="Date ' + esc(E.fmtMDY(d)) + '">' + esc(E.fmtMDY(d)) + '</button></div>' +
-      '<div class="otpg8r-col otpg8r-page"><label for="otSlipPageNo">Page Number</label>' +
+      '<div class="otpg8r-col otpg8r-page"><label for="otSlipPageNo">Page No.</label>' +
       '<input id="otSlipPageNo" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="10" autocomplete="off" enterkeyhint="done" value="' + esc(v) + '"></div></div>';
   }
   ['input', 'change', 'click'].forEach(function (evn) {
@@ -28793,6 +28864,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var pgd = document.getElementById('otSlipPageDate'); // FHA-326: 8r Date; save only a date the user picked
     if (pgd) { if (pgd.dataset.user === '1' && E.isISODate(pgd.dataset.iso || '')) o.slipPageDate = pgd.dataset.iso; else delete o.slipPageDate; }
     else if (prev && prev !== o && prev.slipPageDate) o.slipPageDate = prev.slipPageDate;
+    var pgt = document.getElementById('otSlipEntryTime'); // FHA-326: 8r Time of Entry; save only a time the user entered
+    if (pgt) {
+      var pgtv = pgt.dataset.user === '1' ? otPageTimeClean(pgt.value) : '';
+      if (pgtv) o.slipEntryTime = pgtv; else delete o.slipEntryTime;
+    } else if (prev && prev !== o && prev.slipEntryTime) o.slipEntryTime = prev.slipEntryTime;
     var cs = document.getElementById('otComp'), comp = cs ? cs.dataset.comp : (o.comp || 'cash');
     if (comp === 'split') {
       var g = function (id) { return E.normTime(((document.getElementById(id) || {}).value || '').trim()) || ''; };
@@ -28888,7 +28964,19 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (e && E.isISODate(e.slipPageDate || '')) return e.slipPageDate;
     return otPageDateDefault(e);
   }
-  function shortSlipFields(e) { var f = E.slipMemberFields(shortSlipCtx(e)); f.pageNo = slipPageNumberFor(e); f.pageDate = E.slipMDY(slipPageDateFor(e)); return f; }
+  function slipEntryTimeFor(e) {
+    var el = document.getElementById('otSlipEntryTime'), f = document.getElementById('otForm');
+    if (el && f && e) {
+      var fid = f.dataset.id || '';
+      if (e.id === 'draft' ? !fid : (!!fid && fid === e.id)) {
+        if (el.dataset.user === '1') { var v = otPageTimeClean(el.value); if (v) return v; }
+        return otPageTimeLiveDefault(e) || '';
+      }
+    }
+    if (e && e.slipEntryTime && E.normTime(e.slipEntryTime)) return E.normTime(e.slipEntryTime);
+    return otPageTimeDefault(e);
+  }
+  function shortSlipFields(e) { var f = E.slipMemberFields(shortSlipCtx(e)); f.pageNo = slipPageNumberFor(e); f.pageDate = E.slipMDY(slipPageDateFor(e)); f.pageTime = (function (t) { return (t && E.normTime(t)) || ''; })(slipEntryTimeFor(e)); return f; }
   function shortSlipMake(e) { var bytes = E.shortSlipBytes(shortSlipFields(e)); return { name: E.shortSlipFileName(e), bytes: bytes, blob: new Blob([bytes], { type: 'application/pdf' }) }; }
   function dbSlipMake(e) { var bytes = E.dbSlipBytes(shortSlipFields(e)); return { name: E.dbSlipFileName(e), bytes: bytes, blob: new Blob([bytes], { type: 'application/pdf' }) }; }
   function shortSlipSave(e, kind) {
