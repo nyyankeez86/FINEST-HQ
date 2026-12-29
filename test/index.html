@@ -3229,7 +3229,9 @@ html[data-theme="dark"] .cyd{background:var(--card);color:var(--ink)}
 .cyd span{position:relative;z-index:1}
 .cyd.stripe::before{content:"";position:absolute;left:0;right:0;top:0;height:2.5px;background:var(--stripe);border-radius:3px 3px 0 0}
 .cyd.pay{font-weight:900;border-radius:3px;box-shadow:none}
-.cyd.pay::after{content:"";position:absolute;inset:0;box-sizing:border-box;border:1.5px solid var(--payday-custom,#F5B700);box-shadow:inset 0 0 0 .75px #111,0 0 0 .5px #111;border-radius:inherit;pointer-events:none;z-index:3}
+.cyd.pay,.fsyear .cyd.pay{font-size:calc(var(--fs,9.5px) * .72);font-weight:800;letter-spacing:-.04em;line-height:1}
+.cyd.pay>span,.fsyear .cyd.pay>span{display:block;flex:none;font-size:inherit;font-weight:inherit;line-height:1;white-space:nowrap}
+.cyd.pay::after{content:"";position:absolute;inset:0;box-sizing:border-box;border:1px solid var(--payday-custom,#F5B700);box-shadow:inset 0 0 0 .5px #111,0 0 0 .5px #111;border-radius:inherit;pointer-events:none;z-index:3}
 .cyd.today{outline:2px solid var(--navy);outline-offset:-2px}
 html[data-theme="dark"] .cyd.today{outline-color:#60a5fa}
 .cyd.pay.today{outline-offset:1.5px}
@@ -11791,7 +11793,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       var x = gx + col * cw, y = top - hh - (row + 1) * ch;
       out += pdfCol(c.rdo ? c.color : '#ffffff', 'rg') + pdfNum(x) + ' ' + pdfNum(y) + ' ' + pdfNum(cw) + ' ' + pdfNum(ch) + ' re f\n';
       out += pdfCol(GRID, 'RG') + '0.6 w ' + pdfNum(x) + ' ' + pdfNum(y) + ' ' + pdfNum(cw) + ' ' + pdfNum(ch) + ' re S\n';
-      out += pdfText(String(c.n), x + 6, y + ch - 15, 13, true, c.rdo ? c.ink : INK, 'l');
+      out += c.pay ? pdfText(String(c.n), x + 8, y + ch - 17, 12, true, c.rdo ? c.ink : INK, 'l') : pdfText(String(c.n), x + 6, y + ch - 15, 13, true, c.rdo ? c.ink : INK, 'l');
       /* r180n: no RDO text inside PDF date cells; the key boxes above the weekday row name the groups */
       if (c.pay) {
         out += pdfCol('#F5B700', 'RG') + '2.25 w ' + pdfRRect(x + 2, y + 2, cw - 4, ch - 4, 3) + 'S\n';
@@ -11859,7 +11861,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((lx + 1.2) - 0.875, (ly - .
         out += pdfCol(c.rdo ? c.color : '#ffffff', 'rg') + pdfNum(x) + ' ' + pdfNum(y) + ' ' + pdfNum(cw) + ' ' + pdfNum(ch) + ' re f\n';
         out += pdfCol(GRID, 'RG') + '0.35 w ' + pdfNum(x) + ' ' + pdfNum(y) + ' ' + pdfNum(cw) + ' ' + pdfNum(ch) + ' re S\n';
         var ink = c.rdo ? c.ink : INK;
-        out += pdfText(String(c.n), x + 1.4, y + ch - 6.2, 6, true, ink, 'l');
+        out += c.pay ? pdfText(String(c.n), x + 4.5, y + ch - 8.5, 5.5, true, ink, 'l') : pdfText(String(c.n), x + 1.4, y + ch - 6.2, 6, true, ink, 'l');
         if (false && c.rdo && c.tag && !c.pay) { /* r180n: no RDO text inside year-glance cells */
           var ts = Math.min(5.2, Math.max(3.6, (cw - 1.5) / Math.max(c.tag.length * 0.52, 4)));
           out += pdfText(c.tag, x + cw / 2, y + 1.6, ts, true, ink, 'c');
@@ -12819,7 +12821,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
   var T = E.today(), tp = E.parts(T);
   // (FHA-271 annual vacation accrual runs after startup, once VAC_ACCRUAL_FIRST_YEAR is initialized; see vacAccrualAutoRefresh below)
   // r180: the one place the build number is written (tools/build-site.js appends the cache id on live builds; build-test.sh uses the test cache id); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-test-69b0eba6c9fc'; }
+  function buildTag() { return 'Build r180 · patrol-test-9d8d54597e0b'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, otCatOpen: false, payOpen: {}, calPeek: null, calPeekPicker: false, calSpan: (function () { try { return localStorage.getItem('patrolSchedule.calSpan') === 'year' ? 'year' : 'month'; } catch (e) { return 'month'; } })(), calViewMenu: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
