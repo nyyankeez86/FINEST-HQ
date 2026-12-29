@@ -2,7 +2,7 @@
 
 Reviewed November 24, 2026 (America/New_York) from official public sources only.
 
-**Decision: no Google Maps, Apple Maps, or Waze logos or icons are used in FINEST HQ.**
+**Decision: no Google Maps, Apple Maps, or Waze logos or icons are used in On The Job.**
 App names stay as plain text labels everywhere they appear (7a Navigate, Other picker,
 9o Default navigation chips, map sheets, directory cards, entry forms, 1e, and related
 surfaces). No unofficial, redrawn, or third-party copies of those logos are stored here.
@@ -31,7 +31,7 @@ Quotes and rules:
 - Product icons are in the "Ask first" category: "Refer to our icon usage guidelines to see whether you can use certain product icons in association with your business." (Brand Resource Center Guidance.) A public "icon usage guidelines" page was not found at a guessable Brand Resource Center URL (https://about.google/brand-resource-center/guidance/product-icons/ returned 404 on this date).
 - The same Guidance page lists "Use Google in plain text" and "Link to our content… maps, etc. using hyperlinks" under "Go for it" (no request needed). It also says: "Don't use the Google logo or any of our brand elements in any way that implies affiliation, endorsement, or sponsorship where such a relationship does not exist."
 - API / product co-branding: "Use plain text." and "Use product icons only when necessary." Official product-icon files and more detailed guidance sit in the Partner Marketing Hub, which requires a Google partnership / signed-in account: "If your company has an official brand partnership, make sure you're signed into the Partner Marketing Hub for more detailed guidance and assets."
-- The downloadable Google Maps wordmarks and logos on the Maps Platform policies page are **attribution assets** for crediting Google Maps Platform *content*. They have a required height of 16–19 dp and clear space (10 dp left/right/top, 5 dp bottom), must not be modified, and must come from official files. FINEST HQ Navigate buttons do not display Maps Platform map content; using those attribution files as 16–18px leading icons next to the product name would be a different use than the one those assets license.
+- The downloadable Google Maps wordmarks and logos on the Maps Platform policies page are **attribution assets** for crediting Google Maps Platform *content*. They have a required height of 16–19 dp and clear space (10 dp left/right/top, 5 dp bottom), must not be modified, and must come from official files. On The Job Navigate buttons do not display Maps Platform map content; using those attribution files as 16–18px leading icons next to the product name would be a different use than the one those assets license.
 
 Because this app is not a Google partner, no official public product-icon package licensing this UI use was found, and product-icon use is an "Ask first" request, **Google Maps stays text-only**.
 
