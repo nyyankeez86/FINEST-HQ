@@ -250,6 +250,8 @@ Existing identifiers are unchanged. Tags use the same `data-sec` attribute and t
 | **35 Account status** | 35 | Waiting for approval / Request not approved / Access revoked card |
 | **36 Profile setup** | 36 | Welcome / set up your profile (onboarding) |
 | | 36a | “Defaults (optional)” section on the initial profile sign-up page, shown above Get started (FHA-254, Dec 23): **Default overtime slip** picker (same choices as Settings › Default OT Slip), **Signature** (Draw / Edit / Clear, saved as the OT slip signature in Profile), and **Default navigation app** (Google Maps, Apple Maps, Waze, Ask every time). All optional; skipping them leaves the existing defaults unchanged. Choices are saved when profile setup is completed. |
+| | 36b | **Skip for now** button on the initial profile setup page, with the note “You can fill these in later from Profile.” Closes the wizard; the wizard does not show again (FHA-340, Dec 29, 2026). |
+| | 36c | Brief waiting area after sign-in while the app checks whether the account has already seen profile setup (FHA-340, Dec 29, 2026). |
 | **37 Recovery email** | 37 | Sheet header tag |
 | | 37a | Recovery email form |
 | **38 Reset password** | 38 | Sheet header tag |

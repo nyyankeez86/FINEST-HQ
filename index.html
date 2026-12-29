@@ -2915,6 +2915,14 @@ button.ci-hist-row{width:100%;border-left:0;border-right:0;border-top:0;backgrou
 .ci-bal-head{margin-bottom:8px}
 
 
+/* Keep the profile setup page number (36) clear of the wizard's Sign out button */
+body.beta .onb[data-sec="36"],body.sugpick .onb[data-sec="36"]{padding-top:20px}
+/* 36b Skip for now on the initial profile setup page; 36c brief wait while checking whether to show profile setup */
+.onbskipsec{margin-top:4px}
+body.beta .onbskipsec[data-sec],body.sugpick .onbskipsec[data-sec]{padding-bottom:22px}
+body.beta .onbskipsec[data-sec]::after,body.sugpick .onbskipsec[data-sec]::after{top:auto;bottom:2px}
+html[data-theme="dark"] body .onbskipsec .onbskip{background:#172236;color:#f3f4f6;border-color:#64748b}
+html[data-theme="dark"] body .onbskipsec .hint{color:#cbd5e1}
 /* FHA-254: 36a Defaults (optional) on the initial profile setup page: Default OT Slip, OT slip signature, Default navigation app */
 .onbdefs{margin:16px 0 14px;padding:12px 10px 6px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
 .onbdefs-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
@@ -13444,7 +13452,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
   var T = E.today(), tp = E.parts(T);
   // (FHA-271 annual vacation accrual runs after startup, once VAC_ACCRUAL_FIRST_YEAR is initialized; see vacAccrualAutoRefresh below)
   // r180: the one place the build number is written (tools/build-site.js appends the cache id on live builds; build-test.sh uses the test cache id); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-8de0542d4330'; }
+  function buildTag() { return 'Build r180 · patrol-aded1a84d9b2'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, otCatOpen: false, payOpen: {}, calPeek: null, calPeekPicker: false, calSpan: (function () { try { return localStorage.getItem('patrolSchedule.calSpan') === 'year' ? 'year' : 'month'; } catch (e) { return 'month'; } })(), calViewMenu: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -14249,8 +14257,10 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
     if (cloudGate()) { stopRetireTick(); return; }
     if (S.profile && !(Array.isArray(S.profile.assignHist) && S.profile.assignHist.length)) S.profile = E.migrateHist(S.profile, S.profile.hireDate || earliestEntry(S)); // e.g. a profile pulled from an older device
     if (S.profile && pedMigrateHist()) { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} } // v6: 9C history -> Pedigree records (idempotent via srcHist)
-    var onb = !S.profile;
-    document.getElementById('tabs').hidden = onb;
+    var waitingOnb = onbWaiting();
+    var onb = waitingOnb ? false : onbShouldShow();
+    document.getElementById('tabs').hidden = onb || waitingOnb;
+    if (onbWaiting()) { var haW = document.getElementById('headActs'); if (haW) haW.hidden = true; stopRetireTick(); view.innerHTML = '<div class="onb" id="onbWait" data-sec="36c" aria-busy="true" style="min-height:24px"></div>'; return; }
     var ha = document.getElementById('headActs'); if (ha) ha.hidden = onb;
     if (onb) { stopRetireTick(); var appOnb = document.getElementById('app'); if (appOnb) appOnb.classList.remove('tab-map'); var osOnb = document.getElementById('otSegHost'); if (osOnb) { osOnb.innerHTML = ''; osOnb.hidden = true; } var phOnb = document.getElementById('payBannerHost'); if (phOnb) { phOnb.innerHTML = ''; phOnb.hidden = true; } view.innerHTML = viewOnboarding(); chartHint('onb'); bindHelpTips(document); return; }
     if (ui.tab === 'leave') { ui.tab = 'schedule'; ui.leaveOpen = true; }
@@ -15109,6 +15119,65 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
   }
   function profEmailRefresh() { var pe = document.getElementById('stProfileEmail'); if (pe) pe.outerHTML = profileEmailRowHtml() || ''; }
   function profEmailCurrent() { var rec = ui.recoveryEmail || {}; return String((rec.email && rec.confirmed_at ? rec.email : (rec.email || '')) || '').trim().toLowerCase(); }
+  // ---- FHA-341: the profile setup wizard shows only on the first sign-in after account creation ----
+  // The seen/finished flag lives on the user's Supabase profile (profiles.onboarding_done), so it holds across devices,
+  // browsers and cleared storage. A per-account copy on this device covers offline starts. Existing accounts were marked done.
+  function onbLocalKey() { return 'patrolSchedule.onbDone.' + ((CS && CS.uid) || ''); }
+  function onbDoneKnown() {
+    if (!CL.enabled) return false;
+    if (CS && CS.onbDone === true) return true;
+    try { if (CS && CS.uid && localStorage.getItem(onbLocalKey()) === '1') return true; } catch (e) {}
+    return false;
+  }
+  function onbMarkDone() {
+    if (!CL.enabled || !CS || !CS.uid) return;
+    try { localStorage.setItem(onbLocalKey(), '1'); } catch (e) {}
+    CS.onbDone = true; try { saveCS(); } catch (e) {}
+    if (!online()) { ui.onbMarkPending = CS.uid; return; }
+    var uid = CS.uid;
+    try { Promise.resolve(cloudClient().rpc('mark_onboarding_done')).then(function (r) { if (r && r.error) ui.onbMarkPending = uid; else if (ui.onbMarkPending === uid) ui.onbMarkPending = null; }, function () { ui.onbMarkPending = uid; }); } catch (e) { ui.onbMarkPending = uid; }
+  }
+  function onbEnsureProfile() { // a skipped setup still needs a profile object so the app and Profile can open; nothing is invented
+    if (S.profile) return;
+    S.profile = { charts: [], rank: '', rankOther: '', firstName: '', middleInitial: '', lastName: '', name: '', taxNumber: '', refNumber: '', shieldNumber: '', hireDate: '', promotionDate: '', retirementDate: '', squad: '', rate: 0, rateOverride: false, tourLen: 480, tourStart: '', command: null, onbSkipped: true };
+    try { save(); } catch (e) {}
+    // If the account could not be synced yet, let any saved cloud profile win over this temporary placeholder.
+    try {
+      if (CL.enabled && CS && CS.uid && CL.status !== 'ok') {
+        var seededProfile = E.seedMeta({ profile: S.profile }).recs['profile|main'];
+        if (seededProfile) { SM.recs = SM.recs || {}; SM.recs['profile|main'] = seededProfile; saveSM(); }
+      }
+    } catch (e) {}
+  }
+  function onbWaiting() {
+    if (!(CL.enabled && CS.uid && CS.status === 'approved' && !S.profile && !ui.onbThisVisit)) return false;
+    // Always wait for sync before deciding: a returning user on a new device still needs the saved profile restored.
+    if (ui.onbWait) return true;
+    if (ui.onbSettled) return false;
+    if (!online()) return false; // offline start: decide from what is saved on this device
+    // signed in on this device but the account check has not finished yet: hold briefly instead of flashing the wizard
+    if (!ui.onbHoldTimer) { ui.onbHoldTimer = setTimeout(function () { ui.onbSettled = true; try { render(); } catch (e) {} }, 6000); }
+    return true;
+  }
+  function onbShouldShow() {
+    if (S.profile) return false;
+    if (!CL.enabled) return true;
+    if (ui.onbThisVisit) return true;
+    if (onbDoneKnown()) { onbEnsureProfile(); return false; }
+    return false;
+  }
+  function onbAfterSync() {
+    if (!CL.enabled || !CS.uid || CS.status !== 'approved') { ui.onbWait = false; return; }
+    ui.onbWait = false; ui.onbSettled = true; clearTimeout(ui.onbHoldTimer); ui.onbHoldTimer = null;
+    if (ui.onbMarkPending === CS.uid && online()) { ui.onbMarkPending = null; onbMarkDone(); }
+    if (S.profile) { if (!S.profile.onbSkipped && !onbDoneKnown()) onbMarkDone(); render(); return; }
+    if (ui.onbThisVisit) { render(); return; }
+    if (onbDoneKnown()) { onbEnsureProfile(); render(); return; }
+    // first sign-in after account creation: show the wizard once, and remember that it was shown
+    ui.onbThisVisit = true;
+    if (CS.onbDone === false) onbMarkDone();
+    render();
+  }
   function viewOnboarding() {
 
     // r167: the header and tabs are hidden here, so a signed-in user needs a Sign out of their own (never automatic).
@@ -15123,7 +15192,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
       '<div class="field"><label for="onbStart">Tour start time (optional)</label><input id="onbStart" class="timeIn" inputmode="numeric" pattern="[0-9:]*" maxlength="5" autocomplete="off" placeholder="HH:MM"><div class="hint">Lets the app show when your tour ends, including overnight tours.</div></div></div>' +
       '<div class="field"><label for="onbRate">Own hourly rate ($, optional)</label><input id="onbRate" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Leave blank to use the pay chart"><div class="hint">Leave blank and your rate comes from the pay chart for your rank, hire date and promotion date (P.O., Det., Sgt., S.D.S./S.S.A.). You can change this in Settings.</div></div>' +
       onbDefaultsHtml() +
-      '<button class="btn primary block" data-act="onbSave">Get started</button></form></div>';
+      '<button class="btn primary block" data-act="onbSave">Get started</button>' + (CL.enabled && CS.uid ? '<div class="onbskipsec" id="onbSkipSec" data-sec="36b"><button type="button" class="btn block onbskip" data-act="onbSkip" id="onbSkip" style="margin-top:8px">Skip for now</button><div class="hint keep-hint" style="text-align:center;margin-top:6px">You can fill these in later from Profile.</div></div>' : '') + '</form></div>';
   }
 
 
@@ -23525,8 +23594,8 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
   }
   function fieldErr(id, msg) { var e = document.getElementById(id + '-err'), i = document.getElementById(id); if (e) e.textContent = msg || ''; if (i) i.classList.toggle('bad', !!msg); return !!msg; }
   function busy(id, on, txt) { var b = document.getElementById(id); if (b) { b.disabled = on; if (txt) b.textContent = txt; } }
-  function fetchProfile(uid) { var c = cloudClient(); return Promise.resolve(c.from('profiles').select('id,username,full_name,command,status,role,beta').eq('id', uid).maybeSingle()).then(q).catch(function (e) { if (!/beta/i.test(errText(e))) throw e; return Promise.resolve(c.from('profiles').select('id,username,full_name,command,status,role').eq('id', uid).maybeSingle()).then(q); }); } // older schema without the beta column: no tags
-  function setProfile(p, uid) { CS = { uid: uid, username: p ? p.username : CS.username, fullName: p ? p.full_name || '' : '', command: p ? p.command || '' : '', status: p ? p.status : 'pending', role: p ? p.role : 'user', beta: !!(p && p.beta === true), authEmail: (CS && CS.authEmail) || '', checked: new Date().toISOString() }; saveCS(); }
+  function fetchProfile(uid) { var c = cloudClient(); return Promise.resolve(c.from('profiles').select('id,username,full_name,command,status,role,beta,onboarding_done').eq('id', uid).maybeSingle()).then(q).catch(function (e) { if (!/beta|onboarding_done/i.test(errText(e))) throw e; return Promise.resolve(c.from('profiles').select('id,username,full_name,command,status,role,beta').eq('id', uid).maybeSingle()).then(q).catch(function (e2) { if (!/beta/i.test(errText(e2))) throw e2; return Promise.resolve(c.from('profiles').select('id,username,full_name,command,status,role').eq('id', uid).maybeSingle()).then(q); }); }); } // older schema without the beta column: no tags
+  function setProfile(p, uid) { CS = { uid: uid, username: p ? p.username : CS.username, fullName: p ? p.full_name || '' : '', command: p ? p.command || '' : '', status: p ? p.status : 'pending', role: p ? p.role : 'user', beta: !!(p && p.beta === true), onbDone: (p && typeof p.onboarding_done === 'boolean') ? p.onboarding_done : ((CS && CS.uid === uid && typeof CS.onbDone === 'boolean') ? CS.onbDone : null), authEmail: (CS && CS.authEmail) || '', checked: new Date().toISOString() }; saveCS(); }
   // A device holds one account's data. Signing in as someone else clears the other account's copy (after a warning if it has changes not uploaded yet).
   function adoptDevice(uid) {
     if (SM.owner && SM.owner !== uid) {
@@ -23596,7 +23665,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
       return loadSignupMeta().then(function () { // FHA-240
       loadRecoveryEmail();
       if (CS.status === 'approved' && mustResetOn()) { render(); return; } // r183a: admin reset this password; nothing else until a new one is set
-      if (CS.status === 'approved') { if (!adoptDevice(uid)) return signOutLocal(); render(); reportAppVersion(false); inboxListen(); refreshDirAccess(true); refreshBetaPending(true); if (ui.pushOpenInbox) { ui.pushOpenInbox = false; if (!notifRouteState().pending) notifRouteState().pending = 'inbox'; } flushNotifRoute(); /* FHA-267 */ nativePushResume(); if (SM.migrating) toast('Uploading the schedule saved on this device to your account\u2026'); return syncNow('signin'); }
+      if (CS.status === 'approved') { if (!adoptDevice(uid)) return signOutLocal(); if (!S.profile && !ui.onbThisVisit) ui.onbWait = true; render(); reportAppVersion(false); inboxListen(); refreshDirAccess(true); refreshBetaPending(true); if (ui.pushOpenInbox) { ui.pushOpenInbox = false; if (!notifRouteState().pending) notifRouteState().pending = 'inbox'; } flushNotifRoute(); /* FHA-267 */ nativePushResume(); if (SM.migrating) toast('Uploading the schedule saved on this device to your account\u2026'); return Promise.resolve(syncNow('signin')).then(function () { onbAfterSync(); }, function () { onbAfterSync(); }); }
       render();
       });
     });
@@ -33232,7 +33301,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
       if (!(r >= 0)) return toast('Hourly rate must be a number, or leave it blank');
       var effIn = document.getElementById('onbEff') ? document.getElementById('onbEff').value : '', eff = E.isISODate(effIn) ? effIn : (pf.hireDate || E.toISO(T));
       S.profile = { charts: [{ id: uid(), effective: '', chart: ck }], rank: pf.rank, rankOther: pf.rank === 'other' ? pf.rankOther : '', firstName: pf.firstName, middleInitial: pf.middleInitial, lastName: pf.lastName, name: E.formatFullName(pf), taxNumber: pf.taxNumber, refNumber: pf.refNumber, shieldNumber: pf.shieldNumber, hireDate: pf.hireDate, promotionDate: pf.promotionDate, retirementDate: pf.retirementDate, squad: ck, rate: r, rateOverride: r > 0, tourLen: tl, tourStart: /^pdu:/.test(ck) ? '' : (E.normTime(document.getElementById('onbStart').value) || ''), command: E.cleanCommand(readCommand('onb')) }; S.profile.assignHist = [E.cleanHistRec({ id: uid(), effective: eff, rank: S.profile.rank, rankOther: S.profile.rankOther, command: S.profile.command, chart: ck, subSquad: subSquadRead('onb'), tourLen: S.profile.tourLen, tourStart: S.profile.tourStart })]; if (onbSigCur()) { S.profile.signature = { v: 1, w: 600, h: 200, s: onbSigCur().s.map(function (st) { return st.slice(); }) }; if (typeof privEdited === 'function') privEdited(); } // FHA-254
-      ONB_SIG = null;
+      ONB_SIG = null; ui.onbThisVisit = false; onbMarkDone();
       syncProfileHist(); markSignupSeeded(); save(); render(); toast(S.profile.command ? 'You\'re all set' : 'You\'re all set. Tip: add your command in Settings for drive times from your command.');
     },
     cmdPick: function (t) {
@@ -33791,7 +33860,13 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
         .catch(function (e) { busy('rqBtn', false, 'Send request'); fieldErr('rqUser', authMsg(e)); });
     },
     authCheck: function () { if (!online()) return toast('No connection'); busy('pendCheck', true, 'Checking\u2026'); afterAuth(CS.uid).then(function () { if (CS.status === 'pending') toast('Still waiting for approval'); }, function (e) { busy('pendCheck', false, 'Check again'); toast(authMsg(e)); }); },
+    onbSkip: function () { // FHA-341: leave the setup wizard; it is not shown again, missing details are filled in from Profile
+      ui.onbThisVisit = false; onbMarkDone(); onbEnsureProfile();
+      render(); toast('You can finish your profile any time from Profile.');
+    },
     authSignOut: function () {
+      if (document.getElementById('onbForm')) { ui.onbThisVisit = false; onbMarkDone(); } // FHA-341: closing the wizard by signing out counts as seen
+
       var unsynced = Object.keys(SM.recs || {}).some(function (k) { return SM.recs[k].d; }) || Object.keys(SM.slipQ || {}).length;
       if (unsynced && CS.status === 'approved' && !confirm('Some changes haven\'t been uploaded yet. They stay on this device and upload the next time you sign in here. Sign out?')) return;
       closeAll(); nativePushForget().then(function () { return cloudClient().auth.signOut(); }).catch(function () {}).then(function () { ui.lastUser = CS.username; CS = {}; saveCS(); clearRestrictedDirCache(); ui.authTab = 'signin'; render(); toast('Signed out. Your data stays on this device until another account signs in.'); });
@@ -37509,12 +37584,56 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
 
   if ('serviceWorker' in navigator && document.querySelector('link[rel="manifest"]') && /^(https:|http:\/\/(localhost|127\.0\.0\.1))/.test(location.href)) {
     var swRefreshing = false;
-    navigator.serviceWorker.addEventListener('controllerchange', function () {
-      if (swRefreshing) return;
+    // FHA-340: an update must never reload the page out from under the user.
+    //  - The first time a service worker takes control of a page that had none (a brand-new visit), nothing reloads.
+    //  - When a newer service worker takes over, the reload waits while the user is on the sign-in / beta request screen,
+    //    is signing in, has the profile wizard open, is typing in a field, or has typed into a form that is still open.
+    //    It runs as soon as none of those is true; otherwise the new version is simply used on the next launch.
+    var swHadController = !!navigator.serviceWorker.controller;
+    var swReloadPending = false;
+    var swEditedForms = [];
+    document.addEventListener('input', function (e) {
+      try { var f = e.target && e.target.form; if (f && swEditedForms.indexOf(f) < 0) swEditedForms.push(f); } catch (x) {}
+    }, true);
+    function swReloadUnsafe() {
+      try {
+        if (document.getElementById('siUser') || document.getElementById('authSignIn') || document.getElementById('siForm')) return true; // sign-in screen
+        if (document.getElementById('authRequest') || document.getElementById('rqUser')) return true; // beta request screen
+        if (document.querySelector('[id$="Pass"], [id$="Password"]') && !document.getElementById('onbForm') && document.querySelector('.authcard')) return true;
+        var sb = document.getElementById('siBtn');
+        if (sb && (sb.disabled || /signing in/i.test(sb.textContent || ''))) return true; // signing in
+        if (document.getElementById('onbForm')) return true; // profile wizard
+        if (document.getElementById('onbWait')) return true; // signed in, account sync still deciding whether to show the wizard
+        if (document.querySelector('.authcard')) return true; // any sign-in / account screen
+        var a = document.activeElement;
+        if (a && a !== document.body && a !== document.documentElement) {
+          var tag = String(a.tagName || '').toUpperCase();
+          if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || a.isContentEditable) return true; // typing
+        }
+        for (var i = 0; i < swEditedForms.length; i++) {
+          var f = swEditedForms[i];
+          if (f && f.isConnected && f.getClientRects && f.getClientRects().length) return true; // a form the user typed in is still open
+        }
+      } catch (x) {}
+      return false;
+    }
+    function swTryReload() {
+      if (swRefreshing || !swReloadPending) return;
+      if (swReloadUnsafe()) return;
       swRefreshing = true;
+      swReloadPending = false;
       try { if (typeof window.__otjPtrSaveView === 'function') window.__otjPtrSaveView(); } catch (e) {} // FHA-232: come back to the same page after the update reload
       location.reload();
+    }
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (swRefreshing) return;
+      if (!swHadController) { swHadController = true; return; } // first controller on a fresh visit: the page is already current
+      swReloadPending = true;
+      swTryReload();
     });
+    setInterval(swTryReload, 1000);
+    document.addEventListener('focusout', function () { setTimeout(swTryReload, 300); }, true);
+    try { window.__otjSwReloadPending = function () { return swReloadPending; }; } catch (e) {}
     navigator.serviceWorker.register('sw.js').then(function (reg) { try { reg.update(); } catch (e) {} }).catch(function () {});
     navigator.serviceWorker.addEventListener('message', function (ev) { var d = ev.data; if (!d) return; if (d.type === 'OPEN_NOTIF' || d.type === 'open-inbox') requestNotifRoute(d); }); // FHA-267
   }
