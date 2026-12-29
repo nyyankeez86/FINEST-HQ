@@ -366,3 +366,18 @@ Existing identifiers are unchanged. Tags use the same `data-sec` attribute and t
 | Page | Section | What it is |
 |---|---|---|
 | **Home Screen Icon** | (native quick actions) | Long-pressing the On The Job app icon on iPhone (Home Screen Quick Actions) or Android (Dynamic App Shortcuts) displays 4 live shortcuts updated automatically via `patrolSchedule.widgetPayload.quickActions` and the native `WidgetBridge` plugin whenever entries, overtime, paid detail, tours, or RDOs change: **OT This Month** (`Cash HH:MM · Time HH:MM` -> Overtime tab), **Paid Detail** (`HH:MM this month` -> Paid Detail tab), **+ Log Overtime** (`Quick add for today` -> Log Overtime sheet for today), and **Next RDO** (e.g. `Sun, Dec 13 · 3 days`, `Today!`, or `Tomorrow · 1 day` -> Schedule tab). Handled via `window.__otjHandleQuickAction(id)`, `otj-quick-action` custom event, and `?quickAction=<id>` / `#quickAction=<id>` deep links (with cold-launch queueing). |
+
+## Added Dec 29 2026: Push Notifications Settings (Page 56) & Admin Announcements
+
+| Page | Section | What it is |
+| --- | --- | --- |
+| **9 Settings** | 9ab | **Notifications** card right above 9aa Home Screen Widgets, showing active alert summary and a **Configure** button that opens Page 56. |
+| **13 Admin** | 13k | **Send push announcement** card (admin-only, above 13a user list) to preview recipients (dry run) and broadcast an Announcement or App update available push notification to all opted-in users. |
+| **26 Menu** | 26k | **Notifications** row inside the 26e Settings group in the Menu drawer, opening Page 56. |
+| **56 Notifications** | 56 | Full Notifications settings sheet (navable Page 56). |
+| **56 Notifications** | 56a | **Master switch & device** — master on/off switch and iOS/Android device push registration toggle/status. |
+| **56 Notifications** | 56b | **Schedule & pay reminders** — Payday reminder (with 24-hr `HH:MM` time), RDO / upcoming tour reminder (evening-before, with `HH:MM` time; tour ranges use 4-digit `X` format e.g. `1600 X 0015`), Tour start reminder (with lead-time selector 15–120 min), and Holiday reminder (with `HH:MM` time). |
+| **56 Notifications** | 56c | **Overtime & detail reminders** — Post-tour overtime & DB OT reminder (15 min after tour end if none logged) and Paid Detail reminder (with `HH:MM` time). |
+| **56 Notifications** | 56d | **Account & app alerts** — Beta access approved, App update available, and Announcements. |
+| **56 Notifications** | 56e | **Admin alerts** (shown only to admins) — New beta signups and TestFlight requests. |
+| **56 Notifications** | 56f | **Timezone** — timezone selector (default `America/New_York`) with Auto-detect button and cloud sync status. |
