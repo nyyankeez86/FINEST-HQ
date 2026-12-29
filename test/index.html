@@ -2819,6 +2819,33 @@ html[data-theme=dark] .cell .marks i.m-trn-abs{background:#1f2937;color:#fecaca;
 .profemail .profemail-none{color:var(--ink,#0f172a);font-style:italic}
 html[data-theme="dark"] .profemail{background:var(--card,#1e293b);border-color:var(--border,#334155)}
 html[data-theme="dark"] .profemail .k,html[data-theme="dark"] .profemail .profemail-a,html[data-theme="dark"] .profemail .profemail-s,html[data-theme="dark"] .profemail .profemail-none{color:#f1f5f9}
+/* FHA-334: profile email change + pending confirmation */
+.profemail-x{display:block}
+/* Keep section badges clear of the email, controls and command address. */
+body.beta #stProfileEmail[data-sec],body.sugpick #stProfileEmail[data-sec]{padding-top:23px}
+body.beta #stCmdAddrView[data-sec],body.sugpick #stCmdAddrView[data-sec]{padding-top:23px}
+body.beta .pedfld[data-sec="9b-cmdaddr"]{padding-top:23px}
+#stCmdAddrView > .k{flex:0 0 auto}
+#stCmdAddrView > .v{min-width:0;overflow-wrap:break-word}
+body.beta #authRequest [data-sec="34a"]{position:relative}
+.admrow .admtax{color:#0f172a;font-weight:600}
+html[data-theme="dark"] .admrow .admtax{color:#f1f5f9}
+html[data-theme="dark"] label[for="rqTax"] .pedreq{color:#fca5a5}
+.profemail-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.profemail-top .v{flex:1 1 auto}
+.profemail-btn{flex:0 0 auto;min-height:36px}
+.profemail-pend{margin-top:8px;padding-top:8px;border-top:1px solid var(--border,#dce2ec);font-size:13px;color:var(--ink,#0f172a);overflow-wrap:break-word}
+.profemail-pend b{font-weight:700}
+.profemail-pend .linkbtn{font-weight:700;min-height:32px;padding:2px 4px}
+.profemail-edit{margin-top:10px;padding-top:10px;border-top:1px solid var(--border,#dce2ec)}
+.profemail-edit label{display:block;font-weight:700;font-size:13px;margin-bottom:4px;color:var(--ink,#0f172a)}
+.profemail-edit input{width:100%;box-sizing:border-box}
+.profemail-acts{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+.profemail-acts .btn{min-height:40px}
+html[data-theme="dark"] .profemail-pend,html[data-theme="dark"] .profemail-edit label{color:#f1f5f9}
+.profemail-edit .hint{color:#334155}
+html[data-theme="dark"] .profemail-edit .hint,html[data-theme="dark"] .profemail-edit .hint.keep-hint{color:#e2e8f0}
+html[data-theme="dark"] .profemail-pend,html[data-theme="dark"] .profemail-edit{border-top-color:var(--border,#334155)}
 .profsum-card,.sup-sum-card{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid var(--border,#dce2ec);border-radius:14px;background:var(--card-bg,#fff);margin-bottom:10px}
 .profsum-txt,.sup-sum-txt{min-width:0;flex:1}
 .profsum-l1{font-weight:800;font-size:16px;color:var(--ink,#0f172a);line-height:1.3;overflow-wrap:anywhere}
@@ -10258,7 +10285,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }
     return walk(root);
   }
-  function commandAddress(c) { if (!c) return ''; var k = c.id && c.id !== 'other' ? commandById(c.id) : null; return expandCommandAddress(String((k && k.address) || c.address || '').trim()); }
+  // FHA-334: a command address the user edited on the Profile (addressUser) wins over the directory address.
+  function userCommandAddress(c) { return c && c.addressUser && String(c.address || '').trim() ? expandCommandAddress(String(c.address).trim()) : ''; }
+  function commandAddress(c) { if (!c) return ''; var ua = userCommandAddress(c); if (ua) return ua; var k = c.id && c.id !== 'other' ? commandById(c.id) : null; return expandCommandAddress(String((k && k.address) || c.address || '').trim()); }
   // A command needs an address lookup when its precinct isn't known from the list.
   function commandNeedsPrecinct(c) { return !!(c && c.id && commandPrecinct(c) === null && commandAddress(c)); }
   function travelEligible(profile) { return !!(profile && CONFIG.travel.ranks.indexOf(profile.rank) >= 0); }
@@ -10934,7 +10963,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (!c || !c.id) return null;
     if (c.id === 'other') { var nm = String(c.name || '').trim(), ad = expandCommandAddress(String(c.address || '').trim()); return nm || ad ? withPct({ id: 'other', name: nm, address: ad }, c) : null; }
     var k = commandById(c.id); if (!k) return null;
-    return withPct({ id: k.id, name: k.name, address: k.address || expandCommandAddress(String(c.address || '').trim()) }, c); // unpublished address: only what the user typed
+    var ck = withPct({ id: k.id, name: k.name, address: k.address || expandCommandAddress(String(c.address || '').trim()) }, c); // unpublished address: only what the user typed
+    var cu = userCommandAddress(c); if (cu) { ck.address = cu; ck.addressUser = true; } // FHA-334
+    return ck;
   }
   // Keep a resolved precinct (pct + the address it came from) only while the address is unchanged.
   function withPct(r, c) { if (c && c.pct != null && c.pctFor != null && normAddr(c.pctFor) === normAddr(r.address)) { r.pct = isPrecinctNum(c.pct) ? +c.pct : 0; r.pctFor = String(c.pctFor); } return r; }
@@ -13425,7 +13456,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
   var T = E.today(), tp = E.parts(T);
   // (FHA-271 annual vacation accrual runs after startup, once VAC_ACCRUAL_FIRST_YEAR is initialized; see vacAccrualAutoRefresh below)
   // r180: the one place the build number is written (tools/build-site.js appends the cache id on live builds; build-test.sh uses the test cache id); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-test-9eea4531a90c'; }
+  function buildTag() { return 'Build r180 · patrol-test-dd02d8a539b9'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, otCatOpen: false, payOpen: {}, calPeek: null, calPeekPicker: false, calSpan: (function () { try { return localStorage.getItem('patrolSchedule.calSpan') === 'year' ? 'year' : 'month'; } catch (e) { return 'month'; } })(), calViewMenu: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -14678,6 +14709,11 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
     if (['asgTrLoc', 'asgPlace', 'dirCustAddr', 'pdAddr', 'pdAddr2', 'asgAddr', 'fuelOriginAddr'].indexOf(el.id) >= 0) return true;
     return !!(el.dataset.bk && /(^|[.])location$/.test(el.dataset.bk));
   }
+  document.addEventListener('input', function (ev) {
+    var t = ev.target; if (!t) return;
+    if (t.id === 'stProfileCmdAddress') t.dataset.touched = '1';
+    else if (t.id === 'stCmd') profCmdAddrSync();
+  }, true);
   function commitCommandAddress(el) {
     if (!isCommandAddressInput(el)) return false;
     var v = E.addressShortcuts.expand(el.value);
@@ -15016,7 +15052,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
     try {
       if (!u || !u.id) return;
       var m = u.user_metadata || {};
-      SIGNUP_META[u.id] = { first: String(m.first_name || '').trim(), last: String(m.last_name || '').trim(), command: String(m.command || '').trim() };
+      SIGNUP_META[u.id] = { first: String(m.first_name || '').trim(), last: String(m.last_name || '').trim(), command: String(m.command || '').trim(), tax: /^[0-9]{6}$/.test(String(m.tax_number || '').trim()) ? String(m.tax_number).trim() : '' };
     } catch (e) {}
   }
   function loadSignupMeta() { // never rejects
@@ -15031,7 +15067,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
     var cmdName = String((CS && CS.command) || m.command || '').trim();
     var cmd = cmdName && typeof pedCmdObj === 'function' ? pedCmdObj(cmdName) : null;
     if (cmd && typeof E.cleanCommand === 'function') cmd = E.cleanCommand(cmd) || cmd;
-    return { firstName: first, lastName: last, name: [first, last].filter(Boolean).join(' ') || full, command: cmd || null };
+    return { firstName: first, lastName: last, name: [first, last].filter(Boolean).join(' ') || full, command: cmd || null, taxNumber: m.tax || '' };
   }
   function signupSeedKey() { return 'patrolSchedule.signupSeed.' + ((CS && CS.uid) || ''); }
   function signupSeedDone() { try { return localStorage.getItem(signupSeedKey()) === '1'; } catch (e) { return false; } }
@@ -15054,6 +15090,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
         if (hist.length) syncProfileHist();
         changed = true;
       }
+      if (blank(p.taxNumber) && seed.taxNumber) { p.taxNumber = seed.taxNumber; changed = true; } // FHA-335
       markSignupSeeded();
       if (changed) save();
       return changed;
@@ -15065,10 +15102,25 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
     if (rec.email && rec.confirmed_at) { addr = rec.email; st = 'Confirmed'; }
     else if (rec.pending_email) { addr = rec.pending_email; st = 'Pending confirmation'; }
     else if (rec.email) { addr = rec.email; st = ''; }
-    return '<div class="profemail" id="stProfileEmail" data-sec="9b-email"><span class="k">Email</span><span class="v">' +
+    var pend = rec.pending_email && String(rec.pending_email).toLowerCase() !== String(addr || '').toLowerCase() ? String(rec.pending_email) : '';
+    if (!addr && rec.pending_email) pend = '';
+    var ed = ui.profEmailEdit || null;
+    var h = '<div class="profemail profemail-x" id="stProfileEmail" data-sec="9b-email"><div class="profemail-top"><span class="k">Email</span><span class="v">' +
       (addr ? '<span class="profemail-a">' + esc(addr).replace('@', '@<wbr>') + '</span>' + (st ? '<span class="profemail-s' + (st === 'Confirmed' ? ' ok' : ' pend') + '">' + st + '</span>' : '') : '<span class="profemail-none">Not set</span>') +
-      '</span></div>';
+      '</span>' + (ed ? '' : '<button type="button" class="btn sm profemail-btn" data-act="profEmailChange" id="profEmailChangeBtn">' + (addr ? 'Change' : 'Add') + '</button>') + '</div>';
+    if (pend && !ed) h += '<div class="profemail-pend" id="profEmailPending">Pending confirmation: <b>' + esc(pend).replace('@', '@<wbr>') + '</b> &middot; <button type="button" class="linkbtn" data-act="profEmailResend" id="profEmailResendBtn">Resend</button></div>';
+    else if (pend && ed) h += '<div class="profemail-pend" id="profEmailPending">Pending confirmation: <b>' + esc(pend).replace('@', '@<wbr>') + '</b></div>';
+    if (ed) {
+      h += '<div class="profemail-edit" id="profEmailEdit"><label for="profEmailNew">New email</label>' +
+        '<input id="profEmailNew" type="email" autocomplete="email" maxlength="200" autocapitalize="none" autocorrect="off" spellcheck="false" value="' + esc(ed.value || '') + '" placeholder="name@example.com">' +
+        '<div class="err" id="profEmailNew-err" role="alert">' + esc(ed.err || '') + '</div>' +
+        '<div class="hint keep-hint" style="margin-top:4px;font-size:13px">We\u2019ll send a confirmation link to the new address. Your current email stays active until you open that link.</div>' +
+        '<div class="profemail-acts"><button type="button" class="btn sm" data-act="profEmailCancel" id="profEmailCancelBtn">Cancel</button><button type="button" class="btn sm primary" data-act="profEmailSend" id="profEmailSendBtn">Send confirmation link</button></div></div>';
+    }
+    return h + '</div>';
   }
+  function profEmailRefresh() { var pe = document.getElementById('stProfileEmail'); if (pe) pe.outerHTML = profileEmailRowHtml() || ''; }
+  function profEmailCurrent() { var rec = ui.recoveryEmail || {}; return String((rec.email && rec.confirmed_at ? rec.email : (rec.email || '')) || '').trim().toLowerCase(); }
   function viewOnboarding() {
 
     // r167: the header and tabs are hidden here, so a signed-in user needs a Sign out of their own (never automatic).
@@ -23103,7 +23155,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
       var el = document.getElementById('recoveryEmailRow');
       if (el) el.outerHTML = recoveryEmailRow();
       var pe = document.getElementById('stProfileEmail');
-      if (pe) pe.outerHTML = profileEmailRowHtml() || ''; // FHA-240
+      if (pe && !(ui.profEmailEdit && document.getElementById('profEmailNew'))) pe.outerHTML = profileEmailRowHtml() || ''; // FHA-240; FHA-334 keeps an open edit
       return ui.recoveryEmail;
     }).catch(function () { ui.recoveryEmail = ui.recoveryEmail || null; return ui.recoveryEmail; });
   }
@@ -23467,6 +23519,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
       '<div class="field"><label for="rqPass">Password <span class="req">*</span></label><input id="rqPass" type="password" autocomplete="new-password" maxlength="72" placeholder="At least 8 characters"><div class="err" id="rqPass-err"></div></div>' +
       '<div class="field"><label for="rqPass2">Confirm password <span class="req">*</span></label><input id="rqPass2" type="password" autocomplete="new-password" maxlength="72"><div class="err" id="rqPass2-err"></div></div>' +
       '<div class="namerow rqnamerow"><div class="field"><label for="rqFirst">First name <span class="req">*</span></label><input id="rqFirst" autocomplete="given-name" maxlength="40"><div class="err" id="rqFirst-err"></div></div><div class="field"><label for="rqLast">Last name <span class="req">*</span></label><input id="rqLast" autocomplete="family-name" maxlength="39"><div class="err" id="rqLast-err"></div></div></div>' +
+      '<div class="field" data-sec="34a"><label for="rqTax">Tax number <span class="req pedreq" aria-label="required">*</span></label><input id="rqTax" required aria-required="true" autocomplete="off" inputmode="numeric" pattern="[0-9]*" maxlength="' + C.taxNumberDigits + '" placeholder="' + C.taxNumberDigits + ' digits"><div class="err" id="rqTax-err"></div></div>' +
       (recoveryUiOn() ? '<div class="field"><label for="rqEmail">Recovery email <span class="req">*</span></label><input id="rqEmail" type="email" autocomplete="email" maxlength="200" placeholder="So you can reset your password" autocapitalize="none" autocorrect="off" spellcheck="false"><div class="hint">We’ll send a confirmation link. You still sign in with your username, not this email.</div><div class="err" id="rqEmail-err"></div></div>' : '') +
       cmdPicker('req', null) +
       privacySectionHtml({ title: true, top: '16px' }) +
@@ -23803,7 +23856,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
   function privacyCopyHtml() {
     return '<div class="privnote"><p>We never sell your data.</p>' +
       '<p>Your entries — schedule, overtime, leave, assignments, slips, and other records synced to your account — are tied to your account and protected so other users and app admins cannot view them.</p>' +
-      '<p>Your tax, reference and shield numbers, home address, leave balances, Maps key, appearance and navigation choices are stored in your account and visible only to you. Paid detail screenshots are kept with their paid detail in private storage that only you can open; deleting the paid detail or the screenshot deletes the file.</p>' +
+      '<p>Your tax, reference and shield numbers, home address, leave balances, Maps key, appearance and navigation choices are stored in your account. Admins and beta approvers can see your tax number to verify your account; the other items in this list are visible only to you. Paid detail screenshots are kept with their paid detail in private storage that only you can open; deleting the paid detail or the screenshot deletes the file.</p>' +
       '<p>If you send a suggestion, the admin can read that message and any screenshot you attach.</p></div>';
   }
   function privacySectionHtml(opts) {
@@ -25004,7 +25057,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
         items.push('<button type="button" role="menuitem" data-act="adminSet" data-id="' + r.id + '" data-s="approved">Approve</button>');
       }
       var opts = items.length ? ('<div class="admopts"><button type="button" class="btn sm admopts-btn" data-act="adminOpts" aria-expanded="false" aria-haspopup="menu" aria-label="Options for ' + esc(r.username) + '">Options ▾</button><div class="admopts-menu" hidden role="menu">' + items.join('') + '</div></div>') : '';
-      return '<div class="item admrow" data-u="' + esc(r.username) + '" data-status="' + esc(r.status) + '"' + (showDir && r.status === 'approved' ? ' data-dirstat="' + st + '"' : '') + '><div class="admhead"><div class="t1"><span class="admname">' + esc(r.username) + '</span>' + (flat ? '<span class="admstatchip" data-st="' + esc(r.status) + '">' + esc(adminStatusLabel(r.status)) + '</span>' : '') + (r.role === 'admin' ? '<span class="betatag">admin</span>' : '') + (r.role === 'approver' && !approverView ? '<span class="admroletag" data-role="approver">Admin \u00b7 Approve only</span>' : '') + dirChip + (me ? '<span class="muted admyou">you</span>' : '') + '</div>' + opts + '</div><div class="t2 admreq" data-req="name">Name: ' + esc(String(r.full_name || '').trim() || 'Not provided') + (r.command ? ' \u00b7 ' + esc(r.command) : '') + '</div><div class="t2">Requested ' + esc(fmtStamp(r.created_at)) + (r.decided_at && r.status !== 'pending' ? ' \u00b7 ' + String(r.status) + ' ' + esc(fmtStamp(r.decided_at)) : '') + '</div>' + adminVersionLine(r) + directApprove + (function () { if (!recStat || !isDirectoryAdmin()) return ''; var rs = recStat[r.id] || 'none'; var lbl = rs === 'confirmed' ? 'confirmed' : rs === 'pending' ? 'pending (not confirmed)' : 'none'; return '<div class="t2 admrec" data-recstat="' + esc(rs) + '">Recovery email: ' + lbl + '</div>'; })() + '</div>';
+      return '<div class="item admrow" data-u="' + esc(r.username) + '" data-status="' + esc(r.status) + '"' + (showDir && r.status === 'approved' ? ' data-dirstat="' + st + '"' : '') + '><div class="admhead"><div class="t1"><span class="admname">' + esc(r.username) + '</span>' + (flat ? '<span class="admstatchip" data-st="' + esc(r.status) + '">' + esc(adminStatusLabel(r.status)) + '</span>' : '') + (r.role === 'admin' ? '<span class="betatag">admin</span>' : '') + (r.role === 'approver' && !approverView ? '<span class="admroletag" data-role="approver">Admin \u00b7 Approve only</span>' : '') + dirChip + (me ? '<span class="muted admyou">you</span>' : '') + '</div>' + opts + '</div><div class="t2 admreq" data-req="name">Name: ' + esc(String(r.full_name || '').trim() || 'Not provided') + (r.command ? ' \u00b7 ' + esc(r.command) : '') + '</div>' + (canSeeBetaAdmin() && (r.status === 'pending' || r.tax_number) && Object.prototype.hasOwnProperty.call(r, 'tax_number') ? '<div class="t2 admtax" data-req="tax">Tax number: ' + esc(String(r.tax_number || '').trim() || 'Not provided') + '</div>' : '') + '<div class="t2">Requested ' + esc(fmtStamp(r.created_at)) + (r.decided_at && r.status !== 'pending' ? ' \u00b7 ' + String(r.status) + ' ' + esc(fmtStamp(r.decided_at)) : '') + '</div>' + adminVersionLine(r) + directApprove + (function () { if (!recStat || !isDirectoryAdmin()) return ''; var rs = recStat[r.id] || 'none'; var lbl = rs === 'confirmed' ? 'confirmed' : rs === 'pending' ? 'pending (not confirmed)' : 'none'; return '<div class="t2 admrec" data-recstat="' + esc(rs) + '">Recovery email: ' + lbl + '</div>'; })() + '</div>';
   }
   function adminRenderUsers() {
     var el = document.getElementById('adminList'); if (!el) return;
@@ -32224,18 +32277,65 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
   // FHA-186: Supervisor & authorizing executive uses the same View -> read-only details -> Edit inline pattern (no popup).
   // FHA-288: supVals / supViewFieldsHtml / supCommitEdits are defined with the saved-supervisors helpers below.
   // FHA-186: read-only profile fields, numbered like the 24B edit form (labels left, values right). Home address stays hidden.
+  // FHA-334: Command address (Profile line 9). Saved address the user edited wins; otherwise the command directory address.
+  function profCmdKey(c) { if (!c) return ''; return c.id === 'other' ? 'other:' + String(c.name || '').trim().toLowerCase() : String(c.id || ''); }
+  function profCmdDirAddr(c) {
+    if (!c) return '';
+    if (c.id && c.id !== 'other') { var k = E.commandById(c.id); if (k && k.address) return E.expandCommandAddress(String(k.address).trim()); }
+    return E.expandCommandAddress(String(c.address || '').trim());
+  }
+  function profCmdAddrShown(c) { if (!c) return ''; if (c.addressUser && String(c.address || '').trim()) return E.expandCommandAddress(String(c.address).trim()); return profCmdDirAddr(c); }
+  function profCmdFromForm() {
+    var ce = document.getElementById('stCmd'); if (!ce) return (S.profile && S.profile.command) || null;
+    var v = ce.value.trim();
+    if (v === (ce.dataset.origDisp || '')) return (S.profile && S.profile.command) || null;
+    return v ? pedCmdResolve(v, ce.dataset.cmdid) : null;
+  }
+  function profCmdAddrSync() { // command changed in the form: show that command's directory address unless the user typed an address
+    var a = document.getElementById('stProfileCmdAddress'); if (!a || a.dataset.touched === '1') return;
+    var c = profCmdFromForm(), key = profCmdKey(c), base = (S.profile && S.profile.command) || null;
+    var val = key === profCmdKey(base) ? profCmdAddrShown(base) : profCmdDirAddr(c);
+    a.value = val; a.dataset.prefill = val;
+  }
+  function profCmdAddrCommit() {
+    var a = document.getElementById('stProfileCmdAddress'); if (!a) return;
+    var c = profCmdFromForm();
+    var typed = E.expandCommandAddress(String(a.value || '').trim());
+    var cur = (S.profile && S.profile.command) || null;
+    var changedCmd = profCmdKey(c) !== profCmdKey(cur);
+    if (changedCmd && a.dataset.touched !== '1') typed = profCmdDirAddr(c);
+    var dir = profCmdDirAddr(c);
+    var apply = function (cmd) {
+      if (!cmd) return cmd;
+      cmd = JSON.parse(JSON.stringify(cmd));
+      if (typed && typed.toLowerCase() !== String(dir || '').toLowerCase()) { cmd.address = typed; cmd.addressUser = true; }
+      else { delete cmd.addressUser; if (cmd.id && cmd.id !== 'other') { var k = E.commandById(cmd.id); cmd.address = k && k.address ? k.address : typed; } else cmd.address = typed; }
+      if (cmd.pctFor != null && E.commandAddress(cmd) !== cmd.pctFor) { delete cmd.pct; delete cmd.pctFor; }
+      return cmd;
+    };
+    if (!c) return;
+    var next = apply(c);
+    S.profile.command = next;
+    var hrec = Array.isArray(S.profile.assignHist) ? E.histAt(S.profile.assignHist, E.toISO(T)) : null;
+    if (hrec) hrec.command = JSON.parse(JSON.stringify(next));
+    E.syncHist(S.profile);
+  }
   function profViewFieldsHtml(pf, ped) {
     var row = function (k, x, n) { x = x == null ? '' : String(x).trim(); return '<div class="pedfrow"><span class="k">' + pedNo(n) + k + '</span>' + (x ? '<span class="v">' + esc(x) + '</span>' : '<span class="none">Not set</span>') + '</div>'; };
     var rk = pf.rank === 'other' && pf.rankOther ? pf.rankOther : (E.rankLabel(pf) || '');
     var cmd = pf.command ? abbrCmd(pf.command) : (typeof pf.commandText === 'string' ? pf.commandText : '');
     return row('Rank', rk, 1) + row('First name', pf.firstName, 2) + row('Last name', pf.lastName, 3) + (function () { var mi = E.normMiddleInitial(pf.middleInitial || ''); return '<div class="pedfrow"><span class="k">' + pedNo(4) + 'Middle initial</span>' + (mi ? '<span class="v">' + esc(mi) + '</span>' : '<span class="v">-</span>') + '</div>'; })() +
       row('Shield number', pf.shieldNumber, 5) + row('Tax number', pf.taxNumber, 6) + row('Reference number', pf.refNumber, 7) + row('Command', cmd, 8) +
-      row('Effective date', pedFmt(ped && ped.effective), 9) + row('Hire date', pedFmt(pf.hireDate), 10) + row('Most recent promotion date', pedFmt(pf.promotionDate), 11) + row('Scheduled retirement date', pedFmt(pf.retirementDate), 12);
+      '<div class="pedfrow" data-sec="9b-cmdaddr" id="stCmdAddrView"><span class="k">' + pedNo(9) + 'Command address</span>' + (function () { var a = profCmdAddrShown(pf.command); return a ? '<span class="v">' + esc(a) + '</span>' : '<span class="none">Not set</span>'; })() + '</div>' +
+      row('Effective date', pedFmt(ped && ped.effective), 10) + row('Hire date', pedFmt(pf.hireDate), 11) + row('Most recent promotion date', pedFmt(pf.promotionDate), 12) + row('Scheduled retirement date', pedFmt(pf.retirementDate), 13);
   }
   function profViewRefreshFromForm() {
     var box = document.getElementById('stProfViewFields'); if (!box || !document.getElementById('stRank')) return;
     var pf = readProfile('st'), ce = document.getElementById('stCmd');
     pf.commandText = ce ? ce.value.trim() : '';
+    var fc = profCmdFromForm(), ae = document.getElementById('stProfileCmdAddress');
+    if (fc) { fc = JSON.parse(JSON.stringify(fc)); if (ae) { var tv = E.expandCommandAddress(ae.value.trim()); if (ae.dataset.touched === '1' && tv && tv.toLowerCase() !== profCmdDirAddr(fc).toLowerCase()) { fc.address = tv; fc.addressUser = true; } else if (profCmdKey(fc) === profCmdKey(S.profile && S.profile.command) && S.profile.command && S.profile.command.addressUser && ae.dataset.touched !== '1') { fc.address = S.profile.command.address; fc.addressUser = true; } } }
+    pf.command = fc;
     box.innerHTML = profViewFieldsHtml(pf, { effective: (document.getElementById('stEff') || {}).value || '' });
   }
   function profSummaryRefreshFromForm() {
@@ -32279,10 +32379,11 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
       '<div class="pedfld"><label for="stTax">' + pedNo(6) + 'Tax number' + pedStar(true) + '</label><input id="stTax" autocomplete="off" inputmode="numeric" pattern="[0-9]*" maxlength="' + C.taxNumberDigits + '" value="' + esc(p.taxNumber || '') + '"></div><div class="err" id="stTax-err"></div>' +
       '<div class="pedfld"><label for="stRef">' + pedNo(7) + 'Reference number' + pedStar(true) + '</label><input id="stRef" autocomplete="off" inputmode="numeric" pattern="[0-9]*" maxlength="7" placeholder="7 digits" value="' + esc(p.refNumber || '') + '"></div><div class="err" id="stRef-err"></div>' +
       '<div class="pedfld"><label for="stCmd">' + pedNo(8) + 'Command' + pedStar(true) + '</label><div class="pedcmdwrap"><input id="stCmd" class="pedcmdq" value="' + esc(stCmdDisp) + '" data-orig-disp="' + esc(stCmdDisp) + '" data-orig-raw="' + esc(stCmdRaw) + '" data-cmdid="' + esc(p.command && p.command.id ? p.command.id : '') + '" autocomplete="off" placeholder="Start typing: 75, Detective Bureau&hellip;"><div class="cmdlist pedcmdlist" id="stCmdList" hidden></div></div></div><div class="err" id="stCmd-err"></div>' +
-      '<div class="pedfld"><label for="stEff">' + pedNo(9) + 'Effective date' + pedStar(true) + '</label><input id="stEff" type="date" class="dateIn" value="' + esc((curPed && curPed.effective) || '') + '"></div><div class="err" id="stEff-err"></div>' +
-      '<div class="pedfld"><label for="stHire">' + pedNo(10) + 'Hire date</label><input id="stHire" type="date" class="dateIn" max="' + E.toISO(E.today()) + '" value="' + esc(p.hireDate || '') + '"></div><div class="err" id="stHire-err"></div>' +
-      '<div class="pedfld"><label for="stPromo">' + pedNo(11) + 'Most recent promotion date</label><input id="stPromo" type="date" class="dateIn" max="' + E.toISO(E.today()) + '" value="' + esc(p.promotionDate || '') + '"></div><div class="err" id="stPromo-err"></div><div class="hint" id="stSvcLine">' + svcLine(p) + '</div>' +
-      '<div class="pedfld"><label for="stRetire">' + pedNo(12) + 'Scheduled retirement date</label><input id="stRetire" type="date" class="dateIn" value="' + esc(p.retirementDate || '') + '"></div><div class="err" id="stRetire-err"></div>' +
+      '<div class="pedfld" data-sec="9b-cmdaddr"><label for="stProfileCmdAddress">' + pedNo(9) + 'Command address</label><input id="stProfileCmdAddress" class="acIn" data-ac="cmd" autocomplete="off" autocapitalize="words" placeholder="Street, city, ZIP" value="' + esc(profCmdAddrShown(p.command)) + '" data-prefill="' + esc(profCmdAddrShown(p.command)) + '" data-cmd0="' + esc(profCmdKey(p.command)) + '"></div>' +
+      '<div class="pedfld"><label for="stEff">' + pedNo(10) + 'Effective date' + pedStar(true) + '</label><input id="stEff" type="date" class="dateIn" value="' + esc((curPed && curPed.effective) || '') + '"></div><div class="err" id="stEff-err"></div>' +
+      '<div class="pedfld"><label for="stHire">' + pedNo(11) + 'Hire date</label><input id="stHire" type="date" class="dateIn" max="' + E.toISO(E.today()) + '" value="' + esc(p.hireDate || '') + '"></div><div class="err" id="stHire-err"></div>' +
+      '<div class="pedfld"><label for="stPromo">' + pedNo(12) + 'Most recent promotion date</label><input id="stPromo" type="date" class="dateIn" max="' + E.toISO(E.today()) + '" value="' + esc(p.promotionDate || '') + '"></div><div class="err" id="stPromo-err"></div><div class="hint" id="stSvcLine">' + svcLine(p) + '</div>' +
+      '<div class="pedfld"><label for="stRetire">' + pedNo(13) + 'Scheduled retirement date</label><input id="stRetire" type="date" class="dateIn" value="' + esc(p.retirementDate || '') + '"></div><div class="err" id="stRetire-err"></div>' +
       '</div>';
     var supHtml = sup9Html(curPed);
     openSheet(mode === 'more' ? 'Settings' : 'Profile',
@@ -33156,6 +33257,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
       var inp = document.getElementById(t.dataset.for), k = E.commandById(t.dataset.id); if (!inp || !k) return;
       inp.value = abbrCmd(k); inp.dataset.cmdid = k.id; inp.classList.remove('pedbad');
       var list = document.getElementById(inp.id + 'List'); if (list) { list.innerHTML = ''; list.hidden = true; }
+      if (inp.id === 'stCmd') profCmdAddrSync(); // FHA-334
     },
     cmdClear: function (t) {
       var px = t.dataset.px; document.getElementById(px + 'Cmd').dataset.id = ''; document.getElementById(px + 'CmdSel').innerHTML = ''; document.getElementById(px + 'CmdOther').hidden = true;
@@ -33684,11 +33786,12 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
     },
     remForget: function () { if (!confirm('Forget the saved username, password and Face ID / fingerprint sign-in on this device?')) return; remForget().then(function () { var el = document.getElementById('signInOpts'); if (el) el.outerHTML = signInSettingsHtml(); toast('Saved sign-in forgotten'); }); },
     authRequest: function () {
-      var u = document.getElementById('rqUser').value, p = document.getElementById('rqPass').value, p2 = document.getElementById('rqPass2').value, nm = (document.getElementById('rqFirst').value.trim() + ' ' + document.getElementById('rqLast').value.trim()).trim(), fn = document.getElementById('rqFirst').value.trim(), ln2 = document.getElementById('rqLast').value.trim(), em = document.getElementById('rqEmail') ? document.getElementById('rqEmail').value : '', cmd = readCommand('req');
-      var bad = fieldErr('rqUser', E.usernameError(u)) | fieldErr('rqPass', E.passwordError(p)) | fieldErr('rqPass2', p2 === p ? '' : 'Passwords don\'t match') | fieldErr('rqFirst', fn ? '' : 'Enter your first name') | fieldErr('rqLast', ln2 ? '' : 'Enter your last name') | (document.getElementById('rqEmail') ? fieldErr('rqEmail', recoveryEmailError(em, true)) : 0) | !checkCommand('req'); // r180u: name + recovery email required
+      var u = document.getElementById('rqUser').value, p = document.getElementById('rqPass').value, p2 = document.getElementById('rqPass2').value, nm = (document.getElementById('rqFirst').value.trim() + ' ' + document.getElementById('rqLast').value.trim()).trim(), fn = document.getElementById('rqFirst').value.trim(), ln2 = document.getElementById('rqLast').value.trim(), em = document.getElementById('rqEmail') ? document.getElementById('rqEmail').value : '', cmd = readCommand('req'), tx = document.getElementById('rqTax') ? document.getElementById('rqTax').value.trim() : '';
+      var txErr = !document.getElementById('rqTax') ? '' : !tx ? 'Tax number is required' : !/^\d+$/.test(tx) ? 'Digits only' : tx.length !== C.taxNumberDigits ? 'Tax number must be exactly ' + C.taxNumberDigits + ' digits' : '';
+      var bad = fieldErr('rqUser', E.usernameError(u)) | fieldErr('rqPass', E.passwordError(p)) | fieldErr('rqPass2', p2 === p ? '' : 'Passwords don\'t match') | fieldErr('rqFirst', fn ? '' : 'Enter your first name') | fieldErr('rqLast', ln2 ? '' : 'Enter your last name') | (document.getElementById('rqEmail') ? fieldErr('rqEmail', recoveryEmailError(em, true)) : 0) | (document.getElementById('rqTax') ? fieldErr('rqTax', txErr) : 0) | !checkCommand('req'); // r180u: name + recovery email required
       if (bad) return; if (!online()) return toast('No connection. Try again when you\'re online.');
       var un = E.normUsername(u); busy('rqBtn', true, 'Sending\u2026');
-      Promise.resolve(cloudClient().auth.signUp({ email: E.usernameEmail(un, CL.cfg.USERNAME_EMAIL_DOMAIN), password: p, options: { data: { username: un, full_name: nm, first_name: fn, last_name: ln2, command: cmd ? (E.cleanCommand(cmd) || {}).name || '' : '' } } }) /* FHA-240: first/last kept apart */).then(q).then(function (d) {
+      Promise.resolve(cloudClient().auth.signUp({ email: E.usernameEmail(un, CL.cfg.USERNAME_EMAIL_DOMAIN), password: p, options: { data: { username: un, full_name: nm, first_name: fn, last_name: ln2, command: cmd ? (E.cleanCommand(cmd) || {}).name || '' : '', tax_number: tx } } }) /* FHA-240: first/last kept apart */).then(q).then(function (d) {
         if (!d || !d.session) return Promise.resolve(cloudClient().auth.signInWithPassword({ email: E.usernameEmail(un, CL.cfg.USERNAME_EMAIL_DOMAIN), password: p })).then(q);
         return d;
       }).then(function (d) { CS = { username: un, fullName: nm }; ui.authTab = 'signin'; ui.lastUser = un; return afterAuth(d.user.id); })
@@ -33737,6 +33840,35 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
       }).catch(function (e) { busy('pwSetBtn', false, 'Save new password'); fieldErr('pwSetNew', authMsg(e)); });
     },
     pwChangeOpen: function () { if (!canChangePassword()) return; changePasswordSheet(); },
+    // FHA-334: change the profile email; reconfirm with the same flow as sign-up (startRecoveryEmail -> auth.updateUser({ email })).
+    profEmailChange: function () { ui.profEmailEdit = { value: '', err: '' }; profEmailRefresh(); var i = document.getElementById('profEmailNew'); if (i) try { i.focus({ preventScroll: true }); } catch (e) {} },
+    profEmailCancel: function () { ui.profEmailEdit = null; profEmailRefresh(); },
+    profEmailSend: function () {
+      var el = document.getElementById('profEmailNew'); if (!el) return;
+      var em = String(el.value || '').trim().toLowerCase(); el.value = em;
+      ui.profEmailEdit = { value: em, err: '' };
+      var bad = recoveryEmailError(em, true);
+      var rec = ui.recoveryEmail || {};
+      if (!bad && em === profEmailCurrent()) bad = 'That is already your email';
+      if (!bad && rec.pending_email && em === String(rec.pending_email).toLowerCase() && !(rec.email && rec.confirmed_at && em === String(rec.email).toLowerCase())) bad = '';
+      if (bad) { ui.profEmailEdit.err = bad; fieldErr('profEmailNew', bad); return; }
+      if (!online()) { ui.profEmailEdit.err = 'No connection. Try again when you\'re online.'; fieldErr('profEmailNew', ui.profEmailEdit.err); return; }
+      busy('profEmailSendBtn', true, 'Sending\u2026');
+      startRecoveryEmail(em).then(function () {
+        ui.profEmailEdit = null; profEmailRefresh();
+        toast('Confirmation link sent to ' + em + '. Your current email stays active until you open it.');
+      }).catch(function (e) {
+        busy('profEmailSendBtn', false, 'Send confirmation link');
+        var msg = authMsg(e); ui.profEmailEdit.err = msg; fieldErr('profEmailNew', msg);
+      });
+    },
+    profEmailResend: function () {
+      var rec = ui.recoveryEmail || {}, em = String(rec.pending_email || '').trim().toLowerCase(); if (!em) return;
+      if (!online()) return toast('No connection. Try again when you\'re online.');
+      busy('profEmailResendBtn', true, 'Sending\u2026');
+      startRecoveryEmail(em).then(function () { profEmailRefresh(); toast('Confirmation link sent again to ' + em); })
+        .catch(function (e) { busy('profEmailResendBtn', false, 'Resend'); toast(authMsg(e)); });
+    },
     recoveryEmailOpen: function () { if (!canChangePassword()) return; loadRecoveryEmail().then(function () { recoveryEmailSheet(); }); },
     recoveryEmailSave: function () {
       var cur = document.getElementById('recEmailCur').value, em = document.getElementById('recEmail').value;
@@ -35500,6 +35632,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
           E.syncHist(S.profile);
         }
       }
+      if (document.getElementById('stProfileCmdAddress')) profCmdAddrCommit(); // FHA-334
       supCommitEdits(); // FHA-186: Save settings while the inline supervisor edit is open keeps those edits
       var effEl = document.getElementById('stEff'), supEl = document.getElementById('stSup'), supCmdEl = document.getElementById('stSupCmd'), execEl = document.getElementById('stExec');
       if (effEl || supEl || supCmdEl || execEl) {
