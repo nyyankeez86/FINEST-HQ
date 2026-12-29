@@ -1169,7 +1169,7 @@ html[data-theme="dark"] .endpop .nxtext,html[data-theme="dark"] .endpop .nxtext.
 .cfm h3{margin:0 0 8px;font-size:18px}.cfmbody{font-size:14.5px;line-height:1.4;overflow-wrap:anywhere}.cfmbody p{margin:0 0 8px}.cfmlist{margin:0 0 10px;padding-left:20px}.cfmlist li{margin:2px 0}
 .cfmbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.cfmbtns .btn{min-width:0;padding:0 8px}.cfmbtns.cfmchoices{grid-template-columns:1fr}.cfmbtns.cfmchoices .btn.choice{min-height:44px;font-weight:800}
 .paycard{border:1px solid var(--line,#e5e7eb);border-radius:12px;padding:10px 12px;margin-bottom:8px;background:#f8fafc}.paygrid{display:flex;flex-direction:column}.payrow{display:grid;grid-template-columns:minmax(0,42%) minmax(0,1fr);gap:8px;padding:6px 0;border-bottom:1px solid #eef0f4;font-size:14px;align-items:baseline}.payrow:last-child{border-bottom:0}.payrow span{color:var(--muted);min-width:0;overflow-wrap:anywhere}.payrow b{min-width:0;overflow-wrap:anywhere;text-align:right}.payrow small{display:block;font-weight:400;color:var(--muted);font-size:12px}.payprompt{background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:10px;padding:8px 10px;font-size:13px;margin-top:6px;overflow-wrap:anywhere}.paynote{color:var(--muted);font-size:12.5px;margin-top:6px;overflow-wrap:anywhere}.paynote.ov{color:#1e3a8a;background:#eff6ff;border-radius:10px;padding:8px 10px}#stOvWrap[hidden]{display:none}.pay2{display:flex;flex-direction:column;gap:0;font-family:"Avenir Next Condensed","Roboto Condensed","Arial Narrow",-apple-system,BlinkMacSystemFont,sans-serif;font-variant-numeric:tabular-nums}
-.pay2l{display:flex;align-items:baseline;justify-content:space-between;gap:2px;white-space:nowrap;overflow:hidden;line-height:1.35;color:var(--muted)}
+.payrank{margin-top:8px;border-top:1px solid var(--line,#e5e7eb);color:var(--ink,#0f172a)}.payrank .payrow,.histpay{color:var(--ink,#0f172a)}.payrank b,.histpay b{font-variant-numeric:tabular-nums}html[data-theme="dark"] .payrank .payrow,html[data-theme="dark"] .histpay .payrow{border-bottom-color:var(--line,#334155)}html[data-theme="dark"] .payrank,html[data-theme="dark"] .histpay,html[data-theme="dark"] .payranknote{color:var(--ink,#e8eef6)}.pay2-ranked .pay2l{flex-wrap:wrap;justify-content:flex-start;gap:3px 6px;white-space:normal;overflow:visible;font-size:12px}.pay2-ranked .p9sep{display:none}.pay2-ranked .p9i{margin-right:5px}.payrank{grid-template-columns:minmax(0,1fr)}.payrank .payrow{grid-template-columns:minmax(0,42%) minmax(0,1fr)}.pedsum .pedsmain.pedsmain .pedstop{flex-wrap:wrap;gap:2px 6px}.pedsum .pedsmain.pedsmain .pedscmd{flex:0 1 auto}.pedsum .pedsmain.pedsmain .pedsdate{margin-left:0;padding-left:0}.pedsum .pedsmain.pedsmain .pedscmd{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}.pedpay{display:block;font-size:12.5px;line-height:1.35;color:var(--ink,#0f172a);white-space:normal;overflow-wrap:anywhere}.pay2l{display:flex;align-items:baseline;justify-content:space-between;gap:2px;white-space:nowrap;overflow:hidden;line-height:1.35;color:var(--muted)}
 .pay2l1{font-size:12px;padding:1px 0 6px;border-bottom:1px solid #e5e9f0}
 .pay2l2{font-size:11px;padding:6px 0 1px}
 html[data-theme="dark"] .pay2l1{border-bottom-color:var(--line)}
@@ -8097,10 +8097,22 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return r;
   }
   function longevityBracket(hireIso, asOfIso) { var s = serviceLength(hireIso, asOfIso); if (!s) return ''; var y = s.years; return y >= 25 ? '25+' : y >= 20 ? '20+' : y >= 15 ? '15+' : y >= 10 ? '10+' : y >= 5 ? '5+' : '<5'; }
-  function payRowObj(chartId, r) { return { chart: chartId, key: r[0], bracket: r[1], base: r[2], npd: r[3], longevity: r[4], sd: r[5], hourly: r[6], ot15: r[7], otNight: r[8], uniform: r[9], holiday: r[10], total: r[11], exchange: r[12] == null ? null : r[12], eff: CONFIG.pay.charts[chartId].eff }; }
+  // Optional earlier contract tables: chart.previous contains older charts with their own effective dates.
+  // Existing charts have no earlier versions and keep their current behavior.
+  function payTable(chartId, date) {
+    var c = CONFIG.pay.charts[chartId];
+    if (!c || !Array.isArray(c.previous) || !c.previous.length) return c;
+    var d = isISODate(date) ? date : (payTableDate || toISO(today()));
+    var all = c.previous.concat([c]).slice().sort(function (a, b) { return a.eff < b.eff ? -1 : a.eff > b.eff ? 1 : 0; });
+    var found = all[0];
+    all.forEach(function (v) { if (v.eff <= d) found = v; });
+    return found;
+  }
+  var payTableDate = null;
+  function payRowObj(chartId, r) { return { chart: chartId, key: r[0], bracket: r[1], base: r[2], npd: r[3], longevity: r[4], sd: r[5], hourly: r[6], ot15: r[7], otNight: r[8], uniform: r[9], holiday: r[10], total: r[11], exchange: r[12] == null ? null : r[12], eff: payTable(chartId).eff }; }
   // Row for a step + wanted bracket: exact match, else the highest printed bracket below it, else the lowest printed bracket.
   function payRow(chartId, key, bracket) {
-    var c = CONFIG.pay.charts[chartId]; if (!c) return null;
+    var c = payTable(chartId); if (!c) return null;
     var rows = c.rows.filter(function (r) { return r[0] === key; }); if (!rows.length) return null;
     var w = PAY_BRACKETS.indexOf(bracket), best = null, bi = -1, low = null, li = 99;
     rows.forEach(function (r) { var i = PAY_BRACKETS.indexOf(r[1]); if (i <= w && i > bi) { best = r; bi = i; } if (i < li) { low = r; li = i; } });
@@ -8118,7 +8130,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return 'Step ' + key;
   }
   // Where the member sits on the chart on `asOfIso` (default today). { ok, chart, chartLabel, eff, key, stepLabel, bracket, row, hourly, ot15, otNight, notes[], prompts[] }
-  function payPlacement(profile, asOfIso) {
+  function payPlacementBase(profile, asOfIso) {
     var p = profile || {}, P = CONFIG.pay, asOf = isISODate(asOfIso) ? asOfIso : toISO(today()), fam = P.rankChart[p.rank];
     var out = { ok: false, rank: p.rank || '', family: fam || '', asOf: asOf, notes: [], prompts: [] };
     if (!fam) { out.reason = 'nochart'; out.message = 'Pay chart not added yet'; return out; }
@@ -8162,7 +8174,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     } else { // sds / ssa, lcd / lsa: steps 1-4 yearly from promotion, SD on every row from the start
       chart = fam; key = String(Math.min(4, serviceLength(promo, at).years + 1));
     }
-    var c = P.charts[chart];
+    var c = payTable(chart, asOf);
     if (bracket === '25+' && !c.rows.some(function (x) { return x[1] === '25+'; })) bracket = '20+'; // 25+ only exists on the Captain-and-above charts
     var r = payRow(chart, key, bracket);
     if (!r.exact && chart !== 'po') out.notes.push('The chart has no ' + bracket + ' yrs row for ' + payStepLabel(chart, key) + '; the ' + r.bracket + ' yrs row is used.');
@@ -8170,18 +8182,478 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return Object.assign(out, { ok: true, chart: chart, chartLabel: c.label, eff: c.eff, key: key, stepLabel: payStepLabel(chart, key), bracket: bracket, promoUsed: promo, row: r, hourly: r.hourly, ot15: r.ot15, otNight: r.otNight, exchange: r.exchange, cashOT: c.cashOT !== false,
       ceaOT: c.ceaOT ? { straight: c.ceaOT.capHours > 0, cashUntil: c.ceaOT.capHours > 0 ? addMonthsISO(promo, 12 * c.ceaOT.straightYears) : '', cashEligible: c.ceaOT.capHours > 0 && at < addMonthsISO(promo, 12 * c.ceaOT.straightYears), capHours: c.ceaOT.capHours, compRate: c.ceaOT.compRate } : null });
   }
-  // First date after asOf when the chart row (step/grade, longevity row or SD) changes, or null.
+  // Promotions and demotions never cut base pay.
+  var PAY_RANK_LEVEL = { po: 0, det3: 1, dets: 1, det2: 2, det1: 3, sgt: 4, sds: 5, ssa: 5, lt: 6, lcd: 7, lsa: 7, capt: 8, di: 9, insp: 10, depchief: 11, asstchief: 12 };
+  function payRankChange(prev, next) {
+    if (!prev || !next || sameRank(prev, next)) return '';
+    if (next.demotion === 'forced' || next.demotion === 'voluntary') return 'demotion';
+    var a = PAY_RANK_LEVEL[prev.rank], b = PAY_RANK_LEVEL[next.rank];
+    if (a == null || b == null) return '';
+    if (b > a) return 'promotion';
+    if (b < a) return 'demotion';
+    return 'lateral';
+  }
+  function payBaseOn(profile, date) {
+    var old = payTableDate; payTableDate = isISODate(date) ? date : toISO(today());
+    try { return payPlacementBase(profile, date); }
+    finally { payTableDate = old; }
+  }
+  function payChartSteps(chart, date) {
+    var c = payTable(chart, date), seen = {}, out = [];
+    if (!c) return out;
+    c.rows.forEach(function (r) {
+      var k = String(r[0]);
+      if (seen[k] || /sd$/.test(k)) return;
+      seen[k] = true; out.push({ key: k, base: +r[2] });
+    });
+    if (chart !== 'po') out.sort(function (a, b) { return (parseInt(a.key, 10) || 0) - (parseInt(b.key, 10) || 0); });
+    return out;
+  }
+  function payTopKey(chart) {
+    return ({ po: 'basic', det3: '7', det2: '2g', det1: '1g', sgtPre: '5', sgtPost: '6', sds: '4', lt: '4', ltcds: '4', capt: '4', di: '4', insp: '4', dc: '4' })[chart] || '';
+  }
+  function payTopDate(p, chart, promo) {
+    if (chart === 'det1' || chart === 'det2') return promo;
+    if (chart === 'det3') {
+      var um = serviceLength(p.hireDate, promo).totalMonths, place = um < 42 ? 1 : um < 54 ? 2 : um < 66 ? 3 : 4;
+      var s4 = place === 4 ? promo : addMonthsISO(p.hireDate, 66);
+      return addYearsISO(s4, 3);
+    }
+    if (chart === 'po') return addMonthsISO(p.hireDate, 66);
+    if (chart === 'sgtPre') return addYearsISO(promo, 4);
+    if (chart === 'sgtPost') return addYearsISO(promo, 5);
+    return addYearsISO(promo, 3);
+  }
+  function payContractDates() {
+    var out = [];
+    Object.keys(CONFIG.pay.charts).forEach(function (k) {
+      var c = CONFIG.pay.charts[k];
+      if (c && Array.isArray(c.previous) && c.previous.length) {
+        out.push(c.eff);
+        c.previous.forEach(function (v) { out.push(v.eff); });
+      }
+    });
+    return out.filter(isISODate);
+  }
+  function payTimelineDates(p, promo) {
+    var out = [], h = p.hireDate;
+    [18, 30, 42, 54, 60, 66, 120, 180, 240, 300].forEach(function (m) { out.push(addMonthsISO(h, m)); });
+    for (var k = 0; k <= 12; k++) out.push(addYearsISO(promo, k));
+    out.push(toISO(toDay(addYearsISO(promo, 5)) + 1));
+    [1, 2, 3, 4].forEach(function (k) { out.push(addYearsISO(addMonthsISO(h, 66), k)); });
+    return out.concat(payContractDates()).filter(function (d, i, a) { return isISODate(d) && a.indexOf(d) === i; }).sort();
+  }
+  function payWithRow(out, row) {
+    var o = Object.assign({}, out, { notes: out.notes.slice() });
+    o.key = row.key; o.row = Object.assign({}, row); o.hourly = row.hourly; o.ot15 = row.ot15; o.otNight = row.otNight; o.exchange = row.exchange;
+    o.stepLabel = payStepLabel(row.chart, row.key);
+    return o;
+  }
+  function payCleanNotes(o) {
+    o.notes = o.notes.filter(function (n) { return !/^The chart has no |^5\+ yrs as a detective|^More than 5 yrs|^Under 1\.5 yrs/.test(n); });
+    if (!o.retainedPay && o.row && !o.row.exact && o.chart !== 'po') o.notes.push('The chart has no ' + o.bracket + ' yrs row for ' + payStepLabel(o.row.chart, o.row.key) + '; the ' + o.row.bracket + ' yrs row is used.');
+    return o;
+  }
+  function payRetained(normal, previous, kind) {
+    var o = payWithRow(normal, previous.row);
+    o.key = 'retained';
+    o.stepLabel = kind === 'demotion' ? 'Previous pay kept on demotion' : 'Previous pay kept on promotion';
+    o.retainedPay = true;
+    o.bracket = previous.row.bracket;
+    return payCleanNotes(o);
+  }
+  function payRowFor(chart, key, p, date) {
+    var c = payTable(chart, date), bracket = longevityBracket(p.hireDate, date);
+    if (bracket === '25+' && !c.rows.some(function (x) { return x[1] === '25+'; })) bracket = '20+';
+    var old = payTableDate; payTableDate = date;
+    try { return payRow(chart, key, bracket); } finally { payTableDate = old; }
+  }
+  function payLowestHigher(chart, salary, date) {
+    var best = null;
+    payChartSteps(chart, date).forEach(function (st) {
+      if (st.base > salary && (!best || st.base < best.base)) best = st;
+    });
+    return best;
+  }
+  function payHistoryStints(p) {
+    var l = sortHist(p.assignHist), out = [];
+    l.forEach(function (r, i) {
+      if (!out.length || !sameRank(out[out.length - 1].rec, r)) out.push({ rec: r, index: i, start: r.effective });
+    });
+    return out;
+  }
+  function payHistoryActive(p, asOf) {
+    if (!p || p.payPreviewRank || !Array.isArray(p.assignHist) || p.assignHist.length < 2) return false;
+    var l = sortHist(p.assignHist); if (l.length < 2) return false;
+    var x = histIndexAt(l, asOf), at = x.list[x.i];
+    if (at && sameRank(at, p)) return true;
+    // Resolve a root or previously derived profile when it is queried for a different date.
+    var own = null;
+    if (p.assignRec != null) own = l.filter(function (r) { return r.id === p.assignRec; })[0] || null;
+    if (!own) own = histAt(l, toISO(today()));
+    return !!(own && sameRank(own, p));
+  }
+  function makePayStint(p, st, previous, previousEval, kind) {
+    var start = st.start && st.start > p.hireDate ? st.start : p.hireDate;
+    var atStart = profileAt(p, start);
+    var promo = isISODate(atStart.promotionDate) ? atStart.promotionDate : start;
+    if (promo < p.hireDate) promo = p.hireDate;
+    function profileOn(date) {
+      var o = Object.assign({}, profileAt(p, date));
+      o.rank = st.rec.rank; o.rankOther = st.rec.rankOther || ''; o.promotionDate = promo;
+      return o;
+    }
+    // Use the rank's current effective record so transfers within the rank keep their own profile.
+    function normalOn(date) {
+      var h = histAt(p.assignHist, date);
+      var o = h && sameRank(h, st.rec) ? profileAt(p, date) : profileOn(date);
+      return payBaseOn(o, date);
+    }
+    if (kind === 'lateral') {
+      if (previousEval && previousEval.protectedPay) {
+        var lateral = function (date) {
+          var carry = previousEval(date), n = normalOn(date);
+          if (!carry || !carry.ok) return n;
+          if (!n.ok) return carry;
+          return Object.assign({}, carry, { rank: n.rank });
+        };
+        lateral.protectedPay = true;
+        return lateral;
+      }
+      var firstLateral = normalOn(start);
+      if (previous && previous.ok && firstLateral.ok && +firstLateral.row.base < +previous.row.base) {
+        var keepLateral = function (date) {
+          var n = normalOn(date);
+          if (!n.ok) return n;
+          if (+n.row.base >= +previous.row.base) return n;
+          var o = payRetained(n, previous, 'lateral');
+          o.stepLabel = 'Previous pay kept on transfer';
+          o.rankChange = { kind: 'lateral', date: start, fromRank: previous.rank, previousSalary: +previous.row.base, topDate: '' };
+          return o;
+        };
+        keepLateral.protectedPay = true;
+        return keepLateral;
+      }
+    }
+    if (!previous || !previous.ok || (kind !== 'promotion' && kind !== 'demotion')) {
+      var plain = function (date) { return normalOn(date); };
+      plain.protectedPay = false;
+      return plain;
+    }
+    var oldSalary = +previous.row.base;
+    var initial = normalOn(start);
+    if (!initial.ok) {
+      var fallback = function (date) { return normalOn(date); };
+      return fallback;
+    }
+    var chart = initial.chart;
+    var topKey = payTopKey(chart), topDate = payTopDate(p, chart, promo);
+    var landing = kind === 'promotion' ? payLowestHigher(chart, oldSalary, start) : null;
+    var initialHeld = kind === 'promotion' && !landing;
+    var switchDate = null;
+    if (initialHeld) {
+      var dates = payTimelineDates(p, promo);
+      for (var j = 0; j < dates.length; j++) {
+        var d = dates[j];
+        if (d <= start) continue;
+        var nAt = normalOn(d);
+        if (!nAt.ok) continue;
+        var available = payLowestHigher(nAt.chart, oldSalary, d);
+        if (!available) continue;
+        // Once retained, a step change or a new contract table can make a higher salary available.
+        if (+nAt.row.base > oldSalary || payTable(nAt.chart, d) !== payTable(chart, start)) {
+          switchDate = d;
+          landing = d >= topDate ? { key: payTopKey(nAt.chart), base: payRowFor(nAt.chart, payTopKey(nAt.chart), p, d).base } : available;
+          break;
+        }
+      }
+    }
+    var f = function (date) {
+      var n = normalOn(date);
+      if (!n.ok) return n;
+      var meta = { kind: kind, date: start, fromRank: previous.rank, previousSalary: oldSalary, topDate: kind === 'promotion' ? topDate : '' };
+      var o;
+      if (kind === 'demotion') {
+        if (+n.row.base > oldSalary) o = Object.assign({}, n, { notes: n.notes.slice() });
+        else o = payRetained(n, previous, kind);
+        meta.demotionType = st.rec.demotion || '';
+        o.rankChange = meta;
+        return o;
+      }
+      if (!landing || (switchDate && date < switchDate)) {
+        o = payRetained(n, previous, kind);
+      } else {
+        var isTop = landing.key === topKey;
+        if (isTop || date >= topDate) {
+          var normalTop = String(n.key).replace(/sd$/, '') === payTopKey(n.chart);
+          if (normalTop) o = Object.assign({}, n, { notes: n.notes.slice() });
+          else {
+            o = payCleanNotes(payWithRow(n, payRowFor(n.chart, payTopKey(n.chart), p, date)));
+          }
+          meta.top = true;
+        } else {
+          o = payCleanNotes(payWithRow(n, payRowFor(n.chart, landing.key, p, date)));
+          var steps = payChartSteps(n.chart, start);
+          meta.adjusted = !steps.length || steps[0].key !== landing.key || initialHeld;
+          if (meta.adjusted) o.stepLabel += ' (kept pay on promotion)';
+        }
+        meta.landing = landing.key;
+        // Protect against any later table value below the salary carried into this promotion.
+        if (+o.row.base < oldSalary) o = payRetained(n, previous, kind);
+      }
+      o.rankChange = meta;
+      return o;
+    };
+    f.protectedPay = true;
+    return f;
+  }
+  // Protected-pay timelines and results are reused until the profile, its history or the pay tables change.
+  var payCaches = [], payLastCache = null, payCfg = null, payCfgRows = [], payActiveCache = null;
+  function payConfigChanged() {
+    var P = CONFIG.pay, C = P.charts;
+    if (!payCfg || payCfg.P !== P || payCfg.C !== C || payCfg.rankChart !== P.rankChart || payCfg.split !== P.sgtSplit || payCfg.since !== P.detPlacementSince) return true;
+    var list = payCfg.list, n = 0;
+    for (var k in P.rankChart) {
+      if (list[n++] !== k || list[n++] !== P.rankChart[k]) return true;
+    }
+    if (n !== payCfg.rankLen) return true;
+    var ri = 0;
+    for (var id in C) {
+      var c = C[id];
+      if (list[n++] !== id || list[n++] !== c) return true;
+      if (!c) continue;
+      if (list[n++] !== c.rows || list[n++] !== c.eff || list[n++] !== c.previous || list[n++] !== c.label || list[n++] !== c.cashOT || list[n++] !== c.ceaOT || list[n++] !== c.rows.length) return true;
+      if (c.previous) {
+        if (list[n++] !== c.previous.length) return true;
+        for (var v = 0; v < c.previous.length; v++) {
+          var pc = c.previous[v];
+          if (list[n++] !== pc || list[n++] !== pc.rows || list[n++] !== pc.eff || list[n++] !== pc.rows.length) return true;
+        }
+      }
+    }
+    if (n !== list.length) return true;
+    for (; ri < payCfgRows.length; ri++) {
+      var q = payCfgRows[ri], r = q[0];
+      if (q[1][q[2]] !== r || q[3] !== r[2] || q[4] !== r[6] || q[5] !== r[7] || q[6] !== r[8]) return true;
+    }
+    return false;
+  }
+  function payResetConfig() {
+    var P = CONFIG.pay, C = P.charts, list = [];
+    payCfgRows = [];
+    for (var k in P.rankChart) list.push(k, P.rankChart[k]);
+    var rankLen = list.length;
+    function addRows(rows) { for (var i = 0; i < rows.length; i++) { var r = rows[i]; payCfgRows.push([r, rows, i, r[2], r[6], r[7], r[8]]); } }
+    for (var id in C) {
+      var c = C[id]; list.push(id, c);
+      if (!c) continue;
+      list.push(c.rows, c.eff, c.previous, c.label, c.cashOT, c.ceaOT, c.rows.length);
+      addRows(c.rows);
+      if (c.previous) {
+        list.push(c.previous.length);
+        for (var v = 0; v < c.previous.length; v++) {
+          var pc = c.previous[v];
+          list.push(pc, pc.rows, pc.eff, pc.rows.length); addRows(pc.rows);
+        }
+      }
+    }
+    payCfg = { P: P, C: C, rankChart: P.rankChart, split: P.sgtSplit, since: P.detPlacementSince, list: list, rankLen: rankLen };
+    payCaches = []; payLastCache = null;
+  }
+  function payCacheMatches(e, p, now) {
+    if (e.now !== now || e.hireDate !== p.hireDate || e.rank !== p.rank || e.rankOther !== p.rankOther ||
+        e.promotionDate !== p.promotionDate || e.assignRec !== p.assignRec || e.history.length !== p.assignHist.length) return false;
+    var h = p.assignHist, snap = e.snapshot;
+    for (var i = 0, j = 0; i < h.length; i++, j += 6) {
+      var r = h[i], present = !!(r && typeof r === 'object');
+      if (snap[j] !== present) return false;
+      if (present && (snap[j + 1] !== r.id || snap[j + 2] !== r.effective || snap[j + 3] !== r.rank ||
+          snap[j + 4] !== r.rankOther || snap[j + 5] !== r.demotion)) return false;
+    }
+    return true;
+  }
+  function payCacheFor(p) {
+    if (!p || p.payPreviewRank || !Array.isArray(p.assignHist) || p.assignHist.length < 2) return null;
+    if (payActiveCache) return payActiveCache;
+    if (payConfigChanged()) payResetConfig();
+    var now = today();
+    if (payLastCache && payCacheMatches(payLastCache, p, now)) return payLastCache;
+    for (var i = payCaches.length - 1; i >= 0; i--) {
+      var e = payCaches[i];
+      if (payCacheMatches(e, p, now)) { payLastCache = e; return e; }
+    }
+    var snapshot = [];
+    p.assignHist.forEach(function (r) {
+      if (r && typeof r === 'object') snapshot.push(true, r.id, r.effective, r.rank, r.rankOther, r.demotion);
+      else snapshot.push(false, null, null, null, null, null);
+    });
+    // Drop outdated entries for the same history after the user edits it.
+    var stale = payCaches.filter(function (x) { return x.profile === p; });
+    if (stale.length) payCaches = payCaches.filter(function (x) { return x.profile !== p; });
+    var entry = { profile: p, history: p.assignHist, snapshot: snapshot, now: now, hireDate: p.hireDate, rank: p.rank, rankOther: p.rankOther,
+      promotionDate: p.promotionDate, assignRec: p.assignRec, stints: payHistoryStints(p), evals: [], dates: new Map(), next: new Map(), candidates: null };
+    if (payCaches.length >= 32) payCaches.shift();
+    payCaches.push(entry); payLastCache = entry;
+    return entry;
+  }
+  function payCopyPlacement(o) {
+    if (!o) return o;
+    var c = Object.assign({}, o);
+    c.notes = o.notes.slice();
+    if (o.prompts) c.prompts = o.prompts.slice();
+    if (o.row) c.row = Object.assign({}, o.row);
+    if (o.rankChange) c.rankChange = Object.assign({}, o.rankChange);
+    if (o.ceaOT) c.ceaOT = Object.assign({}, o.ceaOT);
+    return c;
+  }
+  function payRemember(map, key, value) {
+    if (map.size >= 2048) map.clear();
+    map.set(key, value);
+    return value;
+  }
+
+  // Pay is constant between these boundaries. Each interval is calculated once and records its own dates.
+  function payCacheInterval(cache, p, asOfIso) {
+    var date = isISODate(asOfIso) ? asOfIso : toISO(today());
+    var last = cache.lastInterval;
+    if (last && date >= last.start && date < last.end) return last.start;
+    if (!isISODate(p.hireDate)) return date;
+    if (!cache.intervals) {
+      var anchors = [p.hireDate], dates = [p.hireDate];
+      if (isISODate(p.promotionDate)) anchors.push(p.promotionDate);
+      sortHist(p.assignHist).forEach(function (r) {
+        if (!isISODate(r.effective)) return;
+        dates.push(r.effective); anchors.push(r.effective);
+        var rp = profileAt(p, r.effective);
+        if (isISODate(rp.promotionDate)) anchors.push(rp.promotionDate);
+      });
+      Object.keys(CONFIG.pay.charts).forEach(function (k) {
+        var c = CONFIG.pay.charts[k];
+        if (!c) return;
+        dates.push(c.eff);
+        if (c.previous) c.previous.forEach(function (v) { dates.push(v.eff); });
+      });
+      [18, 30, 42, 54, 66].forEach(function (m) { dates.push(addMonthsISO(p.hireDate, m)); });
+      var s4 = addMonthsISO(p.hireDate, 66);
+      for (var d4 = 1; d4 <= 4; d4++) dates.push(addYearsISO(s4, d4));
+      Array.from(new Set(anchors)).forEach(function (a) {
+        if (!isISODate(a)) return;
+        var y0 = +a.slice(0, 4), md = a.slice(4);
+        for (var y = 0; y <= 80; y++) {
+          var year = y0 + y;
+          if (md === '-02-29' && !(year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0))) dates.push(year + '-02-28');
+          else dates.push(String(year).padStart(4, '0') + md);
+        }
+        dates.push(toISO(toDay(addYearsISO(a, 5)) + 1));
+      });
+      var sorted = Array.from(new Set(dates.filter(isISODate))).sort();
+      cache.intervals = sorted;
+      cache.intervalLimit = addYearsISO(p.hireDate, 80);
+    }
+    if (date >= cache.intervalLimit) return date;
+    var a = cache.intervals, lo = 0, hi = a.length - 1, idx = -1;
+    while (lo <= hi) {
+      var mid = (lo + hi) >> 1;
+      if (a[mid] <= date) { idx = mid; lo = mid + 1; } else hi = mid - 1;
+    }
+    var start = idx < 0 ? 'before' : a[idx];
+    var end = idx + 1 < a.length ? a[idx + 1] : cache.intervalLimit;
+    if (end > cache.intervalLimit) end = cache.intervalLimit;
+    cache.lastInterval = { start: start, end: end };
+    return start;
+  }
+  function payCopyAt(o, date) {
+    var c = payCopyPlacement(o);
+    if (c && c.asOf !== undefined) c.asOf = date;
+    return c;
+  }
+  function payPlacement(profile, asOfIso) {
+    var cache = payCacheFor(profile);
+    if (!cache) return payPlacementCompute(profile, asOfIso, null);
+    var key = payCacheInterval(cache, profile, asOfIso);
+    var date = isISODate(asOfIso) ? asOfIso : toISO(today());
+    var hit = cache.dates.get(key);
+    if (hit) return payCopyAt(hit, date);
+    var result = payPlacementCompute(profile, asOfIso, cache);
+    payRemember(cache.dates, key, payCopyPlacement(result));
+    return result;
+  }
   function payNextChange(profile, asOfIso) {
+    var cache = payCacheFor(profile);
+    if (!cache) return payNextChangeCompute(profile, asOfIso, null);
+    var key = payCacheInterval(cache, profile, asOfIso);
+    if (cache.next.has(key)) {
+      var hit = cache.next.get(key);
+      return hit ? { date: hit.date, placement: payCopyPlacement(hit.placement), label: hit.label } : null;
+    }
+    var previous = payActiveCache;
+    payActiveCache = cache;
+    var result;
+    try { result = payNextChangeCompute(profile, asOfIso, cache); }
+    finally { payActiveCache = previous; }
+    payRemember(cache.next, key, result ? { date: result.date, placement: payCopyPlacement(result.placement), label: result.label } : null);
+    return result;
+  }
+
+  function payPlacementCompute(profile, asOfIso, cache) {
+    var p = profile || {}, asOf = isISODate(asOfIso) ? asOfIso : toISO(today());
+    if (!payHistoryActive(p, asOf) || !isISODate(p.hireDate) || p.hireDate > asOf) return payBaseOn(p, asOfIso);
+    var stints = cache ? cache.stints : payHistoryStints(p), x = histIndexAt(p.assignHist, asOf), ci = 0;
+    stints.forEach(function (st, i) { if (st.index <= x.i) ci = i; });
+    var derived = profileAt(p, asOf);
+    if (ci === 0) {
+      // Preserve the original calculation for the first recorded rank.
+      if (sameRank(derived, p) && (p.assignRec == null || histIndexAt(p.assignHist, asOf).list[x.i].rank === p.rank)) {
+        var ownFirst = true;
+        if (p.assignRec != null) {
+          var ownIdx = -1;
+          x.list.forEach(function (r, i) { if (r.id === p.assignRec) ownIdx = i; });
+          if (stints.length > 1 && ownIdx >= stints[1].index) ownFirst = false;
+        } else ownFirst = sameRank(p, stints[0].rec);
+        if (ownFirst) return payBaseOn(p, asOf);
+      }
+      return payBaseOn(derived, asOf);
+    }
+    var evals = cache ? cache.evals : [];
+    for (var i = evals.length; i <= ci; i++) {
+      var st = stints[i], previousEval = i > 0 ? evals[i - 1] : null, previous = null;
+      if (i > 0 && isISODate(st.start) && st.start > p.hireDate) previous = previousEval(toISO(toDay(st.start) - 1));
+      var kind = i > 0 && previous ? payRankChange(stints[i - 1].rec, st.rec) : '';
+      evals.push(makePayStint(p, st, previous, previousEval, kind));
+    }
+    return evals[ci](asOf);
+  }
+  // First date after asOf when the chart row (step/grade, longevity row or SD) changes, or null.
+  function payNextChangeCompute(profile, asOfIso, cache) {
     var cur = payPlacement(profile, asOfIso); if (!cur.ok) return null;
     var h = profile.hireDate, pr = cur.promoUsed || h, c = [];
     [18, 30, 42, 54, 60, 66, 120, 180, 240].forEach(function (m) { c.push(addMonthsISO(h, m)); });
     for (var k = 1; k <= 8; k++) c.push(addMonthsISO(pr, 12 * k));
     c.push(toISO(toDay(addMonthsISO(pr, 60)) + 1)); c.push(pr);
     if (cur.step4Date) for (k = 1; k <= 4; k++) c.push(addMonthsISO(cur.step4Date, 12 * k));
-    c = c.filter(function (d, i) { return d > cur.asOf && c.indexOf(d) === i; }).sort();
+    if (payHistoryActive(profile, cur.asOf)) {
+      var holder = cache || {};
+      if (!holder.candidates) {
+        var candidates = [], seenPromo = Object.create(null);
+        sortHist(profile.assignHist).forEach(function (rec) {
+          if (isISODate(rec.effective)) {
+            candidates.push(rec.effective);
+            var rp = profileAt(profile, rec.effective), rd = rp.promotionDate || rec.effective;
+            if (isISODate(rd) && !seenPromo[rd]) { seenPromo[rd] = true; candidates = candidates.concat(payTimelineDates(profile, rd)); }
+          }
+        });
+        holder.candidates = candidates;
+      }
+      c = c.concat(holder.candidates);
+      if (cur.rankChange && isISODate(cur.rankChange.topDate)) c.push(cur.rankChange.topDate);
+    }
+    c = c.concat(payContractDates());
+    if (cache) {
+      c = Array.from(new Set(c.filter(function (d) { return d > cur.asOf; }))).sort();
+    } else c = c.filter(function (d, i) { return d > cur.asOf && c.indexOf(d) === i; }).sort();
     for (var i = 0; i < c.length; i++) {
       var n = payPlacement(profile, c[i]);
-      if (n.ok && (n.chart !== cur.chart || n.key !== cur.key || n.row.bracket !== cur.row.bracket || n.hourly !== cur.hourly)) return { date: c[i], placement: n, label: n.stepLabel + (n.row.bracket !== cur.row.bracket && n.key === cur.key ? ' (' + n.row.bracket + ' yrs longevity)' : '') };
+      if (n.ok && (n.chart !== cur.chart || n.key !== cur.key || n.row.bracket !== cur.row.bracket || n.hourly !== cur.hourly || n.row.base !== cur.row.base)) return { date: c[i], placement: n, label: n.stepLabel + (n.row.bracket !== cur.row.bracket && n.key === cur.key ? ' (' + n.row.bracket + ' yrs longevity)' : '') };
     }
     return null;
   }
@@ -12772,7 +13244,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
     flipKey: flipKey, validFlip: validFlip, isPayWeek: isPayWeek, flipTourIsDays: flipTourIsDays, flipStart: flipStart,
     nextDayOff: nextDayOff, chartDayBlock: chartDayBlock, nextWorkday: nextWorkday, countRDOs: countRDOs, isTourChange: isTourChange, countTourChanges: countTourChanges, isPayday: isPayday, federalHolidayName: federalHolidayName, isScheduledPayday: isScheduledPayday, otRuleDay: otRuleDay, otSameDay: otSameDay, otRuleApplies: otRuleApplies, otAnchorISO: otAnchorISO, otOnDay: otOnDay, tourCountsISO: tourCountsISO, repairLinkedOT: repairLinkedOT, nextPayday: nextPayday,
     periodsForPayday: periodsForPayday, regularPaydayFor: regularPaydayFor, overtimePaydayFor: overtimePaydayFor, regularPeriodFor: regularPeriodFor, overtimePeriodFor: overtimePeriodFor, payPeriodsInYear: payPeriodsInYear, otExpectedPayday: otExpectedPayday, hoursBetween: hoursBetween, entryHours: entryHours,
-    normalizeManhattan6thAve: normalizeManhattan6thAve, intersectionLookup: intersectionLookup, ixParse: ixParse, ixStreetLabels: ixStreetLabels, ixMeet: ixMeet, otPay: otPay, regularDaysWorked: regularDaysWorked, parseHM: parseHM, fmtHM: fmtHM, formatTourInput: formatTourInput, tourLenError: tourLenError, tourEnd: tourEnd, formatTimeInput: formatTimeInput, normTime: normTime, countsNextDay: countsNextDay, otDay: otDay, attrDay: attrDay, tourEndInfo: tourEndInfo, fmtMDY: fmtMDY, defaultTourWindow: defaultTourWindow, tourSpanMinutes: tourSpanMinutes, suggestEndDate: suggestEndDate, workedVsScheduled: workedVsScheduled, cleanTourEntry: cleanTourEntry, rdoEntryVS: rdoEntryVS, tourEntries: tourEntries, isAssignmentEntry: isAssignmentEntry, cleanAssignmentEntry: cleanAssignmentEntry, assignmentEntries: assignmentEntries, mergeTourEntries: mergeTourEntries, writeAssignmentEntries: writeAssignmentEntries, assignmentTimeText: assignmentTimeText, assignmentReportText: assignmentReportText, assignmentReminderText: assignmentReminderText, paidDetailBrief: paidDetailBrief, dayAssignments: dayAssignments, assignmentEventWindow: assignmentEventWindow, dayTour: dayTour, tourDisplay: tourDisplay, schedTour: schedTour, assignmentType: assignmentType, cleanAssignment: cleanAssignment, validateAssignment: validateAssignment, assignmentLabel: assignmentLabel, assignmentSuggestions: assignmentSuggestions, applySite: applySite, CLOUD_PRIVATE: CLOUD_PRIVATE, normUsername: normUsername, usernameIsReserved: usernameIsReserved, usernameError: usernameError, passwordError: passwordError, usernameEmail: usernameEmail, stableStr: stableStr, hashStr: hashStr, stripPrivate: stripPrivate, planPrivateProfile: planPrivateProfile, planPrivateAll: planPrivateAll, privPayload: privPayload, privSig: privSig, PRIV_FIELDS: PRIV_FIELDS, syncRecords: syncRecords, applyRecord: applyRecord, syncPlan: syncPlan, markPushed: markPushed, mergeRemote: mergeRemote, seedMeta: seedMeta, restampDirty: restampDirty, hasLocalData: hasLocalData, recId: recId, SLIP: SLIP, detectPaper: detectPaper, homography: homography, applyH: applyH, warpPerspective: warpPerspective, warpSize: warpSize, paperAspect: paperAspect, enhanceScan: enhanceScan, slipPdf: slipPdf, slipPdfJpeg: slipPdfJpeg, jpegSize: jpegSize, bytesToB64: bytesToB64, b64ToBytes: b64ToBytes, slipKind: slipKind, cleanSlipMeta: cleanSlipMeta, fmtBytes: fmtBytes, fullCorners: fullCorners, orderCorners: orderCorners, convexHull: convexHull, sameAddr: sameAddr, normAddr: normAddr, selectedCourts: selectedCourts, siteByName: siteByName, migrateAssignments: migrateAssignments, trainingLocations: trainingLocations, courtList: courtList, applyCourt: applyCourt, previousCourts: previousCourts, assignmentLocation: assignmentLocation, assignmentNavAddress: assignmentNavAddress, upcomingItems: upcomingItems, commandById: commandById, isPduCommand: isPduCommand, isFtuCommand: isFtuCommand, searchCommands: searchCommands, midtownAliasId: midtownAliasId, phoneDigits: phoneDigits, fmtPhone: fmtPhone, telHref: telHref, cleanDirMine: cleanDirMine, cleanDirPhone: cleanDirPhone, cleanDirCustom: cleanDirCustom, emptyDirMine: emptyDirMine, dirKindMatch: dirKindMatch, searchDirectory: searchDirectory, dirUnitCanon: dirUnitCanon, dirUnitCompact: dirUnitCompact, dirUnitAbbrevTable: dirUnitAbbrevTable, dirUnitInitialism: dirUnitInitialism, dirUnitExpandAbbrev: dirUnitExpandAbbrev, dirUnitAliases: dirUnitAliases, dirUnitExtraAliases: dirUnitExtraAliases, dirUnitSearchRecord: dirUnitSearchRecord, isDirPersonLine: isDirPersonLine, extractDirUnitLabel: extractDirUnitLabel, groupDirTextLines: groupDirTextLines, buildVerifiedDirectoryIndex: buildVerifiedDirectoryIndex, searchVerifiedDirectory: searchVerifiedDirectory, addressShortcuts: addressShortcuts, expandCommandAddress: expandCommandAddress, normalizeSavedCommandAddresses: normalizeSavedCommandAddresses, cleanCommand: cleanCommand, commandNeedsAddress: commandNeedsAddress, commandShort: commandShort, geoSuggest: geoSuggest, fmtGeoSearch: fmtGeoSearch, fmtPhoton: fmtPhoton, fmtGoogle: fmtGoogle, localAddrMatches: localAddrMatches, mergeSuggestions: mergeSuggestions, geoUrl: geoUrl, titleCase: titleCase, commandError: commandError, routeUrl: routeUrl, routeUrls: routeUrls, navPoint: navPoint, computeEta2: computeEta2, siteForAddress: siteForAddress, addressSuggestions: addressSuggestions, navUrls: navUrls, buildBackup: buildBackup, computeEta: computeEta, fmtClock: fmtClock, fmtDur: fmtDur, ETA_MSG: ETA_MSG, upcomingAssignments: upcomingAssignments, extra15Rule: extra15Rule, extra15On: extra15On, extra15Key: extra15Key, extra15Range: extra15Range, extra15RuleRange: extra15RuleRange, validateExtra15: validateExtra15, pduKey: pduKey, pduTeam: pduTeam, pduColor: pduColor, pduShift: pduShift, pduTeamsOn: pduTeamsOn, pduCycleDay: pduCycleDay, periodHours: periodHours, leaveLineLabel: leaveLineLabel, regularPeriodExcusals: regularPeriodExcusals, formatRegularPeriodExcusalLine: formatRegularPeriodExcusalLine, calendarQuarter: calendarQuarter, quarterRange: quarterRange, shiftQuarter: shiftQuarter, otHoursSplitFromResult: otHoursSplitFromResult, otHoursSplit: otHoursSplit, setDayForDay: setDayForDay, clearDayForDay: clearDayForDay, syncExtraOT: syncExtraOT, rdoOtSpan: rdoOtSpan, dayEntryOption: dayEntryOption, dayEntryOptions: dayEntryOptions, defaultDayEntry: defaultDayEntry, dayEntryOf: dayEntryOf, hasPaidDetail: hasPaidDetail, isISODate: isISODate, serviceLength: serviceLength, serviceInfo: serviceInfo, longevityBracket: longevityBracket, payRow: payRow, payPlacement: payPlacement, payNextChange: payNextChange, payInfo: payInfo, payStepLabel: payStepLabel, tourIsNight: tourIsNight, getTourNightMinutes: getTourNightMinutes, tourQualifiesForNightOt: tourQualifiesForNightOt, otEntryPay: otEntryPay, otPayList: otPayList, otCompOptions: otCompOptions, parsePaidDetail: parsePaidDetail, stripBoroSuffix: stripBoroSuffix, splitPaidAddress: splitPaidAddress, joinPaidAddress: joinPaidAddress, mergePaidVendors: mergePaidVendors, rememberPaidVendor: rememberPaidVendor, paidVendorKey: paidVendorKey, textMatchKey: textMatchKey, titleCaseName: titleCaseName, canonicalLabel: canonicalLabel, previousDetailNames: previousDetailNames, previousDetailLocations: previousDetailLocations, vendorNameList: vendorNameList, unifyDuplicateLabels: unifyDuplicateLabels, parseIntersection: parseIntersection, isIntersectionQuery: isIntersectionQuery, normalizeIntersectionQuery: normalizeIntersectionQuery, parsePaidAmount: parsePaidAmount, paidDetailAmount: paidDetailAmount, paidDetailTaxDate: paidDetailTaxDate, daysBetweenISO: daysBetweenISO, paidDetailTiming: paidDetailTiming, paidDetailTimingCaptions: paidDetailTimingCaptions, paidVendorNames: paidVendorNames, cleanVendorGroups: cleanVendorGroups, vendorReportName: vendorReportName, addVendorToGroup: addVendorToGroup, removeVendorFromGroup: removeVendorFromGroup, renameVendorGroup: renameVendorGroup, ungroupVendor: ungroupVendor, suggestVendorGroups: suggestVendorGroups, paidDetailTaxReport: paidDetailTaxReport, buildPaidDetailXlsx: buildPaidDetailXlsx, buildPaidDetailCsv: buildPaidDetailCsv, parseXlsx: parseXlsx, paidDetailRate: paidDetailRate, paidDetailMinutes: paidDetailMinutes, paidDetailPay: paidDetailPay, paidDetailTotals: paidDetailTotals, paidDetailWindow: paidDetailWindow, paidDetailConflict: paidDetailConflict, paidDetailNotes: paidDetailNotes, paidDetailDay: paidDetailDay, paidDetailDuration: paidDetailDuration, roundPaidMin: roundPaidMin, cleanPaidDetail: cleanPaidDetail, pdBoroName: pdBoroName, addMonthsISO: addMonthsISO, addYearsISO: addYearsISO, retirementDateOf: retirementDateOf, retirementRemain: retirementRemain, retirementCountdown: retirementCountdown, endCompare: endCompare, parseTourCross: parseTourCross, inferTourOT: inferTourOT, syncEndOT: syncEndOT, syncWorkedOT: syncWorkedOT, syncEntryOT: syncEntryOT, parseBalanceLastTwo: parseBalanceLastTwo, fmtBalanceLastTwo: fmtBalanceLastTwo, leaveBalances: leaveBalances, leaveAsOf: leaveAsOf, vacBankOf: vacBankOf, vacDaysOf: vacDaysOf, vacationDaysUsed: vacationDaysUsed, annualVacationGrant: annualVacationGrant, chartDaysUsed: chartDaysUsed, fmtBankMin: fmtBankMin, fmtBankFull: fmtBankFull, leaveBankNegatives: leaveBankNegatives, parseBalanceHM: parseBalanceHM, bankDayMinutes: bankDayMinutes, fmtDayEquiv: fmtDayEquiv, fmtChart: fmtChart, chartTimeFromTour: chartTimeFromTour, isDetectiveRank: isDetectiveRank, isSergeantRank: isSergeantRank, isLieutenantRank: isLieutenantRank, isPoliceOfficerRank: isPoliceOfficerRank, chartKind: chartKind, rankStartDate: rankStartDate, yearsInRankAtLeast: yearsInRankAtLeast, chartTimeEligibility: chartTimeEligibility, chartTimeForDay: chartTimeForDay, chartTimeRange: chartTimeRange, shortLeaveEntries: shortLeaveEntries, dayHasEntries: dayHasEntries, isFullDayExcusal: isFullDayExcusal, leaveRangeIsos: leaveRangeIsos, leaveRangeConflicts: leaveRangeConflicts, applyLeaveRange: applyLeaveRange, vacationRangeIsos: vacationRangeIsos, vacationRangeConflicts: vacationRangeConflicts, applyVacationRange: applyVacationRange, deleteDay: deleteDay, dayOnlyPaidDetail: dayOnlyPaidDetail, assignmentMark: assignmentMark, cleanMarker: cleanMarker, cleanMarkerColor: cleanMarkerColor, markerInk: markerInk,
+    normalizeManhattan6thAve: normalizeManhattan6thAve, intersectionLookup: intersectionLookup, ixParse: ixParse, ixStreetLabels: ixStreetLabels, ixMeet: ixMeet, otPay: otPay, regularDaysWorked: regularDaysWorked, parseHM: parseHM, fmtHM: fmtHM, formatTourInput: formatTourInput, tourLenError: tourLenError, tourEnd: tourEnd, formatTimeInput: formatTimeInput, normTime: normTime, countsNextDay: countsNextDay, otDay: otDay, attrDay: attrDay, tourEndInfo: tourEndInfo, fmtMDY: fmtMDY, defaultTourWindow: defaultTourWindow, tourSpanMinutes: tourSpanMinutes, suggestEndDate: suggestEndDate, workedVsScheduled: workedVsScheduled, cleanTourEntry: cleanTourEntry, rdoEntryVS: rdoEntryVS, tourEntries: tourEntries, isAssignmentEntry: isAssignmentEntry, cleanAssignmentEntry: cleanAssignmentEntry, assignmentEntries: assignmentEntries, mergeTourEntries: mergeTourEntries, writeAssignmentEntries: writeAssignmentEntries, assignmentTimeText: assignmentTimeText, assignmentReportText: assignmentReportText, assignmentReminderText: assignmentReminderText, paidDetailBrief: paidDetailBrief, dayAssignments: dayAssignments, assignmentEventWindow: assignmentEventWindow, dayTour: dayTour, tourDisplay: tourDisplay, schedTour: schedTour, assignmentType: assignmentType, cleanAssignment: cleanAssignment, validateAssignment: validateAssignment, assignmentLabel: assignmentLabel, assignmentSuggestions: assignmentSuggestions, applySite: applySite, CLOUD_PRIVATE: CLOUD_PRIVATE, normUsername: normUsername, usernameIsReserved: usernameIsReserved, usernameError: usernameError, passwordError: passwordError, usernameEmail: usernameEmail, stableStr: stableStr, hashStr: hashStr, stripPrivate: stripPrivate, planPrivateProfile: planPrivateProfile, planPrivateAll: planPrivateAll, privPayload: privPayload, privSig: privSig, PRIV_FIELDS: PRIV_FIELDS, syncRecords: syncRecords, applyRecord: applyRecord, syncPlan: syncPlan, markPushed: markPushed, mergeRemote: mergeRemote, seedMeta: seedMeta, restampDirty: restampDirty, hasLocalData: hasLocalData, recId: recId, SLIP: SLIP, detectPaper: detectPaper, homography: homography, applyH: applyH, warpPerspective: warpPerspective, warpSize: warpSize, paperAspect: paperAspect, enhanceScan: enhanceScan, slipPdf: slipPdf, slipPdfJpeg: slipPdfJpeg, jpegSize: jpegSize, bytesToB64: bytesToB64, b64ToBytes: b64ToBytes, slipKind: slipKind, cleanSlipMeta: cleanSlipMeta, fmtBytes: fmtBytes, fullCorners: fullCorners, orderCorners: orderCorners, convexHull: convexHull, sameAddr: sameAddr, normAddr: normAddr, selectedCourts: selectedCourts, siteByName: siteByName, migrateAssignments: migrateAssignments, trainingLocations: trainingLocations, courtList: courtList, applyCourt: applyCourt, previousCourts: previousCourts, assignmentLocation: assignmentLocation, assignmentNavAddress: assignmentNavAddress, upcomingItems: upcomingItems, commandById: commandById, isPduCommand: isPduCommand, isFtuCommand: isFtuCommand, searchCommands: searchCommands, midtownAliasId: midtownAliasId, phoneDigits: phoneDigits, fmtPhone: fmtPhone, telHref: telHref, cleanDirMine: cleanDirMine, cleanDirPhone: cleanDirPhone, cleanDirCustom: cleanDirCustom, emptyDirMine: emptyDirMine, dirKindMatch: dirKindMatch, searchDirectory: searchDirectory, dirUnitCanon: dirUnitCanon, dirUnitCompact: dirUnitCompact, dirUnitAbbrevTable: dirUnitAbbrevTable, dirUnitInitialism: dirUnitInitialism, dirUnitExpandAbbrev: dirUnitExpandAbbrev, dirUnitAliases: dirUnitAliases, dirUnitExtraAliases: dirUnitExtraAliases, dirUnitSearchRecord: dirUnitSearchRecord, isDirPersonLine: isDirPersonLine, extractDirUnitLabel: extractDirUnitLabel, groupDirTextLines: groupDirTextLines, buildVerifiedDirectoryIndex: buildVerifiedDirectoryIndex, searchVerifiedDirectory: searchVerifiedDirectory, addressShortcuts: addressShortcuts, expandCommandAddress: expandCommandAddress, normalizeSavedCommandAddresses: normalizeSavedCommandAddresses, cleanCommand: cleanCommand, commandNeedsAddress: commandNeedsAddress, commandShort: commandShort, geoSuggest: geoSuggest, fmtGeoSearch: fmtGeoSearch, fmtPhoton: fmtPhoton, fmtGoogle: fmtGoogle, localAddrMatches: localAddrMatches, mergeSuggestions: mergeSuggestions, geoUrl: geoUrl, titleCase: titleCase, commandError: commandError, routeUrl: routeUrl, routeUrls: routeUrls, navPoint: navPoint, computeEta2: computeEta2, siteForAddress: siteForAddress, addressSuggestions: addressSuggestions, navUrls: navUrls, buildBackup: buildBackup, computeEta: computeEta, fmtClock: fmtClock, fmtDur: fmtDur, ETA_MSG: ETA_MSG, upcomingAssignments: upcomingAssignments, extra15Rule: extra15Rule, extra15On: extra15On, extra15Key: extra15Key, extra15Range: extra15Range, extra15RuleRange: extra15RuleRange, validateExtra15: validateExtra15, pduKey: pduKey, pduTeam: pduTeam, pduColor: pduColor, pduShift: pduShift, pduTeamsOn: pduTeamsOn, pduCycleDay: pduCycleDay, periodHours: periodHours, leaveLineLabel: leaveLineLabel, regularPeriodExcusals: regularPeriodExcusals, formatRegularPeriodExcusalLine: formatRegularPeriodExcusalLine, calendarQuarter: calendarQuarter, quarterRange: quarterRange, shiftQuarter: shiftQuarter, otHoursSplitFromResult: otHoursSplitFromResult, otHoursSplit: otHoursSplit, setDayForDay: setDayForDay, clearDayForDay: clearDayForDay, syncExtraOT: syncExtraOT, rdoOtSpan: rdoOtSpan, dayEntryOption: dayEntryOption, dayEntryOptions: dayEntryOptions, defaultDayEntry: defaultDayEntry, dayEntryOf: dayEntryOf, hasPaidDetail: hasPaidDetail, isISODate: isISODate, serviceLength: serviceLength, serviceInfo: serviceInfo, longevityBracket: longevityBracket, payRow: payRow, payPlacement: payPlacement, payNextChange: payNextChange, payRankChange: payRankChange, payInfo: payInfo, payStepLabel: payStepLabel, tourIsNight: tourIsNight, getTourNightMinutes: getTourNightMinutes, tourQualifiesForNightOt: tourQualifiesForNightOt, otEntryPay: otEntryPay, otPayList: otPayList, otCompOptions: otCompOptions, parsePaidDetail: parsePaidDetail, stripBoroSuffix: stripBoroSuffix, splitPaidAddress: splitPaidAddress, joinPaidAddress: joinPaidAddress, mergePaidVendors: mergePaidVendors, rememberPaidVendor: rememberPaidVendor, paidVendorKey: paidVendorKey, textMatchKey: textMatchKey, titleCaseName: titleCaseName, canonicalLabel: canonicalLabel, previousDetailNames: previousDetailNames, previousDetailLocations: previousDetailLocations, vendorNameList: vendorNameList, unifyDuplicateLabels: unifyDuplicateLabels, parseIntersection: parseIntersection, isIntersectionQuery: isIntersectionQuery, normalizeIntersectionQuery: normalizeIntersectionQuery, parsePaidAmount: parsePaidAmount, paidDetailAmount: paidDetailAmount, paidDetailTaxDate: paidDetailTaxDate, daysBetweenISO: daysBetweenISO, paidDetailTiming: paidDetailTiming, paidDetailTimingCaptions: paidDetailTimingCaptions, paidVendorNames: paidVendorNames, cleanVendorGroups: cleanVendorGroups, vendorReportName: vendorReportName, addVendorToGroup: addVendorToGroup, removeVendorFromGroup: removeVendorFromGroup, renameVendorGroup: renameVendorGroup, ungroupVendor: ungroupVendor, suggestVendorGroups: suggestVendorGroups, paidDetailTaxReport: paidDetailTaxReport, buildPaidDetailXlsx: buildPaidDetailXlsx, buildPaidDetailCsv: buildPaidDetailCsv, parseXlsx: parseXlsx, paidDetailRate: paidDetailRate, paidDetailMinutes: paidDetailMinutes, paidDetailPay: paidDetailPay, paidDetailTotals: paidDetailTotals, paidDetailWindow: paidDetailWindow, paidDetailConflict: paidDetailConflict, paidDetailNotes: paidDetailNotes, paidDetailDay: paidDetailDay, paidDetailDuration: paidDetailDuration, roundPaidMin: roundPaidMin, cleanPaidDetail: cleanPaidDetail, pdBoroName: pdBoroName, addMonthsISO: addMonthsISO, addYearsISO: addYearsISO, retirementDateOf: retirementDateOf, retirementRemain: retirementRemain, retirementCountdown: retirementCountdown, endCompare: endCompare, parseTourCross: parseTourCross, inferTourOT: inferTourOT, syncEndOT: syncEndOT, syncWorkedOT: syncWorkedOT, syncEntryOT: syncEntryOT, parseBalanceLastTwo: parseBalanceLastTwo, fmtBalanceLastTwo: fmtBalanceLastTwo, leaveBalances: leaveBalances, leaveAsOf: leaveAsOf, vacBankOf: vacBankOf, vacDaysOf: vacDaysOf, vacationDaysUsed: vacationDaysUsed, annualVacationGrant: annualVacationGrant, chartDaysUsed: chartDaysUsed, fmtBankMin: fmtBankMin, fmtBankFull: fmtBankFull, leaveBankNegatives: leaveBankNegatives, parseBalanceHM: parseBalanceHM, bankDayMinutes: bankDayMinutes, fmtDayEquiv: fmtDayEquiv, fmtChart: fmtChart, chartTimeFromTour: chartTimeFromTour, isDetectiveRank: isDetectiveRank, isSergeantRank: isSergeantRank, isLieutenantRank: isLieutenantRank, isPoliceOfficerRank: isPoliceOfficerRank, chartKind: chartKind, rankStartDate: rankStartDate, yearsInRankAtLeast: yearsInRankAtLeast, chartTimeEligibility: chartTimeEligibility, chartTimeForDay: chartTimeForDay, chartTimeRange: chartTimeRange, shortLeaveEntries: shortLeaveEntries, dayHasEntries: dayHasEntries, isFullDayExcusal: isFullDayExcusal, leaveRangeIsos: leaveRangeIsos, leaveRangeConflicts: leaveRangeConflicts, applyLeaveRange: applyLeaveRange, vacationRangeIsos: vacationRangeIsos, vacationRangeConflicts: vacationRangeConflicts, applyVacationRange: applyVacationRange, deleteDay: deleteDay, dayOnlyPaidDetail: dayOnlyPaidDetail, assignmentMark: assignmentMark, cleanMarker: cleanMarker, cleanMarkerColor: cleanMarkerColor, markerInk: markerInk,
     steadyKey: steadyKey, parseChart: parseChart, validChartKey: validChartKey, chartInfo: chartInfo, sortCharts: sortCharts, chartAt: chartAt, chartChanges: chartChanges, nextOff: nextOff, nextOn: nextOn, reviewOverrides: reviewOverrides, DOW3: DOW3,
     stripAddrLabels: stripAddrLabels, paidAddressSuggestions: paidAddressSuggestions,
     rankAbbr: rankAbbr, rankLabel: rankLabel, displayName: displayName, formatFullName: formatFullName, normMiddleInitial: normMiddleInitial, migrateProfile: migrateProfile, validateProfile: validateProfile,
@@ -12953,7 +13425,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
   var T = E.today(), tp = E.parts(T);
   // (FHA-271 annual vacation accrual runs after startup, once VAC_ACCRUAL_FIRST_YEAR is initialized; see vacAccrualAutoRefresh below)
   // r180: the one place the build number is written (tools/build-site.js appends the cache id on live builds; build-test.sh uses the test cache id); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-test-a5ff41441903'; }
+  function buildTag() { return 'Build r180 · patrol-test-9eea4531a90c'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, otCatOpen: false, payOpen: {}, calPeek: null, calPeekPicker: false, calSpan: (function () { try { return localStorage.getItem('patrolSchedule.calSpan') === 'year' ? 'year' : 'month'; } catch (e) { return 'month'; } })(), calViewMenu: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -30872,7 +31344,10 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
     var linked = document.getElementById('stRank');
     if (!linked) { delete pf.rank; delete pf.rankOther; }
     var out = Object.assign({}, E.profileAt(Object.assign({}, S.profile, pf), E.toISO(T)), { rate: r ? parseFloat(r.value) || 0 : S.profile.rate, rateOverride: o ? o.checked : S.profile.rateOverride });
-    if (linked && pf.rank) { out.rank = pf.rank; out.rankOther = pf.rank === 'other' ? (pf.rankOther || '') : ''; }
+    if (linked && pf.rank) {
+      if (pf.rank !== out.rank || (pf.rank === 'other' && (pf.rankOther || '') !== (out.rankOther || ''))) out.payPreviewRank = true;
+      out.rank = pf.rank; out.rankOther = pf.rank === 'other' ? (pf.rankOther || '') : '';
+    }
     return out;
   }
   // v6: annual base-salary increase at the next step change, from the pay chart's base column. '' at top step or if data is missing.
@@ -30906,7 +31381,45 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
     var out = t.replace(/\bPrecinct\s+Detective\s+Squad\b/gi, 'PDU').replace(/\bPrecinct\b/gi, 'PCT').replace(/\bTransit\s+District\b/gi, 'TD').replace(/\bDetective\s+Squad\b/gi, 'PDU');
     return out.replace(/\s+/g, ' ').trim();
   }
+  function paySalaryText(v) { return '$' + Number(v).toLocaleString('en-US', { maximumFractionDigits: 2 }); }
+  function payRankStepText(pl) {
+    if (!pl || !pl.ok) return '';
+    if (pl.retainedPay) return pl.stepLabel;
+    var base = Object.assign({}, pl, { stepLabel: E.payStepLabel(pl.row.chart, pl.row.key) });
+    var shown = payStepDisplayBase(base);
+    if (pl.rankChange && pl.rankChange.top) {
+      shown = /^[0-9]+sd$/.test(String(pl.key)) ? 'Top Pay + service differential' : (/^[0-9]+$/.test(String(pl.key)) ? 'Step ' + pl.key + ' (Top Pay)' : shown);
+      if (pl.rankChange.landing === String(pl.key).replace(/sd$/, '') && pl.rankChange.date === pl.asOf) shown += ' · placed on promotion';
+    } else if (pl.rankChange && pl.rankChange.adjusted) shown += ' (kept pay on promotion)';
+    return shown;
+  }
+  function payRankDetails(pl) {
+    if (!pl || !pl.ok || !pl.rankChange) return '';
+    var m = pl.rankChange, row = function (k, v, id) { return '<div class="payrow"' + (id ? ' id="' + id + '"' : '') + '"><span>' + k + '</span><b>' + v + '</b></div>'; };
+    var dem = m.kind === 'demotion';
+    var h = '<div class="paygrid payrank" id="payRankDetails">' +
+      row('Annual base salary', paySalaryText(pl.row.base), 'payAnnualBase') +
+      row('Pay step', esc(payRankStepText(pl)), 'payRankStep') +
+      row(dem ? 'Salary before demotion' : m.kind === 'lateral' ? 'Salary before transfer' : 'Salary before promotion', paySalaryText(m.previousSalary) + '<small>' + esc(E.rankLabel({ rank: m.fromRank })) + ' · ' + esc(fmt(E.toDay(m.date), 'mdy')) + '</small>');
+    var msg = '';
+    if (dem) {
+      msg = pl.retainedPay ? 'Your previous salary stays in place until the applicable step of your new rank pays more.' : 'Your current rank now pays more than your salary before demotion.';
+    } else if (m.kind === 'lateral') {
+      msg = 'Your previous salary stays in place until your current rank pays at least as much.';
+    } else if (pl.retainedPay) {
+      msg = 'No step of your new rank pays more, so you keep your previous salary until a step pays more.';
+    } else if (!m.top && m.topDate) {
+      msg = 'You stay at this step until top pay on ' + fmt(E.toDay(m.topDate), 'mdy') + '.';
+    }
+    return h + '</div>' + (msg ? '<div class="paynote payranknote">' + esc(msg) + '</div>' : '');
+  }
   function payStepDisplay(pl) {
+    if (!pl) return '';
+    if (pl.retainedPay) return 'Previous pay kept';
+    if (pl.rankChange) return payStepDisplayBase(Object.assign({}, pl, { stepLabel: E.payStepLabel(pl.row.chart, pl.row.key) }));
+    return payStepDisplayBase(pl);
+  }
+  function payStepDisplayBase(pl) {
     if (!pl) return '';
     var ch = pl.chart, k = String(pl.key || '');
     if (ch === 'po') {
@@ -30937,6 +31450,12 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
   }
   function fitPay2() {
     var box = document.getElementById('pay2'); if (!box) return;
+    if (box.classList.contains('pay2-ranked')) {
+      var l1 = box.querySelector('.pay2l1'), l2 = box.querySelector('.pay2l2');
+      if (l1) l1.style.fontSize = '12px';
+      if (l2) l2.style.fontSize = '12px';
+      return;
+    }
     [['pay2l1', 12, 8], ['pay2l2', 11, 7]].forEach(function (spec) {
       var el = box.querySelector('.' + spec[0]); if (!el) return;
       var sz = spec[1]; el.style.fontSize = sz + 'px';
@@ -30952,7 +31471,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
       var l1 = [
         '<span class="p9i">Rank <b>' + esc(rkShort) + '</b></span>',
         '<span class="p9i">Eff. ' + esc(fmt(E.toDay(pl.eff), 'mdy')) + '</span>',
-        '<span class="p9i">Step <b>' + esc(payStepDisplay(pl)) + '</b></span>',
+        (pl.rankChange && /^(Step |Previous pay|Kept pay)/.test(payStepDisplay(pl)) ? '<span class="p9i"><b>' + esc(payStepDisplay(pl)) + '</b></span>' : '<span class="p9i">Step <b>' + esc(payStepDisplay(pl)) + '</b></span>'),
         '<span class="p9i">Longevity <b>' + esc(pl.bracket) + ' yrs</b></span>'
       ];
       if (sv) l1.push('<span class="p9i">' + esc(sv.text) + ' svc</span>');
@@ -30966,11 +31485,12 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
       }
       if (nx) {
         l2.push('<span class="p9i">Next step <b>' + esc(fmt(E.toDay(nx.date), 'mdy')) + '</b></span>');
-        l2.push('<span class="p9i">' + esc(nx.label) + nextRaiseText(pl, nx) + '</span>');
+        l2.push('<span class="p9i">' + esc(pl.rankChange && nx.placement.rankChange ? nx.label.replace(' (kept pay on promotion)', '') : nx.label) + nextRaiseText(pl, nx) + '</span>');
       } else {
-        l2.push('<span class="p9i">Next step <b>Top of chart</b></span>');
+        l2.push(pl.retainedPay ? '<span class="p9i"><b>No scheduled pay change</b></span>' : '<span class="p9i">Next step <b>Top of chart</b></span>');
       }
-      h += '<div class="pay2" id="pay2"><div class="pay2l pay2l1">' + l1.join(sep) + '</div><div class="pay2l pay2l2">' + l2.join(sep) + '</div></div>';
+      h += '<div class="pay2' + (pl.rankChange ? ' pay2-ranked' : '') + '" id="pay2"><div class="pay2l pay2l1">' + l1.join(sep) + '</div><div class="pay2l pay2l2">' + l2.join(sep) + '</div></div>';
+      h += payRankDetails(pl);
       if (!pl.cashOT && !pl.ceaOT && !pi.override) h += '<div class="payprompt">The chart has no cash overtime rates for this rank. To estimate OT pay, tick &ldquo;Use my own hourly rate&rdquo; below.</div>';
       if (pl.prompts.indexOf('promo') >= 0) h += '<div class="payprompt">Add your promotion date above for the right step. Your hire date is being used for now.</div>';
       pl.notes.filter(function (n) { return !/^No promotion date/.test(n); }).forEach(function (n) { h += '<div class="paynote">' + esc(n) + '</div>'; });
@@ -31065,9 +31585,18 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
   }
   function pedSyncCurrent() { var l = pedSorted(); if (!l.length) return; var c = l[0], n = pedSnap(S.profile || {}, c.effective); ['rank', 'firstName', 'lastName', 'middleInitial', 'shieldNumber', 'taxNumber', 'refNumber', 'command'].forEach(function (k) { c[k] = n[k]; }); }
   var pedRecsExpanded = false;
+  function pedPayHtml(r) {
+    var l = E.sortHist(S.profile.assignHist || []), h = pedHistMatch(r), i = h ? l.indexOf(h) : -1;
+    if (i < 1) return '';
+    var kind = E.payRankChange(l[i - 1], h);
+    if (!kind || kind === 'lateral') return '';
+    var pl = E.payPlacement(E.profileAt(S.profile, h.effective), h.effective);
+    if (!pl.ok || !pl.rankChange) return '';
+    return '<span class="pedpay">' + (kind === 'demotion' ? 'Demotion' : 'Promotion') + ' · ' + paySalaryText(pl.row.base) + '/yr · ' + esc(payRankStepText(pl)) + '</span>';
+  }
   function pedRowHtml(r, total) {
     var canDel = total > 1; // local: the current record can be deleted too (not when it is the only record)
-    return '<div class="pedsrow" data-id="' + esc(r.id) + '"><button type="button" class="pedsmain" data-act="pedOpen" data-id="' + esc(r.id) + '"><span class="pedstop"><span class="pedsrt">' + esc(r.rank || 'Not set') + '</span><span class="pedscmd">' + esc(r.command ? abbrCmd(r.command) : 'Not set') + '</span><span class="pedsdate">' + esc(pedFmt(r.effective) || 'No date') + '</span></span>' + (r.current ? '<span class="pedcur">Current</span>' : '') + '</button>' +
+    return '<div class="pedsrow" data-id="' + esc(r.id) + '"><button type="button" class="pedsmain" data-act="pedOpen" data-id="' + esc(r.id) + '"><span class="pedstop"><span class="pedsrt">' + esc(r.rank || 'Not set') + '</span><span class="pedscmd">' + esc(r.command ? abbrCmd(r.command) : 'Not set') + '</span><span class="pedsdate">' + esc(pedFmt(r.effective) || 'No date') + '</span></span>' + (r.current ? '<span class="pedcur">Current</span>' : '') + pedPayHtml(r) + '</button>' +
       '<button type="button" class="btn sm pedrb" data-act="pedEditRec" data-id="' + esc(r.id) + '" aria-label="Edit record">Edit</button>' +
       '<button type="button" class="btn sm danger pedrb" data-act="pedDelRec" data-id="' + esc(r.id) + '" aria-label="Delete record"' + (canDel ? '' : ' disabled aria-disabled="true" title="' + (total === 1 ? 'The only record cannot be deleted' : 'The current record cannot be deleted') + '"') + '>Delete</button></div>';
   }
@@ -32163,14 +32692,30 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
     var row = function (k, v) { return '<div class="payrow"><span>' + k + '</span><b>' + v + '</b></div>'; };
     return '<div class="paygrid">' + row('Rank', esc(E.rankLabel(r) || 'Not set')) + row('Command', esc(abbrCmd(cmdText(r.command)))) + row('Chart', esc(chartText(r.chart))) + row('Tour', esc(recTourText(r))) + (r.promoted ? row('Promoted', esc(fmt(E.toDay(r.promoted), 'mdy'))) : '') + (E.isDetectiveRank(r.rank) ? row('Investigative', r.investigative ? 'Yes' : 'No') : '') + '</div>';
   }
-  function histTag(ch) { var m = { rank: 'Promotion', command: 'Transfer', chart: 'Chart change', tour: 'Tour change' }; return ch.map(function (c) { return '<span class="htag htag-' + c + '">' + m[c] + '</span>'; }).join(''); }
+  function histTag(ch, prev, r) {
+    var m = { rank: prev && r && E.payRankChange(prev, r) === 'demotion' ? 'Demotion' : 'Promotion', command: 'Transfer', chart: 'Chart change', tour: 'Tour change' };
+    return ch.map(function (c) { return '<span class="htag htag-' + c + '">' + m[c] + '</span>'; }).join('');
+  }
+  function histPayRows(r, i, l) {
+    if (!i || !E.payRankChange(l[i - 1], r)) return '';
+    var t = E.toISO(T), pl = E.payPlacement(E.profileAt(S.profile, r.effective), r.effective);
+    if (!pl.ok || !pl.rankChange) return '';
+    var kind = pl.rankChange.kind;
+    var label = kind === 'lateral' ? 'Pay kept (lateral move)' : kind === 'demotion' ? (pl.retainedPay ? 'Pay kept (demotion)' : 'Pay at demotion') : 'Pay at promotion';
+    var h = '<div class="payrow"><span>' + label + '</span><b>' + paySalaryText(pl.row.base) + '<small>' + esc(payRankStepText(pl)) + '</small></b></div>';
+    if (r.effective <= t && (!l[i + 1] || l[i + 1].effective > t)) {
+      var now = E.payPlacement(E.profileAt(S.profile, t), t);
+      if (now.ok && (now.row.base !== pl.row.base || now.key !== pl.key)) h += '<div class="payrow"><span>Current pay</span><b>' + paySalaryText(now.row.base) + '<small>' + esc(payRankStepText(now)) + '</small></b></div>';
+    }
+    return '<div class="paygrid histpay">' + h + '</div>';
+  }
   function histPanel() {
     var l = E.sortHist(S.profile.assignHist), cur = recAt(T), todayIso = E.toISO(T);
     var cards = l.map(function (r, i) {
       var ch = E.histChanges(l[i - 1], r), now = cur && r.id === cur.id, up = r.effective > todayIso;
       return '<div class="histcard' + (now ? ' now' : '') + '" data-id="' + esc(r.id) + '"><div class="hhead"><div><b>Effective ' + esc(fmt(E.toDay(r.effective), 'mdy')) + '</b>' + (now ? ' <span class="nowtag">NOW</span>' : up ? ' <span class="chip" style="font-size:11px;padding:1px 6px">Upcoming</span>' : '') +
-        '<div class="htags">' + (i === 0 ? '<span class="htag">' + (l.length > 1 ? 'First entry (and all earlier dates)' : 'Applies to all dates') + '</span>' : histTag(ch)) + '</div></div>' +
-        '<div class="hacts"><button class="btn sm" data-act="histEdit" data-id="' + esc(r.id) + '">Edit</button>' + (l.length > 1 ? '<button class="btn sm danger" data-act="histDel" data-id="' + esc(r.id) + '" aria-label="Delete entry" style="padding:0 10px">&times;</button>' : '') + '</div></div>' + histRows(r) + '</div>';
+        '<div class="htags">' + (i === 0 ? '<span class="htag">' + (l.length > 1 ? 'First entry (and all earlier dates)' : 'Applies to all dates') + '</span>' : histTag(ch, l[i - 1], r)) + '</div></div>' +
+        '<div class="hacts"><button class="btn sm" data-act="histEdit" data-id="' + esc(r.id) + '">Edit</button>' + (l.length > 1 ? '<button class="btn sm danger" data-act="histDel" data-id="' + esc(r.id) + '" aria-label="Delete entry" style="padding:0 10px">&times;</button>' : '') + '</div></div>' + histRows(r) + histPayRows(r, i, l) + '</div>';
     }).reverse().join('');
     var h = '<div id="histList">' + cards + '</div><button class="btn primary block" data-act="histNew" id="histNewBtn" style="margin-top:8px">+ Add new entry (promotion / transfer)</button>' +
       '<div class="muted" style="font-size:12.5px;margin-top:6px">Each entry applies from its effective date until the next one. Pay, overtime rules, RDOs and tours on earlier dates keep the entry that was in effect then, so saved days don\'t change.</div>';
@@ -32219,7 +32764,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
     var el = document.getElementById('heDiff'), ed = document.getElementById('histEd'); if (!el || !ed) return;
     var prev = E.sortHist(S.profile.assignHist).filter(function (r) { return r.id === ed.dataset.prev; })[0], f = readHistForm();
     var ch = prev ? E.histChanges(prev, f) : [];
-    el.innerHTML = prev ? (ch.length ? 'Changes from the previous entry: ' + histTag(ch) : 'No changes from the previous entry yet.') : '';
+    el.innerHTML = prev ? (ch.length ? 'Changes from the previous entry: ' + histTag(ch, prev, f) : 'No changes from the previous entry yet.') : '';
   }
   function histSave(id) {
     var f = readHistForm(), l = E.sortHist(S.profile.assignHist), errs = E.validateHistRec(f, l, id);
