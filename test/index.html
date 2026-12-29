@@ -9703,7 +9703,90 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (c.pct != null && c.pctFor != null && normAddr(c.pctFor) === normAddr(addr)) return isPrecinctNum(c.pct) ? +c.pct : 0;
     return null; // not resolved yet
   }
-  function commandAddress(c) { if (!c) return ''; var k = c.id && c.id !== 'other' ? commandById(c.id) : null; return String((k && k.address) || c.address || '').trim(); }
+  // Shared shortcuts for every address field. 1PP expands only when the whole value matches.
+  function expandCommandAddress(v) {
+    if (typeof v !== 'string') return v;
+    return /^1 ?pp$/i.test(v.trim()) ? '1 Police Plaza, New York, NY 10038' : v;
+  }
+  var addressShortcuts = {
+    expand: expandCommandAddress,
+    academyAddress: '130-30 28th Avenue, Queens, NY 11354',
+    academyMatches: function (v) {
+      var q = String(v || '').toLowerCase().replace(/\s+/g, ' ').trim();
+      if (q.length < 3) return false;
+      if ('police academy'.indexOf(q) === 0) return true;
+      if (q.indexOf('nypd ') === 0 && 'nypd police academy'.indexOf(q) === 0) return true;
+      return 'academy'.indexOf(q) === 0;
+    },
+    preserve: function (original, formatted) {
+      var v = expandCommandAddress(original);
+      return v === '1 Police Plaza, New York, NY 10038' || v === '130-30 28th Avenue, Queens, NY 11354' ? v : formatted;
+    }
+  };
+  function normalizeSavedCommandAddresses(root, inplace) {
+    if (!root || typeof root !== 'object') return root;
+    var seen = typeof WeakSet === 'function' ? new WeakSet() : null;
+    function walk(o) {
+      if (!o || typeof o !== 'object') return o;
+      if (!Array.isArray(o)) {
+        var proto = Object.getPrototypeOf(o);
+        if (proto !== Object.prototype && proto !== null) return o;
+      }
+      if (seen) { if (seen.has(o) && inplace) return o; seen.add(o); }
+      var out = o;
+      function set(k, v) {
+        if (inplace) out[k] = v;
+        else {
+          if (out === o) out = Array.isArray(o) ? o.slice() : Object.assign(Object.create(Object.getPrototypeOf(o)), o);
+          out[k] = v;
+        }
+      }
+      Object.keys(o).forEach(function (k) {
+        var v = o[k];
+        if (typeof v === 'string') {
+          var isAddress = /^(address|address1|address2|addr|homeAddress|location|destination|reportLocation|trainingLocation|courtAddress|commandAddress|workAddress)$/.test(k) ||
+            (k === 'place' && (o.type === 'training' || o.type === 'court'));
+          if (isAddress) {
+            var full = expandCommandAddress(v);
+            if (full !== v) {
+              set(k, full);
+              if (k === 'address' && o.pctFor != null && expandCommandAddress(o.pctFor) === full) {
+                if (inplace) { delete out.pct; delete out.pctFor; }
+                else { delete out.pct; delete out.pctFor; }
+              }
+            }
+          }
+          return;
+        }
+        if (!v || typeof v !== 'object') return;
+        var next = walk(v);
+        if ((/^(command|otCmd|cmd)$/i.test(k) || /(Cmd|Command)$/.test(k)) && typeof next.address === 'string') {
+          var expanded = expandCommandAddress(next.address);
+          if (expanded !== next.address) {
+            var c = inplace ? next : Object.assign({}, next);
+            c.address = expanded;
+            // A precinct previously resolved from the shortcut is looked up again using the full address.
+            if (c.pctFor != null && expandCommandAddress(c.pctFor) === expanded) { delete c.pct; delete c.pctFor; }
+            next = c;
+          }
+        }
+        if (next !== v) set(k, next);
+      });
+      // Paid details keep separate address lines and a combined address.
+      var paid1 = o.address1, paid2 = o.address2;
+      var paidChanged1 = typeof paid1 === 'string' && expandCommandAddress(paid1) !== paid1;
+      var paidChanged2 = typeof paid2 === 'string' && expandCommandAddress(paid2) !== paid2;
+      if ((paidChanged1 || paidChanged2) && typeof o.address === 'string') {
+        var a1 = expandCommandAddress(String(paid1 || '')).trim(), a2 = expandCommandAddress(String(paid2 || '')).trim();
+        if (paidChanged1 && a2) { a2 = 'New York, NY 10038'; set('address2', a2); }
+        set('address', joinPaidAddress(a1, a2));
+      }
+      if (seen && !inplace) seen.delete(o);
+      return out;
+    }
+    return walk(root);
+  }
+  function commandAddress(c) { if (!c) return ''; var k = c.id && c.id !== 'other' ? commandById(c.id) : null; return expandCommandAddress(String((k && k.address) || c.address || '').trim()); }
   // A command needs an address lookup when its precinct isn't known from the list.
   function commandNeedsPrecinct(c) { return !!(c && c.id && commandPrecinct(c) === null && commandAddress(c)); }
   function travelEligible(profile) { return !!(profile && CONFIG.travel.ranks.indexOf(profile.rank) >= 0); }
@@ -9746,7 +9829,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   // Address -> { pct (0 = outside NYC / none), lon, lat, via } using only public, keyless data. o: { fetch, features (cached boundaries, optional) }.
   // Resolves null when the address can't be found or a service is down (nothing is stored then; the user can still pick an amount).
   function precinctForAddress(addr, o) {
-    o = o || {}; var P = o.Promise || Promise, text = normalizeManhattan6thAve(String(addr || '').trim(), o.boroHint), D = CONFIG.precinctData; // FHA-275
+    o = o || {}; var P = o.Promise || Promise, text = normalizeManhattan6thAve(expandCommandAddress(String(addr || '').trim()), o.boroHint), D = CONFIG.precinctData; // FHA-275
     if (!text || !o.fetch) return P.resolve(null);
     var get = function (url) { return o.fetch(url, { headers: { Accept: 'application/json' } }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); };
     var zip = (text.match(/\b(\d{5})(?:-\d{4})?\s*$/) || [])[1];
@@ -10307,7 +10390,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var name = String(e.name || '').trim(); if (!name) return null;
     if (name.length > 64) name = name.slice(0, 64);
     var id = String(e.id || '').trim(); if (!id) return null;
-    var address = String(e.address || '').trim();
+    var address = expandCommandAddress(String(e.address || '').trim());
     var phones = [];
     (Array.isArray(e.phones) ? e.phones : []).forEach(function (p) { var c = cleanDirPhone(p); if (c) phones.push(c); });
     return { id: id, name: name, address: address, phones: phones };
@@ -10377,16 +10460,16 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
   function cleanCommand(c) {
     if (!c || !c.id) return null;
-    if (c.id === 'other') { var nm = String(c.name || '').trim(), ad = String(c.address || '').trim(); return nm || ad ? withPct({ id: 'other', name: nm, address: ad }, c) : null; }
+    if (c.id === 'other') { var nm = String(c.name || '').trim(), ad = expandCommandAddress(String(c.address || '').trim()); return nm || ad ? withPct({ id: 'other', name: nm, address: ad }, c) : null; }
     var k = commandById(c.id); if (!k) return null;
-    return withPct({ id: k.id, name: k.name, address: k.address || String(c.address || '').trim() }, c); // unpublished address: only what the user typed
+    return withPct({ id: k.id, name: k.name, address: k.address || expandCommandAddress(String(c.address || '').trim()) }, c); // unpublished address: only what the user typed
   }
   // Keep a resolved precinct (pct + the address it came from) only while the address is unchanged.
   function withPct(r, c) { if (c && c.pct != null && c.pctFor != null && normAddr(c.pctFor) === normAddr(r.address)) { r.pct = isPrecinctNum(c.pct) ? +c.pct : 0; r.pctFor = String(c.pctFor); } return r; }
   function commandShort(c) { var k = c && commandById(c.id); return (k && k.abbr) || (c && c.name) || ''; }
   function commandNeedsAddress(id) { var k = commandById(id); return !!(k && !k.address); }
   function commandError(c) { return c && c.id === 'other' && !String(c.name || '').trim() ? 'Enter the command name' : ''; }
-  function routeUrl(from, to) { return 'https://www.google.com/maps/dir/?api=1&origin=' + encodeURIComponent(normalizeManhattan6thAve(String(from || '').trim())) + '&destination=' + encodeURIComponent(normalizeManhattan6thAve(String(to || '').trim())) + '&travelmode=driving'; }
+  function routeUrl(from, to) { return 'https://www.google.com/maps/dir/?api=1&origin=' + encodeURIComponent(normalizeManhattan6thAve(expandCommandAddress(String(from || '').trim()))) + '&destination=' + encodeURIComponent(normalizeManhattan6thAve(expandCommandAddress(String(to || '').trim()))) + '&travelmode=driving'; }
   // Quick pick: fills ONLY the training location name and the address from CONFIG.trainingSites[i]; the training text (detail) is never touched
   function applySite(a, i) { var st = CONFIG.trainingSites[i], r = copy(a || {}); if (!st) return r; r.type = 'training'; r.place = st.name; r.address = st.address; return r; }
   function siteByName(name) { var k = String(name || '').trim().toLowerCase(); if (!k) return -1; for (var i = 0; i < CONFIG.trainingSites.length; i++) if (CONFIG.trainingSites[i].name.toLowerCase() === k) return i; return -1; }
@@ -10679,7 +10762,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var aborted = function (e) { return e && (e.name === 'AbortError' || o.signal && o.signal.aborted); };
     var get = function (url) { return o.fetch(url, { signal: o.signal, headers: { Accept: 'application/json' } }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); };
     // FHA-275: Manhattan 6th Ave -> Avenue of the Americas for remote lookups only (saved/local matches keep the typed text).
-    var look = normalizeManhattan6thAve(text, o.boroHint);
+    var look = normalizeManhattan6thAve(expandCommandAddress(text), o.boroHint);
     var inter = isIntersectionQuery(look);
     var photonQ = inter ? normalizeIntersectionQuery(look) : look;
     return get(geoUrl('geosearch', look)).then(function (j) {
@@ -10720,6 +10803,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var addr = '', lat, lon;
     if (dest && typeof dest === 'object') {
       addr = dest.address || dest.addr || dest.label || dest.q || '';
+      if (dest.id || dest.commandAddress) addr = expandCommandAddress(addr);
       lat = dest.lat; lon = dest.lon != null ? dest.lon : dest.lng;
     } else addr = dest;
     if (coords && typeof coords === 'object') {
@@ -10728,7 +10812,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }
     lat = lat != null && isFinite(+lat) ? +lat : null;
     lon = lon != null && isFinite(+lon) ? +lon : null;
-    return { address: normalizeManhattan6thAve(String(addr || '').trim()), lat: lat, lon: lon }; // FHA-275: nav links use Avenue of the Americas in Manhattan
+    return { address: normalizeManhattan6thAve(expandCommandAddress(String(addr || '').trim())), lat: lat, lon: lon }; // FHA-275: nav links use Avenue of the Americas in Manhattan
   }
   // r180v: Highway Unit 1 Google Maps links open Zee's pin (NYPD Highway Patrol Unit 1, Bronx, NY 10462; his short link
   // https://maps.app.goo.gl/U6CdYdz7UoB5hLxM7 resolves to this place). Only the Google link changes; addresses shown stay as they are.
@@ -10786,12 +10870,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   // origins [here, command] x destinations [destination, command]. Without a location, the command leg still works.
   function computeEta2(o) {
     var P = (o && o.Promise) || Promise, cmd = o.command && String(o.command.address || '').trim() ? o.command : null;
+    if (cmd && expandCommandAddress(cmd.address) !== cmd.address) cmd = Object.assign({}, cmd, { address: expandCommandAddress(cmd.address) });
     if (!o.destination || !String(o.destination).trim()) return P.resolve(etaFail('noaddr'));
     if (!o.key) return P.resolve(etaFail('nokey'));
     if (o.online === false) return P.resolve(etaFail('offline'));
-    var now = o.now || new Date(), pos = null, posErr = null, fromHome = false, g, dest = String(o.destination).trim();
+    var now = o.now || new Date(), pos = null, posErr = null, fromHome = false, g, dest = expandCommandAddress(String(o.destination).trim());
     return o.getPosition().then(function (p) { pos = p; }, function (e) { posErr = etaFail(e && e.code === 1 ? 'denied' : e && e.code === 3 ? 'timeout' : 'unavailable'); })
-      .then(function () { if (!pos && o.home && String(o.home).trim()) { pos = String(o.home).trim(); fromHome = true; } if (!pos && !cmd) throw { eta: posErr }; return o.loadMaps(); })
+      .then(function () { if (!pos && o.home && String(o.home).trim()) { pos = expandCommandAddress(String(o.home).trim()); fromHome = true; } if (!pos && !cmd) throw { eta: posErr }; return o.loadMaps(); })
       .then(function (gg) { g = gg; if (!g || !g.maps || !g.maps.DistanceMatrixService) throw { eta: etaFail('load') }; return run(now); }, function (e) { throw e && e.eta ? e : { eta: etaFail('load') }; })
       .then(function (m) {
         var r = { ok: true, note: 'Driving now, with current traffic.' }, arr = function (sec) { return fmtDur(sec) + ' · arrive ' + fmtClock(new Date(now.getTime() + sec * 1000)); };
@@ -10851,7 +10936,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     function matrix(when) {
       return new P(function (res, rej) {
         try {
-          new g.maps.DistanceMatrixService().getDistanceMatrix({ origins: [pos], destinations: [String(o.destination)], travelMode: 'DRIVING', unitSystem: 1, drivingOptions: { departureTime: when, trafficModel: 'bestguess' } }, function (resp, status) {
+          new g.maps.DistanceMatrixService().getDistanceMatrix({ origins: [pos], destinations: [expandCommandAddress(String(o.destination))], travelMode: 'DRIVING', unitSystem: 1, drivingOptions: { departureTime: when, trafficModel: 'bestguess' } }, function (resp, status) {
             if (status !== 'OK') return rej({ eta: etaFail(ETA_MSG[status] ? status : 'api', status) });
             var el = resp && resp.rows && resp.rows[0] && resp.rows[0].elements && resp.rows[0].elements[0];
             if (!el || el.status !== 'OK') return rej({ eta: etaFail(el && ETA_MSG[el.status] ? el.status : 'api', el && el.status) });
@@ -12687,7 +12772,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
     flipKey: flipKey, validFlip: validFlip, isPayWeek: isPayWeek, flipTourIsDays: flipTourIsDays, flipStart: flipStart,
     nextDayOff: nextDayOff, chartDayBlock: chartDayBlock, nextWorkday: nextWorkday, countRDOs: countRDOs, isTourChange: isTourChange, countTourChanges: countTourChanges, isPayday: isPayday, federalHolidayName: federalHolidayName, isScheduledPayday: isScheduledPayday, otRuleDay: otRuleDay, otSameDay: otSameDay, otRuleApplies: otRuleApplies, otAnchorISO: otAnchorISO, otOnDay: otOnDay, tourCountsISO: tourCountsISO, repairLinkedOT: repairLinkedOT, nextPayday: nextPayday,
     periodsForPayday: periodsForPayday, regularPaydayFor: regularPaydayFor, overtimePaydayFor: overtimePaydayFor, regularPeriodFor: regularPeriodFor, overtimePeriodFor: overtimePeriodFor, payPeriodsInYear: payPeriodsInYear, otExpectedPayday: otExpectedPayday, hoursBetween: hoursBetween, entryHours: entryHours,
-    normalizeManhattan6thAve: normalizeManhattan6thAve, intersectionLookup: intersectionLookup, ixParse: ixParse, ixStreetLabels: ixStreetLabels, ixMeet: ixMeet, otPay: otPay, regularDaysWorked: regularDaysWorked, parseHM: parseHM, fmtHM: fmtHM, formatTourInput: formatTourInput, tourLenError: tourLenError, tourEnd: tourEnd, formatTimeInput: formatTimeInput, normTime: normTime, countsNextDay: countsNextDay, otDay: otDay, attrDay: attrDay, tourEndInfo: tourEndInfo, fmtMDY: fmtMDY, defaultTourWindow: defaultTourWindow, tourSpanMinutes: tourSpanMinutes, suggestEndDate: suggestEndDate, workedVsScheduled: workedVsScheduled, cleanTourEntry: cleanTourEntry, rdoEntryVS: rdoEntryVS, tourEntries: tourEntries, isAssignmentEntry: isAssignmentEntry, cleanAssignmentEntry: cleanAssignmentEntry, assignmentEntries: assignmentEntries, mergeTourEntries: mergeTourEntries, writeAssignmentEntries: writeAssignmentEntries, assignmentTimeText: assignmentTimeText, assignmentReportText: assignmentReportText, assignmentReminderText: assignmentReminderText, paidDetailBrief: paidDetailBrief, dayAssignments: dayAssignments, assignmentEventWindow: assignmentEventWindow, dayTour: dayTour, tourDisplay: tourDisplay, schedTour: schedTour, assignmentType: assignmentType, cleanAssignment: cleanAssignment, validateAssignment: validateAssignment, assignmentLabel: assignmentLabel, assignmentSuggestions: assignmentSuggestions, applySite: applySite, CLOUD_PRIVATE: CLOUD_PRIVATE, normUsername: normUsername, usernameIsReserved: usernameIsReserved, usernameError: usernameError, passwordError: passwordError, usernameEmail: usernameEmail, stableStr: stableStr, hashStr: hashStr, stripPrivate: stripPrivate, planPrivateProfile: planPrivateProfile, planPrivateAll: planPrivateAll, privPayload: privPayload, privSig: privSig, PRIV_FIELDS: PRIV_FIELDS, syncRecords: syncRecords, applyRecord: applyRecord, syncPlan: syncPlan, markPushed: markPushed, mergeRemote: mergeRemote, seedMeta: seedMeta, restampDirty: restampDirty, hasLocalData: hasLocalData, recId: recId, SLIP: SLIP, detectPaper: detectPaper, homography: homography, applyH: applyH, warpPerspective: warpPerspective, warpSize: warpSize, paperAspect: paperAspect, enhanceScan: enhanceScan, slipPdf: slipPdf, slipPdfJpeg: slipPdfJpeg, jpegSize: jpegSize, bytesToB64: bytesToB64, b64ToBytes: b64ToBytes, slipKind: slipKind, cleanSlipMeta: cleanSlipMeta, fmtBytes: fmtBytes, fullCorners: fullCorners, orderCorners: orderCorners, convexHull: convexHull, sameAddr: sameAddr, normAddr: normAddr, selectedCourts: selectedCourts, siteByName: siteByName, migrateAssignments: migrateAssignments, trainingLocations: trainingLocations, courtList: courtList, applyCourt: applyCourt, previousCourts: previousCourts, assignmentLocation: assignmentLocation, assignmentNavAddress: assignmentNavAddress, upcomingItems: upcomingItems, commandById: commandById, isPduCommand: isPduCommand, isFtuCommand: isFtuCommand, searchCommands: searchCommands, midtownAliasId: midtownAliasId, phoneDigits: phoneDigits, fmtPhone: fmtPhone, telHref: telHref, cleanDirMine: cleanDirMine, cleanDirPhone: cleanDirPhone, cleanDirCustom: cleanDirCustom, emptyDirMine: emptyDirMine, dirKindMatch: dirKindMatch, searchDirectory: searchDirectory, dirUnitCanon: dirUnitCanon, dirUnitCompact: dirUnitCompact, dirUnitAbbrevTable: dirUnitAbbrevTable, dirUnitInitialism: dirUnitInitialism, dirUnitExpandAbbrev: dirUnitExpandAbbrev, dirUnitAliases: dirUnitAliases, dirUnitExtraAliases: dirUnitExtraAliases, dirUnitSearchRecord: dirUnitSearchRecord, isDirPersonLine: isDirPersonLine, extractDirUnitLabel: extractDirUnitLabel, groupDirTextLines: groupDirTextLines, buildVerifiedDirectoryIndex: buildVerifiedDirectoryIndex, searchVerifiedDirectory: searchVerifiedDirectory, cleanCommand: cleanCommand, commandNeedsAddress: commandNeedsAddress, commandShort: commandShort, geoSuggest: geoSuggest, fmtGeoSearch: fmtGeoSearch, fmtPhoton: fmtPhoton, fmtGoogle: fmtGoogle, localAddrMatches: localAddrMatches, mergeSuggestions: mergeSuggestions, geoUrl: geoUrl, titleCase: titleCase, commandError: commandError, routeUrl: routeUrl, routeUrls: routeUrls, navPoint: navPoint, computeEta2: computeEta2, siteForAddress: siteForAddress, addressSuggestions: addressSuggestions, navUrls: navUrls, buildBackup: buildBackup, computeEta: computeEta, fmtClock: fmtClock, fmtDur: fmtDur, ETA_MSG: ETA_MSG, upcomingAssignments: upcomingAssignments, extra15Rule: extra15Rule, extra15On: extra15On, extra15Key: extra15Key, extra15Range: extra15Range, extra15RuleRange: extra15RuleRange, validateExtra15: validateExtra15, pduKey: pduKey, pduTeam: pduTeam, pduColor: pduColor, pduShift: pduShift, pduTeamsOn: pduTeamsOn, pduCycleDay: pduCycleDay, periodHours: periodHours, leaveLineLabel: leaveLineLabel, regularPeriodExcusals: regularPeriodExcusals, formatRegularPeriodExcusalLine: formatRegularPeriodExcusalLine, calendarQuarter: calendarQuarter, quarterRange: quarterRange, shiftQuarter: shiftQuarter, otHoursSplitFromResult: otHoursSplitFromResult, otHoursSplit: otHoursSplit, setDayForDay: setDayForDay, clearDayForDay: clearDayForDay, syncExtraOT: syncExtraOT, rdoOtSpan: rdoOtSpan, dayEntryOption: dayEntryOption, dayEntryOptions: dayEntryOptions, defaultDayEntry: defaultDayEntry, dayEntryOf: dayEntryOf, hasPaidDetail: hasPaidDetail, isISODate: isISODate, serviceLength: serviceLength, serviceInfo: serviceInfo, longevityBracket: longevityBracket, payRow: payRow, payPlacement: payPlacement, payNextChange: payNextChange, payInfo: payInfo, payStepLabel: payStepLabel, tourIsNight: tourIsNight, getTourNightMinutes: getTourNightMinutes, tourQualifiesForNightOt: tourQualifiesForNightOt, otEntryPay: otEntryPay, otPayList: otPayList, otCompOptions: otCompOptions, parsePaidDetail: parsePaidDetail, stripBoroSuffix: stripBoroSuffix, splitPaidAddress: splitPaidAddress, joinPaidAddress: joinPaidAddress, mergePaidVendors: mergePaidVendors, rememberPaidVendor: rememberPaidVendor, paidVendorKey: paidVendorKey, textMatchKey: textMatchKey, titleCaseName: titleCaseName, canonicalLabel: canonicalLabel, previousDetailNames: previousDetailNames, previousDetailLocations: previousDetailLocations, vendorNameList: vendorNameList, unifyDuplicateLabels: unifyDuplicateLabels, parseIntersection: parseIntersection, isIntersectionQuery: isIntersectionQuery, normalizeIntersectionQuery: normalizeIntersectionQuery, parsePaidAmount: parsePaidAmount, paidDetailAmount: paidDetailAmount, paidDetailTaxDate: paidDetailTaxDate, daysBetweenISO: daysBetweenISO, paidDetailTiming: paidDetailTiming, paidDetailTimingCaptions: paidDetailTimingCaptions, paidVendorNames: paidVendorNames, cleanVendorGroups: cleanVendorGroups, vendorReportName: vendorReportName, addVendorToGroup: addVendorToGroup, removeVendorFromGroup: removeVendorFromGroup, renameVendorGroup: renameVendorGroup, ungroupVendor: ungroupVendor, suggestVendorGroups: suggestVendorGroups, paidDetailTaxReport: paidDetailTaxReport, buildPaidDetailXlsx: buildPaidDetailXlsx, buildPaidDetailCsv: buildPaidDetailCsv, parseXlsx: parseXlsx, paidDetailRate: paidDetailRate, paidDetailMinutes: paidDetailMinutes, paidDetailPay: paidDetailPay, paidDetailTotals: paidDetailTotals, paidDetailWindow: paidDetailWindow, paidDetailConflict: paidDetailConflict, paidDetailNotes: paidDetailNotes, paidDetailDay: paidDetailDay, paidDetailDuration: paidDetailDuration, roundPaidMin: roundPaidMin, cleanPaidDetail: cleanPaidDetail, pdBoroName: pdBoroName, addMonthsISO: addMonthsISO, addYearsISO: addYearsISO, retirementDateOf: retirementDateOf, retirementRemain: retirementRemain, retirementCountdown: retirementCountdown, endCompare: endCompare, parseTourCross: parseTourCross, inferTourOT: inferTourOT, syncEndOT: syncEndOT, syncWorkedOT: syncWorkedOT, syncEntryOT: syncEntryOT, parseBalanceLastTwo: parseBalanceLastTwo, fmtBalanceLastTwo: fmtBalanceLastTwo, leaveBalances: leaveBalances, leaveAsOf: leaveAsOf, vacBankOf: vacBankOf, vacDaysOf: vacDaysOf, vacationDaysUsed: vacationDaysUsed, annualVacationGrant: annualVacationGrant, chartDaysUsed: chartDaysUsed, fmtBankMin: fmtBankMin, fmtBankFull: fmtBankFull, leaveBankNegatives: leaveBankNegatives, parseBalanceHM: parseBalanceHM, bankDayMinutes: bankDayMinutes, fmtDayEquiv: fmtDayEquiv, fmtChart: fmtChart, chartTimeFromTour: chartTimeFromTour, isDetectiveRank: isDetectiveRank, isSergeantRank: isSergeantRank, isLieutenantRank: isLieutenantRank, isPoliceOfficerRank: isPoliceOfficerRank, chartKind: chartKind, rankStartDate: rankStartDate, yearsInRankAtLeast: yearsInRankAtLeast, chartTimeEligibility: chartTimeEligibility, chartTimeForDay: chartTimeForDay, chartTimeRange: chartTimeRange, shortLeaveEntries: shortLeaveEntries, dayHasEntries: dayHasEntries, isFullDayExcusal: isFullDayExcusal, leaveRangeIsos: leaveRangeIsos, leaveRangeConflicts: leaveRangeConflicts, applyLeaveRange: applyLeaveRange, vacationRangeIsos: vacationRangeIsos, vacationRangeConflicts: vacationRangeConflicts, applyVacationRange: applyVacationRange, deleteDay: deleteDay, dayOnlyPaidDetail: dayOnlyPaidDetail, assignmentMark: assignmentMark, cleanMarker: cleanMarker, cleanMarkerColor: cleanMarkerColor, markerInk: markerInk,
+    normalizeManhattan6thAve: normalizeManhattan6thAve, intersectionLookup: intersectionLookup, ixParse: ixParse, ixStreetLabels: ixStreetLabels, ixMeet: ixMeet, otPay: otPay, regularDaysWorked: regularDaysWorked, parseHM: parseHM, fmtHM: fmtHM, formatTourInput: formatTourInput, tourLenError: tourLenError, tourEnd: tourEnd, formatTimeInput: formatTimeInput, normTime: normTime, countsNextDay: countsNextDay, otDay: otDay, attrDay: attrDay, tourEndInfo: tourEndInfo, fmtMDY: fmtMDY, defaultTourWindow: defaultTourWindow, tourSpanMinutes: tourSpanMinutes, suggestEndDate: suggestEndDate, workedVsScheduled: workedVsScheduled, cleanTourEntry: cleanTourEntry, rdoEntryVS: rdoEntryVS, tourEntries: tourEntries, isAssignmentEntry: isAssignmentEntry, cleanAssignmentEntry: cleanAssignmentEntry, assignmentEntries: assignmentEntries, mergeTourEntries: mergeTourEntries, writeAssignmentEntries: writeAssignmentEntries, assignmentTimeText: assignmentTimeText, assignmentReportText: assignmentReportText, assignmentReminderText: assignmentReminderText, paidDetailBrief: paidDetailBrief, dayAssignments: dayAssignments, assignmentEventWindow: assignmentEventWindow, dayTour: dayTour, tourDisplay: tourDisplay, schedTour: schedTour, assignmentType: assignmentType, cleanAssignment: cleanAssignment, validateAssignment: validateAssignment, assignmentLabel: assignmentLabel, assignmentSuggestions: assignmentSuggestions, applySite: applySite, CLOUD_PRIVATE: CLOUD_PRIVATE, normUsername: normUsername, usernameIsReserved: usernameIsReserved, usernameError: usernameError, passwordError: passwordError, usernameEmail: usernameEmail, stableStr: stableStr, hashStr: hashStr, stripPrivate: stripPrivate, planPrivateProfile: planPrivateProfile, planPrivateAll: planPrivateAll, privPayload: privPayload, privSig: privSig, PRIV_FIELDS: PRIV_FIELDS, syncRecords: syncRecords, applyRecord: applyRecord, syncPlan: syncPlan, markPushed: markPushed, mergeRemote: mergeRemote, seedMeta: seedMeta, restampDirty: restampDirty, hasLocalData: hasLocalData, recId: recId, SLIP: SLIP, detectPaper: detectPaper, homography: homography, applyH: applyH, warpPerspective: warpPerspective, warpSize: warpSize, paperAspect: paperAspect, enhanceScan: enhanceScan, slipPdf: slipPdf, slipPdfJpeg: slipPdfJpeg, jpegSize: jpegSize, bytesToB64: bytesToB64, b64ToBytes: b64ToBytes, slipKind: slipKind, cleanSlipMeta: cleanSlipMeta, fmtBytes: fmtBytes, fullCorners: fullCorners, orderCorners: orderCorners, convexHull: convexHull, sameAddr: sameAddr, normAddr: normAddr, selectedCourts: selectedCourts, siteByName: siteByName, migrateAssignments: migrateAssignments, trainingLocations: trainingLocations, courtList: courtList, applyCourt: applyCourt, previousCourts: previousCourts, assignmentLocation: assignmentLocation, assignmentNavAddress: assignmentNavAddress, upcomingItems: upcomingItems, commandById: commandById, isPduCommand: isPduCommand, isFtuCommand: isFtuCommand, searchCommands: searchCommands, midtownAliasId: midtownAliasId, phoneDigits: phoneDigits, fmtPhone: fmtPhone, telHref: telHref, cleanDirMine: cleanDirMine, cleanDirPhone: cleanDirPhone, cleanDirCustom: cleanDirCustom, emptyDirMine: emptyDirMine, dirKindMatch: dirKindMatch, searchDirectory: searchDirectory, dirUnitCanon: dirUnitCanon, dirUnitCompact: dirUnitCompact, dirUnitAbbrevTable: dirUnitAbbrevTable, dirUnitInitialism: dirUnitInitialism, dirUnitExpandAbbrev: dirUnitExpandAbbrev, dirUnitAliases: dirUnitAliases, dirUnitExtraAliases: dirUnitExtraAliases, dirUnitSearchRecord: dirUnitSearchRecord, isDirPersonLine: isDirPersonLine, extractDirUnitLabel: extractDirUnitLabel, groupDirTextLines: groupDirTextLines, buildVerifiedDirectoryIndex: buildVerifiedDirectoryIndex, searchVerifiedDirectory: searchVerifiedDirectory, addressShortcuts: addressShortcuts, expandCommandAddress: expandCommandAddress, normalizeSavedCommandAddresses: normalizeSavedCommandAddresses, cleanCommand: cleanCommand, commandNeedsAddress: commandNeedsAddress, commandShort: commandShort, geoSuggest: geoSuggest, fmtGeoSearch: fmtGeoSearch, fmtPhoton: fmtPhoton, fmtGoogle: fmtGoogle, localAddrMatches: localAddrMatches, mergeSuggestions: mergeSuggestions, geoUrl: geoUrl, titleCase: titleCase, commandError: commandError, routeUrl: routeUrl, routeUrls: routeUrls, navPoint: navPoint, computeEta2: computeEta2, siteForAddress: siteForAddress, addressSuggestions: addressSuggestions, navUrls: navUrls, buildBackup: buildBackup, computeEta: computeEta, fmtClock: fmtClock, fmtDur: fmtDur, ETA_MSG: ETA_MSG, upcomingAssignments: upcomingAssignments, extra15Rule: extra15Rule, extra15On: extra15On, extra15Key: extra15Key, extra15Range: extra15Range, extra15RuleRange: extra15RuleRange, validateExtra15: validateExtra15, pduKey: pduKey, pduTeam: pduTeam, pduColor: pduColor, pduShift: pduShift, pduTeamsOn: pduTeamsOn, pduCycleDay: pduCycleDay, periodHours: periodHours, leaveLineLabel: leaveLineLabel, regularPeriodExcusals: regularPeriodExcusals, formatRegularPeriodExcusalLine: formatRegularPeriodExcusalLine, calendarQuarter: calendarQuarter, quarterRange: quarterRange, shiftQuarter: shiftQuarter, otHoursSplitFromResult: otHoursSplitFromResult, otHoursSplit: otHoursSplit, setDayForDay: setDayForDay, clearDayForDay: clearDayForDay, syncExtraOT: syncExtraOT, rdoOtSpan: rdoOtSpan, dayEntryOption: dayEntryOption, dayEntryOptions: dayEntryOptions, defaultDayEntry: defaultDayEntry, dayEntryOf: dayEntryOf, hasPaidDetail: hasPaidDetail, isISODate: isISODate, serviceLength: serviceLength, serviceInfo: serviceInfo, longevityBracket: longevityBracket, payRow: payRow, payPlacement: payPlacement, payNextChange: payNextChange, payInfo: payInfo, payStepLabel: payStepLabel, tourIsNight: tourIsNight, getTourNightMinutes: getTourNightMinutes, tourQualifiesForNightOt: tourQualifiesForNightOt, otEntryPay: otEntryPay, otPayList: otPayList, otCompOptions: otCompOptions, parsePaidDetail: parsePaidDetail, stripBoroSuffix: stripBoroSuffix, splitPaidAddress: splitPaidAddress, joinPaidAddress: joinPaidAddress, mergePaidVendors: mergePaidVendors, rememberPaidVendor: rememberPaidVendor, paidVendorKey: paidVendorKey, textMatchKey: textMatchKey, titleCaseName: titleCaseName, canonicalLabel: canonicalLabel, previousDetailNames: previousDetailNames, previousDetailLocations: previousDetailLocations, vendorNameList: vendorNameList, unifyDuplicateLabels: unifyDuplicateLabels, parseIntersection: parseIntersection, isIntersectionQuery: isIntersectionQuery, normalizeIntersectionQuery: normalizeIntersectionQuery, parsePaidAmount: parsePaidAmount, paidDetailAmount: paidDetailAmount, paidDetailTaxDate: paidDetailTaxDate, daysBetweenISO: daysBetweenISO, paidDetailTiming: paidDetailTiming, paidDetailTimingCaptions: paidDetailTimingCaptions, paidVendorNames: paidVendorNames, cleanVendorGroups: cleanVendorGroups, vendorReportName: vendorReportName, addVendorToGroup: addVendorToGroup, removeVendorFromGroup: removeVendorFromGroup, renameVendorGroup: renameVendorGroup, ungroupVendor: ungroupVendor, suggestVendorGroups: suggestVendorGroups, paidDetailTaxReport: paidDetailTaxReport, buildPaidDetailXlsx: buildPaidDetailXlsx, buildPaidDetailCsv: buildPaidDetailCsv, parseXlsx: parseXlsx, paidDetailRate: paidDetailRate, paidDetailMinutes: paidDetailMinutes, paidDetailPay: paidDetailPay, paidDetailTotals: paidDetailTotals, paidDetailWindow: paidDetailWindow, paidDetailConflict: paidDetailConflict, paidDetailNotes: paidDetailNotes, paidDetailDay: paidDetailDay, paidDetailDuration: paidDetailDuration, roundPaidMin: roundPaidMin, cleanPaidDetail: cleanPaidDetail, pdBoroName: pdBoroName, addMonthsISO: addMonthsISO, addYearsISO: addYearsISO, retirementDateOf: retirementDateOf, retirementRemain: retirementRemain, retirementCountdown: retirementCountdown, endCompare: endCompare, parseTourCross: parseTourCross, inferTourOT: inferTourOT, syncEndOT: syncEndOT, syncWorkedOT: syncWorkedOT, syncEntryOT: syncEntryOT, parseBalanceLastTwo: parseBalanceLastTwo, fmtBalanceLastTwo: fmtBalanceLastTwo, leaveBalances: leaveBalances, leaveAsOf: leaveAsOf, vacBankOf: vacBankOf, vacDaysOf: vacDaysOf, vacationDaysUsed: vacationDaysUsed, annualVacationGrant: annualVacationGrant, chartDaysUsed: chartDaysUsed, fmtBankMin: fmtBankMin, fmtBankFull: fmtBankFull, leaveBankNegatives: leaveBankNegatives, parseBalanceHM: parseBalanceHM, bankDayMinutes: bankDayMinutes, fmtDayEquiv: fmtDayEquiv, fmtChart: fmtChart, chartTimeFromTour: chartTimeFromTour, isDetectiveRank: isDetectiveRank, isSergeantRank: isSergeantRank, isLieutenantRank: isLieutenantRank, isPoliceOfficerRank: isPoliceOfficerRank, chartKind: chartKind, rankStartDate: rankStartDate, yearsInRankAtLeast: yearsInRankAtLeast, chartTimeEligibility: chartTimeEligibility, chartTimeForDay: chartTimeForDay, chartTimeRange: chartTimeRange, shortLeaveEntries: shortLeaveEntries, dayHasEntries: dayHasEntries, isFullDayExcusal: isFullDayExcusal, leaveRangeIsos: leaveRangeIsos, leaveRangeConflicts: leaveRangeConflicts, applyLeaveRange: applyLeaveRange, vacationRangeIsos: vacationRangeIsos, vacationRangeConflicts: vacationRangeConflicts, applyVacationRange: applyVacationRange, deleteDay: deleteDay, dayOnlyPaidDetail: dayOnlyPaidDetail, assignmentMark: assignmentMark, cleanMarker: cleanMarker, cleanMarkerColor: cleanMarkerColor, markerInk: markerInk,
     steadyKey: steadyKey, parseChart: parseChart, validChartKey: validChartKey, chartInfo: chartInfo, sortCharts: sortCharts, chartAt: chartAt, chartChanges: chartChanges, nextOff: nextOff, nextOn: nextOn, reviewOverrides: reviewOverrides, DOW3: DOW3,
     stripAddrLabels: stripAddrLabels, paidAddressSuggestions: paidAddressSuggestions,
     rankAbbr: rankAbbr, rankLabel: rankLabel, displayName: displayName, formatFullName: formatFullName, normMiddleInitial: normMiddleInitial, migrateProfile: migrateProfile, validateProfile: validateProfile,
@@ -12790,6 +12875,9 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
       overtime: [], leave: {}, tours: {}, extra15: {}, assignments: {}, slips: {}, trash: {} };
   }
   function normalize(d) {
+    return E.normalizeSavedCommandAddresses(normalizeStored(d), false);
+  }
+  function normalizeStored(d) {
     var b = defaultState(); d = d || {};
     var prof = d.profile ? E.migrateProfile(d.profile) : null; if (prof && !(prof.tourLen > 0)) prof.tourLen = 480; if (prof && prof.tourStart == null) prof.tourStart = '';
     if (prof) prof = E.migrateHist(prof, prof.hireDate || earliestEntry(d)); // rank / command / chart / tour history (one record for older profiles)
@@ -12842,8 +12930,8 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
     (Array.isArray(d.overtime) ? d.overtime : []).forEach(function (e) { if (e && E.isISODate(e.date) && (!m || e.date < m)) m = e.date; });
     return m;
   }
-  function load() { try { var r = localStorage.getItem(KEY); if (r) { var raw = JSON.parse(r), n = normalize(raw); if (n.profile && raw.profile && !(Array.isArray(raw.profile.assignHist) && raw.profile.assignHist.length)) localStorage.setItem(KEY, JSON.stringify(n)); return n; } } catch (e) {} return defaultState(); } // one-time history migration is written back on this device (no sync push)
-  function save(quiet) { if (!quiet) S.updatedAt = new Date().toISOString(); try { E.otStamp(S, Date.now()); } catch (e) {} try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Could not save on this device'); } if (typeof PSM !== 'undefined' && PSM) shotPrune(); if (typeof touchPrivateProfile === 'function') touchPrivateProfile(); if (typeof syncWidgetData === 'function') syncWidgetData(); if (typeof scheduleSync === 'function') scheduleSync(); }
+  function load() { try { var r = localStorage.getItem(KEY); if (r) { var raw = JSON.parse(r), n = normalize(raw); var cmdMigrated = E.normalizeSavedCommandAddresses(raw, false) !== raw; if ((n.profile && raw.profile && !(Array.isArray(raw.profile.assignHist) && raw.profile.assignHist.length)) || cmdMigrated) localStorage.setItem(KEY, JSON.stringify(n)); return n; } } catch (e) {} return defaultState(); } // one-time history migration is written back on this device (no sync push)
+  function save(quiet) { E.normalizeSavedCommandAddresses(S, true); if (!quiet) S.updatedAt = new Date().toISOString(); try { E.otStamp(S, Date.now()); } catch (e) {} try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Could not save on this device'); } if (typeof PSM !== 'undefined' && PSM) shotPrune(); if (typeof touchPrivateProfile === 'function') touchPrivateProfile(); if (typeof syncWidgetData === 'function') syncWidgetData(); if (typeof scheduleSync === 'function') scheduleSync(); }
 
   var S = load();
   function showPaidDetailOn() { return !(S && S.settings && S.settings.showPaidDetail === false); }
@@ -12865,7 +12953,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
   var T = E.today(), tp = E.parts(T);
   // (FHA-271 annual vacation accrual runs after startup, once VAC_ACCRUAL_FIRST_YEAR is initialized; see vacAccrualAutoRefresh below)
   // r180: the one place the build number is written (tools/build-site.js appends the cache id on live builds; build-test.sh uses the test cache id); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-test-7f557c07234d'; }
+  function buildTag() { return 'Build r180 · patrol-test-a5ff41441903'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, otCatOpen: false, payOpen: {}, calPeek: null, calPeekPicker: false, calSpan: (function () { try { return localStorage.getItem('patrolSchedule.calSpan') === 'year' ? 'year' : 'month'; } catch (e) { return 'month'; } })(), calViewMenu: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -14047,7 +14135,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
       '<input id="' + px + 'CmdQ" class="cmdq" data-px="' + px + '" autocomplete="off" placeholder="Search: 75, PSA 2, TD 33, 75 detective, SRG, Harbor&hellip;"' + (c ? ' hidden' : '') + '>' +
       '<div class="cmdlist" id="' + px + 'CmdList"></div>' +
       '<div id="' + px + 'CmdOther"' + (c && c.id === 'other' ? '' : ' hidden') + '><div class="field"><label for="' + px + 'CmdName">Command name</label><input id="' + px + 'CmdName" value="' + esc(c && c.id === 'other' ? c.name : '') + '" placeholder="e.g. Strategic Response Group 2"><div class="err" id="' + px + 'CmdName-err"></div></div>' +
-      '<div class="field"><label for="' + px + 'CmdAddr">Command address</label><input id="' + px + 'CmdAddr" class="acIn" data-ac="cmd" autocomplete="off" value="' + esc(c && c.id === 'other' ? c.address : '') + '" placeholder="Street, city, ZIP"></div></div>' +
+      '<div class="field"><label for="' + px + 'CmdAddr">Command address</label><input id="' + px + 'CmdAddr" class="acIn" data-ac="cmd" autocomplete="off" value="' + esc(c && c.id === 'other' ? E.expandCommandAddress(c.address) : '') + '" placeholder="Street, city, ZIP"></div></div>' +
       (px === 'ot' ? '' : '<div class="hint cmdpct" id="' + px + 'CmdPct" role="status" aria-live="polite"></div>') + // r180f: 8c no longer has the precinct / patrol borough line
       '<div class="hint">' + (o.hint || 'Optional. Used to show drive times from your command and "report to command first" estimates, and to suggest overtime travel time.') + '</div></div>';
   }
@@ -14094,7 +14182,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
     var k = E.commandById(c.id);
     if (k && !k.address) { // address not published: the user types it
       return '<div class="cmdcard"><div class="cmdtx"><b>' + esc(abbrCmd(k)) + '</b><span>Address not listed</span></div><button type="button" class="btn sm" data-act="cmdClear" data-px="' + px + '">Change</button></div>' +
-        '<div class="field cmdua"><label for="' + px + 'CmdUAddr">Command address</label><input id="' + px + 'CmdUAddr" class="acIn" data-ac="cmd" value="' + esc(c.address && c.id === k.id ? c.address : '') + '" placeholder="Street, city, ZIP" autocomplete="off"></div>';
+        '<div class="field cmdua"><label for="' + px + 'CmdUAddr">Command address</label><input id="' + px + 'CmdUAddr" class="acIn" data-ac="cmd" value="' + esc(c.address && c.id === k.id ? E.expandCommandAddress(c.address) : '') + '" placeholder="Street, city, ZIP" autocomplete="off"></div>';
     }
     return '<div class="cmdcard"><div class="cmdtx"><b>' + esc(abbrCmd(k || c)) + '</b><span>' + esc(c.address) + '</span></div><button type="button" class="btn sm" data-act="cmdClear" data-px="' + px + '">Change</button></div>';
   }
@@ -14107,10 +14195,64 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
   }
   function readCommand(px) {
     var box = document.getElementById(px + 'Cmd'); if (!box) return undefined; var id = box.dataset.id;
-    if (id === 'other') return { id: 'other', name: document.getElementById(px + 'CmdName').value, address: document.getElementById(px + 'CmdAddr').value };
-    if (id && E.commandNeedsAddress(id)) { var ua = document.getElementById(px + 'CmdUAddr'); return { id: id, address: ua ? ua.value : '' }; }
+    if (id === 'other') return { id: 'other', name: document.getElementById(px + 'CmdName').value, address: E.expandCommandAddress(document.getElementById(px + 'CmdAddr').value) };
+    if (id && E.commandNeedsAddress(id)) { var ua = document.getElementById(px + 'CmdUAddr'); return { id: id, address: ua ? E.expandCommandAddress(ua.value) : '' }; }
     return id ? { id: id } : null;
   }
+  function isCommandAddressInput(el) {
+    if (!el || el.tagName !== 'INPUT' || !el.dataset) return false;
+    var ac = el.dataset.ac;
+    if (ac && ['cmd', 'home', 'asg', 'pd', 'map', 'nearest'].indexOf(ac) >= 0) return true;
+    if (['asgTrLoc', 'asgPlace', 'dirCustAddr', 'pdAddr', 'pdAddr2', 'asgAddr', 'fuelOriginAddr'].indexOf(el.id) >= 0) return true;
+    return !!(el.dataset.bk && /(^|[.])location$/.test(el.dataset.bk));
+  }
+  function commitCommandAddress(el) {
+    if (!isCommandAddressInput(el)) return false;
+    var v = E.addressShortcuts.expand(el.value);
+    if (v === el.value) return false;
+    el.value = v;
+    if (el.id === 'pdAddr') {
+      var pd2 = document.getElementById('pdAddr2');
+      if (pd2 && pd2.value.trim()) pd2.value = 'New York, NY 10038';
+    }
+    if (el.dataset.ac === 'map') ui.mapQ = v;
+    if (el.id === 'asgAddr' && typeof refreshNav === 'function') refreshNav();
+    if ((el.id === 'pdAddr' || el.id === 'pdAddr2') && typeof refreshPdNav === 'function') refreshPdNav();
+    if (typeof acClose === 'function') {
+      if (el.dataset.ac === 'map' || el.id === 'fuelOriginAddr') acClose(el);
+      else { AC.seq++; acClose(el); }
+    }
+    return true;
+  }
+  ['blur', 'change'].forEach(function (type) {
+    document.addEventListener(type, function (ev) { commitCommandAddress(ev.target); }, true);
+  });
+  document.addEventListener('keydown', function (ev) {
+    var el = ev.target;
+    if (ev.key !== 'Enter' || ev.isComposing || !isCommandAddressInput(el)) return;
+    if (E.addressShortcuts.expand(el.value) === el.value) return;
+    commitCommandAddress(el);
+    if (el.dataset.ac === 'map') { ui.mapQ = el.value; return; }
+    if (el.id === 'fuelOriginAddr') return;
+    ev.preventDefault(); ev.stopPropagation();
+    if (el.dataset.ac === 'cmd') {
+      var px = el.id.replace(/Cmd(UAddr|Addr)$/, '');
+      cmdChanged(px);
+      if (px === 'he') histDiffLine();
+    } else {
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+  }, true);
+  ['click', 'submit'].forEach(function (type) {
+    document.addEventListener(type, function (ev) {
+      var t = ev.target;
+      if (type === 'click' && !(t && t.closest && t.closest('button,[data-act]'))) return;
+      if (type === 'click' && t.closest('.acopt')) return;
+      Array.prototype.forEach.call(document.querySelectorAll('input'), function (el) {
+        if (isCommandAddressInput(el)) commitCommandAddress(el);
+      });
+    }, true);
+  });
   // A command was picked / cleared / its address typed: find its precinct (if needed) and refresh the precinct line and travel suggestion.
   function cmdChanged(px) {
     var c = E.cleanCommand(readCommand(px)), iso = px === 'ot' ? otTravDay() : px === 'he' ? ((document.getElementById('heEff') || {}).value || '') : '';
@@ -18802,14 +18944,14 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
   }
   function geocodeMapQuery(text) {
     // r180j: "44th Street and 7th Avenue" -> the point where the two streets meet (GeoSearch has no intersections)
-    text = E.normalizeManhattan6thAve(text); // FHA-275
+    text = E.normalizeManhattan6thAve(E.addressShortcuts.expand(text)); // FHA-275
     return E.intersectionLookup(text, { fetch: function (u, o) { return fetch(u, o); } }).then(function (hits) {
       if (hits && hits.length) return { lat: hits[0].lat, lon: hits[0].lon, label: hits[0].value };
       return geocodeNycAddress(text);
     });
   }
   function geocodeNycAddress(text) {
-    var url = 'https://geosearch.planninglabs.nyc/v2/search?size=1&text=' + encodeURIComponent(E.normalizeManhattan6thAve(text)); // FHA-275
+    var url = 'https://geosearch.planninglabs.nyc/v2/search?size=1&text=' + encodeURIComponent(E.normalizeManhattan6thAve(E.addressShortcuts.expand(text))); // FHA-275
     return fetch(url).then(function (r) { return r.json(); }).then(function (j) {
       var f = j && j.features && j.features[0], coords = f && f.geometry && f.geometry.coordinates;
       if (!coords) return null;
@@ -18830,7 +18972,8 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
   }
   function submitMapSearch() {
     if (!dirMap) return;
-    var q = String(ui.mapQ || '').trim();
+    var q = E.addressShortcuts.expand(String(ui.mapQ || '').trim());
+    ui.mapQ = q;
     if (!q) { clearMapCover(); setPctFocus(null); return; }
     if (parsePctQuery(q)) { dirMapSearch(); return; }
     var hh = highwayMapHits(q);
@@ -19148,7 +19291,8 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
   }
   function useFuelAddress() {
     var inp = document.getElementById('fuelOriginAddr');
-    var text = inp && String(inp.value || '').trim();
+    var text = inp && E.addressShortcuts.expand(String(inp.value || '').trim());
+    if (inp) commitCommandAddress(inp);
     var st = document.getElementById('fuelGeoStatus');
     if (!text) { toast('Enter an address'); return; }
     if (st) st.textContent = 'Looking up that address…';
@@ -21782,7 +21926,9 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
     var form = document.getElementById('pdForm');
     if (!form) return {};
     var g = function (id) { var e = document.getElementById(id); return e ? String(e.value || '').trim() : ''; }, dm = E.parseHM(g('pdDur'));
-    var a1 = g('pdAddr'), a2 = g('pdAddr2'), sp = E.splitPaidAddress('', a1, a2);
+    var a1 = E.addressShortcuts.expand(g('pdAddr')), a2 = E.addressShortcuts.expand(g('pdAddr2'));
+    if (a1 !== g('pdAddr') && a2) a2 = 'New York, NY 10038';
+    var sp = E.splitPaidAddress('', a1, a2);
     var paidBtn = document.getElementById('pdPaidBtn'), paidDateEl = document.getElementById('pdPaidDate'), checkDateEl = document.getElementById('pdCheckDate');
     return { id: g('pdId'), date: dateIso('pdStartDate') || form.dataset.iso || '', endDate: dateIso('pdEndDate') || '', start: g('pdStart'), end: g('pdEnd'), durationMin: dm || 0, vendor: E.canonicalLabel(g('pdVendor'), E.vendorNameList(S.assignments, (S.settings && S.settings.pdVendors) || [])), address: sp.address, address1: sp.address1, address2: sp.address2, paid: g('pdPaidFlag') === '1' || !!(paidBtn && paidBtn.classList.contains('on')), paidDate: (paidDateEl && paidDateEl.dataset.iso) || '', checkDate: (checkDateEl && checkDateEl.dataset.iso) || '', amount: g('pdAmount') };
   }
@@ -23058,7 +23204,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
     if (S.profile || hasProf) {
       if (!S.profile) S.profile = {};
       S.profile.taxNumber = v.taxNumber || ''; S.profile.refNumber = v.refNumber || '';
-      S.profile.shieldNumber = v.shieldNumber || ''; S.profile.homeAddress = v.homeAddress || '';
+      S.profile.shieldNumber = v.shieldNumber || ''; S.profile.homeAddress = E.addressShortcuts.expand(v.homeAddress || '');
     }
     S.settings = S.settings || {};
     if (v.leaveBalances) S.settings.leaveBalances = v.leaveBalances; else delete S.settings.leaveBalances;
@@ -24964,8 +25110,9 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
   }
   function navDest(input) {
     if (!input) return null;
-    if (typeof input === 'string') return { address: String(input).trim() };
-    var o = { address: String(input.address || input.addr || input.label || '').trim(), lat: input.lat, lon: input.lon != null ? input.lon : input.lng };
+    if (typeof input === 'string') return { address: E.addressShortcuts.expand(String(input).trim()) };
+    var navAddress = E.addressShortcuts.expand(String(input.address || input.addr || input.label || '').trim());
+    var o = { address: navAddress, lat: input.lat, lon: input.lon != null ? input.lon : input.lng };
     if ((o.lat == null || o.lon == null) && input.id && typeof commandLL === 'function') {
       var ll = commandLL(input);
       if (ll) { o.lat = ll[0]; o.lon = ll[1]; }
@@ -29481,7 +29628,8 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
     if (t === 't') return '<div class="field"><label>' + esc(f[1]) + '</label><textarea data-bk="' + p + '" rows="2" placeholder="Prints across the lines on the slip">' + esc(v) + '</textarea></div>';
     if (t === 'sq') { var on = !!(src && src.useMyCmd); return '<div class="field bksq"><div class="sqlbl"><label>' + esc(f[1]) + '</label><label class="use"><input type="checkbox" data-bkuse="' + path + 'useMyCmd"' + (on ? ' checked' : '') + '> Use my command</label></div><input type="text" data-bk="' + p + '" placeholder="' + esc(ph) + '" value="' + esc(v) + '" autocomplete="off"></div>'; }
     if (t === 'd') return '<div class="field"><label>' + esc(f[1]) + '</label><input type="date" class="bkdate" data-bk="' + p + '" value="' + esc(/^\d{4}-\d{2}-\d{2}$/.test(v) ? v : '') + '"></div>';
-    return '<div class="field"><label>' + esc(f[1]) + '</label><input type="text" data-bk="' + p + '" placeholder="' + esc(t === 'tm' ? 'HH:MM' : ph) + '" value="' + esc(v) + '" autocomplete="off"></div>';
+    var bkAddressId = k === 'location' && t === 's' ? ' id="bkAddress-' + esc(p.replace(/[^A-Za-z0-9_-]/g, '-')) + '"' : '';
+    return '<div class="field"><label>' + esc(f[1]) + '</label><input type="text"' + bkAddressId + ' data-bk="' + p + '" placeholder="' + esc(t === 'tm' ? 'HH:MM' : ph) + '" value="' + esc(v) + '" autocomplete="off"></div>';
   }
   function bkRows(rows, path, data, top) {
     return rows.map(function (r) { if (r.length === 1) return bkField(r[0], path, data, top); return '<div class="' + (r.length === 3 ? 'g3' : 'g2') + '">' + r.map(function (f) { return bkField(f, path, data, top); }).join('') + '</div>'; }).join('');
@@ -29547,7 +29695,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
   }
   function bkRead(type) {
     var root = document.getElementById('bkEditor'), o = {}; if (!root) return null;
-    root.querySelectorAll('[data-bk]').forEach(function (el) { var v = el.classList.contains('seg') ? (el.dataset.v || '') : String(el.value || ''); if (el.tagName !== 'TEXTAREA') v = v.trim(); if (v !== '') bkSetPath(o, el.dataset.bk, v); });
+    root.querySelectorAll('[data-bk]').forEach(function (el) { var v = el.classList.contains('seg') ? (el.dataset.v || '') : String(el.value || ''); if (el.tagName !== 'TEXTAREA') v = v.trim(); if (isCommandAddressInput(el)) v = E.addressShortcuts.expand(v); if (v !== '') bkSetPath(o, el.dataset.bk, v); });
     root.querySelectorAll('[data-bkuse]').forEach(function (el) { if (el.checked) bkSetPath(o, el.dataset.bkuse, true); });
     var secs = []; root.querySelectorAll('[data-bksec]').forEach(function (el) { if (el.checked) secs.push(el.dataset.bksec); }); if (type !== 'db') o.secs = secs;
     if (type === 'db') { var subs = []; root.querySelectorAll('[data-bkother]').forEach(function (el) { if (el.checked) subs.push(el.dataset.bkother); }); if (o.section === 'other') o.otherSubs = subs; }
@@ -31693,11 +31841,11 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
     var box = document.getElementById('asgBox'), typ = box ? box.dataset.sel : '';
     var addrEl = document.getElementById('asgAddr'), placeId = typ === 'training' ? 'asgTrLoc' : 'asgPlace';
     var placeEl = document.getElementById(placeId), boroEl = document.getElementById('asgBoro');
-    var addr = addrEl ? addrEl.value : '', place = placeEl ? placeEl.value : '', boro = boroEl ? boroEl.value : '';
+    var addr = addrEl ? E.addressShortcuts.expand(addrEl.value) : '', place = placeEl ? (typ === 'training' || typ === 'court' ? E.addressShortcuts.expand(placeEl.value) : placeEl.value) : '', boro = boroEl ? boroEl.value : '';
     if (typ === 'court') boro = (E.selectedCourts(addr, place, boro).boro) || boro;
     if (typ === 'detail') {
       addr = detailAliasAddress(addr); // r182c
-      addr = E.canonicalLabel(addr, E.previousDetailLocations(S.assignments, S.tours));
+      addr = E.addressShortcuts.preserve(addr, E.canonicalLabel(addr, E.previousDetailLocations(S.assignments, S.tours)));
     }
     var det = (document.getElementById('asgDetail') || {}).value || '';
     if (typ === 'detail') det = E.canonicalLabel(det, E.previousDetailNames(S.assignments, S.tours));
@@ -32578,15 +32726,15 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
       var type = (rawType && rawType !== 'working' && rawType !== 'rdo') ? rawType : '';
       var vacKeep = vacBankRead(rawType); // FHA-269
       if (vacKeep && vacKeep.err) return toast(vacKeep.err);
-      var asgSel = document.getElementById('asgBox').dataset.sel, asgDet = document.getElementById('asgDetail').value, asgAddr = document.getElementById('asgAddr').value;
+      var asgSel = document.getElementById('asgBox').dataset.sel, asgDet = document.getElementById('asgDetail').value, asgAddr = E.addressShortcuts.expand(document.getElementById('asgAddr').value);
       if (asgSel === 'detail') {
         asgAddr = detailAliasAddress(asgAddr); // r182c
         asgDet = E.canonicalLabel(asgDet, E.previousDetailNames(S.assignments, S.tours));
-        asgAddr = E.canonicalLabel(asgAddr, E.previousDetailLocations(S.assignments, S.tours));
+        asgAddr = E.addressShortcuts.preserve(asgAddr, E.canonicalLabel(asgAddr, E.previousDetailLocations(S.assignments, S.tours)));
         var _di = document.getElementById('asgDetail'); if (_di) _di.value = asgDet;
         var _ai = document.getElementById('asgAddr'); if (_ai) _ai.value = asgAddr;
       }
-      var asgIn = { pd: document.getElementById('pdForm') ? readPaid() : ((S.assignments[iso] || {}).pd || {}), type: asgSel, detail: asgDet, notes: document.getElementById('asgNotes').value, address: asgAddr, place: document.getElementById(asgSel === 'training' ? 'asgTrLoc' : 'asgPlace').value, boro: (function () { var be = document.getElementById('asgBoro').value; return (asgSel === 'court' && E.selectedCourts(asgAddr, document.getElementById('asgPlace').value, be).boro) || be; })() };
+      var asgIn = { pd: document.getElementById('pdForm') ? readPaid() : ((S.assignments[iso] || {}).pd || {}), type: asgSel, detail: asgDet, notes: document.getElementById('asgNotes').value, address: asgAddr, place: (function () { var v = document.getElementById(asgSel === 'training' ? 'asgTrLoc' : 'asgPlace').value; return asgSel === 'training' || asgSel === 'court' ? E.addressShortcuts.expand(v) : v; })(), boro: (function () { var be = document.getElementById('asgBoro').value; return (asgSel === 'court' && E.selectedCourts(asgAddr, document.getElementById('asgPlace').value, be).boro) || be; })() };
       var dayRt = readAsgReportTimes('asgRepStart', 'asgRepEnd'); // r179: optional Report time / End time (6d)
       if (dayRt.err) return toast(dayRt.err);
       if (asgSel && dayRt.start) asgIn.start = dayRt.start;
@@ -34795,7 +34943,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
       if (ov && !(r > 0)) { if (hiddenProf) stRevealProfile(); document.getElementById('stOvWrap').hidden = false; document.getElementById('stRate').focus(); return fail('Enter your own hourly rate, or untick "Use my own hourly rate"'); }
       if (!(m >= 1)) return fail('Multiplier must be at least 1');
       var keepShield = pedShieldLocked(pf.rank || S.profile.rank) ? (S.profile.shieldNumber || '') : pf.shieldNumber;
-      Object.assign(S.profile, { firstName: pf.firstName, middleInitial: pf.middleInitial, lastName: pf.lastName, name: E.formatFullName(pf), taxNumber: pf.taxNumber, refNumber: pf.refNumber, shieldNumber: keepShield, hireDate: pf.hireDate, promotionDate: pf.promotionDate, retirementDate: pf.retirementDate, homeAddress: (function () { var he = document.getElementById('stHome'); return he ? he.value.trim() : (S.profile.homeAddress || ''); })() }); S.profile.rate = r; S.profile.rateOverride = ov;
+      Object.assign(S.profile, { firstName: pf.firstName, middleInitial: pf.middleInitial, lastName: pf.lastName, name: E.formatFullName(pf), taxNumber: pf.taxNumber, refNumber: pf.refNumber, shieldNumber: keepShield, hireDate: pf.hireDate, promotionDate: pf.promotionDate, retirementDate: pf.retirementDate, homeAddress: (function () { var he = document.getElementById('stHome'); return he ? E.addressShortcuts.expand(he.value.trim()) : (S.profile.homeAddress || ''); })() }); S.profile.rate = r; S.profile.rateOverride = ov;
       var cmdEl = document.getElementById('stCmd');
       if (cmdEl) {
         var cmdVal = cmdEl.value.trim();
@@ -35291,7 +35439,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
       var id = form.dataset.id, name = ((document.getElementById('dirCustName') || {}).value || '').trim();
       var phone = ((document.getElementById('dirCustPhone') || {}).value || '').trim();
       var label = ((document.getElementById('dirCustLabel') || {}).value || '').trim();
-      var address = ((document.getElementById('dirCustAddr') || {}).value || '').trim();
+      var address = E.addressShortcuts.expand(((document.getElementById('dirCustAddr') || {}).value || '').trim());
       var err = document.getElementById('dirCustErr');
       if (!name) { if (err) { err.hidden = false; err.textContent = 'Enter a name.'; } return; }
       if (phone && E.phoneDigits(phone).length < 7) { if (err) { err.hidden = false; err.textContent = 'Enter a valid phone number, or leave it blank.'; } return; }
@@ -35637,7 +35785,16 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
     var d = inp && acDrop(inp); if (d) { d.hidden = true; d.innerHTML = ''; } if (inp) inp.setAttribute('aria-expanded', 'false');
     AC.items = []; AC.idx = -1;
   }
+  // Address suggestions: show the Police Academy first, without changing what the user typed.
+  var POLICE_ACADEMY_ADDRESS = E.addressShortcuts.academyAddress;
+  function policeAcademyMatches(v) { return E.addressShortcuts.academyMatches(v); }
   function acRender(inp, items, status) {
+    if (isCommandAddressInput(inp) && policeAcademyMatches(inp.value)) {
+      items = [{ value: POLICE_ACADEMY_ADDRESS, label: 'NYPD Police Academy', source: 'academy', nyc: true }].concat((items || []).filter(function (s) {
+        return s && !/^130-30 28th (ave|avenue)\b/i.test(String(s.value || '').trim());
+      })).slice(0, Math.max(1, C.geo.max || 8));
+      if (status === 'No matches') status = '';
+    }
     var d = acDrop(inp, true); AC.inp = inp; AC.items = items; AC.idx = -1;
     var src = { saved: 'Saved', geosearch: 'NYC', photon: 'Outside NYC', google: 'Google' };
     d.innerHTML = items.map(function (s, i) {
@@ -35645,7 +35802,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
         : s.source === 'photon' ? (s.intersection && s.nyc ? 'Intersection · NYC' : s.nyc ? 'NYC' : 'Outside NYC')
         : (src[s.source] || '');
       return '<div class="acopt" role="option" id="' + inp.id + '-ac' + i + '" data-i="' + i + '" aria-selected="false"><b>' + esc(s.value) + '</b>' +
-        '<span>' + (s.label && s.label !== 'Intersection' ? esc(s.label) + ' · ' : '') + origin + '</span></div>';
+        '<span>' + (s.source === 'academy' ? esc(s.label) : (s.label && s.label !== 'Intersection' ? esc(s.label) + ' · ' : '') + origin) + '</span></div>';
     }).join('') + (status ? '<div class="acnote">' + esc(status) + '</div>' : '');
     d.hidden = !items.length && !status; inp.setAttribute('aria-expanded', d.hidden ? 'false' : 'true');
     if (!d.hidden) acReveal(inp, d);
@@ -35750,6 +35907,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
     if (AC.ctrl) { try { AC.ctrl.abort(); } catch (e) { } }
     AC.ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
     var o = { fetch: window.fetch && window.fetch.bind(window), signal: AC.ctrl && AC.ctrl.signal, online: online, local: local };
+    if (isCommandAddressInput(inp)) q = E.addressShortcuts.expand(q);
     if (inp.id === 'pdAddr') { var pd2 = document.getElementById('pdAddr2'); if (pd2 && pd2.value.trim()) o.boroHint = pd2.value.trim(); } // FHA-275
     if (mapsKey() && online) o.google = googlePredict;
     // saved matches right away; remote ones replace the list when they arrive
@@ -35778,7 +35936,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
       var sp = E.splitPaidAddress(val);
       inp.value = sp.address1 || val;
       var a2 = document.getElementById('pdAddr2'); if (a2 && sp.address2) a2.value = sp.address2;
-    } else inp.value = val;
+    } else inp.value = isCommandAddressInput(inp) ? E.addressShortcuts.expand(val) : val;
     acClose(inp); inp.dataset.acFill = '1';
     inp.dispatchEvent(new Event('input', { bubbles: true })); inp.dispatchEvent(new Event('change', { bubbles: true })); delete inp.dataset.acFill;
     if (inp.dataset.ac === 'nearest' && inp.id === 'fuelOriginAddr') {
@@ -35797,6 +35955,42 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
       }
     }
   }
+  // Fields without an existing address autocomplete show one tappable suggestion underneath.
+  document.addEventListener('input', function (ev) {
+    var inp = ev.target;
+    if (!isCommandAddressInput(inp) || inp.classList.contains('acIn') || inp.dataset.acFill) return;
+    if (!inp.id || document.activeElement !== inp) return;
+    if (AC.inp && AC.inp !== inp) acClose(AC.inp);
+    if (policeAcademyMatches(inp.value)) {
+      if (inp.hasAttribute('list')) { inp.dataset.addressList = inp.getAttribute('list'); inp.removeAttribute('list'); }
+      acRender(inp, [], '');
+    } else {
+      var d = acDrop(inp);
+      if (d && !d.hidden) acClose(inp);
+      if (inp.dataset.addressList) { inp.setAttribute('list', inp.dataset.addressList); delete inp.dataset.addressList; }
+    }
+  });
+  document.addEventListener('keydown', function (ev) {
+    var inp = ev.target;
+    if (!isCommandAddressInput(inp) || inp.classList.contains('acIn') || !inp.id) return;
+    var d = acDrop(inp); if (!d || d.hidden) return;
+    if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') { ev.preventDefault(); acMove(inp, ev.key === 'ArrowDown' ? 1 : -1); }
+    else if (ev.key === 'Enter' && AC.idx >= 0) { ev.preventDefault(); ev.stopPropagation(); acPick(inp, AC.idx); }
+    else if (ev.key === 'Escape') { acClose(inp); }
+  });
+  document.addEventListener('focusout', function (ev) {
+    var inp = ev.target;
+    if (!isCommandAddressInput(inp) || inp.classList.contains('acIn')) return;
+    setTimeout(function () {
+      if (document.activeElement === inp) return;
+      var old = acDrop(inp);
+      if (old) {
+        if (AC.inp && AC.inp !== inp) { old.hidden = true; old.innerHTML = ''; inp.setAttribute('aria-expanded', 'false'); }
+        else acClose(inp);
+      }
+      if (inp.dataset.addressList) { inp.setAttribute('list', inp.dataset.addressList); delete inp.dataset.addressList; }
+    }, 150);
+  });
   function acMove(inp, step) {
     var d = acDrop(inp); if (!d || d.hidden || !AC.items.length) return false;
     AC.idx = (AC.idx + step + AC.items.length) % AC.items.length;
@@ -35907,6 +36101,9 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
   document.addEventListener('input', function (ev) {
     var inp = ev.target; if (!inp.classList || !inp.classList.contains('acIn') || inp.dataset.acFill) return;
     clearTimeout(AC.t); AC.inp = inp;
+    if (isCommandAddressInput(inp) && policeAcademyMatches(inp.value) && document.activeElement === inp) {
+      acRender(inp, [], navigator.onLine === false ? 'Offline: saved addresses only' : 'Searching…');
+    }
     AC.t = setTimeout(function () { if (document.activeElement === inp) acQuery(inp); }, String(inp.value).trim().length < C.geo.minChars ? 0 : C.geo.debounceMs);
   });
   document.addEventListener('keydown', function (ev) {
@@ -35946,7 +36143,15 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
       var next = E.canonicalLabel(inp.value, names);
       if (next !== inp.value) inp.value = next;
     }
-    if (inp.classList && inp.classList.contains('acIn')) setTimeout(function () { if (document.activeElement !== inp) acClose(inp); }, 150);
+    if (inp.classList && inp.classList.contains('acIn')) setTimeout(function () {
+      if (document.activeElement === inp) return;
+      if (AC.inp && AC.inp !== inp && document.activeElement === AC.inp) {
+        var old = acDrop(inp); if (old) { old.hidden = true; old.innerHTML = ''; }
+        inp.setAttribute('aria-expanded', 'false');
+        return;
+      }
+      acClose(inp);
+    }, 150);
     if (isDirSearchInput(inp)) setTimeout(function () {
       var a = document.activeElement;
       if (isDirSearchInput(a)) return;
