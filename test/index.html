@@ -4006,6 +4006,50 @@ html[data-theme="dark"] .cell.payday.today{outline-color:var(--accent)}
 html .legend .payday-leg,html[data-theme="dark"] .legend .payday-leg{display:inline-grid;place-items:center;box-sizing:border-box;width:20px;height:22px;flex:none;border:2.5px solid var(--payday-custom,#F5B700);box-shadow:inset 0 0 0 1px #111,0 0 0 .75px #111;border-radius:5px;background:#fff;font-style:normal;font-size:10px;font-weight:800;line-height:1;color:#0f172a}
 .chip.payday-chip,html[data-theme="dark"] .chip.payday-chip{background:transparent;border:2px solid var(--payday-custom,#F5B700);box-shadow:inset 0 0 0 1px #111,0 0 0 .75px #111;color:var(--ink);padding:1px 7px}
 .ccframe{box-sizing:border-box;border:2.5px solid var(--cc-frame,#F5B700)!important;box-shadow:inset 0 0 0 1px #111;background:transparent!important}
+</style>
+<style id="calendar-frame-spacing">/* Every framed calendar date must show the whole number with space inside its frame. */
+html .cyd.today,html .fsyear .cyd.today,html .cyd.stripe:is(.today,.pay){
+ font-size:calc(var(--fs,9.5px) * .72);font-weight:800;letter-spacing:-.04em;line-height:1}
+html .cyd.today,html .fsyear .cyd.today{outline-width:1px;outline-offset:-1px}
+html .cyd.today>span{display:block;flex:none;font-size:inherit;font-weight:inherit;line-height:1;white-space:nowrap}
+html .cyd.pay.today,html .fsyear .cyd.pay.today{outline-width:1px;outline-offset:.5px;z-index:2}
+html .cyd.stripe:is(.today,.pay)::before{height:1.5px;top:1px}
+html .fsyear .cyd.stripe:is(.today,.pay)::before{height:2px;top:1px}
+html .cyd:is(.today,.pay)>span{transform:translateY(.08em)}
+html .cyd.stripe:is(.today,.pay)>span{font-size:calc(var(--fs,9.5px) * .66);transform:translateY(.12em)}
+html .cell.payday .marks{transform:translateY(-1px)}
+
+html .cell .dn{flex-shrink:0;line-height:1;white-space:nowrap;align-self:flex-start}
+html .cell.today .dn{font-size:15px;transform:translate(1.5px,1.5px)}
+html .cell.today:not(.payday){outline-width:2px;outline-offset:-1px;z-index:1}
+html .cell.swapday .dn{font-size:15px;transform:translate(1px,1px)}
+html .cell.pstripe .dn{font-size:15px;transform:translate(1px,3px)}
+html .cell.today.pstripe .dn{transform:translate(1.5px,3px)}
+html .cell.payday .dn{font-size:14.5px;transform:translate(2px,2px)}
+html .cell.payday.pstripe .dn{transform:translate(2px,4px)}
+html .cell.payday.pstripe::before{content:"";position:absolute;left:1px;right:1px;top:1px;height:3px;background:var(--pstripe);border-radius:5px 5px 0 0;pointer-events:none}
+html .fsmonth .cal .cell:is(.today,.payday,.swapday,.pstripe) .dn{font-size:19px}
+html[data-theme="dark"] .cell.swapday:not(.payday){border-color:#cbd5e1!important}
+html[data-theme] .cell.payday,html .cell.payday.vpick{
+ border:3px solid var(--payday-custom,#F5B700)!important;
+ box-shadow:inset 0 0 0 1px #111,0 0 0 .75px #111!important}
+html .cell.payday.today{outline:2px solid var(--navy);outline-offset:1px;z-index:2}
+html[data-theme="dark"] .cell.payday.today{outline-color:var(--accent)}
+
+html .cell:focus-visible:not(.today):not(.payday){outline:2px solid var(--accent,#2563eb);outline-offset:1px;z-index:3}
+html .mcalday:focus-visible,html .wg-daybtn:focus-visible{outline:2px solid var(--accent,#2563eb);outline-offset:1px}
+
+html .wd.sel .b,html .pdustrip .wd.sel .b{font-size:17px}
+html .mcalday:is(.today,.on,.locked,.src){display:inline-flex;align-items:center;justify-content:center;padding:3px;line-height:1}
+html[data-theme="dark"] .mcalday.today:not(.on){box-shadow:inset 0 0 0 1.5px #60a5fa}
+html[data-theme="dark"] .mcalday.today.on{box-shadow:inset 0 0 0 1.5px #fff}
+html .wg-cell.wg-today{box-shadow:inset 0 0 0 1.5px #ea580c;font-weight:800;font-size:12.5px;line-height:1;padding-bottom:3px}
+html .wg-card.wg-dark .wg-cell.wg-today{box-shadow:inset 0 0 0 1.5px #fb923c}
+html .wg-med-right .wg-cell.wg-today{font-size:9px;padding-bottom:2px}
+html .wg-med-right .wg-cell.wg-today{box-shadow:inset 0 0 0 1px #ea580c}
+html .wg-card.wg-dark .wg-med-right .wg-cell.wg-today{box-shadow:inset 0 0 0 1px #fb923c}
+
+html .legend .payday-leg,html[data-theme="dark"] .legend .payday-leg{font-size:9px;font-weight:800}
 </style><style id="testBarOffset">:root{--safe-top:calc(env(safe-area-inset-top, 0px) + 4px) !important}
 html body{padding-top:4px}
 .topstack{top:4px !important}
@@ -11793,7 +11837,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       var x = gx + col * cw, y = top - hh - (row + 1) * ch;
       out += pdfCol(c.rdo ? c.color : '#ffffff', 'rg') + pdfNum(x) + ' ' + pdfNum(y) + ' ' + pdfNum(cw) + ' ' + pdfNum(ch) + ' re f\n';
       out += pdfCol(GRID, 'RG') + '0.6 w ' + pdfNum(x) + ' ' + pdfNum(y) + ' ' + pdfNum(cw) + ' ' + pdfNum(ch) + ' re S\n';
-      out += c.pay ? pdfText(String(c.n), x + 8, y + ch - 17, 12, true, c.rdo ? c.ink : INK, 'l') : pdfText(String(c.n), x + 6, y + ch - 15, 13, true, c.rdo ? c.ink : INK, 'l');
+      out += c.pay ? pdfText(String(c.n), x + 9, y + ch - 18, 12, true, c.rdo ? c.ink : INK, 'l') : pdfText(String(c.n), x + 6, y + ch - 15, 13, true, c.rdo ? c.ink : INK, 'l');
       /* r180n: no RDO text inside PDF date cells; the key boxes above the weekday row name the groups */
       if (c.pay) {
         out += pdfCol('#F5B700', 'RG') + '2.25 w ' + pdfRRect(x + 2, y + 2, cw - 4, ch - 4, 3) + 'S\n';
@@ -11861,7 +11905,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((lx + 1.2) - 0.875, (ly - .
         out += pdfCol(c.rdo ? c.color : '#ffffff', 'rg') + pdfNum(x) + ' ' + pdfNum(y) + ' ' + pdfNum(cw) + ' ' + pdfNum(ch) + ' re f\n';
         out += pdfCol(GRID, 'RG') + '0.35 w ' + pdfNum(x) + ' ' + pdfNum(y) + ' ' + pdfNum(cw) + ' ' + pdfNum(ch) + ' re S\n';
         var ink = c.rdo ? c.ink : INK;
-        out += c.pay ? pdfText(String(c.n), x + 4.5, y + ch - 8.5, 5.5, true, ink, 'l') : pdfText(String(c.n), x + 1.4, y + ch - 6.2, 6, true, ink, 'l');
+        out += c.pay ? pdfText(String(c.n), x + 5, y + ch - 9, Math.min(5.5, Math.max(3.5, ch - 7)), true, ink, 'l') : pdfText(String(c.n), x + 1.4, y + ch - 6.2, 6, true, ink, 'l');
         if (false && c.rdo && c.tag && !c.pay) { /* r180n: no RDO text inside year-glance cells */
           var ts = Math.min(5.2, Math.max(3.6, (cw - 1.5) / Math.max(c.tag.length * 0.52, 4)));
           out += pdfText(c.tag, x + cw / 2, y + 1.6, ts, true, ink, 'c');
@@ -12821,7 +12865,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
   var T = E.today(), tp = E.parts(T);
   // (FHA-271 annual vacation accrual runs after startup, once VAC_ACCRUAL_FIRST_YEAR is initialized; see vacAccrualAutoRefresh below)
   // r180: the one place the build number is written (tools/build-site.js appends the cache id on live builds; build-test.sh uses the test cache id); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-test-9d8d54597e0b'; }
+  function buildTag() { return 'Build r180 · patrol-test-7f557c07234d'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, otCatOpen: false, payOpen: {}, calPeek: null, calPeekPicker: false, calSpan: (function () { try { return localStorage.getItem('patrolSchedule.calSpan') === 'year' ? 'year' : 'month'; } catch (e) { return 'month'; } })(), calViewMenu: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -14777,7 +14821,9 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
       var vk = (!peeking && !mine) ? vpKind(iso) : ''; // FHA-255: Vacation Pick / IVD (RDOs keep their own color)
       if (vk) { style = 'background:#A21CAF;color:#FFFFFF'; tag = vk === 'ivd' ? 'IVD' : 'VAC'; }
       var label = fmt(d, 'long') + (pc ? ', ' + pc.name + ' day' + (tr.shift === 'pm' || tr.shift === 'am' ? ', ' + PDU.shifts[tr.shift].label + ' tour ' + tr.start + ' to ' + tr.end : '') : '') + (tr.ddWork ? ', day for day: working this RDO' : tr.ddOff ? ', day for day: RDO' : tr.dropped ? ', not working' : mine ? ', your RDO' : ', workday') + (asgT ? ', assignment: ' + E.assignmentLabel(asg) : '') + (tr.plus15 ? ', plus 15 minutes, tour ' + E.fmtHM(tr.len) : '') + (E.isTourChange(tr) ? ', modified tour ' + E.fmtHM(tr.len) : '') + (E.isPayday(d, po) ? ', payday' : '') + (lt ? ', ' + lt.label : '') + (ots ? ', overtime logged' : '') + (vk ? (vk === 'ivd' ? ', Independent Vacation Day (IVD)' : ', Vacation Pick') : '');
-      cells += '<button class="cell' + (mine ? ' rdo' : ' work') + (E.isPayday(d, po) ? ' payday' : '') + (d === T ? ' today' : '') + (lt ? ' leave' : '') + (vk ? ' vpick' : '') + '" style="' + style + '" data-act="day" data-d="' + d + '" aria-label="' + esc(label) + '">' +
+      var frameCls = (style.indexOf('border:2px solid #0f172a') >= 0 ? ' swapday' : '') + (style.indexOf('box-shadow:inset 0 5px 0 ') >= 0 ? ' pstripe' : '');
+      if (E.isPayday(d, po) && frameCls) style = style.replace('border:2px solid #0f172a;', '').replace(/box-shadow:inset 0 5px 0 ([^;]+);?/, '--pstripe:$1;');
+      cells += '<button class="cell' + frameCls + (mine ? ' rdo' : ' work') + (E.isPayday(d, po) ? ' payday' : '') + (d === T ? ' today' : '') + (lt ? ' leave' : '') + (vk ? ' vpick' : '') + '" style="' + style + '" data-act="day" data-d="' + d + '" aria-label="' + esc(label) + '">' +
         '<span class="dn">' + E.parts(d).d + '</span>' + (tag && !(!peeking && /(^| )RDO$/.test(tag)) ? '<span class="tag">' + tag + '</span>' : '') +
         '<span class="marks">' + marks + '</span></button>';
     }
