@@ -2224,6 +2224,7 @@ html[data-theme="dark"] .p6acc.off .p6ai{background:rgba(51,65,85,.6)!important;
 .p6av{flex:1;min-width:0;text-align:right;font-size:13.5px;color:var(--muted,#334155);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
 .p6chev{flex:none;color:var(--muted,#64748b);transition:transform .16s ease}
 .p6acc.open>.p6ah .p6chev{transform:rotate(180deg)}
+#p6SumAsg{white-space:normal;overflow-wrap:anywhere;line-height:1.3;padding:6px 0}
 .p6acc.off .p6chev{display:none}
 .p6ab{padding:8px 10px 10px}
 .p6acc:not(.open)>.p6ab{display:none}
@@ -2895,6 +2896,32 @@ button.ci-hist-row{width:100%;border-left:0;border-right:0;border-top:0;backgrou
 .ci-earlier .pedfrow{display:flex;justify-content:space-between;gap:12px;padding:12px 2px;border-bottom:1px solid var(--line,#eef1f6);font-size:15px}
 .ci-earlier .err:empty{display:none}.ci-earlier .err{color:#b91c1c;font-size:13px;font-weight:600;margin-top:4px}
 .ci-hist-dt{font-size:12.5px;color:var(--muted,#64748b);font-weight:500}
+.ci-del-bar{display:flex;justify-content:flex-start;padding:0 14px 12px}
+#ciSumCard .btn.ci-del-btn{background:#fff;border:1px solid #b91c1c;color:#b91c1c;font-weight:700;min-height:40px}
+html[data-theme="dark"] #ciSumCard .btn.ci-del-btn{background:#1e293b;border-color:#fca5a5;color:#fca5a5}
+.ci-hist-item{display:flex;align-items:stretch;gap:6px;padding-right:10px;border-bottom:1px solid var(--border,#dce2ec)}
+.ci-hist-item:last-child{border-bottom:0}
+.ci-hist-list .ci-hist-item button.ci-hist-row{flex:1;min-width:0;width:auto;border-bottom:0;gap:6px;padding-right:4px}
+.ci-hist-item .ci-hist-row>span:first-child{overflow-wrap:anywhere;min-width:0}
+.ci-hist-item .ci-hist-side{flex-direction:column;align-items:flex-end;justify-content:center;gap:0}
+.ci-hist-del{display:flex;align-items:center;flex-shrink:0;padding:6px 0}
+#ciSumCard .ci-hist-del .btn.ci-del-btn{min-width:60px;padding:0 10px}
+.ci-pick-none{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:12px 14px;background:#fff7ed;color:#431407;font-size:14px;line-height:1.4;outline:none}
+.ci-pick-none b,.ci-pick-none span{color:#431407}
+.ci-cal-pick{border:1px solid #b45309;border-radius:12px;margin:0 0 10px}
+html[data-theme="dark"] .ci-pick-none{background:#3b2a16;color:#ffedd5;border-color:#fbbf24}
+html[data-theme="dark"] .ci-pick-none b,html[data-theme="dark"] .ci-pick-none span{color:#ffedd5}
+.ci-hist-name{display:block}.ci-hist-row .ci-hist-dt{display:block;margin-top:2px}
+body.beta #ciHistList{padding-top:22px}
+body.beta .ci-hist-item{padding-top:18px}
+body.beta #ciHistList .ci-hist-item:first-child{padding-top:18px} /* FHA-346: keep the 25f label off the first Delete button */
+body.beta .ci-hist-del[data-sec]{position:static}
+body.beta .ci-hist-del[data-sec]::after{display:none}
+body.beta .ci-hist-item::after{content:'25f';position:absolute;top:2px;right:10px;font:800 9.5px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:#7c3aed;background:rgba(245,243,255,.92);border:1px solid #ddd6fe;border-radius:5px;padding:2px 4px;pointer-events:none}
+body.beta .ci-hist-item{position:relative}
+html[data-theme="dark"] body.beta .ci-hist-item::after{color:#e9d5ff;background:rgba(30,20,50,.92);border-color:#6d28d9}
+@media(max-width:350px){.ci-hist-item{padding-right:6px;gap:2px}.ci-hist-list .ci-hist-item button.ci-hist-row{padding-left:10px}}
+
 .sqpick > .scooterbtn{grid-column:1/-1;min-height:52px;background:#0f172a;color:#fff}
 .sqpick > .scooterpanel{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .sqpick > .scooterpanel[hidden]{display:none}
@@ -8044,6 +8071,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     r = r || {}; var len = Math.round(+r.tourLen);
     return { id: String(r.id || ''), effective: isISODate(r.effective) ? r.effective : '', rank: String(r.rank || ''), rankOther: r.rank === 'other' ? String(r.rankOther || '') : '',
       command: r.command && r.command.id ? copy(r.command) : null, chart: String(r.chart == null ? '' : r.chart), tourLen: len > 0 && len <= 1440 ? len : ((r.tourLen === 0 && pduTourLenOptional(r.chart, r.rank)) ? 0 : 480), tourStart: String(r.tourStart || ''),
+      chartDeleted: r.chartDeleted ? String(r.chartDeleted) : undefined,
       promoted: isISODate(r.promoted) ? r.promoted : '', investigative: !!r.investigative, subSquad: /^[123]$/.test(String(r.chart == null ? '' : r.chart)) && subSquadOk(String(r.chart), r.subSquad) ? String(r.subSquad) : (pduTeamOk(String(r.chart == null ? '' : r.chart), r.subSquad) ? String(r.subSquad) : ''), tourLenUnset: (r.tourLen === 0 && pduTourLenOptional(r.chart, r.rank)) || undefined };
   }
   function sameRank(a, b) { return a.rank === b.rank && (a.rank !== 'other' || String(a.rankOther || '').trim() === String(b.rankOther || '').trim()); }
@@ -13501,7 +13529,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
   var T = E.today(), tp = E.parts(T);
   // (FHA-271 annual vacation accrual runs after startup, once VAC_ACCRUAL_FIRST_YEAR is initialized; see vacAccrualAutoRefresh below)
   // r180: the one place the build number is written (tools/build-site.js appends the cache id on live builds; build-test.sh uses the test cache id); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-test-167e25d84cc3'; }
+  function buildTag() { return 'Build r180 · patrol-test-74f1638d58e3'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, otCatOpen: false, payOpen: {}, calPeek: null, calPeekPicker: false, calSpan: (function () { try { return localStorage.getItem('patrolSchedule.calSpan') === 'year' ? 'year' : 'month'; } catch (e) { return 'month'; } })(), calViewMenu: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -15872,6 +15900,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
         '<div class="glin" id="glanceRdo">Next RDO: ' + rdoGlance + '</div>' +
         '<div class="glin" id="glancePayday">Next Payday: ' + payGlance + '</div>' + (ui.glanceOpen ? glanceDetailHtml() : '') + '</div></div>';
     if (Object.keys(E.validateProfile(S.profile)).length) todayLine = '<div class="ddpair" data-sec="1h" style="border-color:#b45309;background:#fffbeb;margin:0 0 10px"><b>Finish your profile</b><div style="font-size:13.5px">Rank, first and last name, tax number and reference number are required.</div><button class="btn sm" data-act="settings" style="margin-top:6px">Open settings</button></div>' + todayLine;
+    if (ciNoChartCleared()) todayLine = '<div class="ci-pick-none ci-cal-pick" id="calPickChart" data-sec="1n" role="status"><b>Pick a chart</b><span>No chart is selected, so the calendar is not showing your regular RDOs. Your saved entries are still here.</span><button type="button" class="btn sm" data-act="menuChart">Choose a chart</button></div>' + todayLine;
     var html = suggestBar('Calendar') + todayLine;
 
     // calendar
@@ -21547,6 +21576,9 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
     var otSavedListHtml = edOts.length > 1 ? '<div class="list" id="p6ExtraOtList" style="margin-top:8px">' + edOts.map(otRow).join('') + '</div>' : '';
     var otBodyHtml = '<div id="p6OtBlock" class="p6otblock"' + (hasInitOt ? '' : ' hidden') + '><div class="p6btnrow p6forcebar" id="p6ForceOtBar" hidden><span class="p6forcet">Overtime / travel time</span><span class="p6sp"></span><button type="button" class="p6mini" id="p6ForceOtHide" data-act="p6ForceOtHide">Hide overtime</button></div><div id="otInlineDetails" class="otinline" hidden></div>' + otSavedListHtml + '</div>';
     var asgBodyHtml = asgSection(iso, d, dt, { noPaid: true }) + (sheetOpts.addEntry ? '' : asgEntryListHtml(iso, d) + asgEntryAddBtn(d));
+    // FHA-344: a day with a saved assignment (6d main or 6k additional) opens the Assignment section expanded so the saved values show.
+    var asgExtraSaved = sheetOpts.addEntry ? [] : E.assignmentEntries((S.tours || {})[iso]);
+    var initAsgState = (selAsg || asgExtraSaved.length) ? 'open' : '';
     var pdBodyHtml = paidSection(aDay, iso, inPaidSlipDay ? slipHtml(iso, 'paiddetail') : '');
     var slipsBodyHtml = '<div class="field" data-sec="6f" style="margin:0"><label for="lvNote">Note (optional)</label><textarea id="lvNote" placeholder="e.g. Approved by Sgt. Zee">' + esc(lv.note || '') + '</textarea></div>' +
       (ots.length ? '<div style="margin-top:10px" data-sec="6g"><div class="p6sl">Saved Overtime Slips</div><div class="list">' + ots.map(otRow).join('') + '</div></div>' : '');
@@ -21555,7 +21587,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
     var initOtState = hasInitOt ? 'open' : 'off';
     var accListHtml = '<div class="p6list' + (hasInitOt ? ' p6hasot' : '') + '" id="p6List" data-d="' + d + '" data-iso="' + esc(iso) + '">' +
       p6Acc('tour', '#e8eefb', '#1d4ed8', icTour, 'Tour', 'p6SumTour', 'Not set', '<div class="p6band first p6leaveband" id="p6LeaveBand"><div class="p6sl">Leave / RDO</div>' + leaveBodyHtml + '</div>' + tourSection(d, sheetOpts) + otBodyHtml, sheetOpts.collapseTour ? '' : 'open') +
-      p6Acc('asg', '#e0f2fe', '#0369a1', icAsg, 'Assignment', 'p6SumAsg', 'None', asgBodyHtml, '') +
+      p6Acc('asg', '#e0f2fe', '#0369a1', icAsg, 'Assignment', 'p6SumAsg', 'None', asgBodyHtml, initAsgState) +
       p6Acc('pd', '#dcfce7', '#166534', icPd, 'Paid Detail', 'p6SumPd', 'None', pdBodyHtml, '') +
       p6Acc('slips', '#eef1f6', '#475569', icSl, 'Slips & Notes', 'p6SumSlips', 'None', slipsBodyHtml, '') +
       '</div>' +
@@ -22912,6 +22944,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
   function asgDdSync(box, id) { // r180: label/swatch of the closed dropdown follow the picked type; the list closes
     var btn = document.getElementById('asgSelBtn'), m = document.getElementById('asgMenu'); if (!btn || !box || !box.contains(btn)) return;
     var ty = E.assignmentType(id), lbl = ty ? ty.label : 'None', col = ty ? ty.color : '#334155';
+    if (!ty && box.dataset.sec === '6d' && document.getElementById('asgEntryList')) lbl = 'No main assignment';
     btn.querySelector('.asgdd-label').textContent = lbl; btn.querySelector('.asgdd-sw').style.background = col; btn.setAttribute('aria-expanded', 'false'); if (m) m.hidden = true;
   }
   function asgExpand() { var b = document.getElementById('asgBox'); if (b && b.classList.contains('rdomin')) b.classList.remove('rdomin'); syncHelpButtons(b || document); closeHelp(); }
@@ -29092,7 +29125,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
       if (!(wr && wr.start && wr.end)) return null;
       var x = { date: iso, mode: 'times', workStart: wr.start, workEnd: wr.end, workStartDate: wr.startDate || iso, workEndDate: wr.endDate || wr.startDate || iso };
       var meta = null; try { meta = (snap && snap.meta) || otDayMeta(); } catch (y) {}
-      var rdo = !!(meta && meta.hideForRdo) || f.dataset.lkind === 'tour' || otStandaloneInline();
+      var rdo = !!(meta && meta.hideForRdo) || f.dataset.lkind === 'tour' || otStandaloneAllWorked();
       if (!rdo && document.getElementById('otSchedStart')) {
         var sc = otReadSched(false);
         if (sc && sc.start && sc.end) { x.schedStart = sc.start; x.schedEnd = sc.end; x.schedStartDate = sc.startDate || iso; x.schedEndDate = sc.endDate || x.schedStartDate; }
@@ -29293,7 +29326,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
       if (schedBox) schedBox.hidden = true;
       otMin = E.parseHM(((document.getElementById('otHours') || {}).value || '')) || 0;
       kind = otMin > 0 ? 'ot' : 'on';
-    } else if (meta.hideForRdo || otStandaloneInline()) { // FHA-251: a standalone entry's own worked window is its overtime
+    } else if (meta.hideForRdo || otStandaloneAllWorked()) { // FHA-251: a standalone entry's own worked window is its overtime
       if (schedBox) schedBox.hidden = !meta.rdoEntry;
       if (meta.rdoEntry) { otApplyRdoFields(true); var sR = document.getElementById('otSchedDur'); if (sR) sR.value = ''; }
       otMin = wm || 0;
@@ -31341,6 +31374,8 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
         var host = document.getElementById('otInlineDetails');
         if (!(host && host.querySelector('#otForm')) && iso) {
           var existing = savedOts.filter(function (o) { return o.rdoEntry || o.linkedEnd === iso || o.linkedTour === iso; })[0];
+          // FHA-344: a standalone overtime / DB OT entry (not tied to a tour) is edited inline too, filled from the saved entry.
+          if (!existing && !addR) existing = savedOts.filter(function (o) { return o.id && !o.linkedTour && !o.linkedEnd && !o.linkedEntry; })[0];
           if (existing) { otInlineOpen(existing); }
           else {
             var draft = { id: '', date: iso, mode: 'times', linkedEnd: iso };
@@ -31469,6 +31504,15 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
       var asel = asgBox.dataset.sel || '', at = asel ? E.assignmentType(asel) : null;
       var adet = ((document.getElementById('asgDetail') || {}).value || '').trim(), apl = ((document.getElementById('asgPlace') || {}).value || '').trim();
       elA.textContent = !asel ? 'None' : ((at ? at.label : asel) + (adet ? ' · ' + adet : (apl ? ' · ' + apl : '')));
+      if (!asel && iso && document.getElementById('asgEntryList')) {
+        // FHA-344: no main 6d assignment, but additional 6k assignments are saved: name them instead of "None".
+        var xaL = E.assignmentEntries((S.tours || {})[iso]).map(function (ent) { return E.assignmentLabel(ent) || E.assignmentReminderText(ent) || 'Assignment'; });
+        if (xaL.length) {
+          elA.textContent = xaL[0] + (xaL.length > 1 ? ' + ' + (xaL.length - 1) + ' more' : '');
+          var xaBtn = asgBox.querySelector('#asgSelBtn .asgdd-label');
+          if (xaBtn && xaBtn.textContent.trim() === 'None') xaBtn.textContent = 'No main assignment';
+        }
+      }
     }
     var elP = document.getElementById('p6SumPd');
     if (elP) {
@@ -31500,6 +31544,11 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
     var win = otResolveWindows(e);
     var hasTimes = !!(e.workStart || e.start), times = e.mode !== 'hours' || hasTimes;
     var anchor = document.getElementById('otSlipTimes');
+    if (times && e.schedStart && e.schedEnd && win.work.start && win.work.end) {
+      var fullMin = E.tourSpanMinutes(win.work.startDate, win.work.start, win.work.endDate || win.work.startDate, win.work.end) || 0;
+      var savedMin = e.hours !== undefined && e.hours !== '' ? Math.round(+e.hours * 60) : Math.round((E.entryHours(e) || 0) * 60);
+      if (savedMin !== fullMin) f.dataset.partial = '1';
+    }
     if (times && !document.getElementById('otStart')) {
       var html = otTimeBlockHtml('worked', 'Time actually worked', '8d', win.work.startDate, win.work.endDate, win.work.start, win.work.end);
       if (anchor) anchor.insertAdjacentHTML('beforebegin', html); else f.insertAdjacentHTML('afterbegin', html);
@@ -31514,6 +31563,8 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
     }
   }
   function otStandaloneInline() { var f = document.getElementById('otForm'); return !!(f && f.dataset.inline === '1' && f.dataset.sa === '1'); }
+  // FHA-344: a standalone entry logged against a scheduled window counts only the time outside that window.
+  function otStandaloneAllWorked() { var f = document.getElementById('otForm'); return otStandaloneInline() && f.dataset.partial !== '1'; }
   function otInlineOpen(entry) {
     var host = document.getElementById('otInlineDetails');
     if (!host) { otSheet(entry); return; }
@@ -31595,7 +31646,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
     if (oc) still.otCmd = oc; else delete still.otCmd;
     otSlipExtrasApply(still, still);
     otStampWindows(still, x);
-    if (x.schedStart) {
+    if (x.schedStart && !(f.dataset.sa === '1' && !still.linkedTour && !still.linkedEnd && !still.linkedEntry)) { // FHA-344: a standalone entry's schedule stays on that entry
       var tour = Object.assign({}, S.tours[iso] || {});
       if (kind === 'entry' && linked && tour.entries) {
         tour.entries = tour.entries.map(function (en) {
@@ -31719,7 +31770,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
     var otMin = E.parseHM(((document.getElementById('otTotal') || {}).value || '')) || E.parseHM(((document.getElementById('otHours') || {}).value || '')) || 0;
     var start = '', end = '', startDate = '', endDate = '', vs = null, meta = (typeof otDayMeta === 'function') ? otDayMeta() : {};
     if (!hoursMode && wr.start && wr.end) {
-      if (meta.hideForRdo || otStandaloneInline()) {
+      if (meta.hideForRdo || otStandaloneAllWorked()) {
         start = wr.start; end = wr.end; startDate = wr.startDate; endDate = wr.endDate;
         otMin = (wr.start && wr.end) ? (E.tourSpanMinutes(wr.startDate, wr.start, wr.endDate || wr.startDate, wr.end) || 0) : 0;
       }
@@ -32375,6 +32426,156 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
     if (w && w.scrollIntoView) w.scrollIntoView({ block: 'start' });
     toast(prefill ? 'New profile entry started, pre-filled, effective ' + pedFmt(eff) : 'New blank profile entry started, effective ' + pedFmt(eff));
   }
+  // FHA-346: deleting chart information. Each history record also holds rank and command; when the deleted chart
+  // introduced a rank or command change, that record stays only to preserve rank and command and inherits the chart
+  // that now covers its dates (chartDeleted = id of that chart, or '-' when no chart remains).
+  function ciIsChart(x) { return !!(x && x.chart && !x.chartDeleted); }
+  function ciChartOwner(x, list) {
+    if (!x || !x.chartDeleted) return x;
+    var l = list || (S.profile && S.profile.assignHist) || [];
+    return l.filter(function (y) { return ciIsChart(y) && y.id === x.chartDeleted; })[0] || null;
+  }
+  function ciCurrentChartRec() { var r = recAt(T) || {}; return r.chartDeleted ? (ciChartOwner(r) || r) : r; }
+  function ciNoChartCleared() {
+    var l = (S.profile && S.profile.assignHist) || [];
+    return l.some(function (x) { return x && x.chartDeleted === '-'; }) && !l.some(ciIsChart);
+  }
+  function ciChartLabel(x) {
+    if (!x || !x.chart) return 'Not set';
+    var ci = E.chartInfo(x.chart, U()), nm = ci ? ci.name : x.chart;
+    if (x.subSquad && E.subSquadOk(x.chart, x.subSquad)) nm += ' \u00b7 ' + x.subSquad;
+    if (pduTeamLabel(x)) nm += ' \u00b7 ' + pduTeamLabel(x);
+    return nm;
+  }
+  function ciChartNamed(x) { return ciChartLabel(x) + (x && x.effective ? ' (effective ' + pedFmt(x.effective) + ')' : ''); }
+  function ciCopyChart(dst, src, ownerId) {
+    var o = Object.assign({}, dst);
+    if (src) {
+      ['chart', 'subSquad', 'tourLen', 'tourStart', 'tourLenUnset'].forEach(function (k) {
+        if (src[k] === undefined) delete o[k]; else o[k] = src[k];
+      });
+    } else { o.chart = ''; o.subSquad = ''; }
+    o.chartDeleted = ownerId || '-';
+    return o;
+  }
+  function ciSameChart(a, b) {
+    return (a.chart || '') === (b.chart || '') && (a.subSquad || '') === (b.subSquad || '') &&
+      (a.tourLen || 0) === (b.tourLen || 0) && (a.tourStart || '') === (b.tourStart || '') && (a.chartDeleted || '') === (b.chartDeleted || a.chartDeleted || '');
+  }
+  function ciSameCareer(a, b) {
+    return (a.rank || '') === (b.rank || '') && (a.rankOther || '') === (b.rankOther || '') &&
+      JSON.stringify(a.command || null) === JSON.stringify(b.command || null) &&
+      (a.promoted || '') === (b.promoted || '') && !!a.investigative === !!b.investigative;
+  }
+  function ciDeletePlan(id) {
+    var l = E.sortHist((S.profile && S.profile.assignHist) || []);
+    var target = l.filter(function (x) { return x.id === id && ciIsChart(x); })[0];
+    if (!target) return null;
+    var visible = l.filter(ciIsChart), vi = visible.indexOf(target), cur = ciCurrentChartRec();
+    var prev = vi > 0 ? visible[vi - 1] : null, next = vi < visible.length - 1 ? visible[vi + 1] : null;
+    // The chart before it takes over its dates. Only when the first chart is deleted does the following chart take over,
+    // because the first record applies to every earlier date.
+    return { list: l, target: target, replacement: prev || next || null, next: next, prev: prev, current: !!cur && cur.id === target.id };
+  }
+  function ciPerformDelete(id) {
+    var plan = ciDeletePlan(id); if (!plan) return null;
+    var target = plan.target, repl = plan.replacement, l = plan.list;
+    l = l.map(function (x) {
+      return x.id === target.id || x.chartDeleted === target.id ? ciCopyChart(x, repl, repl ? repl.id : '-') : x;
+    });
+    // Remove every redundant record created by this deletion; keep only those needed to preserve rank, command or other dates.
+    var changed = true;
+    while (changed && l.length > 1) {
+      changed = false;
+      for (var i = 0; i < l.length && l.length > 1; i++) {
+        var x = l[i]; if (!x.chartDeleted) continue;
+        var nb = i === 0 ? l[1] : l[i - 1];
+        if (!ciSameCareer(x, nb)) continue;
+        // A continuation of another visible chart must not silently merge two separately saved charts.
+        var xOwner = x.chartDeleted, nbOwner = nb.chartDeleted || nb.id;
+        if (xOwner !== '-' && xOwner !== nbOwner) continue;
+        if (ciSameChart(x, nb)) { l.splice(i, 1); changed = true; break; }
+      }
+    }
+    S.profile.assignHist = l;
+    syncProfileHist();
+    save();
+    try { if (typeof syncNow === 'function' && cloudReady()) syncNow('edit'); } catch (e) {}
+    return plan;
+  }
+  function ciShowHist(open) {
+    var list = document.getElementById('ciHistList');
+    if (open && list && list.hidden) A.ciHistToggle();
+  }
+  function ciRefreshAfterDelete(openHist) {
+    render();
+    var top = document.querySelector('#sheetRoot .sheet'), scroll = top ? top.scrollTop : 0;
+    // Replace the current Chart Information page in place so Back still returns to where the user came from.
+    var stack = NAV.stack.slice();
+    sheetRoot.innerHTML = ''; NAV.cur = null;
+    chartInfoSheet();
+    NAV.stack = stack;
+    ciShowHist(openHist);
+    var sh = document.querySelector('#sheetRoot .sheet'); if (sh) sh.scrollTop = scroll;
+  }
+  function ciAskDelete(t) {
+    var id = t.dataset.id, plan = ciDeletePlan(id);
+    if (!plan) { toast('This chart is no longer saved'); return; }
+    var r = plan.target, repl = plan.replacement, name = ciChartNamed(r);
+    var snapshot = JSON.stringify(S.profile.assignHist), account = CS && CS.uid;
+    var asCurrent = t.dataset.scope === 'current';
+    if (asCurrent !== plan.current) { toast('Your charts changed. Please try again.'); ciRefreshAfterDelete(true); return; }
+    var msg = '<p>Delete <b>' + esc(name) + '</b>?</p>';
+    if (plan.current) {
+      if (repl) msg += '<p><b>' + esc(ciChartNamed(repl)) + '</b> will become your current chart again.</p>';
+      else msg += '<p>You have no other saved charts. Your calendar will have no chart until you pick a new one.</p>';
+    } else if (repl) {
+      var range;
+      if (plan.prev && plan.next) range = pedFmt(r.effective) + ' until ' + pedFmt(plan.next.effective);
+      else if (plan.prev) range = 'From ' + pedFmt(r.effective) + ' onward';
+      else if (plan.next) range = 'Before ' + pedFmt(plan.next.effective);
+      else range = 'These dates';
+      msg += '<p>' + esc(range) + ': the calendar will use <b>' + esc(ciChartNamed(repl)) + '</b>.</p>';
+    }
+    if (plan.current && plan.next && plan.next.id !== (repl && repl.id)) msg += '<p>Your upcoming chart <b>' + esc(ciChartNamed(plan.next)) + '</b> stays saved.</p>';
+    msg += '<p>Your saved tours, assignments, overtime and other entries will not be deleted.</p>';
+    confirmDlg({
+      title: plan.current ? 'Delete current chart?' : 'Delete earlier chart?',
+      body: msg, ok: 'Delete chart', danger: true,
+      onCancel: function () { if (t.isConnected) try { t.focus({ preventScroll: true }); } catch (e) {} },
+      onOk: function () {
+        if (!S.profile || (CS && CS.uid) !== account || JSON.stringify(S.profile.assignHist) !== snapshot) {
+          toast('Your charts changed. Please try again.'); ciRefreshAfterDelete(true); return;
+        }
+        var hl = document.getElementById('ciHistList'), open = !!(hl && !hl.hidden);
+        var done = ciPerformDelete(id); if (!done) return;
+        ciRefreshAfterDelete(open);
+        if (!done.replacement) {
+          toast('Chart deleted. Pick a chart to show your RDOs.');
+          var box = document.getElementById('ciPickNone'); if (box) { try { box.focus({ preventScroll: true }); } catch (e) {} }
+        } else toast(done.current ? 'Chart deleted. ' + ciChartLabel(done.replacement) + ' is now your current chart.' : 'Earlier chart deleted.');
+      }
+    });
+    var dlg = document.querySelector('#cfmDlg .cfm'); if (dlg) { dlg.id = 'ciDeleteDialog'; dlg.setAttribute('data-sec', '25g'); }
+  }
+  // Keep the dates of retained rank / command records in step when the chart that covers them is edited.
+  function ciPropagateChartEdit(savedId, emptyBefore) {
+    var l = S.profile.assignHist || [], saved = l.filter(function (x) { return x.id === savedId; })[0];
+    if (!saved) return;
+    S.profile.assignHist = l.map(function (x) {
+      if (x.id === savedId) return x;
+      if (x.chartDeleted === savedId || (emptyBefore && x.chartDeleted === '-')) return ciCopyChart(x, saved, savedId);
+      return x;
+    });
+  }
+  function ciAdoptLaterContinuations(nr, before) {
+    var at = E.histAt(before, nr.effective), owner = ciChartOwner(at, before);
+    if (!owner) return;
+    S.profile.assignHist = (S.profile.assignHist || []).map(function (x) {
+      return x.id !== nr.id && x.chartDeleted === owner.id && x.effective > nr.effective && x.effective >= (at && at.effective || '') ? ciCopyChart(x, nr, nr.id) : x;
+    });
+  }
+
   function chartInfoSummaryHtml(curRec) {
     var curCi = curRec && curRec.chart ? E.chartInfo(curRec.chart, U()) : null;
     var curName = curCi ? curCi.name : (curRec && curRec.chart ? curRec.chart : 'Not set');
@@ -32382,7 +32583,8 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
     if (pduTeamLabel(curRec)) curName += ' \u00b7 ' + pduTeamLabel(curRec);
     var accent = (curCi && curCi.color) ? curCi.color : '#1d4ed8';
     var hist = E.sortHist((S.profile && S.profile.assignHist) || []).slice().reverse();
-    var earlier = hist.filter(function (x) { return x.id !== (curRec && curRec.id) && x.chart; });
+    var earlier = hist.filter(function (x) { return x.id !== (curRec && curRec.id) && ciIsChart(x); });
+    var cleared = ciNoChartCleared();
     var n = earlier.length;
     var histToggle = n
       ? '<button type="button" class="ci-hist-toggle" data-act="ciHistToggle" id="ciHistToggle" aria-expanded="false"><span id="ciHistLbl">Show earlier charts</span><span id="ciHistChev" aria-hidden="true">&#9662;</span></button>' +
@@ -32390,13 +32592,16 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
           var ci = E.chartInfo(x.chart, U()); var nm = ci ? ci.name : x.chart;
           if (x.subSquad && E.subSquadOk(x.chart, x.subSquad)) nm += ' \u00b7 ' + x.subSquad;
           if (pduTeamLabel(x)) nm += ' \u00b7 ' + pduTeamLabel(x);
-          return '<button type="button" class="ci-hist-row" data-act="ciHistOpen" data-id="' + esc(x.id) + '"><span>' + esc(nm) + '</span><span class="ci-hist-side">' + (x.effective ? '<span class="ci-hist-dt">' + esc(pedFmt(x.effective)) + '</span>' : '') + '<span class="ci-hist-chev" aria-hidden="true">&rsaquo;</span></span></button>';
+          return '<div class="ci-hist-item"><button type="button" class="ci-hist-row" data-act="ciHistOpen" data-id="' + esc(x.id) + '"><span><span class="ci-hist-name">' + esc(nm) + '</span>' + (x.effective ? '<span class="ci-hist-dt">' + esc(pedFmt(x.effective)) + '</span>' : '') + '</span><span class="ci-hist-side"><span class="ci-hist-chev" aria-hidden="true">&rsaquo;</span></span></button>' +
+            '<span class="ci-hist-del" data-sec="25f"><button type="button" class="btn sm ci-del-btn" data-act="ciChartDelete" data-scope="earlier" data-id="' + esc(x.id) + '" aria-label="' + esc('Delete earlier chart ' + ciChartNamed(x)) + '">Delete</button></span></div>';
         }).join('') + '</div>'
       : '';
     return '<div class="field" style="margin-bottom:4px"><label>Chart</label>' +
       '<div class="ci-sum-card" id="ciSumCard" data-sec="25a" style="--ci-accent:' + esc(accent) + '">' +
-      '<div class="ci-sum-top"><div class="ci-sum-main"><span class="ci-sum-name" id="ciSumName">' + esc(curName) + '</span><span class="ci-cur-pill">Current</span><span class="ci-sum-eff" id="ciSumEff">Effective ' + esc(curRec && curRec.effective ? pedFmt(curRec.effective) : 'Not set') + '</span></div>' +
+      '<div class="ci-sum-top"><div class="ci-sum-main"><span class="ci-sum-name" id="ciSumName">' + esc(curName) + '</span>'+(cleared ? '' : '<span class="ci-cur-pill">Current</span>')+'<span class="ci-sum-eff" id="ciSumEff">Effective ' + esc(!cleared && curRec && curRec.effective ? pedFmt(curRec.effective) : 'Not set') + '</span></div>' +
       '<button type="button" class="btn sm" data-act="ciSumEdit" id="ciSumEditBtn" aria-expanded="false" aria-controls="ciDetails">View</button></div>' +
+      (ciIsChart(curRec) && curRec.id ? '<div class="ci-del-bar" data-sec="25e"><button type="button" class="btn sm ci-del-btn" data-act="ciChartDelete" data-scope="current" id="ciDelCurrent" data-id="' + esc(curRec.id) + '">Delete current chart</button></div>' : '') +
+      (cleared ? '<div class="ci-pick-none" id="ciPickNone" data-sec="25h" role="status" tabindex="-1"><b>Pick a chart</b><span>Choose your squad or RDO chart below, then save to show your RDOs on the calendar.</span></div>' : '') +
       histToggle + '</div></div>';
   }
   // FHA-229: saved PDU individual team label ("Team A"), '' when none / not PDU.
@@ -32435,7 +32640,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
   function ciStartDisp(v) { var t = E.normTime(v || ''); return t ? t.replace(':', '') : (v ? String(v) : 'Not set'); }
   function chartInfoSheet() {
     closeDrawer();
-    var r = recAt(T) || {}, hideLen = /^(12hr|17hr):/.test(r.chart || '');
+    var r = ciCurrentChartRec() || {}, hideLen = /^(12hr|17hr):/.test(r.chart || '');
     // FHA-186: one "Chart" heading only (the duplicate label above 10E is removed).
     // Chart already entered: details below the summary start collapsed; View on the summary expands them read-only, and Edit there unlocks editing.
     // No chart entered yet: details start expanded and editable so a chart can be chosen.
@@ -32454,7 +32659,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
       (ciEntered ? '<div class="ci-edit-only" id="ciDetEditActs" hidden><button type="button" class="btn primary" data-act="chartInfoSave" id="ciDetSaveBtn">Save</button><button type="button" class="btn" data-act="ciDetCancel" id="ciDetCancelBtn">Cancel</button></div>' : '') +
       '<div id="ciBalWrap">' + balancesHtml({ collapsible: true }) + '</div>' +
       '</div>' +
-      (function () { var dm = (S.settings && S.settings.otIncidentDefault === 'time') ? 'time' : 'eot'; return '<div class="field" id="ciIncDefault" data-sec="25c" data-v="' + dm + '" style="margin-top:14px"><label id="ciIncDefaultLbl">Default incident time</label><div class="seg" role="radiogroup" aria-labelledby="ciIncDefaultLbl">' +
+      (function () { var dm = (S.settings && S.settings.otIncidentDefault === 'time') ? 'time' : 'eot'; return '<div class="field" id="ciIncDefault" data-sec="25i" data-v="' + dm + '" style="margin-top:14px"><label id="ciIncDefaultLbl">Default incident time</label><div class="seg" role="radiogroup" aria-labelledby="ciIncDefaultLbl">' +
         '<button type="button" data-act="ciIncDefault" data-v="time" class="' + (dm === 'time' ? 'on' : '') + '" role="radio" aria-checked="' + (dm === 'time') + '">Enter time</button>' +
         '<button type="button" data-act="ciIncDefault" data-v="eot" class="' + (dm === 'eot' ? 'on' : '') + '" role="radio" aria-checked="' + (dm === 'eot') + '">OT start time</button></div></div>'; })() +
       '<div class="savefoot"><button class="btn primary block" data-act="chartInfoSave" id="ciSave" style="min-height:44px">Save chart information</button></div>', 'Chart Information');
@@ -32516,7 +32721,9 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
     if (errs.effective) { setErr('ehEff-err', errs.effective); bad = bad || errs.effective; }
     if (errs.tourLen) { setErr('ehTour-err', errs.tourLen); bad = bad || errs.tourLen; }
     if (bad) return toast(bad);
+    delete f.chartDeleted;
     S.profile.assignHist = S.profile.assignHist.map(function (x) { return x.id === r.id ? E.cleanHistRec(f) : x; });
+    ciPropagateChartEdit(r.id, false);
     syncProfileHist(); save(); render();
     // back to a fresh Chart Information (drop the earlier-chart pages from the back stack)
     var fm = NAV.fromMenu;
@@ -32559,7 +32766,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
         return toast('Default tour length is required');
       }
     }
-    var rec = recAt(T), ck = g('ciChart');
+    var rec = ciCurrentChartRec(), ck = g('ciChart'), ciWasEmpty = ciNoChartCleared();
     var addMode = document.getElementById('ciAddMode');
     if (addMode && addMode.value === '1' && rec && rec.id) {
       if (!ck || !E.validChartKey(ck, U())) return toast('Finish picking your chart option before saving');
@@ -32576,7 +32783,9 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
       if (lbBadN) return toast(lbBadN + ' balance: use H:MM (e.g. 40:00)');
       var lbDayBadN = lbReadDayFields(lbN); if (lbDayBadN) return toast(lbDayBadN + ': enter days as a number (e.g. 5 or 2.5)');
       lbKeepExtras(lbN, lbPrevN);
+      delete nr.chartDeleted;
       S.profile.assignHist = lN.concat([E.cleanHistRec(nr)]);
+      ciAdoptLaterContinuations(nr, lN);
       S.settings.leaveBalances = lbN;
       syncProfileHist(); save(); closeSheet(); render();
       toast('New chart saved, effective ' + pedFmt(neff) + ' \u00b7 previous chart kept as an earlier chart');
@@ -32592,7 +32801,9 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
       if (effIn && !effIn.hidden && errs.effective) return toast(errs.effective);
       if (ciOptBlank) delete errs.tourLen;
       if (errs.chart || errs.tourLen) return toast(errs.chart || errs.tourLen);
+      delete f.chartDeleted;
       S.profile.assignHist = S.profile.assignHist.map(function (x) { return x.id === rec.id ? E.cleanHistRec(f) : x; });
+      ciPropagateChartEdit(rec.id, ciWasEmpty);
       syncProfileHist();
     }
     var lbPrev = S.settings && S.settings.leaveBalances, lb = {}, lbBad = ''; C.shortLeaveTypes.forEach(function (k) { var el = document.getElementById('lb-' + k); var v = el ? el.value.trim() : ''; if (!v) return; var mn = E.parseBalanceLastTwo(v); if (mn === null) lbBad = C.shortLeaveLabels[k]; else lb[k] = mn; });
@@ -32909,7 +33120,10 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
     if (!list.length) return '';
     var rows = list.map(function (ent) {
       var tm = E.assignmentReportText(ent);
-      return '<button type="button" class="item" data-act="asgEntryEdit" data-d="' + d + '" data-eid="' + esc(ent.id) + '"><div class="main"><div class="t1">' + esc(E.assignmentLabel(ent) || E.assignmentReminderText(ent) || 'Assignment') + '</div>' + (tm ? '<div class="t2">' + esc(tm) + '</div>' : '') + '</div><div class="right sumgo">View / edit &rsaquo;</div></button>';
+      if (ent.start && ent.end) tm = 'Report ' + ent.start.replace(':', '') + ' X ' + ent.end.replace(':', '');
+      var loc = [ent.place, ent.address].filter(function (v, i, a) { return v && a.indexOf(v) === i; }).join(' · ');
+      var extra = (loc ? '<div class="t2">' + esc(loc) + '</div>' : '') + (ent.notes ? '<div class="t2" style="white-space:pre-wrap;overflow-wrap:anywhere">' + esc(ent.notes) + '</div>' : '');
+      return '<button type="button" class="item" data-act="asgEntryEdit" data-d="' + d + '" data-eid="' + esc(ent.id) + '"><div class="main"><div class="t1">' + esc(E.assignmentLabel(ent) || E.assignmentReminderText(ent) || 'Assignment') + '</div>' + (tm ? '<div class="t2">' + esc(tm) + '</div>' : '') + extra + '</div><div class="right sumgo">View / edit &rsaquo;</div></button>';
     }).join('');
     return '<div class="card" id="asgEntryList" style="padding:10px 12px"><h3 style="font-size:15px;margin:0 0 8px">Additional assignments</h3><div class="list">' + rows + '</div></div>';
   }
@@ -33864,7 +34078,9 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
         schedStart = srcSched.schedStart || ''; schedEnd = srcSched.schedEnd || '';
         sStartDate = srcSched.schedStartDate || ''; sEndDate = srcSched.schedEndDate || '';
         // r205: a derived scheduled window follows the edited tour (6c); an open inline 8i is the window in use
-        if (typeof readSchedTimes === 'function' && document.getElementById('dayStart')) {
+        var saSchedForm = document.getElementById('otForm');
+        var saSchedOnly = !addEntry && !!(saSchedForm && saSchedForm.dataset.inline === '1' && saSchedForm.dataset.sa === '1');
+        if (typeof readSchedTimes === 'function' && document.getElementById('dayStart') && !saSchedOnly) {
           var rs = readSchedTimes(false);
           if (rs && rs.start && rs.end) { schedStart = rs.start; schedEnd = rs.end; sStartDate = rs.startDate || sStartDate; sEndDate = rs.endDate || sEndDate; }
           else if (!schedStart) { schedStart = ''; }
@@ -35444,6 +35660,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
       var box = document.getElementById('ciChartBox');
       if (box) { Array.prototype.forEach.call(box.querySelectorAll('[data-init-opt]'), function (b) { b.hidden = false; }); var saw = document.getElementById('ciShowAllWrap'); if (saw) saw.hidden = true; if (box.scrollIntoView) box.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
     },
+    ciChartDelete: function (t) { ciAskDelete(t); },
     ciHistOpen: function (t) { ciEarlierSheet(t.dataset.id, false); },
     ciEarlierEdit: function (t) { ciEarlierSheet(t.dataset.id, true); },
     ciEarlierCancel: function (t) { ciEarlierSheet(t.dataset.id, false); },
