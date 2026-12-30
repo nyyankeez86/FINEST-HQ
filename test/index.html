@@ -13542,7 +13542,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
   var T = E.today(), tp = E.parts(T);
   // (FHA-271 annual vacation accrual runs after startup, once VAC_ACCRUAL_FIRST_YEAR is initialized; see vacAccrualAutoRefresh below)
   // r180: the one place the build number is written (tools/build-site.js appends the cache id on live builds; build-test.sh uses the test cache id); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-test-90d69633d68c'; }
+  function buildTag() { return 'Build r180 · patrol-test-e3d1f2831f1c'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, otCatOpen: false, payOpen: {}, calPeek: null, calPeekPicker: false, calSpan: (function () { try { return localStorage.getItem('patrolSchedule.calSpan') === 'year' ? 'year' : 'month'; } catch (e) { return 'month'; } })(), calViewMenu: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -16616,6 +16616,51 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
       else applyPdPaid('', '', isos);
     });
     render();
+  }
+  // Page 22: selecting an entry redraws the sheet. Keep the tapped entry where it was on screen.
+  function renderPayOtSelection(id) {
+    var sh = sheetRoot.querySelector('.sheet'), key = NAV.cur && String(NAV.cur.key || '');
+    function rowIn() {
+      return Array.prototype.find.call(sheetRoot.querySelectorAll('.sheet .item.otitem'), function (r) { return r.dataset.id === String(id); }) || null;
+    }
+    var row = rowIn();
+    if (!sh || !row || !key || key.indexOf('payOt|') !== 0) { render(); return; }
+    var top = sh.scrollTop, left = sh.scrollLeft;
+    // Use the row's position inside the sheet so a running opening animation does not affect the measurement.
+    var offset = row.getBoundingClientRect().top - sh.getBoundingClientRect().top;
+    var winX = window.scrollX, winY = window.scrollY;
+    var inner = [];
+    Array.prototype.forEach.call(sh.querySelectorAll('[id]'), function (e) {
+      if (e.scrollTop || e.scrollLeft) inner.push({ id: e.id, top: e.scrollTop, left: e.scrollLeft });
+    });
+    render();
+    var next = sheetRoot.querySelector('.sheet');
+    if (!next || !NAV.cur || String(NAV.cur.key || '') !== key) return;
+    next.style.animation = 'none';
+    inner.forEach(function (o) { var e = document.getElementById(o.id); if (e && next.contains(e)) { e.scrollTop = o.top; e.scrollLeft = o.left; } });
+    next.scrollTop = top; next.scrollLeft = left;
+    var extra = +(sh.getAttribute('data-selpad') || 0);
+    function addPad(n) {
+      extra += n;
+      next.style.paddingBottom = 'calc(' + padBase + 'px + ' + extra + 'px)';
+      next.setAttribute('data-selpad', String(extra));
+    }
+    var padBase = parseFloat(sh.getAttribute('data-selpadbase') || '') ;
+    if (isNaN(padBase)) padBase = parseFloat(getComputedStyle(next).paddingBottom) || 0;
+    if (extra > 0) { next.setAttribute('data-selpadbase', String(padBase)); addPad(0); }
+    var nextRow = rowIn();
+    if (nextRow) {
+      var delta = (nextRow.getBoundingClientRect().top - next.getBoundingClientRect().top) - offset;
+      if (Math.abs(delta) > 0.5) {
+        var want = next.scrollTop + delta, max = next.scrollHeight - next.clientHeight;
+        if (want > max) {
+          next.setAttribute('data-selpadbase', String(padBase));
+          addPad(Math.ceil(want - max));
+        }
+        next.scrollTop = want;
+      }
+    }
+    if (window.scrollX !== winX || window.scrollY !== winY) window.scrollTo(winX, winY);
   }
   function refreshPayOtSheetIfOpen() {
     if (ui.payOt && document.querySelector('#sheetRoot [data-sec="2c"], #sheetRoot [data-sec="2f"]')) {
@@ -28819,7 +28864,8 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
     ui.otSel = true; ui.otSelIds = {}; ui.otSelIds[id] = true;
     try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) {}
     lp2cClearSel();
-    render();
+    if (NAV.cur && String(NAV.cur.key || '').indexOf('payOt|') === 0) renderPayOtSelection(id);
+    else render();
     lp2cClearSel();
     lp2cSyncChecks();
     // iOS can finish its native selection gesture slightly after the hold; clear again shortly after.
@@ -36001,7 +36047,8 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
       var id = t.dataset.id; if (!id) return;
       ui.otSelIds[id] = !ui.otSelIds[id];
       if (ev) ev.stopPropagation();
-      render();
+      if (t.closest && t.closest('#sheetRoot')) renderPayOtSelection(id);
+      else render();
     },
     otFilter: function (t) { ui.otFilter = t.dataset.v || 'all'; render(); },
     otFilPanel: function () { ui.otFilOpen = !(ui.otFilOpen === true); render(); var b = document.getElementById('otFilterBtn'); if (b) try { b.focus({ preventScroll: true }); } catch (e) {} },
