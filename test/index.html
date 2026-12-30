@@ -13542,7 +13542,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
   var T = E.today(), tp = E.parts(T);
   // (FHA-271 annual vacation accrual runs after startup, once VAC_ACCRUAL_FIRST_YEAR is initialized; see vacAccrualAutoRefresh below)
   // r180: the one place the build number is written (tools/build-site.js appends the cache id on live builds; build-test.sh uses the test cache id); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-test-c1fa6b2c4491'; }
+  function buildTag() { return 'Build r180 · patrol-test-90d69633d68c'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, otCatOpen: false, payOpen: {}, calPeek: null, calPeekPicker: false, calSpan: (function () { try { return localStorage.getItem('patrolSchedule.calSpan') === 'year' ? 'year' : 'month'; } catch (e) { return 'month'; } })(), calViewMenu: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -21370,7 +21370,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
   // Back / X / Escape: the previous page exactly as it was left (or close, at the top level).
   // FHA-221 bug 8: Page 6 edits (tour times, "Edit overtime details", which syncs an overtime entry into S.overtime in memory,
   // paid details, etc.) must not survive closing Page 6 without Save. Snapshot the state when Page 6 opens; closing with changes
-  // asks first, and "Discard & close" restores the snapshot.
+  // asks first, and "Discard Changes & Close" restores the snapshot.
   var DAYG = null, dayGBypass = false;
   function dayGKey() { return NAV.cur ? String(NAV.cur.key || '') : ''; }
   function dayGSnapS() { return JSON.stringify(S); }
@@ -21422,7 +21422,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
     var w = document.createElement('div'); w.id = 'dayDiscardAsk'; w.className = 'daydiscard-bg'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-labelledby', 'dayDiscardMsg');
     w.innerHTML = '<div class="daydiscard" data-sec="45"><p id="dayDiscardMsg">Closing this will discard any unsaved entries made on this page.</p>' +
       '<button type="button" class="btn primary block" id="dayDiscardKeep">Keep editing</button>' +
-      '<button type="button" class="btn block daydiscard-del" id="dayDiscardGo">Discard &amp; close</button></div>';
+      '<button type="button" class="btn block daydiscard-del" id="dayDiscardGo">Discard Changes &amp; Close</button></div>';
     document.body.appendChild(w);
     document.getElementById('dayDiscardKeep').onclick = function () { w.remove(); };
     document.getElementById('dayDiscardGo').onclick = function () { w.remove(); dayGRestore(); dayGBypass = true; try { proceed(); } finally { dayGBypass = false; } };
@@ -29689,7 +29689,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
 
   // ---- FHA-244: 8n "Add or edit categories" -> condensed OT Categories sheet (same S.settings.otCategories list + save() sync as 8n / 2h / 2k) ----
   var OTCM = null;
-  // Category changes are account settings, not Day Entry edits: if the Day Entry is later closed with "Discard & close",
+  // Category changes are account settings, not Day Entry edits: if the Day Entry is later closed with "Discard Changes & Close",
   // the restored snapshot gets these category changes re-applied so they are not lost.
   var otcmLog = { ren: [], del: [], touch: {} };
   function otcmReapply(snap) {

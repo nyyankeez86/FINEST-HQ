@@ -273,7 +273,7 @@ Existing identifiers are unchanged. Tags use the same `data-sec` attribute and t
 | **42 Date picker** | 42 | In-app mini calendar |
 | **43 Edit vendor names** | 43 | Dialog |
 | **44 Import paid details** | 44 | Dialog |
-| **45 Discard unsaved entries** | 45 | “Keep editing / Discard & close” prompt |
+| **45 Discard unsaved entries** | 45 | “Keep editing / Discard Changes & Close” prompt |
 | **46 Saved OT types** | 46 | Sheet header tag |
 | | 46a | Saved OT types list |
 | **47 Change OT category** | 47 | Sheet header tag |
