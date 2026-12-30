@@ -4057,6 +4057,16 @@ html[data-theme="dark"] .nf-admin-card .nf-sub{color:#cbd5e1}
 .nf-admin-card input,.nf-admin-card textarea,.nf-admin-card select{display:block;width:100%;margin-bottom:8px;padding:9px 11px;border:1.5px solid #cbd5e1;border-radius:10px;background:var(--card,#fff);color:var(--ink);font:inherit;font-size:14px;box-sizing:border-box}
 html[data-theme="dark"] .nf-admin-card input,html[data-theme="dark"] .nf-admin-card textarea,html[data-theme="dark"] .nf-admin-card select{background:#0f172a;color:#f8fafc;border-color:#475569}
 .nf-admin-btns{display:flex;gap:8px;flex-wrap:wrap}
+#adminPage #adminPageList > #adminPushCard{position:relative;flex:none;box-sizing:border-box;max-width:720px;margin:0 auto 8px;padding:0;height:auto;overflow:visible}
+#adminPage #adminPushCard h4{margin:0}
+#adminPage #adminPushToggle{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:44px;margin:0;padding:8px 30px 8px 12px;border:0;border-radius:14px;background:transparent;color:var(--ink);-webkit-text-fill-color:var(--ink);font:inherit;font-size:14px;font-weight:700;text-align:left;cursor:pointer;box-sizing:border-box}
+#adminPage #adminPushToggle .nf-admin-chev{display:inline-block;flex:none;font-size:13px}
+#adminPage #adminPushToggle[aria-expanded="true"] .nf-admin-chev{transform:rotate(180deg)}
+#adminPage #adminPushContent{padding:2px 12px 12px}
+#adminPage #adminPushContent[hidden]{display:none!important}
+html[data-theme="dark"] #adminPage #adminPushCard .nf-status{color:#cbd5e1}
+html[data-theme="dark"] #adminPage #adminPushCard input::placeholder,html[data-theme="dark"] #adminPage #adminPushCard textarea::placeholder{color:#b6c2d4;opacity:1}
+
 
 /* Page 54: Recently Deleted sheet */
 .tr-bar{background:var(--soft,#f8fafc);border:1px solid var(--line);border-radius:12px;padding:12px;margin:4px 0 12px}
@@ -13530,7 +13540,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
   var T = E.today(), tp = E.parts(T);
   // (FHA-271 annual vacation accrual runs after startup, once VAC_ACCRUAL_FIRST_YEAR is initialized; see vacAccrualAutoRefresh below)
   // r180: the one place the build number is written (tools/build-site.js appends the cache id on live builds; build-test.sh uses the test cache id); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-e3d1f2831f1c'; }
+  function buildTag() { return 'Build r180 · patrol-fb42475369e2'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, otCatOpen: false, payOpen: {}, calPeek: null, calPeekPicker: false, calSpan: (function () { try { return localStorage.getItem('patrolSchedule.calSpan') === 'year' ? 'year' : 'month'; } catch (e) { return 'month'; } })(), calViewMenu: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -25228,9 +25238,11 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
       '<div class="adminpg-sort" data-sec="13i"><label for="adminSort">Sort by</label><select id="adminSort" aria-label="Sort users by">' + ADMIN_SORTS.map(function (s) { return '<option value="' + s[0] + '"' + (v.sort === s[0] ? ' selected' : '') + '>' + s[1] + '</option>'; }).join('') + '</select></div>' +
       '<div class="adminpg-chips" id="adminStatusChips" data-sec="13j" role="group" aria-label="Filter by status">' + ADMIN_STATUSES.map(function (s) { var on = (v.status || '') === s[0]; return '<button type="button" class="btn sm chip' + (on ? ' on' : '') + '" data-act="adminStatusChip" data-status="' + s[0] + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + s[1] + '<span class="n" data-n="' + s[0] + '"></span></button>'; }).join('') + '</div>' +
       '<div class="adminpg-meta" id="adminMatchCount" aria-live="polite"></div></div>' +
+      '<div id="adminPageList">' +
       (CS && CS.role === 'admin' && CS.status === 'approved'
         ? '<div class="nf-admin-card" id="adminPushCard" data-sec="13k">' +
-            '<h4>Send push announcement</h4>' +
+            '<h4><button type="button" id="adminPushToggle" aria-expanded="false" aria-controls="adminPushContent"><span>Send push announcement</span><span class="nf-admin-chev" aria-hidden="true">&#9662;</span></button></h4>' +
+            '<div id="adminPushContent" hidden>' +
             '<p class="nf-sub">Send a push notification to all approved users who have this alert enabled.</p>' +
             '<select id="adminPushType" aria-label="Notification type">' +
               '<option value="announcements">Announcement (all users)</option>' +
@@ -25242,11 +25254,17 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
               '<button type="button" class="btn sm" data-act="adminPushDryRun" id="adminPushDryBtn">Preview recipients (dry run)</button>' +
               '<button type="button" class="btn primary sm" data-act="adminPushSend" id="adminPushSendBtn">Send to users</button>' +
             '</div>' +
-            '<div class="nf-status" id="adminPushStatus" role="status" aria-live="polite"></div>' +
+            '<div class="nf-status" id="adminPushStatus" role="status" aria-live="polite"></div></div>' +
           '</div>'
         : '') +
-      '<div id="adminPageList"><div id="adminList" data-sec="13a" class="muted">Loading\u2026</div></div>';
+      '<div id="adminList" data-sec="13a" class="muted">Loading\u2026</div></div>';
     document.body.appendChild(wrap);
+    var pushToggle = wrap.querySelector('#adminPushToggle');
+    if (pushToggle) pushToggle.addEventListener('click', function () {
+      var open = pushToggle.getAttribute('aria-expanded') !== 'true';
+      pushToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      wrap.querySelector('#adminPushContent').hidden = !open;
+    });
     var inp = document.getElementById('adminSearch'), sel = document.getElementById('adminSort');
     if (inp) inp.addEventListener('input', function () { adminView().q = inp.value; adminSearchClearSync(); adminRenderUsers(); adminListTop(); });
     if (sel) sel.addEventListener('change', function () { adminView().sort = sel.value || 'pending'; adminRenderUsers(); adminListTop(); });

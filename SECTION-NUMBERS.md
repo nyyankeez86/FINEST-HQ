@@ -379,7 +379,7 @@ Existing identifiers are unchanged. Tags use the same `data-sec` attribute and t
 | Page | Section | What it is |
 | --- | --- | --- |
 | **9 Settings** | 9ab | **Notifications** card right above 9aa Home Screen Widgets, showing active alert summary and a **Configure** button that opens Page 56. |
-| **13 Admin** | 13k | **Send push announcement** card (admin-only, above 13a user list) to preview recipients (dry run) and broadcast an Announcement or App update available push notification to all opted-in users. |
+| **13 Admin** | 13k | **Send push announcement** card (admin-only, at the top of the scrolling area above 13a user list; collapsed by default each time the Users page opens, expands on tap, and stays expanded across refreshes while the page remains open) to preview recipients (dry run) and broadcast an Announcement or App update available push notification to all opted-in users. |
 | **26 Menu** | 26k | **Notifications** row inside the 26e Settings group in the Menu drawer, opening Page 56. |
 | **56 Notifications** | 56 | Full Notifications settings sheet (navable Page 56). |
 | **56 Notifications** | 56a | **Master switch & device** — master on/off switch and iOS/Android device push registration toggle/status. |
