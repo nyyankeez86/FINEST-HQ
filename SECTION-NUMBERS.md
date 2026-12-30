@@ -201,6 +201,7 @@ The selected bottom-tab control (icon and label) is bright blue `#0000FF`. Unsel
 | | 25g | **Delete chart confirmation** dialog (FHA-346, Dec 29, 2026), titled "Delete current chart?" or "Delete earlier chart?", naming the chart, what the calendar will use instead, and noting that saved tours, assignments, overtime and other entries are not deleted. Cancel / Delete chart. |
 | | 25h | **Pick a chart** prompt in 25a (FHA-346, Dec 29, 2026), shown after the last chart is deleted: "Choose your squad or RDO chart below, then save to show your RDOs on the calendar." |
 | | 25i | **Default incident time** setting below the 25b Chart details: “Enter time” or “OT start time” (default) for new overtime entries. Saved entries keep their own. Previously also labelled 25c; moved to the next free id 25i on Dec 29, 2026. 25c remains the earlier charts list. |
+| | 25j | **Scooter Patrol squad re-pick prompt** (FHA-345, Dec 29, 2026). One-time required modal shown after sign-in for existing users whose current chart is a Scooter Patrol chart (Squad 1, 2, or 3), asking them to re-select their squad (1/2/3) and sub-squad (A1/B1/C1, A2/B2/C2, or A3/B3/C3), with a **Message admin** button that opens Send feedback and returns to the picker. Saves to the current chart and syncs a per-user completion flag to the cloud profile so it never shows again; past Squad 1 A2/A3 labels in 25c are cleared without inventing values. |
 
 ## Added Dec 23 2026: labels for sections that had none (FHA-246)
 
@@ -398,3 +399,4 @@ Existing identifiers are unchanged. Tags use the same `data-sec` attribute and t
 | **25 Chart Information** | 25h | Pick a chart prompt in 25a when no chart remains. |
 | **1 Schedule** | 1n | Pick a chart prompt on the calendar when no chart remains. |
 | **25 Chart Information** | 25i | Default incident time setting below 25b (previously duplicated 25c). |
+| **25 Chart Information** | 25j | One-time required Scooter Patrol squad & sub-squad re-pick prompt with Message admin button. |

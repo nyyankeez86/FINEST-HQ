@@ -2929,6 +2929,18 @@ html[data-theme="dark"] body.beta .ci-hist-item::after{color:#e9d5ff;background:
 .sqpick > .scooterpanel > button.on{border-color:var(--ink,#0f172a);box-shadow:0 0 0 2px #fff inset}
 .sqpick > .scooterpanel > button.on::before{content:"\2713\00a0";font-weight:900}
 .sqpick > .scooterpanel > .subsqrow{grid-column:1/-1}
+body.scooter-repick-open{overflow:hidden}
+.sr-bg{position:fixed;inset:0;z-index:48;background:rgba(15,23,42,.62);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;padding:16px;overflow-y:auto}
+html[data-theme="dark"] .sr-bg{background:rgba(0,0,0,.78)}
+.sr-card{position:relative;width:min(440px,100%);background:var(--card,#fff);color:var(--ink,#0f172a);border:1px solid var(--line,#e2e8f0);border-radius:18px;padding:20px;box-shadow:0 20px 50px rgba(15,23,42,.35);margin:auto}
+html[data-theme="dark"] .sr-card{background:var(--card,#141b26);color:var(--ink,#f1f5f9);border-color:var(--line,#2c394c);box-shadow:0 20px 54px rgba(0,0,0,.65)}
+.sr-title{margin:0 0 8px;font-size:19px;font-weight:800;line-height:1.25;color:var(--ink,#0f172a)}
+.sr-copy{margin:0 0 14px;font-size:14.5px;line-height:1.45;color:var(--ink,#0f172a)}
+.sr-sublbl{font-size:13px;font-weight:700;color:var(--muted,#64748b);margin:0 0 8px}
+.sr-acts{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+.sr-acts .btn{min-height:46px;font-weight:700}
+.sr-card .sqpick{display:grid;grid-template-columns:1fr;gap:8px}
+html[data-theme="dark"] .sr-card .sqpick > .scooterpanel > button.on{border-color:#f8fafc;box-shadow:0 0 0 2px #0f172a inset}
 .sqpick > .chart-show-all-wrap{grid-column:1/-1;display:flex;justify-content:center;margin-top:4px}
 .sqpick > .chart-show-all-wrap[hidden]{display:none}
 #ciDetails[hidden]{display:none!important}.ci-det-head{margin:4px 0 10px}.ci-det-acts{display:flex;gap:8px}.ci-neweff[hidden]{display:none!important}#ciDetAddNewBtn[hidden]{display:none!important}#ciDetEditBtn[hidden]{display:none!important}#ciDetails.ci-viewonly #ciChartBox,#ciDetails.ci-viewonly #ciTourWrap{pointer-events:none}#ciDetails.ci-viewonly .ci-edit-only,#ciDetails:not(.ci-viewonly) .ci-ro-only{display:none!important}#ciCurEffEdit[hidden],#ciDetEditActs[hidden]{display:none!important}#ciDetRO .pedfrow{display:flex;justify-content:space-between;gap:12px;padding:12px 2px;border-bottom:1px solid var(--line,#eef1f6);font-size:15px}#ciDetRO{margin-bottom:10px}#ciDetEditActs{display:flex;gap:8px;margin:4px 0 12px}#ciDetEditActs .btn{flex:1;min-height:44px}#ciCurEffEdit .err:empty{display:none}#ciCurEffEdit .err{color:#b91c1c;font-size:13px;font-weight:600;margin-top:4px}#ciDetails.ci-viewonly #ciChartBox{opacity:.92}.chart-show-all-btn{min-height:40px;padding:0 18px;border-radius:999px;border:1.5px solid var(--border,#94a3b8);background:var(--soft,#eef1f6);color:var(--ink,#0f172a);font-weight:800;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;box-shadow:0 1px 2px rgba(15,23,42,.08)}
@@ -4244,6 +4256,7 @@ html[data-theme="dark"] #otjMovedBanner .otjmoved-x:focus-visible,html[data-them
   <button data-act="tab" data-tab="map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3L3 6v15l6-3 6 3 6-3V3l-6 3-6-3z"/><path d="M9 3v15M15 6v15"/></svg><span class="tablbl">Map</span></button>
   <button data-act="tab" data-tab="directory"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M8 7h8M8 11h8M8 15h5"/></svg><span class="tablbl">Directory</span></button>
 </div></nav>
+<div id="scooterRepickRoot"></div>
 <div id="sheetRoot"></div>
 <div id="drawerRoot"></div>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -8057,8 +8070,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function sortHist(h) { return (Array.isArray(h) ? h : []).filter(function (r) { return r && typeof r === 'object'; }).slice().sort(function (a, b) { var x = a.effective || '', y = b.effective || ''; return x < y ? -1 : x > y ? 1 : 0; }); }
   function histIndexAt(hist, iso) { var l = sortHist(hist), i = l.length ? 0 : -1; for (var k = 1; k < l.length; k++) if (l[k].effective && l[k].effective <= iso) i = k; return { list: l, i: i }; }
   function histAt(hist, iso) { var x = histIndexAt(hist, isISODate(iso) ? iso : toISO(today())); return x.i < 0 ? null : x.list[x.i]; }
-  // r186 / r211: patrol squad designation printed in box 9 (Sqd. / Chart): Squad 1 -> A1, A2, A3; Squad 2 -> A2, B2, C2; Squad 3 -> A3, B3, C3.
-  function subSquadPicks(chart) { return { '1': ['A1', 'A2', 'A3'], '2': ['A2', 'B2', 'C2'], '3': ['A3', 'B3', 'C3'] }[String(chart || '')] || []; }
+  // r186 / r211: patrol squad designation printed in box 9 (Sqd. / Chart): Squad 1 -> A1, B1, C1; Squad 2 -> A2, B2, C2; Squad 3 -> A3, B3, C3.
+  function subSquadPicks(chart) { return { '1': ['A1', 'B1', 'C1'], '2': ['A2', 'B2', 'C2'], '3': ['A3', 'B3', 'C3'] }[String(chart || '')] || []; }
   function subSquadLetter(chart) { return { '1': 'A', '2': 'B', '3': 'C' }[String(chart || '')] || ''; }
   // FHA-229: PDU individual team (designation) inside the saved PDU group: pdu:1 -> 1, A, F; pdu:2 -> 2, B, C; pdu:3 -> 3, D, E.
   // Stored in the history record's subSquad field; the chart key (pdu:1/2/3) is unchanged, so RDO / PM / AM math is identical.
@@ -8066,7 +8079,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function pduTeamOk(chart, v) { var p = pduTeamPicks(chart); return !!p.length && p.indexOf(String(v || '')) >= 0; }
   // FHA-229: PDU + P.O. / Det. 1 / Det. 2 / Det. 3: Default tour length (10f) is optional (PDU schedule sets 8:15 / 9:15 tours).
   function pduTourLenOptional(chart, rank) { return /^pdu:[123]$/.test(String(chart || '')) && /^(po|det1|det2|det3)$/.test(String(rank || '')); }
-  function subSquadOk(chart, v) { var k = String(chart || ''), s = String(v || ''), p = subSquadPicks(k); if (!p.length) return false; if (p.indexOf(s) >= 0) return true; var L = subSquadLetter(k); return !!L && new RegExp('^' + L + '[123]$').test(s); }
+  function subSquadOk(chart, v) { var k = String(chart || ''), s = String(v || ''), p = subSquadPicks(k); if (!p.length) return false; if (p.indexOf(s) >= 0) return true; if (k === '1') return false; var L = subSquadLetter(k); return !!L && new RegExp('^' + L + '[123]$').test(s); }
   function cleanHistRec(r) {
     r = r || {}; var len = Math.round(+r.tourLen);
     return { id: String(r.id || ''), effective: isISODate(r.effective) ? r.effective : '', rank: String(r.rank || ''), rankOther: r.rank === 'other' ? String(r.rankOther || '') : '',
@@ -13506,7 +13519,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
     (Array.isArray(d.overtime) ? d.overtime : []).forEach(function (e) { if (e && E.isISODate(e.date) && (!m || e.date < m)) m = e.date; });
     return m;
   }
-  function load() { try { var r = localStorage.getItem(KEY); if (r) { var raw = JSON.parse(r), n = normalize(raw); var cmdMigrated = E.normalizeSavedCommandAddresses(raw, false) !== raw; if ((n.profile && raw.profile && !(Array.isArray(raw.profile.assignHist) && raw.profile.assignHist.length)) || cmdMigrated) localStorage.setItem(KEY, JSON.stringify(n)); return n; } } catch (e) {} return defaultState(); } // one-time history migration is written back on this device (no sync push)
+  function load() { try { var r = localStorage.getItem(KEY); if (r) { var raw = JSON.parse(r), n = normalize(raw); var cmdMigrated = E.normalizeSavedCommandAddresses(raw, false) !== raw; if ((n.profile && raw.profile && !(Array.isArray(raw.profile.assignHist) && raw.profile.assignHist.length)) || cmdMigrated || (raw.profile && Array.isArray(raw.profile.assignHist) && raw.profile.assignHist.some(function (h) { return h && String(h.chart) === '1' && (h.subSquad === 'A2' || h.subSquad === 'A3'); }))) localStorage.setItem(KEY, JSON.stringify(n)); return n; } } catch (e) {} return defaultState(); } // one-time history migration is written back on this device (no sync push)
   function save(quiet) { E.normalizeSavedCommandAddresses(S, true); if (!quiet) S.updatedAt = new Date().toISOString(); try { E.otStamp(S, Date.now()); } catch (e) {} try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Could not save on this device'); } if (typeof PSM !== 'undefined' && PSM) shotPrune(); if (typeof touchPrivateProfile === 'function') touchPrivateProfile(); if (typeof syncWidgetData === 'function') syncWidgetData(); if (typeof scheduleSync === 'function') scheduleSync(); }
 
   var S = load();
@@ -13529,7 +13542,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
   var T = E.today(), tp = E.parts(T);
   // (FHA-271 annual vacation accrual runs after startup, once VAC_ACCRUAL_FIRST_YEAR is initialized; see vacAccrualAutoRefresh below)
   // r180: the one place the build number is written (tools/build-site.js appends the cache id on live builds; build-test.sh uses the test cache id); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-test-74f1638d58e3'; }
+  function buildTag() { return 'Build r180 · patrol-test-c1fa6b2c4491'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, otCatOpen: false, payOpen: {}, calPeek: null, calPeekPicker: false, calSpan: (function () { try { return localStorage.getItem('patrolSchedule.calSpan') === 'year' ? 'year' : 'month'; } catch (e) { return 'month'; } })(), calViewMenu: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -14331,15 +14344,15 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
   function hideSearchTabs() { setSearchTabsHidden(true); }
   function render() {
     document.body.classList.toggle('beta', isBeta());
-    if (cloudGate()) { stopRetireTick(); return; }
+    if (cloudGate()) { clearScooterRepickPrompt(); stopRetireTick(); return; }
     if (S.profile && !(Array.isArray(S.profile.assignHist) && S.profile.assignHist.length)) S.profile = E.migrateHist(S.profile, S.profile.hireDate || earliestEntry(S)); // e.g. a profile pulled from an older device
     if (S.profile && pedMigrateHist()) { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} } // v6: 9C history -> Pedigree records (idempotent via srcHist)
     var waitingOnb = onbWaiting();
     var onb = waitingOnb ? false : onbShouldShow();
     document.getElementById('tabs').hidden = onb || waitingOnb;
-    if (onbWaiting()) { var haW = document.getElementById('headActs'); if (haW) haW.hidden = true; stopRetireTick(); view.innerHTML = '<div class="onb" id="onbWait" data-sec="36c" aria-busy="true" style="min-height:24px"></div>'; return; }
+    if (onbWaiting()) { clearScooterRepickPrompt(); var haW = document.getElementById('headActs'); if (haW) haW.hidden = true; stopRetireTick(); view.innerHTML = '<div class="onb" id="onbWait" data-sec="36c" aria-busy="true" style="min-height:24px"></div>'; return; }
     var ha = document.getElementById('headActs'); if (ha) ha.hidden = onb;
-    if (onb) { stopRetireTick(); var appOnb = document.getElementById('app'); if (appOnb) appOnb.classList.remove('tab-map'); var osOnb = document.getElementById('otSegHost'); if (osOnb) { osOnb.innerHTML = ''; osOnb.hidden = true; } var phOnb = document.getElementById('payBannerHost'); if (phOnb) { phOnb.innerHTML = ''; phOnb.hidden = true; } view.innerHTML = viewOnboarding(); chartHint('onb'); bindHelpTips(document); return; }
+    if (onb) { clearScooterRepickPrompt(); stopRetireTick(); var appOnb = document.getElementById('app'); if (appOnb) appOnb.classList.remove('tab-map'); var osOnb = document.getElementById('otSegHost'); if (osOnb) { osOnb.innerHTML = ''; osOnb.hidden = true; } var phOnb = document.getElementById('payBannerHost'); if (phOnb) { phOnb.innerHTML = ''; phOnb.hidden = true; } view.innerHTML = viewOnboarding(); chartHint('onb'); bindHelpTips(document); return; }
     if (ui.tab === 'leave') { ui.tab = 'schedule'; ui.leaveOpen = true; }
     if (ui.tab === 'lookup') { ui.tab = 'schedule'; }
     if (ui.tab === 'pay') { ui.tab = 'overtime'; ui.otView = 'pay'; }
@@ -14401,6 +14414,51 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
     bindHelpTips(document);
     if (ui.tab === 'schedule') yearViewFit();
     ot2cFitAll();
+    syncScooterRepickPrompt();
+  }
+  // ---- 25j: one-time required Scooter Patrol squad & sub-squad re-pick ----
+  function scooterRepickNeeded() {
+    if (!S.profile || S.profile.scooterRepickDone) return false;
+    var curRec = Array.isArray(S.profile.assignHist) && S.profile.assignHist.length ? E.histAt(S.profile.assignHist, E.toISO(T)) : null;
+    var ch = curRec ? String(curRec.chart || '') : String(S.profile.squad || '');
+    return /^[123]$/.test(ch);
+  }
+  function clearScooterRepickPrompt() {
+    var root = document.getElementById('scooterRepickRoot');
+    if (root && root.innerHTML) root.innerHTML = '';
+    document.body.classList.remove('scooter-repick-open');
+  }
+  function srSyncSaveBtn() {
+    var btn = document.getElementById('srSaveBtn'), inp = document.getElementById('srChart'), sub = subSquadRead('sr');
+    if (!btn || !inp) return;
+    btn.disabled = !(/^[123]$/.test(inp.value) && E.subSquadOk(inp.value, sub));
+  }
+  function scooterRepickHtml() {
+    return '<div class="sr-bg" id="scooterRepickOverlay" role="dialog" aria-modal="true" aria-labelledby="srTitle">' +
+      '<div class="sr-card" data-sec="25j">' +
+      '<h3 class="sr-title" id="srTitle">Scooter Patrol update</h3>' +
+      '<p class="sr-copy">Scooter Patrol update: We&#39;re sorry for the inconvenience. Due to a software update and bug fix, please re-select your squad and sub-squad. Questions? Message the admin.</p>' +
+      '<div class="sr-sublbl">Select your squad and sub-squad</div>' +
+      '<div class="sqpick" id="srChartBox"><div id="srScooter" class="scooterpanel">' +
+      E.unit(U()).squads.map(function (s) {
+        return '<button type="button" data-act="srSquadPick" data-key="' + s.id + '" aria-pressed="false" style="background:' + s.color + ';color:' + s.ink + '">' + esc(s.name) + '</button>';
+      }).join('') +
+      subSquadHtml('sr', '', '') +
+      '</div><input type="hidden" id="srChart" value=""></div>' +
+      '<div class="sr-acts">' +
+      '<button type="button" class="btn primary block" id="srSaveBtn" data-act="srSave" disabled>Save squad</button>' +
+      '<button type="button" class="btn block" id="srMsgAdminBtn" data-act="srMsgAdmin">Message admin</button>' +
+      '</div></div></div>';
+  }
+  function syncScooterRepickPrompt() {
+    var root = document.getElementById('scooterRepickRoot');
+    if (!root) return;
+    if (!scooterRepickNeeded()) { clearScooterRepickPrompt(); return; }
+    document.body.classList.add('scooter-repick-open');
+    if (!document.getElementById('scooterRepickOverlay')) {
+      root.innerHTML = scooterRepickHtml();
+      srSyncSaveBtn();
+    }
   }
   window.addEventListener('resize', function () { if (document.getElementById('cyear')) yearViewFit(); });
 
@@ -32786,6 +32844,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
       delete nr.chartDeleted;
       S.profile.assignHist = lN.concat([E.cleanHistRec(nr)]);
       ciAdoptLaterContinuations(nr, lN);
+      S.profile.scooterRepickDone = true;
       S.settings.leaveBalances = lbN;
       syncProfileHist(); save(); closeSheet(); render();
       toast('New chart saved, effective ' + pedFmt(neff) + ' \u00b7 previous chart kept as an earlier chart');
@@ -32804,6 +32863,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
       delete f.chartDeleted;
       S.profile.assignHist = S.profile.assignHist.map(function (x) { return x.id === rec.id ? E.cleanHistRec(f) : x; });
       ciPropagateChartEdit(rec.id, ciWasEmpty);
+      S.profile.scooterRepickDone = true;
       syncProfileHist();
     }
     var lbPrev = S.settings && S.settings.leaveBalances, lb = {}, lbBad = ''; C.shortLeaveTypes.forEach(function (k) { var el = document.getElementById('lb-' + k); var v = el ? el.value.trim() : ''; if (!v) return; var mn = E.parseBalanceLastTwo(v); if (mn === null) lbBad = C.shortLeaveLabels[k]; else lb[k] = mn; });
@@ -33507,6 +33567,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
     var k = Object.keys(errs); if (k.length) { var first = document.getElementById({ effective: 'heEff', rank: 'heRank', rankOther: 'heRankOther', chart: 'heChartBox' }[k[0]]); if (first && first.focus) first.focus(); return toast(errs[k[0]]); }
     var rec = E.cleanHistRec(Object.assign({ id: id || uid() }, f));
     S.profile.assignHist = id ? l.map(function (r) { return r.id === id ? rec : r; }) : l.concat([rec]);
+    S.profile.scooterRepickDone = true;
     syncProfileHist(); save(); render(); openHist(); resolveHistPcts();
     afterChartToast(id ? 'Entry saved' : 'New entry saved: effective ' + fmt(E.toDay(rec.effective), 'mdy'));
     var c = document.querySelector('.histcard[data-id="' + rec.id + '"]'); if (c) { c.classList.add('justsaved'); if (c.scrollIntoView) c.scrollIntoView({ block: 'center' }); }
@@ -33778,6 +33839,43 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
         b.setAttribute('aria-pressed', on ? 'true' : 'false');
       });
       if (px === 'he') histDiffLine();
+      if (px === 'sr') srSyncSaveBtn();
+    },
+    srSquadPick: function (t) {
+      var k = String(t.dataset.key || ''), inp = document.getElementById('srChart'), panel = document.getElementById('srScooter');
+      if (!inp || !panel || !/^[123]$/.test(k)) return;
+      inp.value = k;
+      Array.prototype.forEach.call(panel.querySelectorAll('[data-act="srSquadPick"]'), function (b) {
+        var on = b.dataset.key === k; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      subSquadSync('sr');
+      srSyncSaveBtn();
+    },
+    srMsgAdmin: function () {
+      suggestSheet('Scooter Patrol update', '25j');
+    },
+    srSave: function () {
+      var inp = document.getElementById('srChart'), sq = inp ? String(inp.value || '') : '', sub = subSquadRead('sr');
+      if (!/^[123]$/.test(sq) || !E.subSquadOk(sq, sub)) return toast('Pick your squad and sub-squad');
+      if (!S.profile) return;
+      if (!(Array.isArray(S.profile.assignHist) && S.profile.assignHist.length)) S.profile = E.migrateHist(S.profile, S.profile.hireDate || earliestEntry(S));
+      var todayIso = E.toISO(T), cur = E.histAt(S.profile.assignHist, todayIso);
+      if (cur && cur.id) {
+        S.profile.assignHist = S.profile.assignHist.map(function (x) {
+          if (x.id !== cur.id) return E.cleanHistRec(x);
+          var nx = Object.assign({}, x, { chart: sq, subSquad: sub }); delete nx.chartDeleted; return E.cleanHistRec(nx);
+        });
+      } else {
+        S.profile.assignHist = (S.profile.assignHist || []).map(E.cleanHistRec);
+        S.profile.assignHist.push(E.cleanHistRec({ id: uid(), effective: S.profile.hireDate || todayIso, rank: S.profile.rank, rankOther: S.profile.rankOther, command: S.profile.command, chart: sq, subSquad: sub, tourLen: S.profile.tourLen || 480, tourStart: S.profile.tourStart || '' }));
+      }
+      S.profile.squad = sq;
+      S.profile.scooterRepickDone = true;
+      syncProfileHist(); save();
+      try { if (typeof syncNow === 'function' && cloudReady()) syncNow('edit'); } catch (e) {}
+      clearScooterRepickPrompt();
+      render();
+      toast('Squad updated');
     },
     steadyAltPick: function (t) {
       var px = t.dataset.px, alt = t.dataset.alt, panel = document.getElementById(px + 'Steady');
@@ -33893,6 +33991,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
       if (!(r >= 0)) return toast('Hourly rate must be a number, or leave it blank');
       var effIn = document.getElementById('onbEff') ? document.getElementById('onbEff').value : '', eff = E.isISODate(effIn) ? effIn : (pf.hireDate || E.toISO(T));
       S.profile = { charts: [{ id: uid(), effective: '', chart: ck }], rank: pf.rank, rankOther: pf.rank === 'other' ? pf.rankOther : '', firstName: pf.firstName, middleInitial: pf.middleInitial, lastName: pf.lastName, name: E.formatFullName(pf), taxNumber: pf.taxNumber, refNumber: pf.refNumber, shieldNumber: pf.shieldNumber, hireDate: pf.hireDate, promotionDate: pf.promotionDate, retirementDate: pf.retirementDate, squad: ck, rate: r, rateOverride: r > 0, tourLen: tl, tourStart: /^pdu:/.test(ck) ? '' : (E.normTime(document.getElementById('onbStart').value) || ''), command: E.cleanCommand(readCommand('onb')) }; S.profile.assignHist = [E.cleanHistRec({ id: uid(), effective: eff, rank: S.profile.rank, rankOther: S.profile.rankOther, command: S.profile.command, chart: ck, subSquad: subSquadRead('onb'), tourLen: S.profile.tourLen, tourStart: S.profile.tourStart })]; if (onbSigCur()) { S.profile.signature = { v: 1, w: 600, h: 200, s: onbSigCur().s.map(function (st) { return st.slice(); }) }; if (typeof privEdited === 'function') privEdited(); } // FHA-254
+      S.profile.scooterRepickDone = true;
       ONB_SIG = null; ui.onbThisVisit = false;
       syncProfileHist(); markSignupSeeded(); save(); onbMarkDone(); render(); toast(S.profile.command ? 'You\'re all set' : 'You\'re all set. Tip: add your command in Settings for drive times from your command.');
     },
@@ -38193,6 +38292,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
         if (sb && (sb.disabled || /signing in/i.test(sb.textContent || ''))) return true; // signing in
         if (document.getElementById('onbForm')) return true; // profile wizard
         if (document.getElementById('onbWait')) return true; // signed in, account sync still deciding whether to show the wizard
+        if (document.getElementById('scooterRepickOverlay')) return true; // required Scooter Patrol squad re-pick (25j)
         if (document.querySelector('.authcard')) return true; // any sign-in / account screen
         var a = document.activeElement;
         if (a && a !== document.body && a !== document.documentElement) {
