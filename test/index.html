@@ -4171,6 +4171,26 @@ html .wg-med-right .wg-cell.wg-today{box-shadow:inset 0 0 0 1px #ea580c}
 html .wg-card.wg-dark .wg-med-right .wg-cell.wg-today{box-shadow:inset 0 0 0 1px #fb923c}
 
 html .legend .payday-leg,html[data-theme="dark"] .legend .payday-leg{font-size:9px;font-weight:800}
+
+/* FHA-354: PDF calendars opens as a bottom sheet; #pdfWrap is a horizontal flex row beside Full screen. */
+.pdfbackdrop{position:fixed;inset:0;z-index:54;background:rgba(5,15,30,.55);touch-action:none}
+.pdfbackdrop[hidden]{display:none!important}
+html body #pdfWrap>#pdfMenu.pdfmenu.sheet{position:fixed;inset:auto 0 0 0;z-index:55;width:100%;max-width:560px;min-width:0;height:auto;max-height:min(85vh,760px);max-height:min(85dvh,760px);margin:0 auto;padding:0 16px 0;border:0;border-radius:18px 18px 0 0;background:var(--sheet-bg,var(--card,#fff));color:var(--ink);display:flex;flex-direction:column;overflow:hidden;scroll-padding:0;box-sizing:border-box;text-align:left}
+#pdfMenu>.sbar{flex:0 0 auto;position:relative;top:auto;z-index:2;margin:0 -16px;padding:22px 16px 10px;background:var(--sheet-bg,var(--card,#fff));box-shadow:none}
+#pdfMenu .sbar .grab{position:absolute;top:0;left:50%;margin:0 0 0 -60px;width:120px;height:24px}
+#pdfMenu .sbar .grab::before{top:8px}
+#pdfMenu .sbar .shead h3{margin:0;color:var(--ink)}
+#pdfMenu .pdfscope,#pdfMenu .pdfnote{flex:0 0 auto;width:100%}
+#pdfMenu .pdfscope{margin:12px 0 8px}
+#pdfMenu .pdfscope button{min-width:0;padding:4px 6px;white-space:nowrap}
+#pdfMenu .pdflist{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;padding:0 0 calc(18px + env(safe-area-inset-bottom))}
+#pdfMenu .pdfitem{width:100%;min-width:0}
+#pdfMenu .pdfitem .pdfname{flex:1 1 auto;min-width:0;line-height:1.3;overflow-wrap:anywhere}
+#pdfMenu .pdfitem .pdfgo{flex:0 0 auto;margin-left:auto}
+#pdfMenu .pdfstat{flex:0 0 auto;margin:0;overflow-wrap:anywhere}
+#pdfMenu .pdfstat:not(:empty){padding:8px 0 calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+#pdfMenu .pdfstat:empty{display:none}
+@media(max-width:350px){#pdfMenu .pdfscope button{font-size:12px;padding:4px 3px}}
 </style><style id="testBarOffset">:root{--safe-top:calc(env(safe-area-inset-top, 0px) + 4px) !important}
 html body{padding-top:4px}
 .topstack{top:4px !important}
@@ -13552,7 +13572,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
   var T = E.today(), tp = E.parts(T);
   // (FHA-271 annual vacation accrual runs after startup, once VAC_ACCRUAL_FIRST_YEAR is initialized; see vacAccrualAutoRefresh below)
   // r180: the one place the build number is written (tools/build-site.js appends the cache id on live builds; build-test.sh uses the test cache id); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-test-fb42475369e2'; }
+  function buildTag() { return 'Build r180 · patrol-test-2c05d48ea209'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, otCatOpen: false, payOpen: {}, calPeek: null, calPeekPicker: false, calSpan: (function () { try { return localStorage.getItem('patrolSchedule.calSpan') === 'year' ? 'year' : 'month'; } catch (e) { return 'month'; } })(), calViewMenu: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -14422,6 +14442,10 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
     if (ui.tab === 'directory') setupDirectorySearchShrink(); else clearSearchShrink();
     syncBannerSuggest();
     bindHelpTips(document);
+    if (ui.pdfOpen) {
+      if (!document.getElementById('pdfMenu')) ui.pdfOpen = false;
+      syncBodyScrollLock();
+    }
     if (ui.tab === 'schedule') yearViewFit();
     ot2cFitAll();
     syncScooterRepickPrompt();
@@ -15843,7 +15867,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
   function fsReset() { if (!FS) return; FS.zoom = 1; FS.tx = 0; FS.ty = 0; fsApply(); fsChrome(); }
   function fsOpen() {
     if (FS) return;
-    ui.calViewMenu = false; ui.pdfOpen = false;
+    ui.calViewMenu = false; pdfClose(); ui.pdfOpen = false;
     var ov = document.createElement('div');
     ov.className = 'fsov'; ov.id = 'fsCalOv'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Full screen calendar');
     ov.innerHTML = '<div class="fsbar" data-sec="31a"></div><div class="fsstage" data-sec="31b"><div class="fscanvas"></div></div><div class="fsfoot" data-sec="31c"></div>';
@@ -16137,12 +16161,14 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
       var sub = it.kind === 'mine' ? (mySquad().name || '') : '';
       items += '<button type="button" class="pdfitem" role="menuitem" data-act="pdfCal" data-id="' + esc(it.id) + '"><span class="pdfname">' + esc(it.label) + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span><span class="pdfgo" aria-hidden="true">PDF</span></button>';
     });
-    return '<div class="pdfwrap fspdf" id="pdfWrap"><button type="button" class="btn sm pdfbtn' + (ui.pdfOpen ? ' on' : '') + '" id="pdfBtn" data-act="pdfToggle" aria-haspopup="menu" aria-expanded="' + (ui.pdfOpen ? 'true' : 'false') + '" aria-controls="pdfMenu">PDF calendars <span class="chev" aria-hidden="true">&#9662;</span></button>' + fsBtnHtml() +
-      '<div class="pdfmenu" id="pdfMenu" role="menu" aria-label="PDF calendars"' + (ui.pdfOpen ? '' : ' hidden') + '>' +
+    return '<div class="pdfwrap fspdf" id="pdfWrap"><button type="button" class="btn sm pdfbtn' + (ui.pdfOpen ? ' on' : '') + '" id="pdfBtn" data-act="pdfToggle" aria-haspopup="dialog" aria-expanded="' + (ui.pdfOpen ? 'true' : 'false') + '" aria-controls="pdfMenu">PDF calendars <span class="chev" aria-hidden="true">&#9662;</span></button>' + fsBtnHtml() +
+      '<div class="pdfbackdrop" id="pdfBackdrop" data-act="pdfDismiss"' + (ui.pdfOpen ? '' : ' hidden') + '></div>' +
+      '<div class="sheet pdfmenu" id="pdfMenu" role="dialog" aria-modal="true" aria-label="PDF calendars"' + (ui.pdfOpen ? '' : ' hidden') + '>' +
+      '<div class="sbar"><button type="button" class="grab" data-act="pdfDismiss" aria-label="Close"></button><div class="shead"><h3>PDF calendars</h3><div class="shead-acts"><button type="button" class="x" data-act="pdfDismiss" aria-label="Close PDF calendars">&times;</button></div></div></div>' +
       '<div class="pdfscope" role="group" aria-label="PDF range"><button type="button" data-act="pdfScope" data-v="month" aria-pressed="' + (sc === 'month' ? 'true' : 'false') + '" class="' + (sc === 'month' ? 'on' : '') + '">' + MONTHS[m - 1] + ' ' + y + '</button>' +
       '<button type="button" data-act="pdfScope" data-v="year" aria-pressed="' + (sc === 'year' ? 'true' : 'false') + '" class="' + (sc === 'year' ? 'on' : '') + '">Full year ' + y + '</button></div>' +
       '<div class="pdfnote">Clean grids with RDOs and pay days only. No entries or notes. ' + (canShareFiles() ? 'Opens the share sheet.' : 'Downloads the file.') + '</div>' +
-      items + '<div class="pdfstat" id="pdfStat" role="status" aria-live="polite"></div></div></div>';
+      '<div class="pdflist">' + items + '</div>' + '<div class="pdfstat" id="pdfStat" role="status" aria-live="polite"></div></div></div>';
   }
   function pdfMake(id) {
     var list = E.pdfCalendarList(U()), it = list.filter(function (x) { return x.id === id; })[0]; if (!it) return null;
@@ -16167,7 +16193,10 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
   function pdfClose(focusBtn) {
     if (!ui.pdfOpen) return; ui.pdfOpen = false;
     var mn = document.getElementById('pdfMenu'), b = document.getElementById('pdfBtn');
-    if (mn) mn.hidden = true; if (b) { b.classList.remove('on'); b.setAttribute('aria-expanded', 'false'); if (focusBtn && b.focus) b.focus(); }
+    if (mn) { mn.hidden = true; mn.style.transform = ''; mn.classList.remove('sg-drag', 'sg-settle'); }
+    var bg = document.getElementById('pdfBackdrop'); if (bg) bg.hidden = true;
+    syncBodyScrollLock();
+    if (b) { b.classList.remove('on'); b.setAttribute('aria-expanded', 'false'); if (focusBtn && b.focus) b.focus({ preventScroll: true }); }
   }
   // r175 (t688): 1e shows only the next upcoming assignment; the rest sit behind a "Show N more" toggle that starts closed on every render.
   // 0 or 1 assignments -> no toggle. Rows keep the same markup, so tapping one still opens its day.
@@ -21222,6 +21251,8 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
     if (document.querySelector('.cfmwrap')) n++;
     if (document.querySelector('.sugpop:not([hidden])')) n++;
     if (document.getElementById('fsCalOv')) n++; // FHA-243: full screen calendar
+    var pdfSheet = document.getElementById('pdfMenu');
+    if (pdfSheet && !pdfSheet.hidden) n++;
     if (document.getElementById('qiblaWrap')) n++;
     if (document.getElementById('adminPage')) n++; // FHA-305: Admin Users full page
     var mc = document.getElementById('miniCalWrap');
@@ -36224,9 +36255,13 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
     pdfToggle: function () {
       ui.pdfOpen = !ui.pdfOpen;
       var mn = document.getElementById('pdfMenu'), b = document.getElementById('pdfBtn');
-      if (mn) mn.hidden = !ui.pdfOpen; if (b) { b.classList.toggle('on', !!ui.pdfOpen); b.setAttribute('aria-expanded', ui.pdfOpen ? 'true' : 'false'); }
-      if (ui.pdfOpen && mn) { var f = mn.querySelector('.pdfscope button'); if (f && f.focus) try { f.focus({ preventScroll: true }); } catch (e) {} }
+      if (mn) mn.hidden = !ui.pdfOpen;
+      var bg = document.getElementById('pdfBackdrop'); if (bg) bg.hidden = !ui.pdfOpen;
+      syncBodyScrollLock();
+      if (b) { b.classList.toggle('on', !!ui.pdfOpen); b.setAttribute('aria-expanded', ui.pdfOpen ? 'true' : 'false'); }
+      if (ui.pdfOpen && mn) { mn.scrollTop = 0; var pl = mn.querySelector('.pdflist'); if (pl) pl.scrollTop = 0; var ps = mn.querySelector('#pdfStat'); if (ps) ps.textContent = ''; var f = mn.querySelector('.pdfscope button'); if (f && f.focus) try { f.focus({ preventScroll: true }); } catch (e) {} }
     },
+    pdfDismiss: function () { pdfClose(true); },
     pdfScope: function (t) {
       ui.pdfScope = t.getAttribute('data-v') === 'year' ? 'year' : 'month';
       Array.prototype.forEach.call(document.querySelectorAll('.pdfscope button'), function (b) { var on = b.getAttribute('data-v') === ui.pdfScope; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
@@ -36990,6 +37025,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
     SG.timer = setTimeout(function () { if (!SG.active) sgClear(sheet); }, 260);
   }
   function sgClose(sheet) {
+    if (sheet.id === 'pdfMenu') { pdfClose(true); sgClear(sheet); return; }
     // same close path as the X button
     var x = sheet.querySelector('.shead .x[data-act="closeSheet"]');
     if (x) x.click(); else navBack();
@@ -37002,7 +37038,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
     if (ev.pointerType === 'mouse' && ev.button !== 0) return;
     var t = ev.target;
     if (!t || !t.closest) return;
-    var bar = t.closest('#sheetRoot .sheet .sbar');
+    var bar = t.closest('#sheetRoot .sheet .sbar, #pdfMenu .sbar');
     if (!bar) return;
     if (document.getElementById('cfmDlg')) return;
     var sheet = bar.closest('.sheet');
