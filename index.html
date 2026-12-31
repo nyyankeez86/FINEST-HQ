@@ -13560,7 +13560,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
   var T = E.today(), tp = E.parts(T);
   // (FHA-271 annual vacation accrual runs after startup, once VAC_ACCRUAL_FIRST_YEAR is initialized; see vacAccrualAutoRefresh below)
   // r180: the one place the build number is written (tools/build-site.js appends the cache id on live builds; build-test.sh uses the test cache id); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-2c05d48ea209'; }
+  function buildTag() { return 'Build r180 · patrol-c9b9ceb462c0'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, otCatOpen: false, payOpen: {}, calPeek: null, calPeekPicker: false, calSpan: (function () { try { return localStorage.getItem('patrolSchedule.calSpan') === 'year' ? 'year' : 'month'; } catch (e) { return 'month'; } })(), calViewMenu: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -14659,9 +14659,16 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
     S.settings = S.settings || {};
     var st = Object.assign({}, lbStore()), map = Object.assign({}, done);
     var hadDays = st.vacationDays != null && st.vacationDays !== '' && isFinite(+st.vacationDays);
-    st.vacationDays = Math.round(((hadDays ? +st.vacationDays : 0) + g.days) * 100) / 100;
-    if (g.extraHours > 0) st.vacation = Math.round((+st.vacation || 0) + g.extraHours * 60);
+    // FHA-355: Leave balances use only what the user entered. With no entered Vacation Days balance, the accrual is not
+    // applied and not recorded, so Vacation Days stays "Not set" and the paystub note stays. It applies once, on a later
+    // startup, after the user enters a Vacation Days balance.
+    if (!hadDays) return false;
+    st.vacationDays = Math.round((+st.vacationDays + g.days) * 100) / 100;
+    // 10-/12-hour tours: the additional hours go to Vacation time only when the user entered that bank.
+    var hadVacTime = st.vacation != null && st.vacation !== '' && isFinite(+st.vacation);
+    if (g.extraHours > 0 && hadVacTime) st.vacation = Math.round(+st.vacation + g.extraHours * 60);
     map[String(year)] = { days: g.days, extraHours: g.extraHours, addedAt: E.toISO(E.today()), how: how === 'manual' ? 'manual' : 'auto', hadDays: hadDays };
+    if (g.extraHours > 0 && !hadVacTime) map[String(year)].extraHoursAdded = false; // Vacation time was not entered, so no hours were added
     st.vacAccruedYears = map;
     S.settings.leaveBalances = st; save();
     return true;
@@ -14671,6 +14678,9 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
     try { var y = E.parts(E.today()).y; if (y >= VAC_ACCRUAL_FIRST_YEAR) applyVacAccrual(y, 'auto'); } catch (e) {}
   }
   vacAccrualAutoRefresh(); // FHA-271: first-week-of-January annual vacation accrual (2027 onward), once per year, on every startup / reload
+  // FHA-355: also check after the app comes back to the foreground on a new day, and after leave balances arrive from the account
+  // (another device, or the user entering a balance later), so the accrual is added once without waiting for a reload.
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) vacAccrualAutoRefresh(); });
   // Redraw the 9e Leave balances block inside the Chart Information sheet (Page 25) in place, keeping View/Edit state.
   function lbAccrualRefresh() {
     var w = document.getElementById('ciBalWrap'); if (!w) return;
@@ -24044,6 +24054,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
     try { if (pr.defaultNav) localStorage.setItem(NAV_KEY, pr.defaultNav); else localStorage.removeItem(NAV_KEY); } catch (e) {}
     if (typeof applyTheme === 'function') applyTheme();
     if (mapsChanged) mapsLoad = null;
+    if (typeof vacAccrualAutoRefresh === 'function') vacAccrualAutoRefresh(); // FHA-355
     SM.privTax = S.profile ? S.profile.taxNumber : ''; SM.privRef = S.profile ? S.profile.refNumber : '';
     SM.privAt = plan.updatedAt || SM.privAt || '';
     SM.privSig = E.privSig(privLocal());
