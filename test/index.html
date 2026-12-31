@@ -4191,6 +4191,73 @@ html body #pdfWrap>#pdfMenu.pdfmenu.sheet{position:fixed;inset:auto 0 0 0;z-inde
 #pdfMenu .pdfstat:not(:empty){padding:8px 0 calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
 #pdfMenu .pdfstat:empty{display:none}
 @media(max-width:350px){#pdfMenu .pdfscope button{font-size:12px;padding:4px 3px}}
+/* FHA-353: month list */
+
+.clbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;padding-top:0}
+.clbar .clhint{font-size:11.5px;font-weight:650;color:var(--muted);line-height:1.2}
+.cltoggle{position:relative;flex:0 0 auto;width:154px;padding:2px;gap:2px;border-radius:10px}
+.cltoggle button{min-height:30px;font-size:12px;padding:0 5px;border-radius:7px;white-space:nowrap}
+.cltoggle button.on::before{content:none}
+.clmainseg{align-items:stretch}
+.clmainseg>.seg{min-width:0}
+body.beta .cltoggle[data-sec]::after{top:-8px;right:-6px;font-size:8.5px;padding:1px 3px}
+.cllist{--cl-cols:39px minmax(37px,.6fr) minmax(39px,.64fr) minmax(31px,.48fr) minmax(49px,.75fr) minmax(0,1.65fr);--cl-gap:3px;color:var(--ink);font-variant-numeric:tabular-nums;position:relative;margin:0 -3px}
+.clhead{display:grid;grid-template-columns:var(--cl-cols);gap:var(--cl-gap);align-items:end;padding:3px 7px 5px;border:1px solid transparent;color:var(--muted);font-size:10px;font-weight:800;line-height:1.1;text-align:center}
+.clhead span:first-child,.clhead .clheadcat{text-align:left}
+.clrows{display:flex;flex-direction:column;gap:4px;padding:3px;position:relative}
+html body .cllist .clrow.cell{display:grid;grid-template-columns:var(--cl-cols);gap:var(--cl-gap);align-items:center;width:100%;min-height:36px;height:auto;margin:0;padding:5px 6px;border-radius:8px;box-sizing:border-box;font-family:inherit;font-size:12px;font-weight:650;line-height:1.15;color:var(--ink);background:var(--soft2);text-align:center;overflow:visible}
+html body .cllist .clrow.cell[style*="background"]{color:inherit}
+html body .cllist .clrow.cell.payday{padding:5px 4px}
+.clday{display:flex;align-items:baseline;gap:4px;min-width:0;text-align:left}
+.clday small{font-size:9.5px;font-weight:700;width:auto;min-width:10px;flex:none}
+html body .cllist .clrow .dn{font-size:15px;line-height:1;transform:none!important;align-self:auto;font-weight:800}
+.cltime,.clhrs{white-space:nowrap;min-width:0}
+.cltime sup{font-size:7px;line-height:0;vertical-align:super;font-weight:800}
+.clstatus{grid-column:span 3;text-align:center;font-weight:850;font-size:12px;padding-left:3px}
+html body .cllist .clrow .marks{margin:0;transform:none!important;min-width:0;display:flex;gap:2px}
+html body .cllist .clrow .clot{justify-content:center;flex-wrap:nowrap}
+html body .cllist .clrow .clcategory{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;text-align:left;gap:2px 3px}
+html body .cllist .clrow .marks i{font-style:normal;font-size:9.5px;font-weight:800;padding:1px 3px;border-radius:4px;line-height:1.3;max-width:100%;box-sizing:border-box}
+html body .cllist .clrow .marks i.m-ot{font-size:10.5px;letter-spacing:-.03em;padding:2px 2px;display:inline-block;max-width:none}
+html body .cllist .clrow .marks i.m-pd{display:inline-flex;flex-direction:row;white-space:nowrap;font-size:9.5px;letter-spacing:0}
+.clcatmain{flex:0 1 auto;max-width:100%;width:auto;min-width:0;text-align:left}
+.clcatmain:has(>.cldash){display:none}
+.clcategory:has(>.clcatmain>.cldash):not(:has(.clchips)) .clcatmain{display:block}
+.clcat{display:flex;align-items:center;gap:2px;max-width:100%;width:auto;font-size:11px;font-weight:750;line-height:1.25;cursor:pointer;min-width:0}
+.clcatname{display:block;min-width:0;max-width:78px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:underline dotted;text-underline-offset:2px;text-decoration-thickness:.6px}
+.clmore{flex:none;font-size:9.5px;font-weight:850}
+.clchips{display:flex;flex-wrap:wrap;gap:2px;max-width:100%}
+.cldash{color:var(--muted);font-weight:500}
+.clrow.rdo:not(.vpick) .cldash,.clrow.vpick .cldash{color:inherit}
+html body .cllist .clrow.cell.clselected:not(.today):not(.payday){outline:2px dashed var(--accent,#1d4ed8);outline-offset:0;z-index:1}
+.cllist .clrow.clselected .dn{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.cltotal{position:relative;margin:8px 0 10px;padding:9px 8px;border-radius:9px;background:var(--soft);color:var(--ink);font-size:12px;display:flex;flex-direction:column;gap:6px}
+.cltotal>div{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap}
+.cltotal>div:first-child{padding-right:25px}
+.cltotal .marks{display:flex;gap:4px;flex-wrap:wrap}
+.cltotal i{font-style:normal;font-size:11px;font-weight:800;padding:2px 5px;border-radius:4px}
+body.beta .cllist[data-sec]::after{top:-1px;right:-1px;font-size:8.5px;padding:1px 3px}
+@media(max-width:350px){
+.cllist{--cl-cols:33px 33px 36px 28px 44px minmax(0,1fr);--cl-gap:2px}
+html body .cllist .clrow.cell{padding-left:4px;padding-right:3px;font-size:11px}
+html body .cllist .clrow.cell.payday{padding-left:3px;padding-right:2px;grid-template-columns:var(--cl-cols)}
+.clhead{padding-left:5px;padding-right:4px;font-size:9.5px}
+.clday{flex-direction:column;gap:1px;align-items:center;}.clday small{width:auto;font-size:8.5px;line-height:1}
+html body .cllist .clrow .dn{font-size:14px}
+html body .cllist .clrow .marks i.m-ot{font-size:9.5px;padding:2px 1px}
+.clcat{font-size:10.5px}
+}
+
+.clbar~.cllist{}
+@media(max-width:350px){
+ .cltoggle{width:140px}
+ .clbar .clhint{font-size:10.5px}
+ .clcatname{max-width:58px}
+}
+
+body.beta .cllist[data-sec]::after{top:4px;right:0}
+.clhead .clheadcat{padding-right:0}
+
 </style><style id="testBarOffset">:root{--safe-top:calc(env(safe-area-inset-top, 0px) + 4px) !important}
 html body{padding-top:4px}
 .topstack{top:4px !important}
@@ -13572,7 +13639,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
   var T = E.today(), tp = E.parts(T);
   // (FHA-271 annual vacation accrual runs after startup, once VAC_ACCRUAL_FIRST_YEAR is initialized; see vacAccrualAutoRefresh below)
   // r180: the one place the build number is written (tools/build-site.js appends the cache id on live builds; build-test.sh uses the test cache id); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-test-2c05d48ea209'; }
+  function buildTag() { return 'Build r180 · patrol-test-3dec5a766e3b'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, otCatOpen: false, payOpen: {}, calPeek: null, calPeekPicker: false, calSpan: (function () { try { return localStorage.getItem('patrolSchedule.calSpan') === 'year' ? 'year' : 'month'; } catch (e) { return 'month'; } })(), calViewMenu: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -15679,6 +15746,119 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
   }
   // FHA-243: the Month grid cells for y/m in the calendar mode currently shown (My schedule or an Other Calendars view).
   // Used by the Calendar card and by the Full screen focused month.
+
+  // ---- FHA-353: month list view (1o toggle, 1p list, 1q totals) ----
+  function calListOn() {
+    if (ui.calLayout == null) {
+      try { ui.calLayout = localStorage.getItem('patrolSchedule.calLayout') === 'list' ? 'list' : 'calendar'; }
+      catch (e) { ui.calLayout = 'calendar'; }
+    }
+    return ui.calLayout === 'list';
+  }
+  function calListToggleHtml() {
+    var on = calListOn() && !calSpanYear();
+    return '<div class="seg cltoggle" data-sec="1o" role="group" aria-label="Calendar or list">' +
+      '<button type="button" data-act="calLayout" data-v="calendar" class="' + (on ? '' : 'on') + '" aria-pressed="' + (on ? 'false' : 'true') + '">Calendar</button>' +
+      '<button type="button" data-act="calLayout" data-v="list" class="' + (on ? 'on' : '') + '" aria-pressed="' + (on ? 'true' : 'false') + '">List</button></div>';
+  }
+  function calListCat(e) {
+    var c = e && typeof e.otCategory === 'string' ? e.otCategory.replace(/\s+/g, ' ').trim() : '';
+    if (/^detective bureau overtime$/i.test(c)) return 'DB OT';
+    return c || 'Uncategorized';
+  }
+  function calListShort(c) {
+    if (c === 'DB OT') return c;
+    var map = {
+      'Investigative': 'Invest.', 'Investigation': 'Invest.', 'Grand Larceny': 'Gr. Larc.',
+      'Special event or outside detail': 'Sp. Event', 'Special event outside detail': 'Sp. Event',
+      'Surveillance': 'Surveil.', 'Uncategorized': 'Uncat.', 'Community Affairs': 'Comm. Aff.'
+    };
+    if (map[c]) return map[c];
+    var clean = c.replace(/\s*\/\s*/g, ' ');
+    if (/^special event/i.test(clean)) return 'Sp. Event';
+    return c;
+  }
+  function calListHtml(y, m, G) {
+    var tpl = document.createElement('template');
+    tpl.innerHTML = G.cells;
+    var ob = otByDate(), sq = mySquad(), opts = tourOpts();
+    var totalWork = 0, totalCash = 0, totalTime = 0;
+    var dow = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+    var rows = Array.prototype.map.call(tpl.content.querySelectorAll('button.cell[data-d]'), function (cell) {
+      var d = +cell.dataset.d, iso = E.toISO(d), p = E.parts(d);
+      var tr = E.dayTour(d, sq.id, opts), disp = E.tourDisplay(tr);
+      var lv = S.leave[iso], lt = lv && lvType(lv.type);
+      var ots = ob[iso] || [];
+      var isRdo = cell.classList.contains('rdo');
+      var start = '', end = '', work = 0;
+      if (tr.working && !tr.extra && !isRdo && !tr.onLeave && !tr.dropped) {
+        start = disp.start || ''; end = disp.end || ''; work = disp.len || 0;
+      }
+      totalWork += work;
+      var cash = 0, time = 0, groups = {}, order = [];
+      ots.forEach(function (e) {
+        var ct = E.otEntryCashTime(e), c = ct.cashHours || 0, t = ct.timeHours || 0;
+        cash += c; time += t;
+        var name = calListCat(e);
+        if (!groups[name]) { groups[name] = { hours: 0, n: 0 }; order.push(name); }
+        groups[name].hours += c + t; groups[name].n++;
+      });
+      totalCash += cash; totalTime += time;
+      var main = '';
+      order.forEach(function (n) { if (!main || groups[n].hours > groups[main].hours) main = n; });
+      var otEl = cell.querySelector('.marks .m-ot');
+      if (otEl) otEl.remove();
+      var catFull = '', catHtml = '<span class="cldash">—</span>';
+      if (main) {
+        catFull = ots.map(function (e) { var ct = E.otEntryCashTime(e); return calListCat(e) + ' ' + hrs((ct.cashHours || 0) + (ct.timeHours || 0)); }).join(', ');
+        catHtml = '<span class="clcat" role="button" tabindex="0" data-act="calListCat" data-full="' + esc(catFull) + '" title="' + esc(catFull) + '" aria-label="Overtime category: ' + esc(catFull) + '"><span class="clcatname">' + esc(calListShort(main)) + '</span>' + (ots.length > 1 ? '<span class="clmore">+' + (ots.length - 1) + '</span>' : '') + '</span>';
+      }
+      var chips = '';
+      var marks = cell.querySelector('.marks');
+      if (marks) {
+        Array.prototype.forEach.call(marks.children, function (mk) {
+          if (mk.classList.contains('m-pd')) { mk.textContent = 'Paid Detail'; mk.title = 'Paid Detail'; }
+          chips += mk.outerHTML;
+        });
+      }
+      var tag = cell.querySelector('.tag');
+      var times;
+      if (isRdo || (tr.rdo && !tr.working) || tr.ddOff) {
+        times = '<span class="clstatus">RDO</span>';
+      } else if (tr.onLeave || (lt && !start)) {
+        times = '<span class="clstatus">' + esc(lt ? lt.label : 'Leave') + '</span>';
+      } else if (start) {
+        times = '<span class="cltime">' + esc(start) + '</span><span class="cltime">' + esc(end) + (disp.nextDay ? '<sup aria-label="next day">+1</sup>' : '') + '</span><span class="clhrs">' + esc(E.fmtHM(work)) + '</span>';
+      } else {
+        times = '<span class="clstatus">' + esc(tag ? tag.textContent.trim() || '—' : '—') + '</span>';
+      }
+      var selected = ui.calListSel === iso;
+      var cls = 'cell clrow' + (cell.className ? cell.className.replace(/^cell/, '') : '') + (selected ? ' clselected' : '');
+      var style = cell.getAttribute('style') || '';
+      // Workday rows use the list's neutral background; colored RDO and special days keep the grid's colors.
+      return '<button type="button" class="' + cls + '" style="' + esc(style) + '" data-act="day" data-d="' + d + '" aria-label="' + esc((cell.getAttribute('aria-label') || '') + (start ? ', Start ' + start + ', end ' + end + ', hours worked ' + E.fmtHM(work) : '') + (ots.length ? ', OT ' + hrs(cash + time) + ', ' + catFull : '')) + (selected ? '" aria-current="true' : '') + '">' +
+        '<span class="clday"><small>' + dow[p.dow] + '</small><span class="dn">' + p.d + '</span></span>' +
+        times +
+        '<span class="clot marks">' + (otEl ? otEl.outerHTML : '<span class="cldash">—</span>') + '</span>' +
+        '<span class="clcategory marks"><span class="clcatmain">' + catHtml + '</span>' + (chips ? '<span class="clchips">' + chips + '</span>' : '') + '</span>' +
+        '</button>';
+    }).join('');
+    return '<div class="cllist" id="calList" data-sec="1p">' +
+      '<div class="clhead" aria-hidden="true"><span>Day</span><span>Start</span><span>End</span><span>Hrs<br>worked</span><span>OT</span><span class="clheadcat">Category</span></div>' +
+      '<div class="clrows">' + rows + '</div>' +
+      '<div class="cltotal" data-sec="1q"><div><b>' + esc(MONTHS[m - 1]) + ' total</b><span>Hrs worked <b>' + esc(E.fmtHM(totalWork)) + '</b></span></div>' +
+      '<div><span>OT <b>' + esc(hrs(totalCash + totalTime)) + '</b></span><span class="marks"><i class="m-ot m-ot-cash">Cash ' + esc(hrs(totalCash)) + '</i><i class="m-ot m-ot-time">Time ' + esc(hrs(totalTime)) + '</i></span></div></div>' +
+      '</div>';
+  }
+
+
+  document.addEventListener('keydown', function (ev) {
+    var t = ev.target;
+    if ((ev.key === 'Enter' || ev.key === ' ') && t && t.classList && t.classList.contains('clcat')) {
+      ev.preventDefault(); ev.stopPropagation(); toast(t.dataset.full, 4000);
+    }
+  });
+
   function calMonthGrid(y, m) {
     var sq = mySquad(), u = U(), po = payOpts();
     var first = E.fromYMD(y, m, 1), last = E.fromYMD(m === 12 ? y + 1 : y, m === 12 ? 1 : m + 1, 1) - 1;
@@ -16004,11 +16184,12 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
       '<button type="button" class="title titlebtn' + (ui.calViewMenu ? ' open' : '') + '" data-act="calViewMenu" aria-haspopup="menu" aria-expanded="' + (ui.calViewMenu ? 'true' : 'false') + '" aria-label="' + (yrView ? y + ', Year view' : MONTHS[m - 1] + ' ' + y + ', Month view') + '. Change calendar view">' + (yrView ? String(y) : MONTHS[m - 1] + ' ' + y) + ' <span class="tcar" aria-hidden="true">&#9662;</span></button><button class="navbtn" data-act="calNext" aria-label="' + (yrView ? 'Next year' : 'Next month') + '">&rsaquo;</button></div>' +
       calViewMenuHtml(y, m) +
       '<div class="seg" style="margin-bottom:10px"><button data-act="calView" data-v="mine" class="' + (peeking || ui.calPeekPicker ? '' : 'on') + '">My schedule</button><button data-act="calView" data-v="other" class="' + (peeking || ui.calPeekPicker ? 'on' : '') + '">Other Calendars</button></div>' +
+      (!peeking ? '<div class="clbar"><span class="clhint">' + (calListOn() && !yrView ? 'Tap a category for its full name' : 'View') + '</span>' + calListToggleHtml() + '</div>' : '') +
       (ui.calPeekPicker ? otherCalPickerHtml() : '') +
       (peeking ? peekBannerHtml(peek) : '') +
       (peeking ? rdoKeyHtml(peek, u) : '') +
       (yrView ? yearViewHtml(y, { u: u, po: po, peeking: peeking, peekAll: peekAll, all: all, pdView: pdView, t12View: t12View, t17View: t17View, calSq: calSq, calOpts: calOpts, picker: !!ui.calPeekPicker }) +
-      '<div class="cal calprobe" aria-hidden="true">' + cells + '</div>' : '<div class="cal">' + cells + '</div>') +
+      '<div class="cal calprobe" aria-hidden="true">' + cells + '</div>' : (!peeking && calListOn() ? calListHtml(y, m, G1) : '<div class="cal">' + cells + '</div>')) +
       '<div class="otlegend' + (yrView ? ' otprobe' : '') + '" id="otCalLegend" aria-label="Overtime color key"' + (yrView ? ' aria-hidden="true"' : '') + '>' +
       '<span><i class="m-ot m-ot-cash">OT</i> Cash</span>' +
       '<span><i class="m-ot m-ot-time">OT</i> Time</span>' +
@@ -34138,7 +34319,28 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
       render();
     },
     calPeekBack: function () { ui.calPeek = null; ui.calPeekPicker = false; render(); },
-    day: function (t) { OT2B = null; var d = +t.dataset.d, iso = E.toISO(d); if (E.dayHasEntries(S, iso) && !E.dayOnlyPaidDetail(S, iso)) daySummary(d); else daySheet(d); }, // r180: a paid detail alone never replaces page 6
+    calLayout: function (t) {
+      ui.calLayout = t.dataset.v === 'list' ? 'list' : 'calendar';
+      try { localStorage.setItem('patrolSchedule.calLayout', ui.calLayout); } catch (e) {}
+      if (calSpanYear()) calSetSpan('month');
+      ui.calViewMenu = false;
+      render();
+      var b = document.querySelector('.cltoggle [data-v="' + ui.calLayout + '"]');
+      if (b) b.focus({ preventScroll: true });
+    },
+    calListCat: function (t, ev) {
+      if (ev) { ev.stopPropagation(); ev.preventDefault(); }
+      toast(t.dataset.full, 4000);
+    },
+    day: function (t) {
+      if (t.classList.contains('clrow')) {
+        ui.calListSel = E.toISO(+t.dataset.d);
+        Array.prototype.forEach.call(document.querySelectorAll('.clrow'), function (r) {
+          var on = r === t; r.classList.toggle('clselected', on);
+          if (on) r.setAttribute('aria-current', 'true'); else r.removeAttribute('aria-current');
+        });
+      }
+      OT2B = null; var d = +t.dataset.d, iso = E.toISO(d); if (E.dayHasEntries(S, iso) && !E.dayOnlyPaidDetail(S, iso)) daySummary(d); else daySheet(d); }, // r180: a paid detail alone never replaces page 6
     dayEdit: function (t) { OT2B = null; daySheet(+t.dataset.d, { addEntry: t.dataset.add === '1', entryId: t.dataset.eid || '', collapseTour: t.dataset.collapseTour === '1' }); var f = t.dataset.focus, el = f === 'paid' ? document.getElementById('pdSec') : f === 'asg' ? document.getElementById('asgBox') : f === 'note' ? document.getElementById('lvNote') : document.getElementById('dayEntry'); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'start' }); if (f === 'paid') pdSheet(E.toISO(+t.dataset.d)); },
     lenToggle: function () {
       var b = document.getElementById('dayLenBox'), tg = document.getElementById('lenToggle'), i = document.getElementById('dayLen'); if (!b) return;
