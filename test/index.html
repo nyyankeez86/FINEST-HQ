@@ -2022,6 +2022,13 @@ body.beta #otCompWrap[data-sec]{padding-top:20px}
 
 /* r180q: Overtime Analysis popup + Pay Detail Analysis */
 .otanbtn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin:0 0 10px;font-weight:700}
+.pdreports{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:stretch;margin:0 0 10px}
+.pdreports > .btn.otanbtn{width:100%;min-width:0;box-sizing:border-box;margin:0;min-height:48px;padding:8px 6px;gap:5px;font-size:13.5px;line-height:1.2;text-align:center;white-space:normal;overflow-wrap:normal;word-break:normal;text-overflow:clip;letter-spacing:0}
+.pdreports .pdrepico{flex:0 0 auto;font-size:16px;line-height:1}
+html[data-theme="dark"] #pdLog .ottools .btn.on{background:#6D28D9!important;border-color:#8B5CF6!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+@media (max-width:374px){
+ .pdreports > .btn.otanbtn{flex-direction:column;gap:3px;font-size:13px;padding:7px 4px}
+}
 .otanwrap{align-items:flex-start;padding:22px 8px 8px}
 .otanwrap{padding-top:calc(22px + env(safe-area-inset-top,0px));padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}
 .otanmodal{width:100%;max-width:520px;margin:0 auto;max-height:calc(100vh - 30px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));max-height:calc(100dvh - 30px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;background:#eef1f6;border-radius:18px;box-shadow:0 12px 40px #0008;overflow:hidden;color:#122;text-align:left}
@@ -13682,7 +13689,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
   var T = E.today(), tp = E.parts(T);
   // (FHA-271 annual vacation accrual runs after startup, once VAC_ACCRUAL_FIRST_YEAR is initialized; see vacAccrualAutoRefresh below)
   // r180: the one place the build number is written (tools/build-site.js appends the cache id on live builds; build-test.sh uses the test cache id); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-test-b41d633a452b'; }
+  function buildTag() { return 'Build r180 · patrol-test-58598fede858'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, otCatOpen: false, payOpen: {}, calPeek: null, calPeekPicker: false, calSpan: (function () { try { return localStorage.getItem('patrolSchedule.calSpan') === 'year' ? 'year' : 'month'; } catch (e) { return 'month'; } })(), calViewMenu: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -17717,7 +17724,10 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
       '<div class="c2grid">' + pdTotBlock('pdTot', 'Total', t.count, t.minutes, t.amount) +
       pdTotBlock('pdPaid', 'Paid', t.paidCount, t.paidMinutes, t.paidAmount) +
       pdTotBlock('pdUnpaid', 'Unpaid', t.unpaidCount, t.unpaidMinutes, t.unpaidAmount) + '</div></div>';
-    html += '<button type="button" class="btn block otanbtn" data-act="pdAnOpen" id="pdAnBtn" data-sec="3f">\ud83d\udcca Paid Detail Analysis</button>';
+    html += '<div class="pdreports">' +
+      '<button type="button" class="btn block otanbtn" data-act="pdAnOpen" id="pdAnBtn" data-sec="3f"><span class="pdrepico" aria-hidden="true">\ud83d\udcca</span><span>Paid Detail Analysis</span></button>' +
+      '<button type="button" class="btn block otanbtn" data-act="pdTaxOpen" data-year="' + tp.y + '" id="pdTaxBtn" data-sec="3g"><span class="pdrepico" aria-hidden="true">\ud83e\uddfe</span><span>Year-End Tax Report</span></button>' +
+      '</div>';
     var pn = pdSelCount();
     var pfil = ui.pdFilter || 'all';
     var unpaidN = items.filter(function (it) { return !pdIsPaid(it.pd); }).length;
@@ -17767,8 +17777,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
         });
       });
     }
-    html += '<button type="button" class="btn block" data-act="pdTaxOpen" data-year="' + tp.y + '" id="pdTaxBtn" style="margin-top:10px">Year-end tax report</button>' +
-      '<div class="muted" style="font-size:12px;margin-top:6px">For taxes, earnings count in the year of the check date (or paid date if the check date is missing). Unpaid details stay pending and are left out of that year&rsquo;s totals.</div></div></div>';
+    html += '</div></div>';
     return html;
   }
   function viewOvertime_UNUSED() {
