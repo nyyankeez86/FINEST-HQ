@@ -2655,6 +2655,9 @@ html[data-theme="dark"] .lbps-empty,body.dark .lbps-empty{background:#3b2412;bor
 .capdlg .caprow .det .rng{display:block;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums;white-space:nowrap}
 .capdlg .caprow .det .sub{display:block}
 .capdlg .capacts{display:flex;flex-direction:column;gap:9px;padding:0 16px 14px;position:relative}
+.capdlg .capacts>div[data-sec="50d"]{width:100%;position:relative}
+body.beta .capdlg .capacts>div[data-sec="50d"]{margin-top:10px}
+body.beta .capdlg .capacts>div[data-sec="50d"]::after{top:-22px;right:8px;left:auto;z-index:2}
 .capdlg .capacts .btn{width:100%;min-height:48px;font-size:15.5px;border-radius:12px;white-space:normal;line-height:1.25;padding:8px 12px}
 .capdlg .capacts .btn.primary{background:#0b1f3a;border-color:#0b1f3a;color:#fff}
 .capdlg .capacts .btn.secondary{background:#fff;border:1.5px solid #94a3b8;color:#0f172a}
@@ -2686,6 +2689,11 @@ html[data-theme="dark"] .capdlg .caprow .det .rng{color:#f1f5f9}
 html[data-theme="dark"] .capdlg .capacts .btn.primary{background:#2563eb;border-color:#2563eb;color:#fff}
 html[data-theme="dark"] .capdlg .capacts .btn.secondary{background:#1e293b;border-color:#64748b;color:#f1f5f9}
 html[data-theme="dark"] .capdlg .capacts .capcancel{color:#e2e8f0}
+html[data-theme="dark"] #otSplitWrap .otcomprow{background:#1e293b!important;border-color:#64748b!important;color:#f1f5f9!important}
+html[data-theme="dark"] #otSplitWrap .otcomprow .otcomplbl{color:#f8fafc!important}
+html[data-theme="dark"] #otSplitWrap .otcomprow label{color:#e2e8f0!important}
+html[data-theme="dark"] #otSplitWrap .otcomprow input{background:#0b1322!important;border-color:#64748b!important;color:#f8fafc!important;-webkit-text-fill-color:#f8fafc!important}
+html[data-theme="dark"] #otSplitWrap .otcomprow input::placeholder{color:#cbd5e1!important;-webkit-text-fill-color:#cbd5e1!important;opacity:1!important}
 html[data-theme="dark"] #capApplied{background:#052e22;border-color:#059669;color:#6ee7b7}
 
 /* FHA-283: Page 51 Update available pop-up (native iOS / Android app only) */
@@ -12020,7 +12028,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
   // When a cash (or split) OT entry would bring usage to >=90% of a cap, or over it,
   // recommend filling the tightest remaining cash room and logging the rest as time.
-  function otCapSplitSuggest(monthKey, entries, newEntry, caps, storedCodes) {
+  function otCapSplitSuggest(monthKey, entries, newEntry, caps, storedCodes, popupHard) {
     if (!newEntry) return null;
     caps = cleanOtCapMonth(caps);
     var mode = OT_COMP.indexOf(newEntry.comp) >= 0 ? newEntry.comp : 'cash';
@@ -12040,6 +12048,30 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       cands.push({ id: ov.id, label: ov.label, used: ov.used, cap: ov.cap, remaining: ov.remaining, hard: ov.hard, overall: true });
     }
     if (!cands.length) return null;
+    if (popupHard) {
+      var cashAdded = otHoursForCaps(newEntry);
+      var exceeds = function (r) { return cashAdded > 0 && r.used + cashAdded > r.cap + 1e-6; };
+      var hardExceeded = cands.filter(function (r) { return r.hard && exceeds(r); });
+      if (!hardExceeded.length) return null;
+      // Use the tightest room among exceeded hard caps and the overall cap.
+      var relevant = hardExceeded.slice();
+      cands.forEach(function (r) { if (r.id === 'overall' && relevant.indexOf(r) < 0) relevant.push(r); });
+      var totalMin = Math.round((entryHours(newEntry) || 0) * 60), cashMin = totalMin, tightest = relevant[0], minRoom = Infinity;
+      relevant.forEach(function (r) {
+        var left = Math.max(0, (r.cap - r.used) * 60);
+        // Floor only fractional minutes so the cash part cannot exceed the cap.
+        var leftMin = Math.floor(left + 0.31);
+        if (leftMin < minRoom) { minRoom = leftMin; tightest = r; }
+      });
+      cashMin = Math.max(0, Math.min(totalMin, minRoom));
+      if (cashMin >= Math.round(cashAdded * 60)) return null;
+      return {
+        cashHours: cashMin / 60, timeHours: (totalMin - cashMin) / 60, totalHours: totalMin / 60,
+        room: cashMin / 60,
+        tight: { id: tightest.id, label: tightest.label, hard: !!tightest.hard, cap: tightest.cap, remaining: tightest.remaining, overall: tightest.id === 'overall' },
+        over: true
+      };
+    }
     var THRESH = 0.9, cashNow = mode === 'split' ? otHoursForCaps(newEntry) : total, nearOrOver = false, i, row, proj;
     for (i = 0; i < cands.length; i++) {
       row = cands[i];
@@ -13571,7 +13603,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
   var T = E.today(), tp = E.parts(T);
   // (FHA-271 annual vacation accrual runs after startup, once VAC_ACCRUAL_FIRST_YEAR is initialized; see vacAccrualAutoRefresh below)
   // r180: the one place the build number is written (tools/build-site.js appends the cache id on live builds; build-test.sh uses the test cache id); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-ff8b8b2880fa'; }
+  function buildTag() { return 'Build r180 · patrol-7cbfd5c83904'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, otCatOpen: false, payOpen: {}, calPeek: null, calPeekPicker: false, calSpan: (function () { try { return localStorage.getItem('patrolSchedule.calSpan') === 'year' ? 'year' : 'month'; } catch (e) { return 'month'; } })(), calViewMenu: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -14221,10 +14253,65 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
   function otCapWarnings(mk, check) {
     if (!check) return [];
     return E.otCapSaveWarnings(check).map(function (it) {
-      return { mk: mk, id: it.id, label: it.label, used: it.used, cap: it.cap };
+      return { mk: mk, id: it.id, label: it.label, used: it.used, cap: it.cap, hard: !!it.hard };
     });
   }
-  function otCapWarnShow(warnings, onSave, intro) {
+  function otCapPopupSplit(entry, mk, caps, warnings) {
+    if (!(E.otHoursForCaps(entry) > 0) || !document.getElementById('otForm') || !document.getElementById('otComp')) return null;
+    var sug = E.otCapSplitSuggest(mk, S.overtime, entry, E.otCapsForMonth(otCapsStored(), mk), otCapCodes(), true);
+    if (warnings && warnings.batch) {
+      var batch = [entry].concat(warnings.batch);
+      var hardAny = warnings.some(function (w) { return !!w.hard; });
+      sug = null;
+      if (hardAny) {
+        var base = S.overtime.filter(function (o) { return o.id !== entry.id; });
+        var fits = function (mins) {
+          var sim = base.slice(), ok = true;
+          batch.forEach(function (b) {
+            var copy = Object.assign({}, b), totalB = Math.round((E.entryHours(b) || 0) * 60);
+            var cashB = Math.min(mins, Math.round((E.otHoursForCaps(b) || 0) * 60));
+            copy.comp = cashB <= 0 ? 'time' : (cashB >= totalB ? 'cash' : 'split');
+            copy.cashHours = copy.comp === 'split' ? cashB / 60 : '';
+            var bm = E.monthKeyOfOt(copy) || mk, bc = E.otCapsForMonth(otCapsStored(), bm);
+            if (cashB > 0 && E.otCapSaveWarnings(E.otCapCheck(bm, sim, copy, bc, otCapCodes())).length) ok = false;
+            sim.push(copy);
+          });
+          return ok;
+        };
+        var lo = 0, hi = Math.round(E.otHoursForCaps(entry) * 60);
+        while (lo < hi) {
+          var mid = Math.ceil((lo + hi) / 2);
+          if (fits(mid)) lo = mid; else hi = mid - 1;
+        }
+        var totalMain = Math.round(E.entryHours(entry) * 60);
+        if (lo < Math.round(E.otHoursForCaps(entry) * 60)) {
+          sug = { cashHours: lo / 60, timeHours: (totalMain - lo) / 60, totalHours: totalMain / 60, multiple: true };
+        }
+      }
+    }
+    if (!sug) return null;
+    var total = Math.round(sug.totalHours * 60), cash = Math.round(sug.cashHours * 60);
+    var info = { mk: mk, mode: OT_COMP_OK(entry), totalMin: total };
+    info.totalMin = total; info.recCash = cash; info.recTime = total - cash; info.allTime = cash <= 0;
+    info.capName = sug.tight ? (sug.tight.overall ? 'overall cap' : sug.tight.label + ' hard cap') : 'hard cap';
+    info.popupSplit = true;
+    var win = null; try { win = otOtWindow(); } catch (x) {}
+    if (!win && entry.start && entry.end && entry.mode !== 'hours') win = { start: entry.start, end: entry.end, startDate: entry.startDate || entry.date, endDate: entry.endDate || entry.startDate || entry.date };
+    info.cashR = null; info.timeR = null;
+    if (win && win.start && win.end) {
+      try {
+        if (cash > 0) {
+          var ca = win.segs ? p6SegPiece(win.segs, 0, cash) : [win.start, otShift(win.startDate || '', win.start, cash).time];
+          if (ca) info.cashR = [otCapAlertClock(ca[0]), otCapAlertClock(ca[1])];
+        }
+        var tb = win.segs ? p6SegPiece(win.segs, cash, total - cash) : [otShift(win.startDate || '', win.start, cash).time, win.end];
+        if (tb) info.timeR = [otCapAlertClock(tb[0]), otCapAlertClock(tb[1])];
+        if (!cash) info.timeR = [otCapAlertClock(win.start), otCapAlertClock(win.end)];
+      } catch (x) { info.cashR = null; info.timeR = null; }
+    }
+    return info;
+  }
+  function otCapWarnShow(warnings, onSave, intro, splitInfo) {
     otCapAlertClose();
     var order = [], byKey = {};
     warnings.forEach(function (it) {
@@ -14235,7 +14322,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
     var lines = order.map(function (k) {
       var it = byKey[k], mp = String(it.mk || '').split('-'), m = +mp[1];
       var month = MONTHS[m - 1] ? MONTHS[m - 1] + ' ' + mp[0] : (it.mk || '');
-      var name = it.id === 'overall' ? 'Cash OT' : it.label;
+      var name = it.id === 'overall' ? 'Overall cap' : it.label;
       return '<b>' + esc(name) + '</b> (' + esc(month) + '): <b>' + otCapAlertHM(Math.round(+it.used * 60)) + '</b> of ' + otCapAlertHM(Math.round(+it.cap * 60));
     });
     var w = document.createElement('div'); w.id = 'capWrap'; w.className = 'capwrap';
@@ -14244,7 +14331,10 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
       '<div class="capsum" id="capSum" data-sec="50a"><div>' + esc(intro || 'This entry will put you over your overtime cap.') + '</div>' +
       lines.map(function (l) { return '<div style="margin-top:8px">' + l + '</div>'; }).join('') + '</div>' +
       '<div class="capacts" data-sec="50c">' +
-      '<button type="button" class="btn primary" id="capAnyway">Save Anyway</button>' +
+      (splitInfo ? '<div data-sec="50d" style="position:relative"><button type="button" class="btn primary" id="capSplit">' +
+        esc(splitInfo.allTime ? 'Log all as Time' : 'Split: ' + otCapAlertHM(splitInfo.recCash) + ' cash + ' + otCapAlertHM(splitInfo.recTime) + ' time') +
+        '</button></div>' : '') +
+      '<button type="button" class="btn ' + (splitInfo ? 'secondary' : 'primary') + '" id="capAnyway">Save Anyway</button>' +
       '<button type="button" class="btn secondary" id="capCancel">Change</button>' +
       '</div></div>';
     document.body.appendChild(w);
@@ -14252,6 +14342,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
     w.addEventListener('click', function (ev) {
       var t = ev.target;
       if (t === w || (t.closest && t.closest('#capCancel'))) { otCapAlertClose(); return; }
+      if (splitInfo && t.closest && t.closest('#capSplit')) { otCapAlertClose(); otCapAlertApply(splitInfo); return; }
       if (t.closest && t.closest('#capAnyway')) { otCapAlertClose(); onSave(); return; }
     });
     if (typeof syncBodyScrollLock === 'function') syncBodyScrollLock();
@@ -14291,7 +14382,8 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
     var band = document.getElementById('otCompWrap');
     var pill = document.getElementById('capApplied');
     if (!pill) { pill = document.createElement('div'); pill.id = 'capApplied'; pill.setAttribute('role', 'status'); }
-    pill.innerHTML = '<span class="ck">\u2713</span> ' + (info.allTime ? 'Switched to Time' : 'Split applied') + ' \u2014 stays within your ' + otCapAlertHM(info.capMin) + ' cap';
+    pill.innerHTML = '<span class="ck">\u2713</span> ' + (info.allTime ? 'Switched to Time' : 'Split applied') + ' \u2014 ' +
+      (info.popupSplit ? (info.allTime ? 'all overtime is Time' : otCapAlertHM(info.recCash) + ' cash + ' + otCapAlertHM(info.recTime) + ' time') + '. Save when ready.' : 'stays within your ' + otCapAlertHM(info.capMin) + ' cap');
     if (band && band.parentNode) {
       if (band.nextSibling !== pill) band.parentNode.insertBefore(pill, band.nextSibling);
     }
@@ -14330,11 +14422,17 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
     else { delete entry.execApproved; delete entry.execApprovedAt; }
     var check = E.otCapMonthHasCaps(caps) ? E.otCapCheck(mk, S.overtime, entry, caps, otCapCodes()) : null;
     var warnings = otCapWarnings(mk, check);
-    if (typeof extraWarnings === 'function') warnings = warnings.concat(extraWarnings(entry) || []);
+    if (typeof extraWarnings === 'function') {
+      var extra = extraWarnings(entry) || [];
+      warnings = warnings.concat(extra);
+      if (extra.batch && extra.batch.length) warnings.batch = extra.batch;
+    }
     // Caps only warn: Save Anyway saves, Change returns to editing. Approval is optional information.
     if (warnings.length && !ui.otCapAlertBypass && !ui.otCapExtraSave) {
+      var splitInfo = null;
+      try { splitInfo = otCapPopupSplit(entry, mk, caps, warnings); } catch (x) { splitInfo = null; }
       otCapFormUpdate();
-      otCapWarnShow(warnings, otCapAlertSaveAnyway);
+      otCapWarnShow(warnings, otCapAlertSaveAnyway, null, splitInfo);
       return check || { blocks: [], soft: [], blocked: false };
     }
     if (check && !check.blocks.length && !warnings.length && !(prevApproved && approved)) { delete entry.execApproved; delete entry.execApprovedAt; }
@@ -36058,6 +36156,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
       var e = stampOt({ id: f.dataset.id || uid() }, x, date, sameFlag);
       var extraCapWarnings = extras.length ? function (main) {
         var sim = S.overtime.filter(function (o) { return o.id !== main.id; }), out = [];
+        out.batch = [];
         sim.push(main);
         extras.forEach(function (d) {
           var xx = otFormEntryForDate(d), hh = xx.hours ? +xx.hours : E.entryHours(xx);
@@ -36066,6 +36165,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
           if (main.otCategory) xe.otCategory = main.otCategory; else delete xe.otCategory;
           var xm = E.monthKeyOfOt(xe), xc = E.otCapsForMonth(otCapsStored(), xm);
           if (xm && E.otCapMonthHasCaps(xc)) out = out.concat(otCapWarnings(xm, E.otCapCheck(xm, sim, xe, xc, otCapCodes())));
+          out.batch.push(xe);
           sim.push(xe);
         });
         return out;
