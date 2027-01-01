@@ -11973,6 +11973,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var blocks = [], soft = [], i, row;
     function addProj(row, extra) {
       if (!row || row.cap == null) return;
+      // Only an entry that adds cash hours to this cap can trigger its warning.
+      if (!(extra > 0)) return;
       var used = row.used + extra;
       var over = used > row.cap + 1e-6;
       var near = !over && used >= row.cap * 0.8 - 1e-9;
@@ -11987,6 +11989,14 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     addProj(usage.overall, add);
     var exec = !!(newEntry && (newEntry.execApproved === true || newEntry.execApproved === '1' || newEntry.execApproved === 1));
     return { blocks: blocks, soft: soft, blocked: blocks.length > 0 && !exec, execApproved: exec, usage: usage };
+  }
+  // Saving is interrupted only by a hard category cap or by the overall cap (hard or soft).
+  // Going over a soft category cap alone is a passive indicator and saves without a popup.
+  function otCapSaveWarnings(check) {
+    if (!check) return [];
+    return (check.blocks || []).concat((check.soft || []).filter(function (it) {
+      return it.over && (it.hard || it.id === 'overall');
+    }));
   }
   // OT hours are stored to the minute (parseHM / fmtHM).
   function otCapRoundHours(h) {
@@ -12015,6 +12025,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     caps = cleanOtCapMonth(caps);
     var mode = OT_COMP.indexOf(newEntry.comp) >= 0 ? newEntry.comp : 'cash';
     if (mode === 'time') return null;
+    if (mode === 'split' && !(otHoursForCaps(newEntry) > 0)) return null;
     var total = otCapRoundHours(entryHours(newEntry) || 0);
     if (!(total > 0)) return null;
     var skip = newEntry.id;
@@ -13389,7 +13400,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
     travelEligible: travelEligible, travelSuggest: travelSuggest, travelMinutes: travelMinutes, cleanTravel: cleanTravel, travelPay: travelPay, precinctAt: precinctAt, precinctForAddress: precinctForAddress, inNycBox: inNycBox,
     finishTimeInput: finishTimeInput, otEntryPayBase: otEntryPayBase,
     cleanFuelFilter: cleanFuelFilter, visibleFuelFilter: visibleFuelFilter, effectiveFuelFilter: effectiveFuelFilter, fuelMatches: fuelMatches, fuelRmpIncompatible: fuelRmpIncompatible, haversineMiles: haversineMiles, nearestFuel: nearestFuel, FUEL_RMP_NOTE: FUEL_RMP_NOTE, FUEL_SOURCE_NOTE: FUEL_SOURCE_NOTE, FUEL_TYPES: FUEL_TYPES, pointInGeom: pointInGeom, firstContaining: firstContaining, nearestStation: nearestStation, coverAt: coverAt,
-    otTypeOf: otTypeOf, otStamp: otStamp, otSyncItems: otSyncItems, otTypeCarry: otTypeCarry, otCapMonthForScope: otCapMonthForScope, shiftMonth: shiftMonth, builtinOtTypes: builtinOtTypes, otCustomId: otCustomId, isBuiltinOtId: isBuiltinOtId, cleanOtCode: cleanOtCode, otCodeList: otCodeList, otTypes: otTypes, rememberOtCode: rememberOtCode, renameOtCode: renameOtCode, deleteOtCode: deleteOtCode, resolveOtType: resolveOtType, monthKeyOfOt: monthKeyOfOt, otEntryCashTime: otEntryCashTime, otGlanceMonthSummary: otGlanceMonthSummary, otTotalsByType: otTotalsByType, parseCapHours: parseCapHours, cleanOtCapLine: cleanOtCapLine, cleanOtCapMonth: cleanOtCapMonth, otCapMonthHasCaps: otCapMonthHasCaps, otCapsMap: otCapsMap, otCapsLegacyDefault: otCapsLegacyDefault, otCapsForMonth: otCapsForMonth, previousOtCapMonth: previousOtCapMonth, copyOtCaps: copyOtCaps, otCapPresets: otCapPresets, applyOtCapPreset: applyOtCapPreset, otCategoryKey: otCategoryKey, otCapKeyOf: otCapKeyOf, otCapIsUncatKey: otCapIsUncatKey, otCapSameKey: otCapSameKey, otCapGroups: otCapGroups, otHoursForCaps: otHoursForCaps, otCapUsage: otCapUsage, otCapCheck: otCapCheck, otCapRoundHours: otCapRoundHours, otCapFmtHours: otCapFmtHours, otCapSplitMessage: otCapSplitMessage, otCapSplitSuggest: otCapSplitSuggest,
+    otTypeOf: otTypeOf, otStamp: otStamp, otSyncItems: otSyncItems, otTypeCarry: otTypeCarry, otCapMonthForScope: otCapMonthForScope, shiftMonth: shiftMonth, builtinOtTypes: builtinOtTypes, otCustomId: otCustomId, isBuiltinOtId: isBuiltinOtId, cleanOtCode: cleanOtCode, otCodeList: otCodeList, otTypes: otTypes, rememberOtCode: rememberOtCode, renameOtCode: renameOtCode, deleteOtCode: deleteOtCode, resolveOtType: resolveOtType, monthKeyOfOt: monthKeyOfOt, otEntryCashTime: otEntryCashTime, otGlanceMonthSummary: otGlanceMonthSummary, otTotalsByType: otTotalsByType, parseCapHours: parseCapHours, cleanOtCapLine: cleanOtCapLine, cleanOtCapMonth: cleanOtCapMonth, otCapMonthHasCaps: otCapMonthHasCaps, otCapsMap: otCapsMap, otCapsLegacyDefault: otCapsLegacyDefault, otCapsForMonth: otCapsForMonth, previousOtCapMonth: previousOtCapMonth, copyOtCaps: copyOtCaps, otCapPresets: otCapPresets, applyOtCapPreset: applyOtCapPreset, otCategoryKey: otCategoryKey, otCapKeyOf: otCapKeyOf, otCapIsUncatKey: otCapIsUncatKey, otCapSameKey: otCapSameKey, otCapGroups: otCapGroups, otHoursForCaps: otHoursForCaps, otCapUsage: otCapUsage, otCapCheck: otCapCheck, otCapSaveWarnings: otCapSaveWarnings, otCapRoundHours: otCapRoundHours, otCapFmtHours: otCapFmtHours, otCapSplitMessage: otCapSplitMessage, otCapSplitSuggest: otCapSplitSuggest,
     slipMemberFields: slipMemberFields, slipRankOnSlip: slipRankOnSlip, slipOtSegments: slipOtSegments, slipAbsHM: slipAbsHM, dbBackClean: dbBackClean, dbBackBuild: dbBackBuild, DB_BACK_P2: DB_BACK_P2, hwyBackClean: hwyBackClean, hwyBackBuild: hwyBackBuild, longBackClean: longBackClean, longBackBuild: longBackBuild, HWY_P2: HWY_P2, LONG_L: LONG_L, JTTF_TOUR: JTTF_TOUR, otSlipBytes: otSlipBytes, otSlipFileName: otSlipFileName, SLIP_TYPES: SLIP_TYPES, SLIP_TYPE_LABELS: SLIP_TYPE_LABELS, SLIP_LAYOUTS: SLIP_LAYOUTS, slipOverlayOps: slipOverlayOps, pdfOverlayFirstPage: pdfOverlayFirstPage, shortSlipBytes: shortSlipBytes, shortSlipFileName: shortSlipFileName, dbSlipBytes: dbSlipBytes, dbSlipFileName: dbSlipFileName, slipMDY: slipMDY,
     pdfCalendarList: pdfCalendarList, pdfCalendarMonth: pdfCalendarMonth, pdfCalendarBytes: pdfCalendarBytes, pdfCalendarFileName: pdfCalendarFileName, pdfBuildDocument: pdfBuildDocument, pdfMonthContent: pdfMonthContent, pdfYearContent: pdfYearContent, pdfOtjLogoJpeg: pdfOtjLogoJpeg, pdfSlug: pdfSlug
   };
@@ -13560,7 +13571,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
   var T = E.today(), tp = E.parts(T);
   // (FHA-271 annual vacation accrual runs after startup, once VAC_ACCRUAL_FIRST_YEAR is initialized; see vacAccrualAutoRefresh below)
   // r180: the one place the build number is written (tools/build-site.js appends the cache id on live builds; build-test.sh uses the test cache id); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-c9b9ceb462c0'; }
+  function buildTag() { return 'Build r180 · patrol-ff8b8b2880fa'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, otCatOpen: false, payOpen: {}, calPeek: null, calPeekPicker: false, calSpan: (function () { try { return localStorage.getItem('patrolSchedule.calSpan') === 'year' ? 'year' : 'month'; } catch (e) { return 'month'; } })(), calViewMenu: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -13982,7 +13993,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
     if (!caps.byType['c:uncategorized'] && !caps.byType.other) unused.push({ id: 'c:uncategorized', label: 'Uncategorized' }); // FHA-281
     var body = '<form id="otCapForm" class="otcapform" data-sec="2k" data-month="' + esc(monthKey) + '" data-copied="' + esc(caps.copiedFrom || '') + '" onsubmit="return false">' +
       otCapMonthNavHtml(monthKey, true) +
-      '<p class="muted" style="margin:10px 0;font-size:13px">Set a monthly hours cap per OT Category, and an optional overall cap. Hard caps block a new cash overtime entry that would go over unless you tick Approved by executive.</p>' +
+      '<p class="muted" style="margin:10px 0;font-size:13px">Set a monthly hours cap per OT Category, and an optional overall cap. Going over a hard category cap or the overall cap shows a warning before saving; you can save anyway or change the entry.</p>' +
       '<p class="muted" id="otCapCashNote" style="margin:0 0 10px;font-size:13px">Caps count cash overtime only.</p>' +
       (prev ? '<div class="otcappresets"><button type="button" class="btn sm" data-act="otCapCopyLast" data-month="' + esc(monthKey) + '">Copy last month</button></div>' : '') +
       '<div class="field"><label for="otCapOverall">Overall monthly cap (hours, optional)</label><input id="otCapOverall" inputmode="decimal" autocomplete="off" placeholder="e.g. 55" value="' + esc(caps.overall && caps.overall.hours != null ? String(caps.overall.hours) : '') + '"></div>' +
@@ -14016,7 +14027,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
     if (!check || (!check.blocks.length && !check.soft.length)) return '';
     var parts = [];
     check.blocks.forEach(function (b) {
-      parts.push('Hard cap: ' + b.label + ' would be ' + hrs(b.used) + ' of ' + hrs(b.cap) + '. Tick Approved by executive to save.');
+      parts.push('Hard cap: ' + b.label + ' would be ' + hrs(b.used) + ' of ' + hrs(b.cap) + '. You can save anyway or change the entry.');
     });
     check.soft.forEach(function (b) {
       parts.push((b.over ? 'Over ' : 'Nearing ') + b.label + ' cap (' + hrs(b.used) + ' of ' + hrs(b.cap) + ').');
@@ -14031,7 +14042,9 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
     var caps = E.otCapsForMonth(otCapsStored(), mk);
     if (!E.otCapMonthHasCaps(caps)) {
       if (note) { note.hidden = true; note.textContent = ''; note.className = 'otcapnote'; }
-      if (wrap) wrap.hidden = true;
+      var ef = document.getElementById('otForm');
+      var hadExec0 = !!(ef && ef.dataset.id && (S.overtime || []).some(function (o) { return o && o.id === ef.dataset.id && o.execApproved; }));
+      if (wrap) wrap.hidden = !hadExec0;
       var emptySug = document.getElementById('otCapSplitSug');
       if (emptySug) { emptySug.hidden = true; }
       return;
@@ -14049,7 +14062,8 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
       note.textContent = txt;
       note.className = 'otcapnote' + (check.blocked || check.blocks.length ? ' block' : (txt ? ' warn' : ''));
     }
-    if (wrap) wrap.hidden = !check.blocks.length;
+    var hadExec = !!(f && f.dataset.id && (S.overtime || []).some(function (o) { return o && o.id === f.dataset.id && o.execApproved; }));
+    if (wrap) wrap.hidden = !(hadExec || E.otCapSaveWarnings(check).length);
     var sugBox = document.getElementById('otCapSplitSug');
     var sugMsg = document.getElementById('otCapSplitMsg');
     var sugActs = document.getElementById('otCapSplitActs');
@@ -14204,6 +14218,45 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
     if (typeof syncBodyScrollLock === 'function') syncBodyScrollLock();
     var pb2 = document.getElementById('capApply'); if (pb2) try { pb2.focus({ preventScroll: true }); } catch (x) {}
   }
+  function otCapWarnings(mk, check) {
+    if (!check) return [];
+    return E.otCapSaveWarnings(check).map(function (it) {
+      return { mk: mk, id: it.id, label: it.label, used: it.used, cap: it.cap };
+    });
+  }
+  function otCapWarnShow(warnings, onSave, intro) {
+    otCapAlertClose();
+    var order = [], byKey = {};
+    warnings.forEach(function (it) {
+      var k = it.mk + '|' + it.id;
+      if (!byKey[k]) order.push(k);
+      byKey[k] = it;
+    });
+    var lines = order.map(function (k) {
+      var it = byKey[k], mp = String(it.mk || '').split('-'), m = +mp[1];
+      var month = MONTHS[m - 1] ? MONTHS[m - 1] + ' ' + mp[0] : (it.mk || '');
+      var name = it.id === 'overall' ? 'Cash OT' : it.label;
+      return '<b>' + esc(name) + '</b> (' + esc(month) + '): <b>' + otCapAlertHM(Math.round(+it.used * 60)) + '</b> of ' + otCapAlertHM(Math.round(+it.cap * 60));
+    });
+    var w = document.createElement('div'); w.id = 'capWrap'; w.className = 'capwrap';
+    w.innerHTML = '<div class="capdlg" data-sec="50" role="alertdialog" aria-modal="true" aria-labelledby="capT" aria-describedby="capSum" style="overflow-y:auto;max-height:calc(100dvh - 32px)">' +
+      '<div class="caphd"><span class="capico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"></path><path d="M12 10v4"></path><path d="M12 17.5v.01"></path></svg></span><h3 class="caph3" id="capT">Overtime Cap Alert</h3></div>' +
+      '<div class="capsum" id="capSum" data-sec="50a"><div>' + esc(intro || 'This entry will put you over your overtime cap.') + '</div>' +
+      lines.map(function (l) { return '<div style="margin-top:8px">' + l + '</div>'; }).join('') + '</div>' +
+      '<div class="capacts" data-sec="50c">' +
+      '<button type="button" class="btn primary" id="capAnyway">Save Anyway</button>' +
+      '<button type="button" class="btn secondary" id="capCancel">Change</button>' +
+      '</div></div>';
+    document.body.appendChild(w);
+    document.addEventListener('keydown', otCapAlertKey, true);
+    w.addEventListener('click', function (ev) {
+      var t = ev.target;
+      if (t === w || (t.closest && t.closest('#capCancel'))) { otCapAlertClose(); return; }
+      if (t.closest && t.closest('#capAnyway')) { otCapAlertClose(); onSave(); return; }
+    });
+    if (typeof syncBodyScrollLock === 'function') syncBodyScrollLock();
+    var change = document.getElementById('capCancel'); if (change) try { change.focus({ preventScroll: true }); } catch (x) {}
+  }
   function otCapAlertSet(id, v) { var el = document.getElementById(id); if (el) el.value = v == null ? '' : v; }
   function otCapAlertApply(info) {
     var form = document.getElementById('otForm'), seg = document.getElementById('otComp');
@@ -14247,7 +14300,6 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
     setTimeout(function () { try { target.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (x) { try { target.scrollIntoView(); } catch (y) {} } }, 30);
   }
   function otCapAlertSaveAnyway() {
-    var ex = document.getElementById('otExecApproved'); if (ex) ex.checked = true;
     ui.otCapAlertBypass = true; ui.otCapKeepAsIs = true;
     var f = document.getElementById('otForm');
     try {
@@ -14259,7 +14311,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
       }
     } finally { setTimeout(function () { ui.otCapAlertBypass = false; }, 0); }
   }
-  function otCapGuardAndStamp(entry) {
+  function otCapGuardAndStamp(entry, extraWarnings) {
     var t = rememberOtTypeFromForm();
     entry.type = t.id;
     if (t.id && t.label) entry.typeLabel = t.label;
@@ -14270,31 +14322,22 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
     var execEl = document.getElementById('otExecApproved');
     var mk = E.monthKeyOfOt(entry) || currentOtMonthKey(entry.date);
     var caps = E.otCapsForMonth(otCapsStored(), mk);
-    var approved = !!(execEl && execEl.checked);
-    if (approved) { entry.execApproved = true; entry.execApprovedAt = new Date().toISOString(); }
+    var previous = (S.overtime || []).filter(function (o) { return o && entry.id && o.id === entry.id; })[0] || entry;
+    var prevApproved = !!(previous && previous.execApproved);
+    var prevAt = prevApproved ? previous.execApprovedAt : null;
+    var approved = execEl ? !!execEl.checked : !!(entry.execApproved || prevApproved);
+    if (approved) { entry.execApproved = true; entry.execApprovedAt = prevAt || (entry.execApproved && entry.execApprovedAt) || new Date().toISOString(); }
     else { delete entry.execApproved; delete entry.execApprovedAt; }
-    if (!E.otCapMonthHasCaps(caps)) return null;
-    var check = E.otCapCheck(mk, S.overtime, entry, caps, otCapCodes());
-    // FHA-279: over-cap saves open the Page 50 Overtime Cap Alert instead of a blocking toast.
-    var softOver = (check.soft || []).some(function (it) { return it.over; });
-    if ((check.blocked || (softOver && !approved)) && !ui.otCapAlertBypass) {
-      var alertInfo = null;
-      try { alertInfo = otCapAlertBuild(entry, mk, caps); } catch (x) { alertInfo = null; }
-      if (alertInfo) {
-        otCapFormUpdate();
-        var wrapA = document.getElementById('otExecWrap'); if (wrapA) wrapA.hidden = false;
-        otCapAlertShow(alertInfo);
-        return check;
-      }
-    }
-    if (check.blocked && !ui.otCapAlertBypass) {
+    var check = E.otCapMonthHasCaps(caps) ? E.otCapCheck(mk, S.overtime, entry, caps, otCapCodes()) : null;
+    var warnings = otCapWarnings(mk, check);
+    if (typeof extraWarnings === 'function') warnings = warnings.concat(extraWarnings(entry) || []);
+    // Caps only warn: Save Anyway saves, Change returns to editing. Approval is optional information.
+    if (warnings.length && !ui.otCapAlertBypass && !ui.otCapExtraSave) {
       otCapFormUpdate();
-      var wrap = document.getElementById('otExecWrap'); if (wrap) wrap.hidden = false;
-      toast('This entry is over a hard OT cap. Tick \u201cApproved by executive\u201d to save.');
-      return check;
+      otCapWarnShow(warnings, otCapAlertSaveAnyway);
+      return check || { blocks: [], soft: [], blocked: false };
     }
-    if (ui.otCapAlertBypass && check.blocks.length) { entry.execApproved = true; entry.execApprovedAt = new Date().toISOString(); }
-    if (!check.blocks.length) { delete entry.execApproved; delete entry.execApprovedAt; }
+    if (check && !check.blocks.length && !warnings.length && !(prevApproved && approved)) { delete entry.execApproved; delete entry.execApprovedAt; }
     return null;
   }
   function lvType(id) { for (var i = 0; i < C.leaveTypes.length; i++) if (C.leaveTypes[i].id === id) return C.leaveTypes[i]; return null; }
@@ -16727,17 +16770,22 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
       var mk = E.monthKeyOfOt(e);
       if (mk) months[mk] = 1;
     });
+    function all(u) { return (u.rows || []).concat(u.overall ? [u.overall] : []); }
     Object.keys(months).forEach(function (mk) {
       var caps = E.otCapsForMonth(otCapsStored(), mk);
       if (!E.otCapMonthHasCaps(caps)) return;
       var usage = E.otCapUsage(mk, nextEntries, caps, otCapCodes());
-      (usage.rows || []).concat(usage.overall ? [usage.overall] : []).forEach(function (row) {
-        if (row && row.hard && row.over) blocked.push(row.label + ' (' + mk + ')');
+      var before = {};
+      all(E.otCapUsage(mk, S.overtime, caps, otCapCodes())).forEach(function (row) { before[row.id] = row.used; });
+      all(usage).forEach(function (row) {
+        if (row && row.cap != null && row.over && row.used > (before[row.id] || 0) + 1e-6 && (row.hard || row === usage.overall)) {
+          blocked.push({ mk: mk, id: row.id, label: row.label, used: row.used, cap: row.cap });
+        }
       });
     });
     return blocked;
   }
-  function applyOtBulkType(catLabel, isUncat, execApproved) {
+  function applyOtBulkType(catLabel, isUncat, capConfirmed) {
     var scoped = payOtEntries();
     var n = otSelCount(scoped);
     if (!n) return toast('Select at least one entry.');
@@ -16749,21 +16797,12 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
       if (!set[e.id]) return e;
       var copy = Object.assign({}, e);
       if (isUncat) delete copy.otCategory; else copy.otCategory = clean;
-      if (execApproved) copy.execApproved = true;
       return copy;
     });
-    var blocked = execApproved ? [] : otBulkTypeHardBlocks(next);
+    var blocked = capConfirmed ? [] : otBulkTypeHardBlocks(next);
     if (blocked.length) {
-      confirmDlg({
-        title: 'Hard cap',
-        body: '<p>Changing these entries to ' + esc(displayLabel) + ' would go over a hard cap: ' + esc(blocked.join(', ')) + '.</p><label class="otexec"><input type="checkbox" id="otBulkExec"> Approved by executive</label>',
-        ok: 'Apply anyway',
-        onOk: function (w) {
-          var box = w.querySelector('#otBulkExec');
-          if (!box || !box.checked) { toast('Tick Approved by executive to go over a hard cap'); return false; }
-          applyOtBulkType(clean, isUncat, true);
-        }
-      });
+      otCapWarnShow(blocked, function () { applyOtBulkType(clean, isUncat, true); },
+        'Changing these entries to ' + displayLabel + ' will put you over your overtime cap.');
       return;
     }
     var savedLabel = isUncat ? '' : otCatRemember(clean);
@@ -16771,7 +16810,6 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
     (S.overtime || []).forEach(function (e) {
       if (!set[e.id]) return;
       if (isUncat) delete e.otCategory; else e.otCategory = savedLabel;
-      if (execApproved) e.execApproved = true;
       e.updated = new Date().toISOString();
       changed++;
     });
@@ -36018,7 +36056,21 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
         return o;
       }
       var e = stampOt({ id: f.dataset.id || uid() }, x, date, sameFlag);
-      if (otCapGuardAndStamp(e)) return;
+      var extraCapWarnings = extras.length ? function (main) {
+        var sim = S.overtime.filter(function (o) { return o.id !== main.id; }), out = [];
+        sim.push(main);
+        extras.forEach(function (d) {
+          var xx = otFormEntryForDate(d), hh = xx.hours ? +xx.hours : E.entryHours(xx);
+          if (!(hh > 0)) return;
+          var xe = stampOt({ id: uid() }, xx, d);
+          if (main.otCategory) xe.otCategory = main.otCategory; else delete xe.otCategory;
+          var xm = E.monthKeyOfOt(xe), xc = E.otCapsForMonth(otCapsStored(), xm);
+          if (xm && E.otCapMonthHasCaps(xc)) out = out.concat(otCapWarnings(xm, E.otCapCheck(xm, sim, xe, xc, otCapCodes())));
+          sim.push(xe);
+        });
+        return out;
+      } : null;
+      if (otCapGuardAndStamp(e, extraCapWarnings)) return;
       var i = -1; S.overtime.forEach(function (o, k) { if (o.id === e.id) i = k; });
       if (i >= 0) { if (otIsPaid(S.overtime[i])) { e.paid = true; e.paidDate = otPaidDate(S.overtime[i]); } S.overtime[i] = e; } else S.overtime.push(e);
       otRememberMonthType(e.date, e.type);
@@ -36031,7 +36083,8 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
         extraE.type = e.type;
         if (e.execApproved) { extraE.execApproved = true; extraE.execApprovedAt = e.execApprovedAt; }
         else { delete extraE.execApproved; delete extraE.execApprovedAt; }
-        if (otCapGuardAndStamp(extraE)) { skipped.push(E.fmtMDY(d) + ' (over a hard cap)'); return; }
+        ui.otCapExtraSave = true;
+        try { otCapGuardAndStamp(extraE); } finally { ui.otCapExtraSave = false; }
         S.overtime.push(extraE); otRememberMonthType(extraE.date, extraE.type);
         added++;
       });
