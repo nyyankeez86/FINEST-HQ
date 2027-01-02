@@ -4298,6 +4298,18 @@ html[data-theme="dark"] .otslip-layout .otslip-layout-btn{background:#1e293b;bor
 html[data-theme="dark"] .otslip-layout .otslip-layout-btn.on{background:#1d4ed8;border-color:#93c5fd;color:#fff;-webkit-text-fill-color:#fff}
 html[data-theme="dark"] .otslip-layout-hint{color:#fca5a5;-webkit-text-fill-color:#fca5a5}
 </style>
+<style id="otj-copyright-css">
+html body .otj-copyright{margin:12px 8px 10px;font-size:12px;line-height:1.45;text-align:center;color:#475569;-webkit-text-fill-color:#475569;overflow-wrap:anywhere}
+html[data-theme="dark"] body .otj-copyright{color:#cbd5e1;-webkit-text-fill-color:#cbd5e1}
+html body .otj-about{text-align:center;padding:20px 8px 8px;color:#0f172a}
+html body .otj-about img{display:block;width:72px;height:72px;margin:0 auto 12px;border-radius:16px}
+html body .otj-about h2{margin:0 0 8px;color:#0f172a;-webkit-text-fill-color:#0f172a}
+html body .otj-about .otj-about-version{color:#475569;-webkit-text-fill-color:#475569;font-size:13px}
+html body .otj-about a{color:#1d4ed8;-webkit-text-fill-color:#1d4ed8}
+html[data-theme="dark"] body .otj-about,html[data-theme="dark"] body .otj-about h2{color:#f8fafc;-webkit-text-fill-color:#f8fafc}
+html[data-theme="dark"] body .otj-about .otj-about-version{color:#cbd5e1;-webkit-text-fill-color:#cbd5e1}
+html[data-theme="dark"] body .otj-about a{color:#93c5fd;-webkit-text-fill-color:#93c5fd}
+</style>
 <style id="notif-setup-css">
 /* FHA-361: notification setup */
 #notifSetup.ns-bg{position:fixed;inset:0;z-index:2147482000;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:rgba(15,23,42,.68);display:flex;align-items:flex-start;justify-content:center;padding:calc(16px + env(safe-area-inset-top,0px)) 12px calc(16px + env(safe-area-inset-bottom,0px));box-sizing:border-box}
@@ -13880,7 +13892,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
   var T = E.today(), tp = E.parts(T);
   // (FHA-271 annual vacation accrual runs after startup, once VAC_ACCRUAL_FIRST_YEAR is initialized; see vacAccrualAutoRefresh below)
   // r180: the one place the build number is written (tools/build-site.js appends the cache id on live builds; build-test.sh uses the test cache id); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-test-102a01c06f23'; }
+  function buildTag() { return 'Build r180 · patrol-test-44499b85e523'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, otCatOpen: false, payOpen: {}, calPeek: null, calPeekPicker: false, calSpan: (function () { try { return localStorage.getItem('patrolSchedule.calSpan') === 'year' ? 'year' : 'month'; } catch (e) { return 'month'; } })(), calViewMenu: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -21760,7 +21772,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
   // Only a top-level sheet closes to the main screen.
   var NAV = { stack: [], cur: null, pending: null, fromMenu: false, menuLaunch: false }; // FHA-186: fromMenu = the top-level page was opened from the side menu
   // Beta section numbers: pages 1-5 are the bottom tabs (1 Schedule, 2 Overtime, 3 Pay, 4 Map, 5 Directory); sheets have fixed numbers here (see SECTION-NUMBERS.md). Never computed from order. Lookup (former page 5, 5a–5e) is vacated from the tab bar; those letters are not reused. Directory uses 5f–5i.
-  var SHEET_PAGES = { day: '6', sum: '7', ot: '8', settings: '9', hist: '10', suggest: '11', inbox: '12', admin: '13', adminRec: '13', leaveNew: '14', sync: '15', x15: '16', x15ed: '17', chart: '18', pd: '19', pdTax: '20', messages: '21', payOt: '22', dirAccess: '23', otcm: '27', otBack: '28', vac: '48', calColors: '49', trash: '54', widget: '55', recoveryEmail: '37', pwForgot: '38', pwSet: '39', pwChange: '40' };
+  var SHEET_PAGES = { about: '57', day: '6', sum: '7', ot: '8', settings: '9', hist: '10', suggest: '11', inbox: '12', admin: '13', adminRec: '13', leaveNew: '14', sync: '15', x15: '16', x15ed: '17', chart: '18', pd: '19', pdTax: '20', messages: '21', payOt: '22', dirAccess: '23', otcm: '27', otBack: '28', vac: '48', calColors: '49', trash: '54', widget: '55', recoveryEmail: '37', pwForgot: '38', pwSet: '39', pwChange: '40' };
   var TAB_PAGES = { schedule: '1', overtime: '2', paidDetail: '3', pay: '2', leave: '4', map: '4', directory: '5' };
   function navable(name, f, keyFn) {
     return function () {
@@ -24352,7 +24364,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
       '<button type="submit" class="btn primary block" data-act="authSignIn" id="siBtn">Sign in</button></form>' +
       signInSettingsHtml() +
       privacySectionHtml({ title: true, top: '16px' }) +
-      '<div class="authfoot">No account yet? <button type="button" class="linkbtn" data-act="authTab" data-t="request">Request beta access</button></div></div>';
+      '<div class="authfoot">No account yet? <button type="button" class="linkbtn" data-act="authTab" data-t="request">Request beta access</button></div>' + otjCopyrightHtml('33a') + '</div>';
   }
   function viewRequest() {
     return '<div class="card authcard" id="authRequest" data-sec="34"><div class="authlogo"><img src="icons/icon-192.png" alt="On The Job"></div><h2>Request beta access</h2><p class="muted">Pick a username and password. The admin approves each request; you can sign in once you\'re approved.</p>' + authTabs('request') + offlineNote() +
@@ -24366,7 +24378,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
       cmdPicker('req', null) +
       privacySectionHtml({ title: true, top: '16px' }) +
       '<button type="submit" class="btn primary block" data-act="authRequest" id="rqBtn">Send request</button></form>' +
-      '<div class="authfoot">Already approved? <button type="button" class="linkbtn" data-act="authTab" data-t="signin">Sign in</button></div></div>';
+      '<div class="authfoot">Already approved? <button type="button" class="linkbtn" data-act="authTab" data-t="signin">Sign in</button></div>' + otjCopyrightHtml('34z') + '</div>';
   }
   function viewPending() {
     return '<div class="card authcard" id="authPending" data-sec="35"><div class="authlogo">&#9203;</div><h2>Waiting for approval</h2><p>Thanks' + (CS.fullName ? ', ' + esc(CS.fullName) : '') + '. Your request for <b>' + esc(CS.username || '') + '</b> was received. The admin will review it; this screen opens the app as soon as you\'re approved.</p>' +
@@ -33936,7 +33948,8 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
       drRow('menuMore', 'drMore', 'Calendar, backup, Maps key &amp; more') + '</div>';
     h += drSec('about', 'About &amp; help') + '<div class="drgrp" id="drAbout" data-sec="26f">' +
       '<a class="drow about" id="drPolicy" href="' + PRIVACY_POLICY_URL + '" target="_blank" rel="noopener"><span class="drt">Privacy policy</span><span class="drchev" aria-hidden="true">&rsaquo;</span></a>' +
-      drRow('suggestOpen', 'drFeedback', 'Send feedback', { cls: 'about', attrs: ' data-section="Menu"' }) + '</div>';
+      drRow('aboutOpen', 'drAboutOpen', 'About On The Job', { cls: 'about', attrs: ' data-sec="26l"' }) +
+       drRow('suggestOpen', 'drFeedback', 'Send feedback', { cls: 'about', attrs: ' data-section="Menu"' }) + '</div>' + otjCopyrightHtml('26m');
     return h + '</div></aside>';
   }
   function openDrawer() {
@@ -33956,6 +33969,15 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
   function rememberMenuScroll() { var s = document.getElementById('drScroll'); if (s) menuScrollTop = s.scrollTop; }
   function restoreMenuScroll() { var s = document.getElementById('drScroll'); if (s && menuScrollTop) { s.scrollTop = menuScrollTop; if (window.requestAnimationFrame) requestAnimationFrame(function () { var s2 = document.getElementById('drScroll'); if (s2) s2.scrollTop = menuScrollTop; }); } }
   document.addEventListener('click', function (e) { var d = document.getElementById('drawerRoot'); if (d && d.firstElementChild && e.target && d.contains(e.target)) rememberMenuScroll(); }, true);
+  // FHA-363: copyright notice and About page
+   function otjCopyrightHtml(sec) {
+     return '<p class="otj-copyright" data-sec="' + sec + '">&#169; 2027 OTJ Solutions Inc. All rights reserved.</p>';
+   }
+   var aboutSheet = navable('about', function () {
+     openSheet('About', '<div class="otj-about" data-sec="57a"><img src="icons/icon-192.png" alt=""><h2>On The Job</h2><p class="otj-about-version">' + esc(buildTag()) + '</p>' +
+       '<p><a href="' + PRIVACY_POLICY_URL + '" target="_blank" rel="noopener">Privacy policy</a></p></div>' + otjCopyrightHtml('57b'), 'About');
+   });
+
   function closeDrawer() {
     var d = document.getElementById('drawerRoot'); if (!d || !d.firstElementChild) return;
     d.innerHTML = '';
@@ -34136,7 +34158,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
             (function () { var wl = typeof widgetScheduleLabel === 'function' ? widgetScheduleLabel() : 'My RDOs'; return '<div class="st-trash-card" data-sec="9aa"><div class="st-trash-meta"><b>Home Screen Widgets</b><span>Medium &amp; Large RDO calendars &middot; ' + esc(wl) + '</span></div><button type="button" class="btn sm" data-act="widgetOpen" id="stWidgetBtn">Customize</button></div>'; })() +
       (function () { var tc = trashCount(); return '<div class="st-trash-card" data-sec="9y"><div class="st-trash-meta"><b>Recently Deleted</b><span>' + (tc ? (tc + ' ' + (tc === 1 ? 'entry' : 'entries') + ' available to restore') : 'Deleted entries are kept for 30 days') + '</span></div><button type="button" class="btn sm" data-act="trashOpen" id="stTrashBtn">Open' + (tc ? ' (' + tc + ')' : '') + '</button></div>'; })() +
       '<button class="btn danger block" data-act="reset" data-sec="9k" style="margin-top:20px">Erase all data</button>' +
-      '<p class="build-tag muted" id="appBuildTag">' + buildTag() + '</p>' +
+      '<p class="build-tag muted" id="appBuildTag">' + buildTag() + '</p>' + otjCopyrightHtml('9ad') +
       '</div>' +
       '<div class="savefoot" id="stSaveFoot"><button class="btn primary block" data-act="stSave">Save settings</button></div>');
     if (mode === 'profile') { setTimeout(sigPadInit, 0); fitPay2(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitPay2); }
@@ -34807,6 +34829,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
       S.settings = S.settings || {}; S.settings.otIncidentDefault = v; save();
     },
     menuMore: function () { settingsSheet('more'); },
+    aboutOpen: function () { closeDrawer(); aboutSheet(); },
     menuAppearance: function () { appearanceSheet(); },
     menuSyncInfo: function () { syncInfoSheet(); },
     menuVerified: function () { if (isDirectoryAdmin()) dirAccessAdminSheet(); else goVerifiedAccess(); },

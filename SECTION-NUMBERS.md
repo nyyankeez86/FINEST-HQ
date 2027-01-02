@@ -414,3 +414,15 @@ Existing identifiers are unchanged. Tags use the same `data-sec` attribute and t
 | **1 Schedule** | 1q | Month list totals. |
 | **25 Chart Information** | 25i | Default incident time setting below 25b (previously duplicated 25c). |
 | **25 Chart Information** | 25j | One-time required Scooter Patrol squad & sub-squad re-pick prompt with Message admin button. |
+
+| Page | Section | What it is |
+|---|---|---|
+| **26 Menu** | 26l | **About On The Job** row in the 26f About & help group; opens Page 57 About. (FHA-363) |
+| **26 Menu** | 26m | Copyright notice at the bottom of the Menu drawer. "© 2027 OTJ Solutions Inc. All rights reserved." (FHA-363) |
+| **57 About** | 57 | About sheet, opened from Menu > About & help > About On The Job. (FHA-363) |
+| **57 About** | 57a | App name, build version, and Privacy policy link. (FHA-363) |
+| **57 About** | 57b | Copyright notice on the About sheet. "© 2027 OTJ Solutions Inc. All rights reserved." (FHA-363) |
+| **9 Settings** | 9ad | Copyright notice at the bottom of Settings, below the build version. "© 2027 OTJ Solutions Inc. All rights reserved." (FHA-363) |
+| **33 Sign in** | 33a | Copyright notice below the sign-in footer. "© 2027 OTJ Solutions Inc. All rights reserved." (FHA-363) |
+| **34 Request beta access** | 34z | Copyright notice below the request beta access footer. "© 2027 OTJ Solutions Inc. All rights reserved." (FHA-363) |
+| **58 Standalone privacy policy** | 58a | Copyright notice in the footer of the app repository's privacy-policy.html. "© 2027 OTJ Solutions Inc. All rights reserved." (FHA-363) |

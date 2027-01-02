@@ -421,3 +421,15 @@ Existing identifiers are unchanged. Tags use the same `data-sec` attribute and t
 | **7 Day summary** | 7f | **Short Slip print layout** (FHA-362), in the Generate slip as quick menu. Choose Side by side (default) or Double-sided (flip on short edge); the choice is remembered on this device. Shows the hint to print double-sided and flip on the short edge. |
 | **8 Overtime entry** | 8s | **Short Slip print layout** (FHA-362), in the standalone overtime entry form, shown when Short Slip is selected. Choose Side by side (default) or Double-sided (flip on short edge); the choice is remembered on this device. Shows the hint to print double-sided and flip on the short edge. |
 | **9 Settings** | 9ac | **Short Slip print layout** (FHA-362), in the Settings, below Default OT Slip (9r). Choose Side by side (default) or Double-sided (flip on short edge); the choice is remembered on this device. Shows the hint to print double-sided and flip on the short edge. |
+
+| Page | Section | What it is |
+|---|---|---|
+| **26 Menu** | 26l | **About On The Job** row in the 26f About & help group; opens Page 57 About. (FHA-363) |
+| **26 Menu** | 26m | Copyright notice at the bottom of the Menu drawer. "© 2027 OTJ Solutions Inc. All rights reserved." (FHA-363) |
+| **57 About** | 57 | About sheet, opened from Menu > About & help > About On The Job. (FHA-363) |
+| **57 About** | 57a | App name, build version, and Privacy policy link. (FHA-363) |
+| **57 About** | 57b | Copyright notice on the About sheet. "© 2027 OTJ Solutions Inc. All rights reserved." (FHA-363) |
+| **9 Settings** | 9ad | Copyright notice at the bottom of Settings, below the build version. "© 2027 OTJ Solutions Inc. All rights reserved." (FHA-363) |
+| **33 Sign in** | 33a | Copyright notice below the sign-in footer. "© 2027 OTJ Solutions Inc. All rights reserved." (FHA-363) |
+| **34 Request beta access** | 34z | Copyright notice below the request beta access footer. "© 2027 OTJ Solutions Inc. All rights reserved." (FHA-363) |
+| **58 Standalone privacy policy** | 58a | Copyright notice in the footer of the app repository's privacy-policy.html. "© 2027 OTJ Solutions Inc. All rights reserved." (FHA-363) |
