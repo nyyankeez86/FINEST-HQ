@@ -14069,7 +14069,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
   var T = E.today(), tp = E.parts(T);
   // (FHA-271 annual vacation accrual runs after startup, once VAC_ACCRUAL_FIRST_YEAR is initialized; see vacAccrualAutoRefresh below)
   // r180: the one place the build number is written (tools/build-site.js appends the cache id on live builds; build-test.sh uses the test cache id); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-test-75bfa1f0dcda'; }
+  function buildTag() { return 'Build r180 · patrol-test-1192993fe294'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, otCatOpen: false, payOpen: {}, calPeek: null, calPeekPicker: false, calSpan: (function () { try { return localStorage.getItem('patrolSchedule.calSpan') === 'year' ? 'year' : 'month'; } catch (e) { return 'month'; } })(), calViewMenu: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -32262,13 +32262,40 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
       else run();
     }, 300);
   }
-  function otSlipNextPaint() {
+  function otSlipPdfYield(fn) { // MessageChannel stays responsive when the original tab is in the background
+    if (typeof window.MessageChannel === 'function') {
+      var ch = new window.MessageChannel();
+      ch.port1.onmessage = function () { ch.port1.close(); ch.port2.close(); fn(); };
+      ch.port2.postMessage(0);
+    } else Promise.resolve().then(fn);
+  }
+  function otSlipPdfPopup(session) {
+    try { if (session && session.popup && !session.overlay && !session.popup.closed) return session.popup; } catch (x) {}
+    return null;
+  }
+  function otSlipNextPaint(session) {
     return new Promise(function (resolve) {
       var done = false;
       function go() { if (done) return; done = true; clearTimeout(t); resolve(); }
       var t = setTimeout(go, 100); // background windows may pause animation frames
-      if (window.requestAnimationFrame) window.requestAnimationFrame(function () { setTimeout(go, 0); });
+      var w = otSlipPdfPopup(session) || window; // the new desktop tab is the window the user is looking at
+      try {
+        if (w.requestAnimationFrame) w.requestAnimationFrame(function () { if (w !== window) otSlipPdfYield(go); else setTimeout(go, 0); });
+        else go();
+      } catch (x) { go(); }
     });
+  }
+  function otSlipPdfContinueWithoutFrame(next) {
+    // PDF.js schedules display rendering with the opener's animation frames, which browsers throttle in background tabs.
+    // Keep the same display rendering and only replace the scheduling of this synchronous continuation.
+    var own = Object.prototype.hasOwnProperty.call(window, 'requestAnimationFrame'), original = window.requestAnimationFrame;
+    try {
+      window.requestAnimationFrame = function (cb) { Promise.resolve().then(function () { cb(performance.now()); }); return 0; };
+      next();
+    } finally {
+      if (own) window.requestAnimationFrame = original;
+      else delete window.requestAnimationFrame;
+    }
   }
   function otSlipPagesRender(bytes, session, onPage) { // page pictures via the bundled PDF library (iPhone Safari / PWA often won't show an embedded PDF)
     session = session || otSlipPdfBegin();
@@ -32287,14 +32314,19 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
           var vp = pg.getViewport({ scale: 2 }), c = document.createElement('canvas');
           c.width = Math.round(vp.width); c.height = Math.round(vp.height);
           try {
-            session.renderTask = pg.render({ canvasContext: c.getContext('2d'), viewport: vp });
-            await session.renderTask.promise;
+            var renderTask = session.renderTask = pg.render({ canvasContext: c.getContext('2d'), viewport: vp });
+            if (otSlipPdfPopup(session)) {
+              renderTask.onContinue = function (next) {
+                otSlipPdfYield(function () { otSlipPdfContinueWithoutFrame(next); });
+              };
+            }
+            await renderTask.promise;
             session.renderTask = null;
             if (session.closed) return imgs;
             imgs.push(c.toDataURL('image/jpeg', 0.86));
           } finally { c.width = 0; c.height = 0; }
           if (onPage) onPage(imgs.slice(), k);
-          if (k < doc.numPages) await otSlipNextPaint();
+          if (k < doc.numPages) await otSlipNextPaint(session);
         }
         return imgs;
       } catch (err) {
@@ -32492,6 +32524,14 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
     session.onRelease = function () { if (timer) clearTimeout(timer); timer = null; };
     function finish(imgs) {
       if (seq !== otSlipSeq) return; // a newer slip replaced this one
+      var popupClosedByUser = false;
+      if (!finished && !overlay && w) { try { popupClosedByUser = !!w.closed; } catch (x) {} }
+      if (popupClosedByUser) { // do not reopen a preview that the user already closed
+        finished = true;
+        otSlipPdfRelease(session);
+        say('');
+        return;
+      }
       if (finished) {
         if (session.closed || !imgs || !imgs.length) return;
         if (overlay) { if (overlay.isConnected) otSlipAppendPages(overlay.querySelector('#otSlipPages'), imgs); }
