@@ -430,6 +430,7 @@ Existing identifiers are unchanged. Tags use the same `data-sec` attribute and t
 |---|---|---|
 | **26 Menu** | 26l | **About On The Job** row in the 26f About & help group; opens Page 57 About. (FHA-363) |
 | **26 Menu** | 26m | Copyright notice at the bottom of the Menu drawer. "© 2027 OTJ Solutions Inc. All rights reserved." (FHA-363) |
+| **26 Menu** | 26n | Version and installed native build number in the Menu header, beside the “Menu” title. Read at runtime from the native app (iOS CFBundleVersion / Android versionCode), for example “Version 1.0 (27)”. Plain web shows only “Version 1.0”. The header’s existing 26 tag marks this area, so the label has no separate visible tag. (FHA-367) |
 | **57 About** | 57 | About sheet, opened from Menu > About & help > About On The Job. (FHA-363) |
 | **57 About** | 57a | App name, build version, and Privacy policy link. (FHA-363) |
 | **57 About** | 57b | Copyright notice on the About sheet. "© 2027 OTJ Solutions Inc. All rights reserved." (FHA-363) |

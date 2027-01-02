@@ -526,9 +526,12 @@ html[data-theme="dark"] .otcatchip{background:rgba(99,102,241,.2);color:#c7d2fe;
 #drawerRoot .drawer{position:fixed;right:0;bottom:0;width:82%;max-width:380px;background:var(--bg);color:var(--ink);z-index:61;box-shadow:-8px 0 24px rgba(0,0,0,.3);border-radius:18px 0 0 18px;display:flex;flex-direction:column;overflow:hidden;animation:drin .18s ease-out}
 @keyframes drin{from{transform:translateX(24px);opacity:.4}to{transform:none;opacity:1}}
 #drawerRoot .dhead{background:var(--navy);color:#fff;padding:8px 12px 8px 16px;display:flex;align-items:center;justify-content:space-between;flex:none}
-#drawerRoot .dhead .mt{display:flex;align-items:baseline;gap:8px}#drawerRoot .dhead b{font-size:19px}
-#drawerRoot .vtop{font-size:12px;color:#aab4c3;font-weight:500}
-#drawerRoot .dx{width:40px;height:40px;min-height:40px;border-radius:10px;background:rgba(255,255,255,.14);border:0;color:#fff;font-size:24px;line-height:1;cursor:pointer;display:grid;place-items:center}
+#drawerRoot .dhead .mt{display:flex;align-items:baseline;gap:8px;min-width:0;margin-right:8px}#drawerRoot .dhead b{font-size:19px;flex:none;white-space:nowrap}
+#drawerRoot .vtop{font-size:12px;color:#b8c3d1;font-weight:500;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
+html[data-theme="dark"] #drawerRoot .vtop{-webkit-text-fill-color:currentColor;color:#c0cbd8}
+/* The Menu header already carries the 26 tag; keep the 26n version label tag from covering that single line. */
+body.beta #drawerRoot #drVersion[data-sec="26n"]::after,body.sugpick #drawerRoot #drVersion[data-sec="26n"]::after{content:none;display:none}
+#drawerRoot .dx{flex:none;width:40px;height:40px;min-height:40px;border-radius:10px;background:rgba(255,255,255,.14);border:0;color:#fff;font-size:24px;line-height:1;cursor:pointer;display:grid;place-items:center}
 #drawerRoot .dscroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:10px 12px calc(16px + env(safe-area-inset-bottom,0px))}
 #drawerRoot .drsec{margin:14px 2px 6px;display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
 #drawerRoot .drsec svg{width:16px;height:16px;flex:none}
@@ -14041,7 +14044,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
   var T = E.today(), tp = E.parts(T);
   // (FHA-271 annual vacation accrual runs after startup, once VAC_ACCRUAL_FIRST_YEAR is initialized; see vacAccrualAutoRefresh below)
   // r180: the one place the build number is written (tools/build-site.js appends the cache id on live builds; build-test.sh uses the test cache id); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-test-9ee4cd1722cc'; }
+  function buildTag() { return 'Build r180 · patrol-test-9496c8512457'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, otCatOpen: false, payOpen: {}, calPeek: null, calPeekPicker: false, calSpan: (function () { try { return localStorage.getItem('patrolSchedule.calSpan') === 'year' ? 'year' : 'month'; } catch (e) { return 'month'; } })(), calViewMenu: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -33421,6 +33424,31 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
 
   // ---------- r182d: right-side menu drawer (top-right hamburger) ----------
   var APP_VERSION_TXT = 'Version 1.0';
+  // FHA-367: installed native store build only (iOS CFBundleVersion / Android versionCode), never the web build ID.
+  var drNativeBuild = '', drNativeSeq = 0;
+  function drShowVersion() {
+    var el = document.getElementById('drVersion'); if (!el) return;
+    var b = el.querySelector('#drNativeBuild');
+    if (b) b.textContent = drNativeBuild ? ' (' + drNativeBuild + ')' : '';
+  }
+  function drRefreshVersion() {
+    try {
+      var plat = appVerPlatform();
+      if (plat !== 'ios' && plat !== 'android') return;
+      var P = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+      if (!P || typeof P.getInfo !== 'function') return;
+      var seq = ++drNativeSeq;
+      var done = function (build) {
+        if (seq !== drNativeSeq) return;
+        drNativeBuild = build;
+        drShowVersion();
+      };
+      Promise.resolve().then(function () { return P.getInfo(); }).then(function (info) {
+        var b = info && info.build != null ? String(info.build).trim() : '';
+        done(/^[0-9]+(?:\.[0-9]+)*$/.test(b) ? b : '');
+      }).catch(function () { done(''); });
+    } catch (e) {}
+  }
   var PRIVACY_POLICY_URL = 'https://otjapp.com/privacy.html';
   var DR_ICON = {
     vac: '<span class="tvicons" aria-hidden="true" style="display:inline-flex;align-items:center;gap:4px;flex:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 21c3.5-1.3 7-1.3 10 0 3 1.2 6 1.1 9-.3"/><path d="M7.2 20.6C6.6 16.6 7.2 12.8 9.2 9.4"/><path d="M9.2 9.4C7 7.4 4.2 7.6 2.6 9.8"/><path d="M9.2 9.4C8.8 6.4 7.4 4.4 5 3.4"/><path d="M9.2 9.4c1.2-2.8 3.2-4.4 5.8-4.8"/><path d="M9.2 9.4c2.8-1 5.4 0 6.6 2.4"/><path d="M17.4 20.8c-.4-3-1.2-5.6-2.6-7.8"/><path d="M14.8 13C13 12.2 11.4 12.8 10.4 14.4"/><path d="M14.8 13c.8-2.2 2.2-3.6 4.2-4.2"/><path d="M14.8 13c2.2-.6 4.2.4 5.4 2.2"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.2.6-.7.5-1.1z"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 15h18l-2 4.5H5.5z"/><path d="M5.5 15V9.5h13V15"/><path d="M8 9.5V6.5h8v3"/><path d="M11 6.5V4h2v2.5"/><path d="M2 21.5c1.7-1 3.3-1 5 0s3.3 1 5 0 3.3-1 5 0 3.3 1 5 0"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19"/><path d="M12 2.5a14.5 14.5 0 0 1 0 19 14.5 14.5 0 0 1 0-19z"/></svg></span>',
@@ -34210,7 +34238,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
     var ini = nm.split(/\s+/).filter(Boolean).slice(0, 2).map(function (w) { return w.charAt(0).toUpperCase(); }).join('') || '?';
     var sub = [E.rankLabel(p), p.command ? abbrCmd(p.command) : ''].filter(Boolean).join(' \u00b7 ');
     var h = '<div class="dwdim" data-act="menuClose"></div><aside class="drawer" role="dialog" aria-modal="true" aria-label="Menu">' +
-      '<div class="dhead" data-sec="26"><div class="mt"><b>Menu</b><span class="vtop" id="drVersion">' + APP_VERSION_TXT + '</span></div><button type="button" class="dx" data-act="menuClose" id="drClose" aria-label="Close menu">&times;</button></div>' +
+      '<div class="dhead" data-sec="26"><div class="mt"><b>Menu</b><span class="vtop" id="drVersion" data-sec="26n">' + APP_VERSION_TXT + '<span id="drNativeBuild">' + (drNativeBuild ? ' (' + esc(drNativeBuild) + ')' : '') + '</span></span></div><button type="button" class="dx" data-act="menuClose" id="drClose" aria-label="Close menu">&times;</button></div>' +
       '<div class="dscroll" id="drScroll">';
     h += drSec('profile', 'Profile', true) +
       '<div class="drgrp" data-sec="26a"><button type="button" class="drow drprof" data-act="menuProfile" id="drProfile"><span class="drav" aria-hidden="true">' + esc(ini) + '</span><span class="drt"><span class="drnm drline" id="drPedLine">' + esc(pedLine(p)) + '</span>' + (pedCmdLine(p) ? '<span class="drsub drline" id="drPedCmd">' + esc(abbrCmd(pedCmdLine(p))) + '</span>' : '') + '</span><span class="drchev" aria-hidden="true">&rsaquo;</span></button></div>';
@@ -34258,8 +34286,12 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
     if (dim) dim.style.top = top + 'px'; if (dr) dr.style.top = top + 'px';
     var b = document.getElementById('btnMenu'); if (b) b.setAttribute('aria-expanded', 'true');
     var x = document.getElementById('drClose'); if (x) { try { x.focus({ preventScroll: true }); } catch (e) {} }
+    drRefreshVersion();
     if (CL.enabled && CS.uid) refreshDirAccess(false);
   }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', drRefreshVersion, { once: true });
+  else setTimeout(drRefreshVersion, 0);
+  window.addEventListener('load', drRefreshVersion, { once: true });
   // local: remember the menu scroll position while a page opened from the menu is shown, and restore it on Back.
   var menuScrollTop = 0;
   function rememberMenuScroll() { var s = document.getElementById('drScroll'); if (s) menuScrollTop = s.scrollTop; }
