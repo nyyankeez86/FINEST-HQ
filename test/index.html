@@ -4274,6 +4274,30 @@ body.beta .cllist[data-sec]::after{top:4px;right:0}
 .clhead .clheadcat{padding-right:0}
 
 </style>
+<style id="otslip-layout-css">
+.ot7b-pop.ot7b-pop .hd{color:#334155;-webkit-text-fill-color:#334155;background:#fff;border-color:#cbd5e1}
+html[data-theme="dark"] .ot7b-pop.ot7b-pop{background:#111c30;color:#f8fafc;border-color:#64748b}
+html[data-theme="dark"] .ot7b-pop.ot7b-pop .hd{color:#e2e8f0;-webkit-text-fill-color:#e2e8f0;background:#111c30;border-color:#475569}
+html[data-theme="dark"] .ot7b-pop.ot7b-pop .opt{color:#f8fafc;-webkit-text-fill-color:#f8fafc;background:#111c30;border-color:#475569}
+html[data-theme="dark"] .ot7b-pop.ot7b-pop .opt.def{background:#26364f}
+html[data-theme="dark"] .ot7b-pop.ot7b-pop .opt small{color:#dbe4f0;-webkit-text-fill-color:#dbe4f0}
+
+.otslip-layout{margin:10px 0 8px;padding:10px;border:1px solid #94a3b8;border-radius:12px;background:#f8fafc;color:#0f172a;box-sizing:border-box}
+.otslip-layout[hidden]{display:none!important}
+.otslip-layout-title{display:block;margin-bottom:8px;font-size:14px;color:#0f172a}
+.otslip-layout-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.otslip-layout .otslip-layout-btn{appearance:none;box-sizing:border-box;width:100%;min-height:44px;margin:0;padding:8px;border:1.5px solid #64748b;border-radius:10px;background:#fff;color:#0f172a;-webkit-text-fill-color:#0f172a;font:600 13.5px/1.25 system-ui,sans-serif;white-space:normal;text-align:center;cursor:pointer}
+.otslip-layout .otslip-layout-btn.on{background:#1d4ed8;border-color:#1d4ed8;color:#fff;-webkit-text-fill-color:#fff}
+.otslip-layout .otslip-layout-btn:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
+.otslip-layout-hint{margin-top:8px;font-size:13px;font-weight:700;line-height:1.4;color:#b91c1c}
+.ot7b-pop.ot7b-pop{width:min(344px,calc(100vw - 16px));max-height:calc(100vh - 16px);overflow-y:auto}
+.ot7b-pop .otslip-layout{margin:8px;padding:10px}
+html[data-theme="dark"] .otslip-layout{background:#0f172a;border-color:#64748b;color:#f8fafc}
+html[data-theme="dark"] .otslip-layout .otslip-layout-title{color:#f8fafc;-webkit-text-fill-color:#f8fafc}
+html[data-theme="dark"] .otslip-layout .otslip-layout-btn{background:#1e293b;border-color:#94a3b8;color:#f8fafc;-webkit-text-fill-color:#f8fafc}
+html[data-theme="dark"] .otslip-layout .otslip-layout-btn.on{background:#1d4ed8;border-color:#93c5fd;color:#fff;-webkit-text-fill-color:#fff}
+html[data-theme="dark"] .otslip-layout-hint{color:#fca5a5;-webkit-text-fill-color:#fca5a5}
+</style>
 <style id="notif-setup-css">
 /* FHA-361: notification setup */
 #notifSetup.ns-bg{position:fixed;inset:0;z-index:2147482000;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:rgba(15,23,42,.68);display:flex;align-items:flex-start;justify-content:center;padding:calc(16px + env(safe-area-inset-top,0px)) 12px calc(16px + env(safe-area-inset-bottom,0px));box-sizing:border-box}
@@ -13514,8 +13538,143 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
   }
   function otSlipFileName(entry) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec((entry && entry.date) || ''); return 'OT-' + (m ? m[1] + '.' + m[2] + '.' + m[3] : 'entry') + '.pdf'; }
   var SHORT_SLIP_TPL = null;
+  // FHA-362: split the existing filled Short Slip into a front and back, without scaling or rotating either side.
+  // The existing portrait content extends below 612 pt, so both sides move up to the positions on the landscape reference.
+  function shortSlipDuplexBytes(fields) {
+    var bytes = shortSlipBytes(fields), s = slipLatin1(bytes);
+    var start = +s.slice(s.lastIndexOf('startxref') + 9).trim().split(/\s+/)[0];
+    var seen = {}, offsets = {}, tr = '';
+    var pos = start;
+    while (pos > 0 && !seen[pos]) {
+      seen[pos] = true;
+      var p = pos;
+      if (s.substr(p, 4) !== 'xref') throw new Error('slip template: unsupported xref');
+      p += 4;
+      while (p < s.length) {
+        while (/\s/.test(s.charAt(p))) p++;
+        if (s.substr(p, 7) === 'trailer') break;
+        var m = /^(\d+)\s+(\d+)\s*/.exec(s.slice(p, p + 80));
+        if (!m) throw new Error('slip template: bad xref');
+        p += m[0].length;
+        var first = +m[1], count = +m[2];
+        for (var i = 0; i < count; i++) {
+          var ent = /^(\d{10})\s+(\d{5})\s+([nf])\s*/.exec(s.slice(p, p + 30));
+          if (!ent) throw new Error('slip template: bad xref entry');
+          var id = first + i;
+          if (!Object.prototype.hasOwnProperty.call(offsets, id)) offsets[id] = ent[3] === 'n' ? +ent[1] : -1;
+          p += ent[0].length;
+        }
+      }
+      var t = s.slice(p + 7, s.indexOf('startxref', p));
+      if (!tr) tr = t;
+      var prev = /\/Prev\s+(\d+)/.exec(t);
+      pos = prev ? +prev[1] : 0;
+    }
+    function get(ref) {
+      var id = parseInt(ref, 10), off = offsets[id];
+      if (!(off >= 0)) throw new Error('slip template: missing object');
+      var a = s.indexOf('obj', off) + 3;
+      return s.slice(a, s.indexOf('endobj', a)).trim();
+    }
+    function stream(ref) {
+      var id = parseInt(ref, 10), off = offsets[id], a = s.indexOf('stream', off);
+      var dictionary = s.slice(off, a), len = /\/Length\s+(\d+)(\s+\d+\s+R)?/.exec(dictionary);
+      if (!len || len[2]) throw new Error('slip template: unsupported stream');
+      a += 6;
+      if (s.charAt(a) === '\r') a++;
+      if (s.charAt(a) === '\n') a++;
+      return { dict: s.slice(s.indexOf('obj', off) + 3, s.indexOf('stream', off)).trim(), data: s.slice(a, a + (+len[1])) };
+    }
+    function balanced(obj, key) {
+      var m = new RegExp('\\/' + key + '\\s*<<').exec(obj);
+      if (!m) return '';
+      var a = m.index + m[0].length - 2, depth = 0;
+      for (var i = a; i < obj.length - 1; i++) {
+        if (obj.substr(i, 2) === '<<') { depth++; i++; }
+        else if (obj.substr(i, 2) === '>>') { depth--; i++; if (!depth) return obj.slice(a, i + 1); }
+      }
+      throw new Error('slip template: bad dictionary');
+    }
+    var root = /(\/Root\s+(\d+)\s+0\s+R)/.exec(tr)[2];
+    var cat = get(root), pagesN = /\/Pages\s+(\d+)\s+0\s+R/.exec(cat)[1], pages = get(pagesN);
+    var pageN = /\/Kids\s*\[\s*(\d+)\s+0\s+R/.exec(pages)[1], page = get(pageN);
+    var size = +/\/Size\s+(\d+)/.exec(tr)[1];
+    var c1 = size, c2 = size + 1, p2 = size + 2, fontN = size + 3;
+    var cm = /\/Contents\s*(\[[^\]]*\]|\d+\s+0\s+R)/.exec(page)[1];
+    var refs = cm.match(/\d+\s+0\s+R/g) || [];
+    var resources = balanced(page, 'Resources');
+    var group = /\/Group\s+(\d+\s+0\s+R)/.exec(page);
+    var objects = [];
+    function put(n, body) { objects.push([n, body]); }
+    function putStream(n, extra, data) { put(n, '<< ' + extra + ' /Length ' + data.length + ' >>\nstream\n' + data + '\nendstream'); }
+    var pageResources = resources.replace(/\/Font\s*<</, '/Font << /DuplexF1 ' + fontN + ' 0 R ');
+
+    var lines = [
+      'TO PRINT FRONT',
+      'AND BACK:',
+      'select Print Double-Sided',
+      'and Flip on Short Edge.'
+    ];
+    var note = 'q 0.8 0 0 rg\n';
+    var sz = 30;
+    lines.forEach(function (l) { while (pdfTextWidth(l, sz, true) > 348 && sz > 12) sz -= 0.5; });
+    lines.forEach(function (l, i) {
+      var w = pdfTextWidth(l, sz, true);
+      var x = 396 + (396 - w) / 2;
+      note += 'BT /DuplexF1 ' + pdfNum(sz) + ' Tf 1 0 0 1 ' + pdfNum(x) + ' ' + pdfNum(612 - (260 + i * 40)) + ' Tm (' + pdfStr(l) + ') Tj ET\n';
+    });
+    note += 'Q\n';
+    var front = 'q 1 0 0 1 -20 -145.6 cm 0 0 305 792 re W n\n';
+    var back = 'q 1 0 0 1 200 -134.16 cm 305 0 307 792 re W n\n';
+    // Reuse the filled slip's original content streams, preserving compressed data.
+    putStream(c1, '', front);
+    putStream(c2, '', back);
+    var restoreN = size + 4, noteN = size + 5;
+    putStream(restoreN, '', '\nQ\n');
+    putStream(noteN, '', note);
+    put(fontN, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+    function pageObj(c) {
+      var all = [c + ' 0 R'].concat(refs, [restoreN + ' 0 R']);
+      if (c === c1) all.push(noteN + ' 0 R');
+      return '<< /Type /Page /Parent ' + pagesN + ' 0 R /MediaBox [ 0 0 792 612 ] /CropBox [ 0 0 792 612 ] /Rotate 0 /Resources ' + pageResources +
+        (group ? ' /Group ' + group[1] : '') + ' /Contents [ ' + all.join(' ') + ' ] >>';
+    }
+    put(+pageN, pageObj(c1));
+    put(p2, pageObj(c2));
+    put(+pagesN, '<< /Type /Pages /Count 2 /Kids [ ' + pageN + ' 0 R ' + p2 + ' 0 R ] >>');
+    put(+root, cat.replace(/>>\s*$/, ' /ViewerPreferences << /Duplex /DuplexFlipShortEdge >> >>'));
+    var out = s + (s.slice(-1) === '\n' ? '' : '\n'), xr = 'xref\n0 1\n0000000000 65535 f \n';
+    objects.sort(function (a, b) { return a[0] - b[0]; });
+    for (var oi = 0; oi < objects.length;) {
+      var oj = oi + 1;
+      while (oj < objects.length && objects[oj][0] === objects[oj - 1][0] + 1) oj++;
+      xr += objects[oi][0] + ' ' + (oj - oi) + '\n';
+      for (; oi < oj; oi++) {
+        var o = objects[oi];
+        xr += String(out.length).padStart(10, '0') + ' 00000 n \n';
+        out += o[0] + ' 0 obj\n' + o[1] + '\nendobj\n';
+      }
+    }
+    var info = /\/Info\s+(\d+\s+0\s+R)/.exec(tr), ident = /\/ID\s*(\[[^\]]*\])/.exec(tr);
+    var xo = out.length;
+    out += xr + 'trailer\n<< /Size ' + (size + 6) + ' /Root ' + root + ' 0 R' + (info ? ' /Info ' + info[1] : '') + (ident ? ' /ID ' + ident[1] : '') + ' /Prev ' + start + ' >>\nstartxref\n' + xo + '\n%%EOF\n';
+    var result = new Uint8Array(out.length);
+    for (var j = 0; j < out.length; j++) result[j] = out.charCodeAt(j) & 255;
+    return result;
+  }
+
   function shortSlipTemplate() { if (!SHORT_SLIP_TPL) SHORT_SLIP_TPL = b64ToBytes(SHORT_SLIP_TPL_B64); return SHORT_SLIP_TPL; }
-  function shortSlipBytes(fields) { return pdfOverlayFirstPage(shortSlipTemplate(), slipOverlayOps(SLIP_LAYOUTS.short, fields)); }
+  function shortSlipBytes(fields) {
+    fields = fields || {};
+    var ops = slipOverlayOps(SLIP_LAYOUTS.short, fields);
+    // FHA-362: large compensation label below the member side, as on the completed reference slip.
+    var label = fields[23] && fields[30] ? 'CASH / TIME' : fields[23] ? 'CASH' : fields[30] ? 'TIME' : '';
+    if (label) {
+      var x = label === 'CASH' ? 233.8 : 283.8 - pdfTextWidth(label, 18);
+      ops += 'q 0 0 0 rg BT /SsF1 18 Tf ' + pdfNum(x) + ' ' + pdfNum(792 - 639.9) + ' Td (' + pdfStr(label) + ') Tj ET Q\n';
+    }
+    return pdfOverlayFirstPage(shortSlipTemplate(), ops);
+  }
   var DB_SLIP_TPL = null;
   function dbSlipTemplate() { if (!DB_SLIP_TPL) DB_SLIP_TPL = b64ToBytes(DB_SLIP_TPL_B64); return DB_SLIP_TPL; }
   function dbSlipBytes(fields) {
@@ -13551,7 +13710,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
     finishTimeInput: finishTimeInput, otEntryPayBase: otEntryPayBase,
     cleanFuelFilter: cleanFuelFilter, visibleFuelFilter: visibleFuelFilter, effectiveFuelFilter: effectiveFuelFilter, fuelMatches: fuelMatches, fuelRmpIncompatible: fuelRmpIncompatible, haversineMiles: haversineMiles, nearestFuel: nearestFuel, FUEL_RMP_NOTE: FUEL_RMP_NOTE, FUEL_SOURCE_NOTE: FUEL_SOURCE_NOTE, FUEL_TYPES: FUEL_TYPES, pointInGeom: pointInGeom, firstContaining: firstContaining, nearestStation: nearestStation, coverAt: coverAt,
     otTypeOf: otTypeOf, otStamp: otStamp, otSyncItems: otSyncItems, otTypeCarry: otTypeCarry, otCapMonthForScope: otCapMonthForScope, shiftMonth: shiftMonth, builtinOtTypes: builtinOtTypes, otCustomId: otCustomId, isBuiltinOtId: isBuiltinOtId, cleanOtCode: cleanOtCode, otCodeList: otCodeList, otTypes: otTypes, rememberOtCode: rememberOtCode, renameOtCode: renameOtCode, deleteOtCode: deleteOtCode, resolveOtType: resolveOtType, monthKeyOfOt: monthKeyOfOt, otEntryCashTime: otEntryCashTime, otGlanceMonthSummary: otGlanceMonthSummary, otTotalsByType: otTotalsByType, parseCapHours: parseCapHours, cleanOtCapLine: cleanOtCapLine, cleanOtCapMonth: cleanOtCapMonth, otCapMonthHasCaps: otCapMonthHasCaps, otCapsMap: otCapsMap, otCapsLegacyDefault: otCapsLegacyDefault, otCapsForMonth: otCapsForMonth, previousOtCapMonth: previousOtCapMonth, copyOtCaps: copyOtCaps, otCapPresets: otCapPresets, applyOtCapPreset: applyOtCapPreset, otCategoryKey: otCategoryKey, otCapKeyOf: otCapKeyOf, otCapIsUncatKey: otCapIsUncatKey, otCapSameKey: otCapSameKey, otCapGroups: otCapGroups, otHoursForCaps: otHoursForCaps, otCapUsage: otCapUsage, otCapCheck: otCapCheck, otCapSaveWarnings: otCapSaveWarnings, otCapRoundHours: otCapRoundHours, otCapFmtHours: otCapFmtHours, otCapSplitMessage: otCapSplitMessage, otCapSplitSuggest: otCapSplitSuggest,
-    slipMemberFields: slipMemberFields, slipRankOnSlip: slipRankOnSlip, slipOtSegments: slipOtSegments, slipAbsHM: slipAbsHM, dbBackClean: dbBackClean, dbBackBuild: dbBackBuild, DB_BACK_P2: DB_BACK_P2, hwyBackClean: hwyBackClean, hwyBackBuild: hwyBackBuild, longBackClean: longBackClean, longBackBuild: longBackBuild, HWY_P2: HWY_P2, LONG_L: LONG_L, JTTF_TOUR: JTTF_TOUR, otSlipBytes: otSlipBytes, otSlipFileName: otSlipFileName, SLIP_TYPES: SLIP_TYPES, SLIP_TYPE_LABELS: SLIP_TYPE_LABELS, SLIP_LAYOUTS: SLIP_LAYOUTS, slipOverlayOps: slipOverlayOps, pdfOverlayFirstPage: pdfOverlayFirstPage, shortSlipBytes: shortSlipBytes, shortSlipFileName: shortSlipFileName, dbSlipBytes: dbSlipBytes, dbSlipFileName: dbSlipFileName, slipMDY: slipMDY,
+    slipMemberFields: slipMemberFields, slipRankOnSlip: slipRankOnSlip, slipOtSegments: slipOtSegments, slipAbsHM: slipAbsHM, dbBackClean: dbBackClean, dbBackBuild: dbBackBuild, DB_BACK_P2: DB_BACK_P2, hwyBackClean: hwyBackClean, hwyBackBuild: hwyBackBuild, longBackClean: longBackClean, longBackBuild: longBackBuild, HWY_P2: HWY_P2, LONG_L: LONG_L, JTTF_TOUR: JTTF_TOUR, otSlipBytes: otSlipBytes, otSlipFileName: otSlipFileName, SLIP_TYPES: SLIP_TYPES, SLIP_TYPE_LABELS: SLIP_TYPE_LABELS, SLIP_LAYOUTS: SLIP_LAYOUTS, slipOverlayOps: slipOverlayOps, pdfOverlayFirstPage: pdfOverlayFirstPage, shortSlipBytes: shortSlipBytes, shortSlipDuplexBytes: shortSlipDuplexBytes, shortSlipFileName: shortSlipFileName, dbSlipBytes: dbSlipBytes, dbSlipFileName: dbSlipFileName, slipMDY: slipMDY,
     pdfCalendarList: pdfCalendarList, pdfCalendarMonth: pdfCalendarMonth, pdfCalendarBytes: pdfCalendarBytes, pdfCalendarFileName: pdfCalendarFileName, pdfBuildDocument: pdfBuildDocument, pdfMonthContent: pdfMonthContent, pdfYearContent: pdfYearContent, pdfOtjLogoJpeg: pdfOtjLogoJpeg, pdfSlug: pdfSlug
   };
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -13721,7 +13880,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
   var T = E.today(), tp = E.parts(T);
   // (FHA-271 annual vacation accrual runs after startup, once VAC_ACCRUAL_FIRST_YEAR is initialized; see vacAccrualAutoRefresh below)
   // r180: the one place the build number is written (tools/build-site.js appends the cache id on live builds; build-test.sh uses the test cache id); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-test-71a3f148ebac'; }
+  function buildTag() { return 'Build r180 · patrol-test-8504efba07f4'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, otCatOpen: false, payOpen: {}, calPeek: null, calPeekPicker: false, calSpan: (function () { try { return localStorage.getItem('patrolSchedule.calSpan') === 'year' ? 'year' : 'month'; } catch (e) { return 'month'; } })(), calViewMenu: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -31353,7 +31512,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
     return otPageTimeDefault(e);
   }
   function shortSlipFields(e) { var f = E.slipMemberFields(shortSlipCtx(e)); f.pageNo = slipPageNumberFor(e); f.pageDate = E.slipMDY(slipPageDateFor(e)); f.pageTime = (function (t) { return (t && E.normTime(t)) || ''; })(slipEntryTimeFor(e)); return f; }
-  function shortSlipMake(e) { var bytes = E.shortSlipBytes(shortSlipFields(e)); return { name: E.shortSlipFileName(e), bytes: bytes, blob: new Blob([bytes], { type: 'application/pdf' }) }; }
+  function shortSlipMake(e) { var bytes = otSlipLayout() === 'duplex' ? E.shortSlipDuplexBytes(shortSlipFields(e)) : E.shortSlipBytes(shortSlipFields(e)); return { name: E.shortSlipFileName(e), bytes: bytes, blob: new Blob([bytes], { type: 'application/pdf' }) }; }
   function dbSlipMake(e) { var bytes = E.dbSlipBytes(shortSlipFields(e)); return { name: E.dbSlipFileName(e), bytes: bytes, blob: new Blob([bytes], { type: 'application/pdf' }) }; }
   function shortSlipSave(e, kind) {
     var st = document.getElementById('otSlipStat'); function say(m) { if (st) st.textContent = m; }
@@ -31401,11 +31560,62 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
   }
   function otSlipSettingsHtml() {
     return '<h3 style="margin-top:20px" data-sec="9r">Default OT Slip</h3><div class="muted" style="font-size:13px;margin-bottom:8px">The slip <b>Generate OT Slip</b> fills in by default. You can still pick a different slip for one entry.</div>' +
-      '<select id="stOtSlip" class="stotslip" aria-label="Default OT Slip">' + otSlipOptions(otSlipDefault()) + '</select>' + otSchedPrefSettingsHtml();
+      '<select id="stOtSlip" class="stotslip" aria-label="Default OT Slip">' + otSlipOptions(otSlipDefault()) + '</select>' + otSlipLayoutHtml('9ac', false) + otSchedPrefSettingsHtml();
   }
+  // FHA-362: Short Slip print layout, remembered on this device only.
+  var OT_SLIP_LAYOUT_KEY = 'otj.shortSlipLayout.v1';
+  var otSlipLayoutMemory = 'side';
+  function otSlipLayout() {
+    try { var v = localStorage.getItem(OT_SLIP_LAYOUT_KEY); return v === 'duplex' ? 'duplex' : 'side'; }
+    catch (e) { return otSlipLayoutMemory; }
+  }
+  function otSlipLayoutHtml(sec, hidden) {
+    var cur = otSlipLayout();
+    return '<div class="otslip-layout" data-sec="' + sec + '" id="otSlipLayout-' + sec + '"' + (hidden ? ' hidden' : '') + '>' +
+      '<b class="otslip-layout-title">Short Slip print layout</b>' +
+      '<div class="otslip-layout-options" role="radiogroup" aria-label="Short Slip print layout">' +
+      [['side', 'Side by side'], ['duplex', 'Double-sided (flip on short edge)']].map(function (o) {
+        return '<button type="button" class="otslip-layout-btn' + (cur === o[0] ? ' on' : '') + '" role="radio" aria-checked="' + (cur === o[0]) + '" data-act="otSlipLayoutPick" data-v="' + o[0] + '">' + o[1] + '</button>';
+      }).join('') + '</div>' +
+      '<div class="otslip-layout-hint">TO PRINT FRONT AND BACK: select Print Double-Sided and Flip on Short Edge.</div>' +
+      '</div>';
+  }
+  document.addEventListener('change', function (ev) {
+    var t = ev.target;
+    if (t && (t.id === 'otSlipType' || t.id === 'stOtSlip')) {
+      var box = document.getElementById('otSlipLayout-' + (t.id === 'otSlipType' ? '8s' : '9ac'));
+      if (box) box.hidden = t.value !== 'short';
+    }
+  });
+  function otSlipMenuPosition(pop) {
+    // Keep the enlarged slip menu below the day sheet's sticky header whenever it fits.
+    var minTop = 8, heads = document.querySelectorAll('#sheetRoot .sheet .sbar');
+    Array.prototype.forEach.call(heads, function (h) {
+      var r = h.getBoundingClientRect();
+      if (r.height > 0 && r.bottom > minTop && r.bottom < window.innerHeight / 3) minTop = r.bottom + 6;
+    });
+    var maxTop = Math.max(8, window.innerHeight - pop.offsetHeight - 8);
+    var top = parseFloat(pop.style.top) || 8;
+    if (minTop <= maxTop) top = Math.max(minTop, top);
+    pop.style.top = Math.max(8, Math.min(top, maxTop)) + 'px';
+  }
+
+  function otSlipLayoutPick(t, ev) {
+    if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+    var v = t.dataset.v === 'duplex' ? 'duplex' : 'side';
+    otSlipLayoutMemory = v;
+    try { localStorage.setItem(OT_SLIP_LAYOUT_KEY, v); } catch (e) {}
+    Array.prototype.forEach.call(document.querySelectorAll('.otslip-layout-btn'), function (b) {
+      var on = b.dataset.v === v;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-checked', String(on));
+    });
+  }
+
   function otGenRowHtml(e) {
     return '<div class="otgen" id="otGenRow"><button type="button" class="btn primary" data-act="otGenSlip" id="otGenSlipBtn">&#128196; Generate OT Slip</button>' +
       '<select id="otSlipType" class="otgensel" aria-label="Slip type for this entry">' + otSlipOptions(otSlipTypeOf(e)) + '</select></div>' +
+      otSlipLayoutHtml('8s', otSlipTypeOf(e) !== 'short') +
       '<div class="hint keep-hint" id="otSlipStat" role="status">Filled from this saved entry. Save changes first.</div>';
   }
   function otBackCardHtml(e, show) {
@@ -31584,11 +31794,12 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
       var d = t === def;
       return '<button type="button" class="opt' + (d ? ' def' : '') + '" role="menuitem" data-act="ot7bPick" data-id="' + esc(id) + '" data-slip="' + t + '"><span>' + OT_SLIP_LABELS[t] + (d ? ' <small>(Default)</small>' : '') + '</span>' + (d ? '<span class="ck" aria-hidden="true">&#10003;</span>' : '') + '</button>';
     }).join('');
+    pop.innerHTML += otSlipLayoutHtml('7f', false);
     document.body.appendChild(pop);
     var sr = (btn.closest('.ot7b-split') || btn).getBoundingClientRect(), pw = pop.offsetWidth, ph = pop.offsetHeight;
     var left = Math.max(8, Math.min(sr.right - pw, window.innerWidth - pw - 8)), top = sr.bottom + 6;
     if (top + ph > window.innerHeight - 8 && sr.top - 6 - ph >= 8) top = sr.top - 6 - ph;
-    pop.style.left = left + 'px'; pop.style.top = top + 'px';
+    pop.style.left = left + 'px'; pop.style.top = top + 'px'; otSlipMenuPosition(pop);
     btn.setAttribute('aria-expanded', 'true');
     ot7bPop = pop;
   }
@@ -31603,7 +31814,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
   document.addEventListener('scroll', function () { if (ot7bPop) ot7bClose(); }, true);
   function otGenSlipMake(e, type) {
     var fl = shortSlipFields(e); fl.dbBack = e.dbBack || null; fl.hwyBack = e.hwyBack || null; fl.longBack = e.longBack || null; fl.otCode = otReasonLabel(e);
-    var bytes = E.otSlipBytes(type, fl), name = E.otSlipFileName(e);
+    var bytes = (type === 'short' && otSlipLayout() === 'duplex') ? E.shortSlipDuplexBytes(fl) : E.otSlipBytes(type, fl), name = E.otSlipFileName(e);
     return { name: name, bytes: bytes, blob: new Blob([bytes], { type: 'application/pdf' }) };
   }
   // r191: Generate OT Slip opens the filled PDF in a new window (a viewer page with Share / Download), so the user can look it over and share it.
@@ -36309,6 +36520,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
       var e = overtimeById(t.dataset.id), ty = t.dataset.slip; if (!e || OT_SLIP_TYPES.indexOf(ty) < 0) return;
       otGenSlipShare(e, ty);
     },
+    otSlipLayoutPick: function (t, ev) { otSlipLayoutPick(t, ev); },
     otGenSlip: function () {
       var f = document.getElementById('otForm'), id = f && f.dataset.id, e = overtimeById(id);
       if (!e) return toast('Save the entry first');
@@ -37160,11 +37372,13 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
       pop.innerHTML = '<div class="hd">Generate slip as</div>' + OT_SLIP_TYPES.map(function (ty) {
         return '<button type="button" class="opt' + (ty === cur ? ' def' : '') + '" role="menuitem" data-act="p6OtSlipPick" data-slip="' + ty + '"><span>' + OT_SLIP_LABELS[ty] + (ty === def ? ' <small>(Default)</small>' : '') + '</span>' + (ty === cur ? '<span class="ck" aria-hidden="true">&#10003;</span>' : '') + '</button>';
       }).join('');
+      pop.innerHTML += otSlipLayoutHtml('6o', false);
       document.body.appendChild(pop);
       var sr = t.getBoundingClientRect(), pw = pop.offsetWidth, ph = pop.offsetHeight;
       pop.style.left = Math.max(8, Math.min(sr.right - pw, window.innerWidth - pw - 8)) + 'px';
       var top = sr.bottom + 6; if (top + ph > window.innerHeight - 8 && sr.top - 6 - ph >= 8) top = sr.top - 6 - ph;
-      pop.style.top = top + 'px';
+      pop.style.top = Math.max(8, Math.min(top, window.innerHeight - pop.offsetHeight - 8)) + 'px';
+      otSlipMenuPosition(pop);
       t.setAttribute('aria-expanded', 'true');
       ot7bPop = pop;
     },
