@@ -4272,6 +4272,37 @@ html body .cllist .clrow .marks i.m-ot{font-size:9.5px;padding:2px 1px}
 body.beta .cllist[data-sec]::after{top:4px;right:0}
 .clhead .clheadcat{padding-right:0}
 
+</style>
+<style id="notif-setup-css">
+/* FHA-361: notification setup */
+#notifSetup.ns-bg{position:fixed;inset:0;z-index:2147482000;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:rgba(15,23,42,.68);display:flex;align-items:flex-start;justify-content:center;padding:calc(16px + env(safe-area-inset-top,0px)) 12px calc(16px + env(safe-area-inset-bottom,0px));box-sizing:border-box}
+#notifSetup .ns-card{box-sizing:border-box;width:100%;max-width:520px;margin:auto;background:#fff;color:#0f172a;border:1px solid #cbd5e1;border-radius:18px;padding:24px 16px 16px;box-shadow:0 20px 50px rgba(15,23,42,.4)}
+#notifSetup .ns-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;font-size:13px;font-weight:700;color:#334155}
+#notifSetup h2{margin:0 0 8px;font-size:23px;line-height:1.25;color:#0f172a;outline:none}
+#notifSetup .ns-copy{margin:0 0 14px;font-size:14.5px;line-height:1.5;color:#334155}
+#notifSetup .nf-wrap{padding-bottom:0}
+#notifSetup .nf-row{color:#0f172a}
+#notifSetup .nf-row-meta b,#notifSetup .nf-sec h4{color:#0f172a}
+#notifSetup .nf-row-meta small,#notifSetup .nf-sec .nf-sub{color:#475569}
+#notifSetup .nf-sw{background:#64748b}
+#notifSetup .nf-row[aria-checked="true"] .nf-sw{background:#1d4ed8}
+#notifSetup .nf-row:focus-visible,#notifSetup .btn:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
+#notifSetup .ns-actions{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+#notifSetup .btn{background:#f8fafc;color:#0f172a;-webkit-text-fill-color:#0f172a;border:1px solid #94a3b8}
+#notifSetup .ns-actions .btn{width:100%;min-height:46px;font-size:15px}
+#notifSetup .btn.primary{background:#1d4ed8;border-color:#1d4ed8;color:#fff;-webkit-text-fill-color:#fff}
+#notifSetup .btn:disabled,#notifSetup .nf-row:disabled{cursor:default}
+#notifSetup .ns-error{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:#fef2f2;border:1px solid #fca5a5;color:#991b1b;font-size:14px;line-height:1.4}
+html[data-theme="dark"] #notifSetup .ns-card{background:#0f172a;color:#f8fafc;border-color:#475569}
+html[data-theme="dark"] #notifSetup h2,html[data-theme="dark"] #notifSetup .nf-row,html[data-theme="dark"] #notifSetup .nf-row-meta b,html[data-theme="dark"] #notifSetup .nf-sec h4{color:#f8fafc;-webkit-text-fill-color:#f8fafc}
+html[data-theme="dark"] #notifSetup .ns-top,html[data-theme="dark"] #notifSetup .ns-copy,html[data-theme="dark"] #notifSetup .nf-row-meta small,html[data-theme="dark"] #notifSetup .nf-sec .nf-sub{color:#cbd5e1;-webkit-text-fill-color:#cbd5e1}
+html[data-theme="dark"] #notifSetup .nf-sw{background:#64748b}
+html[data-theme="dark"] #notifSetup .nf-row[aria-checked="true"] .nf-sw{background:#3b82f6}
+html[data-theme="dark"] #notifSetup .nf-row:focus-visible,html[data-theme="dark"] #notifSetup .btn:focus-visible{outline-color:#93c5fd}
+html[data-theme="dark"] #notifSetup .btn{background:#1e293b;color:#f8fafc;-webkit-text-fill-color:#f8fafc;border-color:#64748b}
+html[data-theme="dark"] #notifSetup .btn.primary{background:#1d4ed8;border-color:#60a5fa;color:#fff;-webkit-text-fill-color:#fff}
+html[data-theme="dark"] #notifSetup .ns-error{background:#450a0a;border-color:#f87171;color:#fecaca;-webkit-text-fill-color:#fecaca}
+html body.notif-setup-open #toast{z-index:2147483101}
 </style></head>
 <body>
 <div id="safeTop" aria-hidden="true"></div>
@@ -13677,7 +13708,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
   var T = E.today(), tp = E.parts(T);
   // (FHA-271 annual vacation accrual runs after startup, once VAC_ACCRUAL_FIRST_YEAR is initialized; see vacAccrualAutoRefresh below)
   // r180: the one place the build number is written (tools/build-site.js appends the cache id on live builds; build-test.sh uses the test cache id); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-58598fede858'; }
+  function buildTag() { return 'Build r180 · patrol-71a3f148ebac'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, otCatOpen: false, payOpen: {}, calPeek: null, calPeekPicker: false, calSpan: (function () { try { return localStorage.getItem('patrolSchedule.calSpan') === 'year' ? 'year' : 'month'; } catch (e) { return 'month'; } })(), calViewMenu: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -14577,15 +14608,15 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
   function hideSearchTabs() { setSearchTabsHidden(true); }
   function render() {
     document.body.classList.toggle('beta', isBeta());
-    if (cloudGate()) { clearScooterRepickPrompt(); stopRetireTick(); return; }
+    if (cloudGate()) { if (!nsAllowed()) nsReset(); clearScooterRepickPrompt(); stopRetireTick(); return; }
     if (S.profile && !(Array.isArray(S.profile.assignHist) && S.profile.assignHist.length)) S.profile = E.migrateHist(S.profile, S.profile.hireDate || earliestEntry(S)); // e.g. a profile pulled from an older device
     if (S.profile && pedMigrateHist()) { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} } // v6: 9C history -> Pedigree records (idempotent via srcHist)
     var waitingOnb = onbWaiting();
     var onb = waitingOnb ? false : onbShouldShow();
     document.getElementById('tabs').hidden = onb || waitingOnb;
-    if (onbWaiting()) { clearScooterRepickPrompt(); var haW = document.getElementById('headActs'); if (haW) haW.hidden = true; stopRetireTick(); view.innerHTML = '<div class="onb" id="onbWait" data-sec="36c" aria-busy="true" style="min-height:24px"></div>'; return; }
+    if (onbWaiting()) { nsRender('wait'); clearScooterRepickPrompt(); var haW = document.getElementById('headActs'); if (haW) haW.hidden = true; stopRetireTick(); view.innerHTML = '<div class="onb" id="onbWait" data-sec="36c" aria-busy="true" style="min-height:24px"></div>'; return; }
     var ha = document.getElementById('headActs'); if (ha) ha.hidden = onb;
-    if (onb) { clearScooterRepickPrompt(); stopRetireTick(); var appOnb = document.getElementById('app'); if (appOnb) appOnb.classList.remove('tab-map'); var osOnb = document.getElementById('otSegHost'); if (osOnb) { osOnb.innerHTML = ''; osOnb.hidden = true; } var phOnb = document.getElementById('payBannerHost'); if (phOnb) { phOnb.innerHTML = ''; phOnb.hidden = true; } view.innerHTML = viewOnboarding(); chartHint('onb'); bindHelpTips(document); return; }
+    if (onb) { clearScooterRepickPrompt(); stopRetireTick(); var appOnb = document.getElementById('app'); if (appOnb) appOnb.classList.remove('tab-map'); var osOnb = document.getElementById('otSegHost'); if (osOnb) { osOnb.innerHTML = ''; osOnb.hidden = true; } var phOnb = document.getElementById('payBannerHost'); if (phOnb) { phOnb.innerHTML = ''; phOnb.hidden = true; } if (!(nsWizardActive() && document.getElementById('onbForm'))) { view.innerHTML = viewOnboarding(); chartHint('onb'); bindHelpTips(document); } nsRender('wizard'); return; }
     if (ui.tab === 'leave') { ui.tab = 'schedule'; ui.leaveOpen = true; }
     if (ui.tab === 'lookup') { ui.tab = 'schedule'; }
     if (ui.tab === 'pay') { ui.tab = 'overtime'; ui.otView = 'pay'; }
@@ -14652,6 +14683,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
     if (ui.tab === 'schedule') yearViewFit();
     ot2cFitAll();
     syncScooterRepickPrompt();
+    nsRender('app');
   }
   // ---- 25j: one-time required Scooter Patrol squad & sub-squad re-pick ----
   function scooterRepickNeeded() {
@@ -15605,7 +15637,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
       '<div class="field"><label for="onbStart">Tour start time (optional)</label><input id="onbStart" class="timeIn" inputmode="numeric" pattern="[0-9:]*" maxlength="5" autocomplete="off" placeholder="HH:MM"><div class="hint">Lets the app show when your tour ends, including overnight tours.</div></div></div>' +
       '<div class="field"><label for="onbRate">Own hourly rate ($, optional)</label><input id="onbRate" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Leave blank to use the pay chart"><div class="hint">Leave blank and your rate comes from the pay chart for your rank, hire date and promotion date (P.O., Det., Sgt., S.D.S./S.S.A.). You can change this in Settings.</div></div>' +
       onbDefaultsHtml() +
-      '<button class="btn primary block" data-act="onbSave">Get started</button></form></div>';
+      '<button type="button" class="btn primary block" data-act="onbSave">Next: Notifications</button></form></div>';
   }
 
 
@@ -28513,18 +28545,22 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
     notifSheetRender();
     var sumEl = document.getElementById('stNotifSummary');
     if (sumEl) sumEl.textContent = notifSummaryLabel();
-    if (!cloudReady()) return Promise.resolve();
-    var row = Object.assign({ user_id: CS.uid, updated_at: new Date().toISOString() }, next);
+    if (!cloudReady()) return Promise.resolve(!CL.enabled);
+    var savedUid = CS.uid;
+    var row = Object.assign({ user_id: savedUid, updated_at: new Date().toISOString() }, next);
     return Promise.resolve(
       cloudClient().from('notification_prefs').upsert(row, { onConflict: 'user_id' }).then(q)
     ).then(function () {
+      nsMarkSaved(savedUid);
       notifStatusMsg = 'Saved';
       var st = document.getElementById('nfStatusLine');
       if (st) st.textContent = notifStatusMsg;
+      return true;
     }).catch(function () {
       notifStatusMsg = 'Saved locally (cloud sync retry later)';
       var st = document.getElementById('nfStatusLine');
       if (st) st.textContent = notifStatusMsg;
+      return false;
     });
   }
   function nfRowHtml(key, title, desc, checked, disabled) {
@@ -28616,6 +28652,334 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
     var box = document.getElementById('notifSheetBody');
     if (box) box.innerHTML = notifSheetHtml();
   }
+  // ---------- FHA-361: required notification setup (36d wizard, 36e existing users) ----------
+  var NS = null;
+  var nsFinal = false;
+  var nsInert = [];
+  var NS_TYPES = [
+    ['payday', 'Payday reminder', 'Morning reminder on NYPD paydays (including holiday-shifted paydays).'],
+    ['rdo_tour', 'RDO / upcoming tour reminder', 'Evening-before alert telling you if tomorrow is an RDO or a work tour.'],
+    ['tour_start', 'Tour start reminder', 'Heads-up before your scheduled work tour begins.'],
+    ['holiday', 'Holiday reminder', 'Morning notice on US federal holidays and holiday pay days.'],
+    ['post_tour_ot', 'Post-tour overtime & DB OT reminder', '15 min after tour end if no overtime, DB OT, or detail work is logged yet.'],
+    ['paid_detail', 'Paid Detail reminder', 'Morning reminder on days you have a Paid Detail scheduled.']
+  ];
+  function nsUid() { return CL && CL.enabled ? String((CS && CS.uid) || '') : 'local'; }
+  function nsAllowed() { return !!CL && (!CL.enabled || !!(CS && CS.uid && CS.status === 'approved' && !mustResetOn())); }
+  function nsState() {
+    var id = nsUid();
+    if (!nsAllowed()) { nsReset(); return null; }
+    if (!NS || NS.uid !== id) {
+      nsReset();
+      NS = { uid: id, context: '', mode: '', checked: '', base: null, draft: null, busy: false, error: '', retryAt: 0, seq: 0 };
+    }
+    return NS;
+  }
+  function nsRemove() {
+    var el = document.getElementById('notifSetup');
+    if (el) el.remove();
+    nsInert.forEach(function (x) { x.el.inert = false; });
+    nsInert = [];
+    document.body && document.body.classList.remove('notif-setup-open');
+  }
+  function nsReset() {
+    NS = null;
+    nsRemove();
+  }
+  function nsRead(id) {
+    return new Promise(function (resolve, reject) {
+      if (CL.enabled && (!cloudReady() || !online())) { reject(new Error('offline')); return; }
+      if (!CL.enabled) { resolve(null); return; }
+      var timer = setTimeout(function () { reject(new Error('timeout')); }, 15000);
+      Promise.resolve().then(function () {
+        return cloudClient().from('notification_prefs').select('*').eq('user_id', id).maybeSingle().then(q);
+      }).then(function (row) {
+        clearTimeout(timer);
+        resolve(row && typeof row === 'object' && !Array.isArray(row) ? row : null);
+      }, function (e) { clearTimeout(timer); reject(e); });
+    });
+  }
+  function nsBase(row) {
+    var b = Object.assign({}, NOTIF_DEFAULTS);
+    if (row) Object.keys(NOTIF_DEFAULTS).forEach(function (k) { if (row[k] != null) b[k] = row[k]; });
+    ['payday_time', 'rdo_tour_time', 'paid_detail_time', 'holiday_time'].forEach(function (k) { b[k] = notifValidTime(b[k], NOTIF_DEFAULTS[k]); });
+    return b;
+  }
+  function nsDefaults() {
+    // Enable occasional reminders by default; daily reminders remain available for users who want them.
+    return Object.assign({}, NOTIF_DEFAULTS, {
+      enabled: true, payday: true, rdo_tour: false, tour_start: true,
+      holiday: true, post_tour_ot: false, paid_detail: true
+    });
+  }
+  function nsInitial(row) { return row ? nsBase(row) : nsDefaults(); }
+  function nsLoad(st, wizard) {
+    var seq = ++st.seq;
+    st.checked = 'loading';
+    st.error = '';
+    return nsRead(st.uid).then(function (row) {
+      if (NS !== st || seq !== st.seq || nsUid() !== st.uid) return;
+      if (row) {
+        st.checked = 'saved';
+        var saved = nsBase(row);
+        try { localStorage.setItem(NOTIF_PREFS_KEY, JSON.stringify(saved)); } catch (e) {}
+      } else st.checked = 'missing';
+      st.base = row ? nsBase(row) : nsDefaults();
+      if (wizard || st.mode === 'wizard-loading') {
+        if (!st.draft) st.draft = nsInitial(row);
+        st.mode = 'wizard';
+        st.view = 'picker';
+      }
+      nsPaint();
+    }).catch(function () {
+      if (NS !== st || seq !== st.seq) return;
+      st.checked = 'error';
+      st.retryAt = Date.now() + 15000;
+      if (st.mode === 'wizard-loading') {
+        st.error = 'Could not load your notification settings. Check your connection and try again.';
+      }
+      nsPaint();
+    });
+  }
+  function nsOpenWizard() {
+    var st = nsState();
+    if (!st) return;
+    st.mode = st.draft ? 'wizard' : 'wizard-loading';
+    st.view = 'picker';
+    st.error = '';
+    st.scroll = window.scrollY;
+    var oldToast = document.getElementById('toast');
+    if (oldToast) { clearTimeout(toast._t); oldToast.classList.remove('show'); toast._undo = null; }
+    if (!st.draft) nsLoad(st, true);
+    nsPaint(true);
+  }
+  function nsWizardActive() {
+    return !!(NS && CL && NS.uid === nsUid() && nsAllowed() && (NS.mode === 'wizard' || NS.mode === 'wizard-loading'));
+  }
+  function nsPickerHtml(st) {
+    var p = st.draft, off = !p.enabled || st.busy;
+    function rows(list) {
+      return list.map(function (x) {
+        return nfRowHtml(x[0], x[1], x[2], p[x[0]], off).replace('data-act="notifToggle"', 'data-act="nsToggle"');
+      }).join('');
+    }
+    if (!p.enabled) st.showMaster = true;
+    var html = st.showMaster
+      ? '<div class="nf-sec" data-sec="36h">' + nfRowHtml('enabled', 'Enable notifications', p.enabled ? 'Alerts are active for your selected types below.' : 'All push notifications are paused while this is off.', p.enabled, st.busy).replace('data-act="notifToggle"', 'data-act="nsToggle"') + '</div>'
+      : '';
+    html += '<div class="nf-sec" data-sec="36f"><h4>Schedule &amp; pay reminders</h4>' +
+      '<p class="nf-sub">Turn each reminder on or off.</p>' + rows(NS_TYPES.slice(0, 4)) + '</div>' +
+      '<div class="nf-sec" data-sec="36g"><h4>Overtime &amp; detail reminders</h4>' + rows(NS_TYPES.slice(4)) + '</div>';
+    if (nativePushCapable()) {
+      var on = nativePushOn();
+      html += '<div class="nf-sec" data-sec="36i"><div class="nf-devbar"><div class="nf-devbar-txt"><b>' +
+        (on ? 'Push active on this device' : 'Push not enabled on this device') + '</b>' +
+        (on ? 'This device is registered for push alerts.' : 'Allow notifications on this device so alerts arrive even when the app is closed.') +
+        '</div>' + (on ? '' : '<button type="button" class="btn sm" data-act="nsDevice"' + (st.busy ? ' disabled' : '') + '>Enable</button>') + '</div></div>';
+    }
+    return html;
+  }
+  function nsPaint(focus) {
+    var st = NS;
+    if (!st || !nsAllowed() || st.uid !== nsUid()) { nsRemove(); return; }
+    var wizard = st.mode === 'wizard' || st.mode === 'wizard-loading';
+    var visible = false;
+    if (wizard && st.context === 'wizard') visible = true;
+    if (!wizard && st.context === 'app' && st.checked === 'missing' && !scooterRepickNeeded()) visible = true;
+    if (!visible) { nsRemove(); return; }
+    var old = document.getElementById('notifSetup');
+    var active = document.activeElement;
+    var focusAct = old && active && old.contains(active) ? active.getAttribute('data-act') : null;
+    var focusK = old && active && old.contains(active) ? active.getAttribute('data-k') : null;
+    var scroll = old ? old.scrollTop : 0;
+    var intro = !wizard && st.view !== 'picker';
+    var h = '<div class="ns-card" role="dialog" aria-modal="true" aria-labelledby="nsTitle" data-sec="' + (wizard ? '36d' : '36e') + '">';
+    if (CL.enabled) {
+      h += '<div class="ns-top"><span>' + (wizard ? 'Profile setup · Step 2 of 2' : 'Your notification preferences') + '</span>' +
+        '<button type="button" class="btn sm" data-act="authSignOut"' + (st.busy ? ' disabled' : '') + '>Sign out</button></div>';
+    }
+    h += '<h2 id="nsTitle" tabindex="-1">Choose your notifications</h2>';
+    if (intro) {
+      h += '<p class="ns-copy">Choose which push notifications you want for paydays, RDOs, tours, overtime and DB OT, paid details, and holidays.</p>' +
+        '<div class="ns-actions"><button type="button" class="btn primary block" data-act="nsOpen">Select notifications</button></div>';
+    } else {
+      h += '<p class="ns-copy">Review the choices below and save the push notifications you want. You can change them any time in Settings › Notifications.</p>';
+      if (st.mode === 'wizard-loading') {
+        if (!st.error) h += '<p class="ns-copy" role="status">Loading notification settings…</p>';
+      } else h += '<div class="nf-wrap">' + nsPickerHtml(st) + '</div>';
+      if (st.error) h += '<p class="ns-error" role="alert">' + esc(st.error) + '</p>';
+      h += '<div class="ns-actions">';
+      if (st.mode === 'wizard-loading') {
+        if (st.error) h += '<button type="button" class="btn primary block" data-act="nsRetry">Try again</button>';
+      } else {
+        h += '<button type="button" class="btn primary block" data-act="nsSave"' + (st.busy ? ' disabled' : '') + '>' +
+          (st.busy ? 'Saving…' : (wizard ? 'Save and get started' : 'Save notifications')) + '</button>';
+      }
+      h += '<button type="button" class="btn block" data-act="nsBack"' + (st.busy ? ' disabled' : '') + '>' +
+        (wizard ? 'Back to profile' : 'Back') + '</button></div>';
+    }
+    h += '</div>';
+    var root = old || document.createElement('div');
+    root.id = 'notifSetup';
+    root.className = 'ns-bg';
+    root.innerHTML = h;
+    if (!old) document.body.appendChild(root);
+    root.scrollTop = scroll;
+    document.body.classList.add('notif-setup-open');
+    Array.prototype.forEach.call(document.body.children, function (el) {
+      if (el === root || el.id === 'toast' || el.id === 'bootSplash' || el.tagName === 'SCRIPT' || el.tagName === 'STYLE') return;
+      if (!el.inert) { el.inert = true; nsInert.push({ el: el }); }
+    });
+    if (focus || !old) {
+      var title = document.getElementById('nsTitle');
+      if (title) title.focus({ preventScroll: true });
+    } else if (focusAct) {
+      var match = Array.prototype.find.call(root.querySelectorAll('[data-act]'), function (b) {
+        return b.getAttribute('data-act') === focusAct && b.getAttribute('data-k') === focusK && !b.disabled;
+      });
+      if (match) match.focus({ preventScroll: true });
+    }
+  }
+  function nsRender(context) {
+    if (typeof CL === 'undefined' || !CL) return;
+    var st = nsState();
+    if (!st) return;
+    st.context = context;
+    if (context === 'app' && (st.mode === 'wizard' || st.mode === 'wizard-loading')) {
+      // Another device completed profile setup, or this wizard finished.
+      st.seq++;
+      st.mode = ''; st.view = ''; st.draft = null;
+      if (st.checked === 'loading') st.checked = '';
+    }
+    if (context === 'wizard' && !st.mode) st.view = '';
+    if (context === 'app' && CL.enabled && !st.busy) {
+      if (!st.checked || (st.checked === 'error' && Date.now() >= st.retryAt)) {
+        if (cloudReady() && online()) nsLoad(st, false);
+      }
+    }
+    var el = document.getElementById('notifSetup');
+    var want = (context === 'wizard' && nsWizardActive()) ||
+      (context === 'app' && st.checked === 'missing' && !scooterRepickNeeded());
+    if (want !== !!el) nsPaint(true);
+  }
+  function nsMarkSaved(id) {
+    if (!NS || NS.uid !== id) return;
+    NS.seq++;
+    NS.checked = 'saved';
+    if (NS.mode !== 'wizard' && NS.mode !== 'wizard-loading') {
+      NS.view = ''; NS.draft = null;
+      nsRemove();
+    }
+  }
+  function nsRegister() {
+    A.nsToggle = function (t) {
+      var st = NS, k = t.dataset.k;
+      if (!st || !st.draft || st.busy || !nsAllowed() || st.uid !== nsUid()) return;
+      if (k !== 'enabled' && !NS_TYPES.some(function (x) { return x[0] === k; })) return;
+      if (k !== 'enabled' && !st.draft.enabled) return;
+      st.draft[k] = !st.draft[k];
+      nsPaint();
+    };
+    A.nsOpen = function () {
+      var st = NS;
+      if (!st || !nsAllowed() || st.uid !== nsUid()) return;
+      if (!st.draft) st.draft = Object.assign({}, st.base || nsDefaults());
+      st.view = 'picker'; st.error = '';
+      nsPaint(true);
+    };
+    A.nsBack = function () {
+      var st = NS;
+      if (!st || st.busy) return;
+      if (st.mode === 'wizard' || st.mode === 'wizard-loading') {
+        if (st.mode === 'wizard-loading') { st.seq++; st.checked = st.checked === 'loading' ? '' : st.checked; }
+        st.mode = ''; st.view = ''; st.error = '';
+        nsRemove();
+        window.scrollTo(0, st.scroll || 0);
+        var b = document.querySelector('#onbForm [data-act="onbSave"]');
+        if (b) b.focus({ preventScroll: true });
+      } else {
+        st.view = ''; st.error = '';
+        nsPaint(true);
+      }
+    };
+    A.nsRetry = function () {
+      var st = NS;
+      if (!st || st.busy) return;
+      nsLoad(st, true); nsPaint();
+    };
+    A.nsDevice = function () {
+      setNativePushEnabled(true).then(function () { if (NS) nsPaint(); });
+    };
+    A.nsSave = function () {
+      var st = NS;
+      if (!st || !st.draft || st.busy || !nsAllowed() || st.uid !== nsUid()) return;
+      if (CL.enabled && (!cloudReady() || !online())) {
+        st.error = 'Could not save your notifications. Check your connection and try again.';
+        nsPaint(); return;
+      }
+      st.busy = true; st.error = '';
+      nsPaint();
+      var patch = {};
+      Object.keys(NOTIF_DEFAULTS).forEach(function (k) { patch[k] = st.draft[k]; });
+      Promise.resolve().then(function () {
+        if (NS !== st || nsUid() !== st.uid) return false;
+        return saveNotifPrefs(patch);
+      }).then(function (saved) {
+        if (NS !== st || nsUid() !== st.uid) return;
+        st.busy = false;
+        if (!saved) {
+          st.error = 'Could not save your notifications. Check your connection and try again.';
+          nsPaint(); return;
+        }
+        if (st.mode === 'wizard') {
+          nsRemove();
+          nsFinal = true;
+          try { A.onbSave(); } finally { nsFinal = false; }
+          if (NS === st && NS.context === 'wizard') {
+            // Profile validation failed; return to the profile fields.
+            NS.mode = ''; NS.view = ''; NS.draft = null;
+          } else if (NS === st) {
+            NS.mode = ''; NS.view = ''; NS.draft = null;
+            nsRender(NS.context);
+          }
+        } else {
+          st.mode = ''; st.view = ''; st.draft = null;
+          nsRemove();
+          toast('Notification preferences saved');
+        }
+      }).catch(function () {
+        if (NS !== st) return;
+        st.busy = false;
+        st.error = 'Could not finish saving. Check your connection and try again.';
+        nsPaint();
+      });
+    };
+  }
+  document.addEventListener('keydown', function (ev) {
+    var root = document.getElementById('notifSetup');
+    if (!root) return;
+    if (ev.key === 'Escape') { ev.preventDefault(); ev.stopImmediatePropagation(); return; }
+    if (ev.key === 'Tab') {
+      var list = Array.prototype.filter.call(root.querySelectorAll('button:not([disabled])'), function (b) { return b.getClientRects().length; });
+      if (!list.length) { ev.preventDefault(); return; }
+      var first = list[0], last = list[list.length - 1];
+      if (ev.shiftKey && (document.activeElement === first || !root.contains(document.activeElement) || document.activeElement.id === 'nsTitle')) { ev.preventDefault(); last.focus(); }
+      else if (!ev.shiftKey && (document.activeElement === last || !root.contains(document.activeElement))) { ev.preventDefault(); first.focus(); }
+    }
+  }, true);
+  setInterval(function () {
+    try {
+      if (typeof CL === 'undefined' || !CL || !CL.enabled) return;
+      if (!nsAllowed()) { if (NS || document.getElementById('notifSetup')) nsReset(); return; }
+      if (NS && NS.uid !== nsUid()) { nsReset(); return; }
+      if (NS && NS.context === 'app' && !NS.busy && (!NS.checked || (NS.checked === 'error' && Date.now() >= NS.retryAt)) && cloudReady() && online()) nsLoad(NS, false);
+      else if (NS && NS.context === 'app' && NS.checked === 'missing' && !document.getElementById('notifSetup')) nsPaint(true);
+    } catch (e) {}
+  }, 3000);
+  window.addEventListener('online', function () {
+    setTimeout(function () { if (NS && NS.context === 'app' && NS.checked !== 'saved' && NS.checked !== 'loading' && NS.checked !== 'missing' && cloudReady()) nsLoad(NS, false); }, 0);
+  });
+
   var notifSheet = navable('notif', function () {
     notifStatusMsg = '';
     openSheet('Notifications', '<div id="notifSheetBody">' + notifSheetHtml() + '</div>', 'Notifications');
@@ -34410,6 +34774,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
       if (!tl) { tourPrev('onbTour'); document.getElementById('onbTour').focus(); return toast(E.tourLenError(document.getElementById('onbTour').value).msg || 'Enter your tour length, e.g. 8:15'); }
       if (!(r >= 0)) return toast('Hourly rate must be a number, or leave it blank');
       var effIn = document.getElementById('onbEff') ? document.getElementById('onbEff').value : '', eff = E.isISODate(effIn) ? effIn : (pf.hireDate || E.toISO(T));
+      if (!nsFinal) { nsOpenWizard(); return; } // FHA-361: notification choices are a required wizard step
       S.profile = { charts: [{ id: uid(), effective: '', chart: ck }], rank: pf.rank, rankOther: pf.rank === 'other' ? pf.rankOther : '', firstName: pf.firstName, middleInitial: pf.middleInitial, lastName: pf.lastName, name: E.formatFullName(pf), taxNumber: pf.taxNumber, refNumber: pf.refNumber, shieldNumber: pf.shieldNumber, hireDate: pf.hireDate, promotionDate: pf.promotionDate, retirementDate: pf.retirementDate, squad: ck, rate: r, rateOverride: r > 0, tourLen: tl, tourStart: /^pdu:/.test(ck) ? '' : (E.normTime(document.getElementById('onbStart').value) || ''), command: E.cleanCommand(readCommand('onb')) }; S.profile.assignHist = [E.cleanHistRec({ id: uid(), effective: eff, rank: S.profile.rank, rankOther: S.profile.rankOther, command: S.profile.command, chart: ck, subSquad: subSquadRead('onb'), tourLen: S.profile.tourLen, tourStart: S.profile.tourStart })]; if (onbSigCur()) { S.profile.signature = { v: 1, w: 600, h: 200, s: onbSigCur().s.map(function (st) { return st.slice(); }) }; if (typeof privEdited === 'function') privEdited(); } // FHA-254
       S.profile.scooterRepickDone = true;
       ONB_SIG = null; ui.onbThisVisit = false;
@@ -37470,6 +37835,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
         if (sh0 && sh0.scrollTop <= 0 && dy > 0) return;
       }
       if (tgt.closest('.swrow')) return;
+      if (tgt.closest('#notifSetup')) return;
       if (tgt.closest('#otSlipViewer')) return; // r195 + FHA-221: the in-app slip viewer handles its own scrolling, pinch-zoom and pan while the sheet behind keeps the page locked
       var node = overlayScrollable(tgt);
       if (node && overlayCanScroll(node, dy)) return;
@@ -38657,6 +39023,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
     });
   }
   try { window.__otjPullRefresh = pullRefreshInPlace; window.__otjPtrSaveView = ptrSaveViewForReload; } catch (e) {}
+  nsRegister();
   applyTheme(); watchTheme();
   ptrRestoreView();
   if (CL.enabled) cloudBoot(); else { render(); slipReconcile(); }
@@ -38754,7 +39121,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
         if (document.querySelector('[id$="Pass"], [id$="Password"]') && !document.getElementById('onbForm') && document.querySelector('.authcard')) return true;
         var sb = document.getElementById('siBtn');
         if (sb && (sb.disabled || /signing in/i.test(sb.textContent || ''))) return true; // signing in
-        if (document.getElementById('onbForm')) return true; // profile wizard
+        if (document.getElementById('onbForm') || document.getElementById('notifSetup')) return true; // profile wizard and notification setup
         if (document.getElementById('onbWait')) return true; // signed in, account sync still deciding whether to show the wizard
         if (document.getElementById('scooterRepickOverlay')) return true; // required Scooter Patrol squad re-pick (25j)
         if (document.querySelector('.authcard')) return true; // any sign-in / account screen
@@ -39611,6 +39978,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
   }
   function excludedTarget(t) {
     if (!t || !t.closest) return true;
+    if (t.closest('#notifSetup')) return true;
     if (t.closest('#sigModal, #sigPad, .sigpad, #dirMap, .leaflet-container, .dwway, .sfh, .sfimgwrap, select, #otSlipViewer')) return true;
     var ta = t.closest('textarea, [contenteditable=""], [contenteditable="true"]');
     if (ta && ta.scrollHeight > ta.clientHeight + 1) return true;

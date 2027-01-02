@@ -263,6 +263,12 @@ Existing identifiers are unchanged. Tags use the same `data-sec` attribute and t
 | | 36a | “Defaults (optional)” section on the initial profile sign-up page, shown above Get started (FHA-254, Dec 23): **Default overtime slip** picker (same choices as Settings › Default OT Slip), **Signature** (Draw / Edit / Clear, saved as the OT slip signature in Profile), and **Default navigation app** (Google Maps, Apple Maps, Waze, Ask every time). All optional; skipping them leaves the existing defaults unchanged. Choices are saved when profile setup is completed. |
 | | 36b | **Retired** (Dec 29, 2026). Previously the “Skip for now” button and its note on profile setup. Profile setup is now required and cannot be skipped. Do not reuse 36b. |
 | | 36c | Brief waiting area after sign-in while the app checks whether the account has completed profile setup (FHA-340, Dec 29, 2026). |
+| | 36d | Required Notifications step (step 2 of 2) of profile setup. Users review preselected push notifications and save to finish; no skip option (FHA-361, Jan 1, 2027). |
+| | 36e | “Choose your notifications” prompt after sign-in for existing users who finished profile setup but never saved notification preferences, and the notification picker it opens. Shows until the user saves once (FHA-361, Jan 1, 2027). |
+| | 36f | Schedule & pay reminders in the notification setup picker (36d and 36e): payday, RDO / upcoming tour, tour start, and holiday. Same controls and notification_prefs storage as 56b (FHA-361). |
+| | 36g | Overtime & detail reminders in the notification setup picker (36d and 36e): post-tour overtime & DB OT and Paid Detail. Same controls and notification_prefs storage as 56c (FHA-361). |
+| | 36h | Master notification switch in the notification setup picker, shown when the account previously paused all push notifications (FHA-361). |
+| | 36i | Device push status and optional Enable button in the notification setup picker on native iOS and Android (FHA-361). |
 | **37 Recovery email** | 37 | Sheet header tag |
 | | 37a | Recovery email form |
 | **38 Reset password** | 38 | Sheet header tag |
