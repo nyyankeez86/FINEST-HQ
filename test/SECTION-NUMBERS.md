@@ -190,7 +190,7 @@ The selected bottom-tab control (icon and label) is bright blue `#0000FF`. Unsel
 | **24 Pedigree Record** | 24 | Sheet header tag (r198). Pedigree Record sheet, opened from Menu › Pedigree; the single-record view and Edit pedigree record sheets carry 24 too. These sheets are not in `SHEET_PAGES`; the tag is set by `pedTagSheet('24')`. |
 | | 24a | Current pedigree (collapsed by default; expands the current pedigree fields) |
 | | 24b | Current pedigree body: view fields / edit form (also the single-record view and edit form) |
-| | 24c | Default OT Slip (same setting as 9r in Settings) |
+| | 24c | Default OT Slip (same setting as 9r in Settings). Includes Short OT slip and Short OT slip - 1 Page as separate choices. |
 | | 9q | OT slip signature (moved here from the Profile page in r198; keeps its id). Draw, Clear, Save signature; goes on generated OT slips. |
 | | 24d | + Copy to new pedigree |
 | | 24e | Pedigree records · newest = current, with + New record and each record's Edit / Delete |
@@ -417,10 +417,10 @@ Existing identifiers are unchanged. Tags use the same `data-sec` attribute and t
 
 | Page | Section | What it is |
 |---|---|---|
-| **6 Day page** | 6o | **Short Slip print layout** (FHA-362), in the Generate slip as menu on the day page. Choose Side by side (default) or Double-sided (flip on short edge); the choice is remembered on this device. Shows the hint to print double-sided and flip on the short edge. |
-| **7 Day summary** | 7f | **Short Slip print layout** (FHA-362), in the Generate slip as quick menu. Choose Side by side (default) or Double-sided (flip on short edge); the choice is remembered on this device. Shows the hint to print double-sided and flip on the short edge. |
-| **8 Overtime entry** | 8s | **Short Slip print layout** (FHA-362), in the standalone overtime entry form, shown when Short Slip is selected. Choose Side by side (default) or Double-sided (flip on short edge); the choice is remembered on this device. Shows the hint to print double-sided and flip on the short edge. |
-| **9 Settings** | 9ac | **Short Slip print layout** (FHA-362), in the Settings, below Default OT Slip (9r). Choose Side by side (default) or Double-sided (flip on short edge); the choice is remembered on this device. Shows the hint to print double-sided and flip on the short edge. |
+| **6 Day page** | 6o | **Short OT slip choices** (FHA-362), first in the Generate slip as menu on the day page. **Short OT slip** (double-sided) is listed first, followed by **Short OT slip - 1 Page**. Choosing either generates that slip and remembers the choice on this device. Includes the hint to print double-sided and flip on the short edge. |
+| **7 Day summary** | 7f | **Short OT slip choices** (FHA-362), first in the Generate slip as quick menu. **Short OT slip** (double-sided) is listed first, followed by **Short OT slip - 1 Page**. Choosing either generates that slip and remembers the choice on this device. Includes the hint to print double-sided and flip on the short edge. |
+| **8 Overtime entry** | 8s | **Short OT slip printing hint** (FHA-362), in the standalone overtime entry form. The slip dropdown lists **Short OT slip** first, then **Short OT slip - 1 Page**, followed by the other slip types. The last short choice is remembered on this device. Shows the hint to print double-sided and flip on the short edge when Short OT slip is selected. |
+| **9 Settings** | 9ac | **Short OT slip printing hint** (FHA-362), in the Settings, below Default OT Slip (9r). The slip dropdown lists **Short OT slip** first, then **Short OT slip - 1 Page**, followed by the other slip types. The last short choice is remembered on this device. Shows the hint to print double-sided and flip on the short edge when Short OT slip is selected. |
 
 | Page | Section | What it is |
 |---|---|---|
