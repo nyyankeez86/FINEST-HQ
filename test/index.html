@@ -4396,6 +4396,24 @@ html[data-theme="dark"] #notifSetup .btn{background:#1e293b;color:#f8fafc;-webki
 html[data-theme="dark"] #notifSetup .btn.primary{background:#1d4ed8;border-color:#60a5fa;color:#fff;-webkit-text-fill-color:#fff}
 html[data-theme="dark"] #notifSetup .ns-error{background:#450a0a;border-color:#f87171;color:#fecaca;-webkit-text-fill-color:#fecaca}
 html body.notif-setup-open #toast{z-index:2147483101}
+/* 8b1: optional saving of a new OT Reason code */
+html body #otTypeField #otSaveCodeChoice{position:relative;box-sizing:border-box;display:block;margin:8px 0 6px;padding:0 42px 0 10px;border:1px solid #94a3b8;border-radius:9px;background:#f8fafc;color:#0f172a;-webkit-text-fill-color:#0f172a;width:100%}
+html body #otTypeField #otSaveCodeChoice[hidden]{display:none !important}
+html body #otTypeField #otSaveCodeChoice>label{display:flex;align-items:center;gap:10px;min-height:48px;margin:0;padding:6px 0;font-size:14px;font-weight:600;line-height:1.3;letter-spacing:0;text-transform:none;cursor:pointer;color:#0f172a;-webkit-text-fill-color:#0f172a}
+html body #otTypeField #otSaveCodeChoice .otsavecodetxt{display:flex;flex-direction:column;gap:2px;min-width:0;color:#0f172a;-webkit-text-fill-color:#0f172a}
+html body #otTypeField #otSaveCodeChoice small{font-size:12px;font-weight:400;line-height:1.3;color:#334155;-webkit-text-fill-color:#334155}
+html body #otTypeField #otSaveCodeCheck{appearance:auto;-webkit-appearance:auto;flex:0 0 20px;width:20px;height:20px;min-width:20px;min-height:20px;max-width:20px;margin:0;padding:0;accent-color:#1d4ed8;color-scheme:light;cursor:pointer;background:#fff;box-shadow:none}
+html body #otTypeField #otSaveCodeCheck:focus-visible{outline:2px solid #1d4ed8;outline-offset:3px}
+html[data-theme="dark"] body #otTypeField #otSaveCodeChoice{background:#1e293b;border-color:#64748b;color:#f8fafc;-webkit-text-fill-color:#f8fafc}
+html[data-theme="dark"] body #otTypeField #otSaveCodeChoice>label,html[data-theme="dark"] body #otTypeField #otSaveCodeChoice .otsavecodetxt{color:#f8fafc;-webkit-text-fill-color:#f8fafc}
+html[data-theme="dark"] body #otTypeField #otSaveCodeChoice small{color:#dbe4f0;-webkit-text-fill-color:#dbe4f0}
+html[data-theme="dark"] body #otTypeField #otSaveCodeCheck{background:#0f172a;color-scheme:dark;accent-color:#60a5fa}
+html[data-theme="dark"] body #otTypeField #otSaveCodeCheck:focus-visible{outline-color:#93c5fd}
+html body.beta #otTypeField #otSaveCodeChoice[data-sec="8b1"]::after,html body.sugpick #otTypeField #otSaveCodeChoice[data-sec="8b1"]::after{top:50%;right:5px;transform:translateY(-50%)}
+html body #otTypeField #otSaveCodeChoice input#otSaveCodeCheck{-webkit-appearance:none;appearance:none;border:2px solid #475569;border-radius:4px;background-color:#fff;background-repeat:no-repeat;background-position:center;background-size:16px 16px;box-sizing:border-box;opacity:1}
+html[data-theme="dark"] body #otTypeField #otSaveCodeChoice input#otSaveCodeCheck{border-color:#e2e8f0;background-color:#0f172a}
+html body #otTypeField #otSaveCodeChoice input#otSaveCodeCheck:checked,html[data-theme="dark"] body #otTypeField #otSaveCodeChoice input#otSaveCodeCheck:checked{border-color:#3b82f6;background-color:#1d4ed8;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2020%2020%27%3E%3Cpath%20d%3D%27M4%2010.5l4%204%208-9%27%20fill%3D%27none%27%20stroke%3D%27white%27%20stroke-width%3D%272.6%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27/%3E%3C/svg%3E")}
+html body.beta #otTypeField[data-sec="8b"]>.pdvendhd,html body.sugpick #otTypeField[data-sec="8b"]>.pdvendhd{padding-right:28px}
 </style>
 <style id="testBarOffset">:root{--safe-top:calc(env(safe-area-inset-top, 0px) + 4px) !important}
 html body{padding-top:4px}
@@ -14044,7 +14062,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
   var T = E.today(), tp = E.parts(T);
   // (FHA-271 annual vacation accrual runs after startup, once VAC_ACCRUAL_FIRST_YEAR is initialized; see vacAccrualAutoRefresh below)
   // r180: the one place the build number is written (tools/build-site.js appends the cache id on live builds; build-test.sh uses the test cache id); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-test-9496c8512457'; }
+  function buildTag() { return 'Build r180 · patrol-test-e27df243267b'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, otCatOpen: false, payOpen: {}, calPeek: null, calPeekPicker: false, calSpan: (function () { try { return localStorage.getItem('patrolSchedule.calSpan') === 'year' ? 'year' : 'month'; } catch (e) { return 'month'; } })(), calViewMenu: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -14264,6 +14282,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
       b.classList.toggle('on', on);
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
+    otSaveCodeRefresh();
     otShowTypes(false);
     if (typeof otPreview === 'function') otPreview();
   }
@@ -14276,12 +14295,12 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
     });
     var typed = ((document.getElementById('otTypeInput') || {}).value || '').replace(/\s+/g, ' ').trim();
     var html = '';
-    if (!rows.length) html += '<div class="empty" id="otTypeEmpty">' + (q ? 'No matching codes.' : 'No OT codes saved yet. Type a code above to add one.') + '</div>';
+    if (!rows.length) html += '<div class="empty" id="otTypeEmpty">' + (q ? 'No matching codes.' : 'No OT codes saved yet. Type a code above to use it.') + '</div>';
     else html += rows.map(function (t, i) {
       return '<button type="button" class="pdvopt otcodeopt" data-act="otTypePick" data-i="' + i + '"><b>' + esc(t.label) + '</b><span class="muted">Saved code</span></button>';
     }).join('');
     var exists = typed && rows.some(function (t) { return E.textMatchKey(t.label) === E.textMatchKey(typed); });
-    if (typed && !exists) html += '<button type="button" class="btn sm block" data-act="otTypeAdd" id="otTypeAddBtn" style="margin-top:8px">Add &ldquo;' + esc(typed) + '&rdquo; as a new code</button>';
+    if (typed && !exists) html += '<button type="button" class="btn sm block" data-act="otTypeAdd" id="otTypeAddBtn" style="margin-top:8px">Use &ldquo;' + esc(typed) + '&rdquo;</button>';
     if (E.otTypes(otCodesStored()).length) html += '<button type="button" class="btn sm block" data-act="otCodesManage" id="otCodesManageBtn" style="margin-top:8px">Rename or delete saved codes</button>';
     box.innerHTML = html;
     box._rows = rows;
@@ -14331,7 +14350,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
   function otTypeFieldHtml(cur, exceptId) {
     cur = cur || { id: '', label: '' };
     var types = E.otTypes(otCodesStored());
-    var used = otUsedCodes(exceptId);
+    var used = otSavedUsedCodes(exceptId);
     var chips = used.slice(0, 8);
     var chipHtml = chips.length ? ('<div class="otcodechips" id="otCodeChips" role="list" aria-label="Recently used OT codes">' + chips.map(function (t) {
       var on = cur.id && t.id === cur.id ? ' on' : '';
@@ -14341,16 +14360,51 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
     return '<div class="field" data-sec="8b" id="otTypeField"><div class="pdvendhd"><label for="otTypeInput">OT Reason</label>' +
       (types.length ? '<button type="button" class="btn sm" data-act="otCodes" id="otCodesBtn">Saved codes</button>' : '') + '</div>' +
       '<input id="otTypeInput" value="' + esc(cur.label || '') + '" autocomplete="off" autocapitalize="words" placeholder="Begin typing or select from the dropdown"' + (used.length ? ' list="otRecentCodes"' : '') + ' aria-describedby="otTypeErr">' +
-      '<input type="hidden" id="otType" value="' + esc(cur.id || '') + '">' +
+      '<input type="hidden" id="otType" value="' + esc(cur.id || '') + '">' + otSaveCodeHtml(cur) +
       dataHtml + chipHtml + otTypeCarryNoteHtml() +
       '<div class="hint" id="otReasonHint">Type anything (case, detail, incident) or pick a saved code. Monthly caps use OT Category.</div>' +
       '<div class="err" id="otTypeErr" role="alert"></div>' +
       '<div class="pdvpick" id="otTypePicker" hidden><div' + (types.length < 6 ? ' hidden' : '') + '><input id="otTypeQ" type="search" autocomplete="off" placeholder="Search codes"></div><div id="otTypeList"></div></div></div>';
   }
+  function otCodeCanBeSaved(t) { return !!(t && t.custom && t.label && t.isNew); }
+  function otSaveCodeKey(t) { return otCodeCanBeSaved(t) ? String(t.id || '') + '|' + String(t.label || '') : ''; }
+  function otSavedUsedCodes(exceptId) {
+    var saved = E.otTypes(otCodesStored());
+    return otUsedCodes(exceptId).filter(function (u) { return saved.some(function (c) { return c.id === u.id; }); });
+  }
+  function otSaveCodeHtml(cur) {
+    var t = E.resolveOtType((cur && cur.id) || '', (cur && cur.label) || '', otCodesStored());
+    var show = otCodeCanBeSaved(t);
+    return '<div id="otSaveCodeChoice" class="otsavecode" data-sec="8b1"' + (show ? '' : ' hidden') + '>' +
+      '<label for="otSaveCodeCheck"><input type="checkbox" id="otSaveCodeCheck" autocomplete="off" data-code="' + esc(otSaveCodeKey(t)) + '">' +
+      '<span class="otsavecodetxt"><span>Save this code to my list</span><small>Unchecked: used on this entry only.</small></span></label></div>';
+  }
+  document.addEventListener('change', function (ev) {
+    if (!ev.target || ev.target.id !== 'otSaveCodeCheck') return;
+    var note = document.querySelector('#otSaveCodeChoice small');
+    if (note) note.textContent = ev.target.checked ? 'Checked: added to your saved codes when you save.' : 'Unchecked: used on this entry only.';
+  });
+  function otSaveCodeRefresh() {
+    var box = document.getElementById('otSaveCodeChoice'), cb = document.getElementById('otSaveCodeCheck');
+    if (!box || !cb) return;
+    var t = otTypeFromForm(), key = otSaveCodeKey(t);
+    if (cb.dataset.code !== key) { cb.checked = false; cb.dataset.code = key; }
+    var note = box.querySelector('small'), text = cb.checked ? 'Checked: added to your saved codes when you save.' : 'Unchecked: used on this entry only.';
+    if (note && note.textContent !== text) note.textContent = text;
+    box.hidden = !key;
+  }
   function rememberOtTypeFromForm() {
     var t = otTypeFromForm();
     S.settings = S.settings || {};
-    if (t && t.custom && t.label) S.settings.otCodes = E.rememberOtCode(S.settings.otCodes, { id: t.id, label: t.label });
+    var cb = document.getElementById('otSaveCodeCheck');
+    // FHA-368: only an explicit, per-entry choice adds a new OT Reason to the saved list.
+    if (otCodeCanBeSaved(t) && cb && cb.checked && cb.dataset.code === otSaveCodeKey(t)) {
+      var before = E.otCodeList(S.settings.otCodes);
+      var after = E.rememberOtCode(before, { id: t.id, label: t.label });
+      // Keep every previously saved code, even if the list already contains 50.
+      before.forEach(function (c) { if (!after.some(function (x) { return x.id === c.id; })) after.push(c); });
+      S.settings.otCodes = after;
+    }
     return t;
   }
   function otCapLabelHtml(cap, hard) {
@@ -32454,7 +32508,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
       var trM0 = tr0 && tr0.minutes ? String(tr0.minutes % 60).padStart(2, '0') : '';
       var curT = otReasonOf(e); ui.otTypeCarry = null;
       /* FHA-273: new overtime entries start with 8b OT Reason blank (no carry-over from earlier entries) */
-      var types = E.otTypes(otCodesStored()), used = otUsedCodes(e.id);
+      var types = E.otTypes(otCodesStored()), used = otSavedUsedCodes(e.id);
       var dataHtml = used.length ? ('<datalist id="otRecentCodes">' + used.map(function (t) { return '<option value="' + esc(t.label) + '">'; }).join('') + '</datalist>') : '';
       var h = '<input type="date" class="dateIn otDateHidden" id="otDate" value="' + esc(e.date) + '" tabindex="-1" aria-hidden="true">' +
         '<div id="otMode" hidden data-mode="' + (times ? 'times' : 'hours') + '"></div>' +
@@ -32514,7 +32568,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
         '<div class="field" data-sec="8b" id="otTypeField"><div class="p6reasonhd"><label for="otTypeInput">OT Reason</label></div>' +
         '<div class="p6reasonwrap"><input id="otTypeInput" value="' + esc(curT.label || '') + '" autocomplete="off" autocapitalize="words" placeholder="Begin typing or select from the dropdown"' + (used.length ? ' list="otRecentCodes"' : '') + '>' +
         '<button type="button" class="p6reasoncaret" data-act="otCodes" id="otCodesBtn" aria-label="Saved OT codes" aria-expanded="false" aria-controls="otTypePicker"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>' +
-        '<input type="hidden" id="otType" value="' + esc(curT.id || '') + '">' + dataHtml +
+        '<input type="hidden" id="otType" value="' + esc(curT.id || '') + '">' + otSaveCodeHtml(curT) + dataHtml +
         '<div class="err" id="otTypeErr" role="alert"></div></div>' +
         '</div>' +
         '<div class="pdvpick" id="otTypePicker" hidden><div' + (types.length < 6 ? ' hidden' : '') + '><input id="otTypeQ" type="search" autocomplete="off" placeholder="Search codes"></div><div id="otTypeList"></div></div>' +
@@ -32931,7 +32985,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
       if (anchor) anchor.insertAdjacentHTML('beforebegin', html); else f.insertAdjacentHTML('afterbegin', html);
     }
     var hw = document.getElementById('otHoursWrap'), oh = document.getElementById('otHours');
-    if (!e.type && e.typeLabel) { var tiL = document.getElementById('otTypeInput'); if (tiL && !tiL.value) tiL.value = e.typeLabel; } // e.g. DB OT stored as a label only
+    if (!e.type && e.typeLabel) { var tiL = document.getElementById('otTypeInput'); if (tiL && !tiL.value) { tiL.value = e.typeLabel; otSaveCodeRefresh(); } } // e.g. DB OT stored as a label only
     if (!times && hw && oh) {
       hw.hidden = false;
       if (!hw.querySelector('label')) hw.insertAdjacentHTML('afterbegin', '<label for="otHours">Hours (H:MM)</label>');
@@ -39084,6 +39138,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
       var hid = document.getElementById('otType');
       var resolved = E.resolveOtType('', ev.target.value, otCodesStored());
       if (hid) hid.value = resolved.isNew ? '' : (resolved.id || '');
+      otSaveCodeRefresh();
       otTypeError('');
       var picker = document.getElementById('otTypePicker');
       if (picker && picker.hidden) otShowTypes(true);
