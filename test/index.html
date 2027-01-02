@@ -14069,7 +14069,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
   var T = E.today(), tp = E.parts(T);
   // (FHA-271 annual vacation accrual runs after startup, once VAC_ACCRUAL_FIRST_YEAR is initialized; see vacAccrualAutoRefresh below)
   // r180: the one place the build number is written (tools/build-site.js appends the cache id on live builds; build-test.sh uses the test cache id); Settings (top and bottom) and the map filter read it.
-  function buildTag() { return 'Build r180 · patrol-test-c8e1b9d1db59'; }
+  function buildTag() { return 'Build r180 · patrol-test-75bfa1f0dcda'; }
   var ui = { tab: 'schedule', calY: tp.y, calM: tp.m, lookup: T, otYear: tp.y, payYear: tp.y, leaveYear: tp.y, leaveOpen: false, pdY: tp.y, pdM: tp.m, onbSquad: null, x15Year: tp.y, otView: 'ot', otScope: 'month', otScopeY: tp.y, otScopeQ: 0, otScopeM: tp.m, otMonthsOpen: true, otSel: false, otSelIds: {}, pdSel: false, pdSelIds: {}, otFilter: 'all', otTypeFilter: 'all', pdFilter: 'all', otCollapse: {}, otCatOpen: false, payOpen: {}, calPeek: null, calPeekPicker: false, calSpan: (function () { try { return localStorage.getItem('patrolSchedule.calSpan') === 'year' ? 'year' : 'month'; } catch (e) { return 'month'; } })(), calViewMenu: false, todayOpen: false, glanceOpen: false, dirQ: '', mapQ: '', dirKind: '', dirView: 'dir', dirFuelOn: false, dirEvOn: false, dirHospOn: false, dirHospLevel1: false, dirFacilitiesOn: false, dirEvFastOnly: false, mapFocusPct: null };
   function msgNewIconHtml() { return '<span class="msgunread-dot" aria-hidden="true"></span>'; }
   var MSG_VERIFIED_TIP = 'Official message from a On The Job admin';
@@ -21083,20 +21083,24 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
     var host = document.getElementById('vdirHost');
     if (host) host.innerHTML = vdirGateHtml();
   }
+  var pdfJsLoading = null;
   function loadPdfJs() {
     if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
-    return new Promise(function (resolve, reject) {
+    if (pdfJsLoading) return pdfJsLoading;
+    var loading = pdfJsLoading = new Promise(function (resolve, reject) {
       var s = document.createElement('script');
       s.src = 'vendor/pdfjs/pdf.min.js';
       s.onload = function () {
+        pdfJsLoading = null;
         var lib = window.pdfjsLib;
-        if (!lib) return reject(new Error('PDF library failed to load'));
+        if (!lib) { s.remove(); return reject(new Error('PDF library failed to load')); }
         try { lib.GlobalWorkerOptions.workerSrc = 'vendor/pdfjs/pdf.worker.min.js'; } catch (e) {}
         resolve(lib);
       };
-      s.onerror = function () { reject(new Error('Could not load the PDF viewer')); };
+      s.onerror = function () { pdfJsLoading = null; s.remove(); reject(new Error('Could not load the PDF viewer')); };
       document.head.appendChild(s);
     });
+    return loading;
   }
   // r139: 5m–5o Verified contact list. Rows come from public.restricted_directory_units at runtime
   // (RLS: verified members or Zee only). Kept in memory only while the page is open: never bundled,
@@ -22539,6 +22543,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
     openSheet(fmt(d, 'long'), status + pdNotesHtml(d, dt) + accListHtml);
     pduKeep(); updateEnd(false); attachPlaces(); syncPicks(); refreshSlip(); pdRemind(); syncDayEntry();
     if (hasInitOt) {
+      otSlipPdfPreload();
       var primOt = edOts.filter(function (o) { return o.rdoEntry || o.linkedEnd === iso || o.linkedTour === iso; })[0] || edOts[0];
       var hostH = document.getElementById('otInlineDetails');
       if (primOt && !(hostH && hostH.dataset.open === '1' && hostH.querySelector('#otForm'))) otInlineOpen(primOt); // updateEnd() may already have opened it; don't toggle it closed
@@ -29912,12 +29917,28 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
   // OT slip straight into the built-in Page 32 viewer (never a new window, never print).
   function otSlipOpenInApp(e, type) {
     var seq = ++otSlipSeq, r;
+    otSlipPdfReleaseAll();
     try { r = otGenSlipMake(e, type); } catch (x) { toast('Could not build the slip: ' + (x && x.message || x)); return; }
     var overlay = otSlipOverlay(r.name, r.blob, null, true);
+    var session = otSlipPdfBegin(); session.overlay = overlay;
+    var shown = false;
+    var active = function () { return seq === otSlipSeq && !session.closed && overlay.isConnected; };
     var render;
-    try { render = otSlipPagesRender(r.bytes); } catch (x) { render = Promise.resolve(null); }
-    Promise.resolve(render).then(function (imgs) { if (seq === otSlipSeq) otSlipOverlayFill(overlay, r.blob, imgs); }, function () { if (seq === otSlipSeq) otSlipOverlayFill(overlay, r.blob, null); });
+    try {
+      render = otSlipPagesRender(r.bytes, session, function (imgs, k) {
+        if (!active()) return;
+        if (k === 1) { shown = true; otSlipOverlayFill(overlay, r.blob, imgs); }
+        else otSlipAppendPages(overlay.querySelector('#otSlipPages'), imgs);
+      });
+    } catch (x) { render = Promise.reject(x); }
+    Promise.resolve(render).then(null, function () {
+      if (!active()) return;
+      if (shown) otSlipPageNotice(overlay.querySelector('#otSlipPages'));
+      else otSlipOverlayFill(overlay, r.blob, null);
+      otSlipPdfRelease(session);
+    });
   }
+
   var OTCOPY = null;
   function otCopyShiftIso(iso, delta) { return E.isISODate(iso) ? E.toISO(E.toDay(iso) + delta) : iso; }
   function otCopySummary(e) {
@@ -32192,19 +32213,116 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
   // r191: Generate OT Slip opens the filled PDF in a new window (a viewer page with Share / Download), so the user can look it over and share it.
   var otSlipWin = null, otSlipOverlayBlob = null;
   function otSlipB64(bytes) { var b = '', i; for (i = 0; i < bytes.length; i += 8192) b += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192)); return btoa(b); }
-  function otSlipPagesRender(bytes) { // page pictures via the bundled PDF library (iPhone Safari / PWA often won't show an embedded PDF)
-    return loadPdfJs().then(function (lib) {
-      return lib.getDocument({ data: bytes.slice(0), isEvalSupported: false }).promise.then(function (doc) {
-        var jobs = [], n;
-        for (n = 1; n <= doc.numPages; n++) (function (k) {
-          jobs.push(doc.getPage(k).then(function (pg) {
-            var vp = pg.getViewport({ scale: 2 }), c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
-            return pg.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise.then(function () { return c.toDataURL('image/jpeg', 0.86); });
-          }));
-        })(n);
-        return Promise.all(jobs);
-      });
+  var otSlipPdfWorker = null, otSlipPdfSession = null, otSlipPdfPreloadTimer = null;
+  function otSlipPdfGetWorker(lib) {
+    if (!otSlipPdfWorker || otSlipPdfWorker.destroyed) otSlipPdfWorker = new lib.PDFWorker();
+    return otSlipPdfWorker;
+  }
+  function otSlipPdfDestroyTask(task) {
+    if (!task) return;
+    try { Promise.resolve(task.destroy()).catch(function () {}); } catch (x) {}
+  }
+  function otSlipPdfRelease(session) {
+    if (!session || session.closed) return;
+    session.closed = true;
+    if (session.poll) clearInterval(session.poll);
+    session.poll = null;
+    if (session.onRelease) { var cb = session.onRelease; session.onRelease = null; try { cb(); } catch (x) {} }
+    try { if (session.renderTask) session.renderTask.cancel(); } catch (x) {}
+    session.renderTask = null;
+    var task = session.task; session.task = null;
+    otSlipPdfDestroyTask(task);
+    if (otSlipPdfSession === session) otSlipPdfSession = null;
+  }
+  function otSlipPdfReleaseAll() { otSlipPdfRelease(otSlipPdfSession); }
+  function otSlipPdfBegin() {
+    otSlipPdfReleaseAll();
+    otSlipPdfSession = { closed: false, task: null, overlay: null, popup: null, poll: null, renderTask: null, onRelease: null };
+    return otSlipPdfSession;
+  }
+  function otSlipPdfWatchPopup(session, w) {
+    session.popup = w;
+    if (session.poll) return;
+    session.poll = setInterval(function () {
+      if (!session.popup || session.overlay) return;
+      var closed = true; try { closed = session.popup.closed; } catch (x) {}
+      if (closed) otSlipPdfRelease(session);
+    }, 500);
+  }
+  function otSlipPdfPreload() {
+    if (otSlipPdfPreloadTimer || (window.pdfjsLib && otSlipPdfWorker && !otSlipPdfWorker.destroyed)) return;
+    var run = function () {
+      otSlipPdfPreloadTimer = null;
+      var f = document.getElementById('otForm'), blk = document.getElementById('p6OtBlock');
+      if (!((f && f.getClientRects().length) || (blk && !blk.hidden && blk.getClientRects().length) || otSlipPdfSession)) return;
+      loadPdfJs().then(function (lib) { return otSlipPdfGetWorker(lib).promise; }).catch(function () { /* generating a slip retries loading */ });
+    };
+    otSlipPdfPreloadTimer = setTimeout(function () {
+      if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(run, { timeout: 1500 });
+      else run();
+    }, 300);
+  }
+  function otSlipNextPaint() {
+    return new Promise(function (resolve) {
+      var done = false;
+      function go() { if (done) return; done = true; clearTimeout(t); resolve(); }
+      var t = setTimeout(go, 100); // background windows may pause animation frames
+      if (window.requestAnimationFrame) window.requestAnimationFrame(function () { setTimeout(go, 0); });
     });
+  }
+  function otSlipPagesRender(bytes, session, onPage) { // page pictures via the bundled PDF library (iPhone Safari / PWA often won't show an embedded PDF)
+    session = session || otSlipPdfBegin();
+    return loadPdfJs().then(async function (lib) {
+      if (session.closed) return [];
+      try {
+        var opts = { data: bytes.slice(0), isEvalSupported: false };
+        try { opts.worker = otSlipPdfGetWorker(lib); } catch (x) { /* PDF.js can fall back to its own worker */ }
+        var task = lib.getDocument(opts);
+        session.task = task;
+        var doc = await task.promise, imgs = [];
+        for (var k = 1; k <= doc.numPages; k++) {
+          if (session.closed) return imgs;
+          var pg = await doc.getPage(k);
+          if (session.closed) return imgs;
+          var vp = pg.getViewport({ scale: 2 }), c = document.createElement('canvas');
+          c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+          try {
+            session.renderTask = pg.render({ canvasContext: c.getContext('2d'), viewport: vp });
+            await session.renderTask.promise;
+            session.renderTask = null;
+            if (session.closed) return imgs;
+            imgs.push(c.toDataURL('image/jpeg', 0.86));
+          } finally { c.width = 0; c.height = 0; }
+          if (onPage) onPage(imgs.slice(), k);
+          if (k < doc.numPages) await otSlipNextPaint();
+        }
+        return imgs;
+      } catch (err) {
+        if (session.closed) return [];
+        var failedTask = session.task; session.task = null;
+        otSlipPdfDestroyTask(failedTask);
+        throw err;
+      }
+    });
+  }
+  function otSlipAppendPages(root, imgs) {
+    if (!root) return;
+    var wrap = root.querySelector('#otSlipZoomWrap') || root;
+    var have = wrap.querySelectorAll('img.pg').length;
+    if (!have) return;
+    for (var i = have; i < imgs.length; i++) {
+      var im = wrap.ownerDocument.createElement('img');
+      im.className = 'pg'; im.alt = 'Page ' + (i + 1); im.src = imgs[i];
+      if (wrap.id === 'otSlipZoomWrap') im.style.cssText = 'width:100%;max-width:' + (otSlipZoom.scale > 1 ? 'none' : '820px') + ';height:auto;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.5)';
+      wrap.appendChild(im);
+    }
+  }
+  function otSlipPageNotice(root) {
+    if (!root) return;
+    var note = root.ownerDocument.createElement('p');
+    note.style.cssText = 'margin:8px 0;padding:8px 12px;color:#fff;background:#3b4250;text-align:center;width:100%;box-sizing:border-box';
+    note.textContent = 'Another page could not be previewed. Use Share or Download to open the full PDF.';
+    (root.querySelector('#otSlipZoomWrap') || root).appendChild(note);
   }
   function otSlipViewerHtml(name, b64, imgs, pdfUrl) {
     var body = imgs && imgs.length ? imgs.map(function (u, i) { return '<img class="pg" alt="Page ' + (i + 1) + '" src="' + u + '">'; }).join('')
@@ -32294,7 +32412,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
     // trackpad / ctrl+wheel zoom on desktop
     pg.addEventListener('wheel', function (ev) { if (!ev.ctrlKey) return; ev.preventDefault(); otSlipZoomApply(otSlipZoom.scale * (ev.deltaY < 0 ? 1.15 : 1 / 1.15), ev.clientX, ev.clientY); }, { passive: false });
   }
-  function otSlipOverlayClose() { var o = document.getElementById('otSlipViewer'); if (o) { var f = o.querySelector('iframe'); if (f && f.dataset.url) URL.revokeObjectURL(f.dataset.url); o.remove(); } }
+  function otSlipOverlayClose() { if (typeof otSlipPdfSession !== 'undefined' && otSlipPdfSession && otSlipPdfSession.overlay) otSlipPdfRelease(otSlipPdfSession); var o = document.getElementById('otSlipViewer'); if (o) { var f = o.querySelector('iframe'); if (f && f.dataset.url) URL.revokeObjectURL(f.dataset.url); o.remove(); } }
   var otSlipSeq = 0;
   function otSlipOverlay(name, blob, imgs, preparing) { // in-app viewer: the native app web view, installed Home Screen apps, or when the browser blocks the new window
     otSlipOverlayClose();
@@ -32345,6 +32463,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
   function otGenSlipShare(e, type) {
     var st = document.getElementById('otSlipStat'); function say(m) { if (st) st.textContent = m; }
     var seq = ++otSlipSeq, w = null;
+    otSlipPdfReleaseAll();
     // r194: an installed Home Screen app (iOS standalone PWA) opens window.open as a full-screen child view with no browser
     // controls, and writing into it can leave the user stuck on "Preparing ...". Those use the in-app viewer instead.
     var inApp = capNative() || otSlipStandalone();
@@ -32352,40 +32471,81 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
     var r; try { r = otGenSlipMake(e, type); } catch (x) { if (w) { try { w.close(); } catch (y) {} } say('Could not build the slip: ' + (x && x.message || x)); return; }
     var b64 = otSlipB64(r.bytes);
     function popupAlive() { try { return !!w && !w.closed; } catch (x) { return false; } }
+    var overlay = null;
+    var session = otSlipPdfBegin();
+    function showOverlay(imgs, preparing) {
+      session.popup = null; session.overlay = null; // switching to the in-app viewer keeps this document
+      overlay = otSlipOverlay(r.name, r.blob, imgs, preparing);
+      session.overlay = overlay;
+      return overlay;
+    }
     function inAppFallback() {
-      if (seq !== otSlipSeq) return;
+      if (seq !== otSlipSeq || session.closed) return;
       if (popupAlive()) { try { w.close(); } catch (x) {} }
-      otSlipOverlay(r.name, r.blob, null); say('Opened ' + r.name);
+      showOverlay(null, false); say('Opened ' + r.name);
+      otSlipPdfRelease(session);
     }
     if (w) { try { otSlipWrite(w, otSlipPreparingHtml(r.name)); } catch (x) {} }
-    var overlay = null;
-    if (!popupAlive()) { overlay = otSlipOverlay(r.name, r.blob, null, true); say('Preparing ' + r.name); } // in-app viewer shows at once, with Close available
-    var finished = false, timer = null;
+    if (!popupAlive()) { showOverlay(null, true); say('Preparing ' + r.name); } // in-app viewer shows at once, with Close available
+    if (!overlay && popupAlive()) otSlipPdfWatchPopup(session, w);
+    var finished = false, timer = null, popupShown = false;
+    session.onRelease = function () { if (timer) clearTimeout(timer); timer = null; };
     function finish(imgs) {
-      if (finished) return; finished = true; if (timer) clearTimeout(timer);
       if (seq !== otSlipSeq) return; // a newer slip replaced this one
-      try {
-        if (overlay) { otSlipOverlayFill(overlay, r.blob, imgs); say('Opened ' + r.name); return; }
+      if (finished) {
+        if (session.closed || !imgs || !imgs.length) return;
+        if (overlay) { if (overlay.isConnected) otSlipAppendPages(overlay.querySelector('#otSlipPages'), imgs); }
+        else if (popupShown && popupAlive()) { try { otSlipAppendPages(w.document.getElementById('otSlipPages'), imgs); } catch (x) {} }
+        return;
+      }
+      finished = true; if (timer) clearTimeout(timer); timer = null;
+      try { if (overlay) { otSlipOverlayFill(overlay, r.blob, imgs); say('Opened ' + r.name); return; }
         if (popupAlive()) {
           try {
             var url = imgs && imgs.length ? '' : URL.createObjectURL(r.blob);
             otSlipWrite(w, otSlipViewerHtml(r.name, b64, imgs, url));
             try { w.document.title = r.name; } catch (x) {}
             var ok = false; try { ok = !!w.document.getElementById('otSlipPages') && !w.document.getElementById('otSlipPrep'); } catch (x) { ok = false; }
-            if (ok) { otSlipWin = w; say('Opened ' + r.name + ' in a new window'); return; }
+            if (ok) { otSlipWin = w; popupShown = true; say('Opened ' + r.name + ' in a new window'); return; }
           } catch (x) {}
           // the popup could not be filled: give it a Download / Close page, and show the slip in the app as well
           try { otSlipWrite(w, otSlipPopupFallbackHtml(r.name, b64)); } catch (x) { try { w.close(); } catch (y) {} }
-          otSlipOverlay(r.name, r.blob, imgs); say('Opened ' + r.name); return;
+          showOverlay(imgs, false); say('Opened ' + r.name); return;
         }
-        otSlipOverlay(r.name, r.blob, imgs); say('Opened ' + r.name);
+        showOverlay(imgs, false); say('Opened ' + r.name);
       } catch (x) { inAppFallback(); }
     }
-    timer = setTimeout(function () { finish(null); }, 15000); // never leave "Preparing ..." up if rendering stalls
+    function failed() {
+      if (timer) clearTimeout(timer); timer = null;
+      if (seq !== otSlipSeq || session.closed) return;
+      if (!finished) finish(null);
+      else {
+        var root = overlay && overlay.isConnected ? overlay.querySelector('#otSlipPages') : null;
+        if (!root && popupShown && popupAlive()) { try { root = w.document.getElementById('otSlipPages'); } catch (x) {} }
+        otSlipPageNotice(root);
+      }
+      otSlipPdfRelease(session);
+    }
+    function resetTimer() {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(failed, 15000); // never leave 'Preparing ...' up if rendering stalls
+    }
+    resetTimer();
     var render;
-    try { render = otSlipPagesRender(r.bytes); } catch (x) { render = Promise.resolve(null); }
-    Promise.resolve(render).then(function (imgs) { finish(imgs); }, function () { finish(null); });
+    try {
+      render = otSlipPagesRender(r.bytes, session, function (imgs, k) {
+        if (seq !== otSlipSeq || session.closed) return;
+        finish(imgs);
+        if (!session.closed) resetTimer();
+      });
+    } catch (x) { render = Promise.reject(x); }
+    Promise.resolve(render).then(function (imgs) {
+      if (timer) clearTimeout(timer); timer = null;
+      if (seq !== otSlipSeq || session.closed) return;
+      if (!finished) finish(imgs);
+    }, failed);
   }
+
   document.addEventListener('input', function (ev) {
     var t = ev.target; if (!t || !t.dataset) return; var root = document.getElementById('bkEditor'); if (!root || !root.contains(t)) return;
     if (t.classList && t.classList.contains('bkdate')) bkSyncDayOfWeek(t);
@@ -32661,6 +32821,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
   }
   function otInlineSetOpen(on) {
     var host = document.getElementById('otInlineDetails'), btn = document.getElementById('otEditDetailsBtn'), hide = document.getElementById('otInlineCollapseBtn'), chrome = document.getElementById('otInlineChrome');
+    if (on) otSlipPdfPreload();
     if (chrome) chrome.hidden = false;
     if (host) { host.hidden = !on; host.dataset.open = on ? '1' : '0'; }
     // r159: exactly one button at a time: Edit when collapsed, Hide when expanded
@@ -33114,6 +33275,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
       (entry ? otGenRowHtml(e) : '') +
       (entry ? '<button class="btn danger block" data-act="otDelete" style="margin-top:8px">Delete entry</button>' : '') + '</form>');
     otPreview(); otTravResolve();
+    otSlipPdfPreload();
   }
   // ---------- Travel time (ranks below Captain): Yes / No, then Cash / Time, then One way / Both ways with a suggested amount ----------
   function travelField(e) {
@@ -37736,7 +37898,7 @@ out += pdfCol('#111111', 'RG') + '0.5 w ' + pdfRRect((x + 1.2) - 0.85, (y + 1.2)
       var box = document.getElementById('p6MoreOtBox'); if (!box) return;
       var open = box.hidden; box.hidden = !open; t.setAttribute('aria-expanded', open ? 'true' : 'false');
     },
-    p6ForceOt: function () { // FHA-228: force-open the inline overtime editor (e.g. to record travel time at 0:00 overtime)
+    p6ForceOt: function () { otSlipPdfPreload(); // FHA-228: force-open the inline overtime editor (e.g. to record travel time at 0:00 overtime)
       var list = document.getElementById('p6List'), blk = document.getElementById('p6OtBlock'), box = document.getElementById('tourBox');
       if (!list || !blk) return;
       var iso = list.dataset.iso || '';

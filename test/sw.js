@@ -1,7 +1,7 @@
 // Offline cache for the home-screen app. The version changes with every build, so updates replace the old copy.
-const CACHE = 'patrol-test-c8e1b9d1db59'; // TEST build: own cache, scope /app/test/
-const FILES = ["./","./index.html","./config.js","./manifest.webmanifest","./icons/favicon-16.png","./icons/favicon-32.png","./icons/apple-touch-icon.png","./icons/icon-192.png","./icons/icon-512.png","./icons/icon-maskable-512.png","./icons/shield-128.png","./icons/shield-verified.svg","./icons/otj-in-shield.png","./vendor/leaflet/leaflet.js","./vendor/leaflet/leaflet.css","./vendor/data/command-sites.json","./vendor/data/mta-stations.json","./vendor/data/nyc-fleet-ev.json","./vendor/data/nyc-hospitals.json","./vendor/data/nycha-developments.json","./vendor/data/nypd-sectors.json","./vendor/sheetjs/xlsx.full.min.js","./vendor/icons/shield.png","./startup.mp4","./startup.webp"];
-self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
+const CACHE = 'patrol-test-75bfa1f0dcda'; // TEST build: own cache, scope /app/test/
+const FILES = ["./","./index.html","./config.js","./manifest.webmanifest","./icons/favicon-16.png","./icons/favicon-32.png","./icons/apple-touch-icon.png","./icons/icon-192.png","./icons/icon-512.png","./icons/icon-maskable-512.png","./icons/shield-128.png","./icons/shield-verified.svg","./icons/otj-in-shield.png","./vendor/leaflet/leaflet.js","./vendor/leaflet/leaflet.css","./vendor/data/command-sites.json","./vendor/data/mta-stations.json","./vendor/data/nyc-fleet-ev.json","./vendor/data/nyc-hospitals.json","./vendor/data/nycha-developments.json","./vendor/data/nypd-sectors.json","./vendor/sheetjs/xlsx.full.min.js","./vendor/pdfjs/pdf.min.js","./vendor/pdfjs/pdf.worker.min.js","./vendor/icons/shield.png","./startup.mp4","./startup.webp"];
+self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => /pdfjs/.test(f) ? new Request(f, { cache: 'no-cache' }) : f))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k.indexOf('patrol-test-') === 0).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 // iOS Safari (home-screen PWAs especially) will not play <video> if a service worker
 // answers a Range request with a full 200, or caches a 206 partial. Serve .mp4 from
@@ -36,6 +36,20 @@ self.addEventListener('fetch', e => {
         }).catch(function () { return hit ? rangeResponse(e.request, hit) : c.match('./index.html'); });
       });
     }));
+    return;
+  }
+  // PDF viewer files: use this release's cache first; a new release replaces the cache.
+  const pdfViewerFiles = ['vendor/pdfjs/pdf.min.js', 'vendor/pdfjs/pdf.worker.min.js'].map(function (p) { return new URL(p, self.registration.scope).pathname; });
+  if (pdfViewerFiles.indexOf(u.pathname) >= 0) {
+    e.respondWith(caches.open(CACHE).then(function (c) {
+      return c.match(e.request, { ignoreSearch: true }).then(function (hit) {
+        if (hit && hit.ok) return hit;
+        return fetch(e.request).then(function (r) {
+          if (r && r.ok) c.put(e.request, r.clone());
+          return r;
+        });
+      });
+    }).catch(function () { return fetch(e.request); }));
     return;
   }
   // app files: network first (fresh when online), cache when offline
